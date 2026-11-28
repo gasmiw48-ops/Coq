@@ -7,6 +7,21 @@
 var CAFE={bois:'#5A3419',boisClair:'#8E5A2E',majorelle:'#2B4BA6',menthe:'#2F8F7A',terracotta:'#C2523A',
   safran:'#F0B33A',laiton:'#C9A04E',creme:'#F4E6C8',nuit:'#140C08',vert:'#1E5446'};
 var T3={etat:'rien',promesse:null,tex:{},scenes:[]};
+var THEMES_APP=[
+  {cle:'cafe',nom:'Café maghrébin',txt:'Bois, laiton, zellige et thé à la menthe'},
+  {cle:'casino',nom:'Casino luxe',txt:'Tapis vert, acajou, or et jetons'},
+  {cle:'neon',nom:'Néon arcade',txt:'Le style d’origine : nuit, néons rose et cyan'}];
+function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(cafe|casino|neon)$/.test(t||'')?t:'cafe'; }
+try{ document.body.setAttribute('data-theme',themeApp()); }catch(e){}
+/* les couleurs de chaque thème pour la 3D */
+var T3P={
+  cafe:{fond:'#1A0F09',hemi:['#FFDDB0','#2A140A'],dir:'#FFE6C2',ponct:'#FFAA55',rim:'#C9A04E',
+    roue:['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'],ampoule:'#FFB347'},
+  casino:{fond:'#06140D',hemi:['#FFF1D0','#04110A'],dir:'#FFF4DC',ponct:'#FFE2A0',rim:'#D4AF37',
+    roue:['#B3202A','#151515'],vertRoue:'#1E7A46',ampoule:'#FFE7A0'},
+  neon:{fond:'#0B0420',hemi:['#B7A2FF','#12062E'],dir:'#E6DCFF',ponct:'#FF3BD1',rim:'#FF3BD1',
+    roue:['#FF3BD1','#3BF3FF','#FFD23F','#9B5CFF','#2DF5C3'],ampoule:'#3BF3FF'}};
+function t3p(){ return T3P[themeApp()]; }
 
 function webglOk(){
   try{ var c=document.createElement('canvas'); return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl'))); }
@@ -93,8 +108,26 @@ function texBois(){
 var T3_CW=256, T3_CH=372;
 function arrondi(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
 function texDos(){
-  if(T3.tex.dos) return T3.tex.dos;
-  T3.tex.dos=t3toile(T3_CW,T3_CH,function(x,w,h){
+  var th=themeApp(), k='dos-'+th;
+  if(T3.tex[k]) return T3.tex[k];
+  if(th==='casino') return (T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
+    x.fillStyle='#F6EEDC'; arrondi(x,0,0,w,h,22); x.fill();
+    x.fillStyle='#7E1020'; arrondi(x,12,12,w-24,h-24,14); x.fill();
+    x.save(); arrondi(x,12,12,w-24,h-24,14); x.clip(); x.strokeStyle='rgba(212,175,55,.55)'; x.lineWidth=2;
+    for(var i=-h;i<w+h;i+=22){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+h,h); x.stroke(); x.beginPath(); x.moveTo(i,h); x.lineTo(i+h,0); x.stroke(); }
+    x.restore(); x.strokeStyle='#D4AF37'; x.lineWidth=4; arrondi(x,22,22,w-44,h-44,10); x.stroke();
+    x.fillStyle='#F6EEDC'; x.beginPath(); x.arc(w/2,h/2,44,0,7); x.fill(); x.strokeStyle='#D4AF37'; x.lineWidth=5; x.stroke();
+    x.font='52px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3); }));
+  if(th==='neon') return (T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
+    x.fillStyle='#F4E9FF'; arrondi(x,0,0,w,h,22); x.fill();
+    var g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#7A1FB8'); g.addColorStop(1,'#3A0F78');
+    x.fillStyle=g; arrondi(x,10,10,w-20,h-20,16); x.fill();
+    x.strokeStyle='rgba(59,243,255,.5)'; x.lineWidth=2;
+    for(var i=20;i<w;i+=26){ x.beginPath(); x.moveTo(i,14); x.lineTo(i,h-14); x.stroke(); }
+    for(var j=20;j<h;j+=26){ x.beginPath(); x.moveTo(14,j); x.lineTo(w-14,j); x.stroke(); }
+    x.strokeStyle='#FF3BD1'; x.lineWidth=5; arrondi(x,20,20,w-40,h-40,10); x.stroke();
+    x.font='60px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3); }));
+  T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
     x.fillStyle=CAFE.laiton; arrondi(x,0,0,w,h,22); x.fill();
     x.save(); arrondi(x,10,10,w-20,h-20,16); x.clip();
     var c2=document.createElement('canvas'); c2.width=c2.height=256;
@@ -106,7 +139,57 @@ function texDos(){
     x.strokeStyle=CAFE.laiton; x.lineWidth=5; x.stroke();
     x.font='54px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3);
   });
-  return T3.tex.dos;
+  return T3.tex[k];
+}
+/* feutre de casino, grille néon */
+function texFeutre(){
+  if(T3.tex.feutre) return T3.tex.feutre;
+  T3.tex.feutre=t3toile(512,512,function(x,w,h){
+    x.fillStyle='#1B6A43'; x.fillRect(0,0,w,h);
+    for(var i=0;i<9000;i++){ var v=t3hasard(i)*40-20; x.fillStyle='rgba('+(v>0?255:0)+','+(v>0?255:0)+','+(v>0?255:0)+','+(Math.abs(v)/900)+')';
+      x.fillRect(t3hasard(i+1)*w,t3hasard(i+2)*h,1.5,1.5); }
+  });
+  T3.tex.feutre.wrapS=T3.tex.feutre.wrapT=THREE.RepeatWrapping; return T3.tex.feutre;
+}
+function texGrille(){
+  if(T3.tex.grille) return T3.tex.grille;
+  T3.tex.grille=t3toile(256,256,function(x,w,h){
+    x.fillStyle='#120634'; x.fillRect(0,0,w,h);
+    x.strokeStyle='rgba(255,59,209,.85)'; x.lineWidth=3; x.strokeRect(0,0,w,h);
+    x.strokeStyle='rgba(59,243,255,.35)'; x.lineWidth=1.5; x.beginPath(); x.moveTo(w/2,0); x.lineTo(w/2,h); x.moveTo(0,h/2); x.lineTo(w,h/2); x.stroke();
+  });
+  T3.tex.grille.wrapS=T3.tex.grille.wrapT=THREE.RepeatWrapping; return T3.tex.grille;
+}
+function texDamas(){
+  if(T3.tex.damas) return T3.tex.damas;
+  T3.tex.damas=t3toile(256,256,function(x,w,h){
+    x.fillStyle='#0F3B29'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(212,175,55,.55)'; x.lineWidth=3;
+    for(var i=0;i<=2;i++) for(var j=0;j<=2;j++){ var cx=i*128,cy=j*128;
+      x.beginPath(); x.moveTo(cx,cy-56); x.lineTo(cx+56,cy); x.lineTo(cx,cy+56); x.lineTo(cx-56,cy); x.closePath(); x.stroke();
+      x.fillStyle='rgba(212,175,55,.6)'; x.beginPath(); x.arc(cx,cy,6,0,7); x.fill(); }
+  });
+  T3.tex.damas.wrapS=T3.tex.damas.wrapT=THREE.RepeatWrapping; return T3.tex.damas;
+}
+/* une pile de jetons de casino */
+function t3jetons(coul,n){
+  var g=new THREE.Group();
+  var mat=new THREE.MeshStandardMaterial({color:coul,roughness:.45,metalness:.1});
+  var bord=new THREE.MeshStandardMaterial({color:'#F6EEDC',roughness:.5});
+  for(var i=0;i<n;i++){ var j=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.07,28),[mat,bord,bord]);
+    j.position.set((t3hasard(i+n)-.5)*0.03,0.035+i*0.072,(t3hasard(i*3)-.5)*0.03); j.castShadow=true; g.add(j); }
+  return g;
+}
+/* lampe de banquier : pied en laiton, abat-jour vert */
+function t3lampe(){
+  var g=new THREE.Group(), mat=t3laiton();
+  var pied=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.3,0.08,24),mat);
+  var tige=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.9,10),mat); tige.position.y=0.45;
+  var abat=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.42,0.26,28,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color:'#1F7A4D',emissive:'#0B3A22',side:THREE.DoubleSide,roughness:.3,metalness:.2}));
+  abat.rotation.z=Math.PI/2; abat.rotation.y=Math.PI/2; abat.position.set(0,0.95,0.1);
+  var lum=new THREE.PointLight('#FFE6B0',2.2,9,1.4); lum.position.set(0,0.82,0.15);
+  g.add(pied,tige,abat,lum); g.userData.lum=lum;
+  g.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  return g;
 }
 function texFace(c){
   var k='f'+c.r+c.s+c.c;
@@ -237,7 +320,8 @@ function t3taille(sc,w,h){
 var T3_SPLASH=null;
 function monterSplash3D(){
   var sp=document.getElementById('splash');
-  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')) return;
+  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||themeApp()==='neon') return;
+  if(themeApp()==='casino') return monterSplashCasino(sp);
   var canvas=document.createElement('canvas'); canvas.className='sp3d';
   sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
   var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60)};
@@ -306,10 +390,58 @@ function monterSplash3D(){
 /* ============================================================
    2. LA ROUE DU FOLKLORE en 3D (elle suit la roue SVG cachée)
    ============================================================ */
+function monterSplashCasino(sp){
+  var canvas=document.createElement('canvas'); canvas.className='sp3d';
+  sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
+  var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60)};
+  var S=sc.scene; S.background=new THREE.Color('#06140D'); S.fog=new THREE.Fog('#06140D',9,22);
+  var dm=texDamas(); dm.repeat.set(9,4);
+  var mur=new THREE.Mesh(new THREE.PlaneGeometry(22,12),new THREE.MeshStandardMaterial({map:dm,roughness:.8,color:'#8FA894'}));
+  mur.position.set(0,4,-5); S.add(mur);
+  var lambris=new THREE.Mesh(new THREE.BoxGeometry(22,1.4,0.2),new THREE.MeshStandardMaterial({map:texBois(),color:'#6B2A1A',roughness:.5}));
+  lambris.position.set(0,0.6,-4.9); S.add(lambris);
+  var filet=new THREE.Mesh(new THREE.BoxGeometry(22,0.08,0.24),t3laiton()); filet.position.set(0,1.32,-4.88); S.add(filet);
+  var f=texFeutre(); f.repeat.set(3,3);
+  var table=new THREE.Mesh(new THREE.BoxGeometry(12,0.22,10),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
+  table.position.set(0,-0.11,2.4); table.receiveShadow=true; S.add(table);
+  var rebord=new THREE.Mesh(new THREE.BoxGeometry(12.4,0.3,0.5),new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}));
+  rebord.position.set(0,0.0,-2.6); rebord.castShadow=true; S.add(rebord);
+  var anneau=new THREE.Mesh(new THREE.RingGeometry(1.7,1.76,64),t3laiton()); anneau.rotation.x=-Math.PI/2; anneau.position.set(0,0.004,0.5); anneau.scale.set(1.5,1,1); S.add(anneau);
+  [['#B3202A',8,-2.8,-0.5],['#151515',6,-2.3,-0.9],['#D4AF37',5,2.7,-0.4],['#1F5BA8',7,3.2,-0.9],['#F6EEDC',4,2.4,0.3]].forEach(function(j){
+    var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
+  var lampe=t3lampe(); lampe.position.set(-2.9,0,-1.7); lampe.rotation.y=0.5; lampe.scale.setScalar(1.3); S.add(lampe);
+  S.add(new THREE.HemisphereLight('#FFF1D0','#04110A',0.6));
+  var spot=new THREE.SpotLight('#FFF0CC',3.2,22,0.6,0.5,1.2); spot.position.set(0,8,3); spot.target.position.set(0,0,0.5); spot.castShadow=true;
+  spot.shadow.mapSize.set(1024,1024); S.add(spot,spot.target);
+  var faces=[{r:'A',s:'♠',c:'n'},{r:'R',s:'♥',c:'r'},{r:'D',s:'♠',c:'n'},{r:'J',s:'',c:''},{r:'V',s:'♦',c:'r'},{r:'E',s:'',c:''},{r:'10',s:'♣',c:'n'},{r:'7',s:'♥',c:'r'}];
+  var cartes=faces.map(function(fc,i){ var m=t3carte(fc); S.add(m);
+    m.userData={t:-i*1.1,duree:7.5,x:(t3hasard(i+3)-.5)*3.6,z:0.1+(t3hasard(i+8)-.5)*1.6,ry:(t3hasard(i+11)-.5)*1.4,spin:2+t3hasard(i)*3}; return m; });
+  sc.maj=function(dt,t){
+    var w=canvas.clientWidth||innerWidth, h=canvas.clientHeight||innerHeight; t3taille(sc,w,h);
+    var portrait=h>w; sc.cam.fov=portrait?52:40; sc.cam.updateProjectionMatrix();
+    sc.cam.position.set(Math.sin(t*0.12)*0.5,portrait?5.0:3.0,portrait?8.8:7.2); sc.cam.lookAt(0,portrait?0.55:0.9,0);
+    lampe.userData.lum.intensity=2.1+Math.sin(t*5)*0.05;
+    animerCartesSplash(cartes,dt);
+  };
+  T3_SPLASH=sc; t3boucle(sc);
+}
+function animerCartesSplash(cartes,dt){
+  cartes.forEach(function(m){
+    var u=m.userData; u.t+=t3ralenti()?dt*0.3:dt;
+    var p=((u.t%u.duree)+u.duree)%u.duree;
+    if(u.t<0){ m.visible=false; return; } m.visible=true;
+    var chute=Math.min(1,p/1.6), e=1-Math.pow(1-chute,3);
+    m.position.set(u.x*e+(1-e)*u.x*0.4,4.6*(1-e)+0.03,u.z);
+    m.rotation.set(-Math.PI/2+(1-e)*u.spin,0,u.ry+(1-e)*u.spin*0.6);
+    var fondu=p>u.duree-0.8?(u.duree-p)/0.8:1;
+    m.material[4].opacity=m.material[5].opacity=fondu; m.material[4].transparent=m.material[5].transparent=fondu<1;
+    if(p<0.05){ u.x=(Math.random()-.5)*3.6; u.z=0.1+(Math.random()-.5)*1.6; u.ry=(Math.random()-.5)*1.4; }
+  });
+}
 var T3_ROUE=null;
 function monterRoue3D(){
   var boite=document.getElementById('roueboite'), svg=document.getElementById('roue');
-  if(!boite||!svg||!t3pret()) return;
+  if(!boite||!svg||!t3pret()||themeApp()==='neon') return;
   if(T3_ROUE&&!T3_ROUE.fini&&boite.contains(T3_ROUE.canvas)) { T3_ROUE.svg=svg; return; }
   if(T3_ROUE&&!T3_ROUE.fini&&T3_ROUE.canvas){ boite.appendChild(T3_ROUE.canvas); T3_ROUE.svg=svg; majTexRoue(T3_ROUE,svg); return; }
   var canvas=document.createElement('canvas'); canvas.className='roue3d';
@@ -322,10 +454,10 @@ function monterRoue3D(){
     new THREE.MeshStandardMaterial({color:CAFE.bois})]);
   disque.rotation.x=Math.PI/2;
   var pivot=new THREE.Group(); pivot.add(disque); S.add(pivot);
-  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),t3laiton()); S.add(jante);
+  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),themeApp()==='casino'?new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}):t3laiton()); S.add(jante);
   var ampoules=[];
   for(var k=0;k<24;k++){ var a=k/24*Math.PI*2;
-    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFE2A0',emissive:'#FFB347',emissiveIntensity:1}));
+    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFF2D0',emissive:t3p().ampoule,emissiveIntensity:1}));
     b.position.set(Math.cos(a)*1.13,Math.sin(a)*1.13,0.03); S.add(b); ampoules.push(b); }
   var fleche=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.26,4),new THREE.MeshStandardMaterial({color:CAFE.terracotta,metalness:.3,roughness:.4}));
   fleche.visible=false;
@@ -350,10 +482,9 @@ function majTexRoue(sc,svg){
   try{
     var clone=svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('width','512'); clone.setAttribute('height','512');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-    var pal=['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'];
-    var k=0;
-    clone.querySelectorAll('path').forEach(function(pth){ pth.setAttribute('fill',pal[k++%pal.length]); });
-    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill','#2A170B'); c.setAttribute('stroke','#C9A04E'); });
+    var P=t3p(), pal=P.roue, k=0, chemins=clone.querySelectorAll('path');
+    chemins.forEach(function(pth){ pth.setAttribute('fill',(P.vertRoue&&k===0)?P.vertRoue:pal[k%pal.length]); k++; });
+    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill',P.fond); c.setAttribute('stroke',P.rim); });
     var txt=new XMLSerializer().serializeToString(clone);
     var img=new Image();
     img.onload=function(){
@@ -374,30 +505,45 @@ function majTexRoue(sc,svg){
    ============================================================ */
 var T3_TABLE=null;
 function tableScene(){
-  if(T3_TABLE&&!T3_TABLE.fini) return T3_TABLE;
+  if(T3_TABLE&&!T3_TABLE.fini&&T3_TABLE.theme===themeApp()) return T3_TABLE;
+  if(T3_TABLE&&!T3_TABLE.fini){ if(T3_TABLE.canvas.parentNode) T3_TABLE.canvas.parentNode.removeChild(T3_TABLE.canvas); t3detruire(T3_TABLE); }
   var canvas=document.createElement('canvas'); canvas.className='el-canvas3d';
   var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60),
     cartes:{},anims:{},etiquettes:{},cible:{}};
-  var S=sc.scene; S.background=new THREE.Color('#1A0F09');
-  var bois=texBois(); bois.repeat.set(2,3);
-  var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
-  table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
-  var z2=texZellige(3);
-  var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:z2,roughness:.7}));
-  tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
-  var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
-  var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
-  var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+  var P=t3p(), TH=themeApp(), S=sc.scene; S.background=new THREE.Color(P.fond); sc.theme=TH;
+  if(TH==='cafe'){
+    var bois=texBois(); bois.repeat.set(2,3);
+    var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
+    table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
+    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
+    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
+    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
+    var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
+    var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+  } else if(TH==='casino'){
+    var f=texFeutre(); f.repeat.set(3,4);
+    var tc=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
+    tc.rotation.x=-Math.PI/2; tc.receiveShadow=true; S.add(tc);
+    var an=new THREE.Mesh(new THREE.RingGeometry(1.25,1.31,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.45); an.scale.set(1.75,1,1); S.add(an);
+    [['#B3202A',7,2.7,0.0],['#151515',5,3.0,0.7],['#D4AF37',6,-2.8,0.5],['#1F5BA8',4,-3.0,-0.2]].forEach(function(j){
+      var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
+  } else {
+    var gr=texGrille(); gr.repeat.set(9,14);
+    var tn=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:gr,roughness:.9,emissive:'#1A0638'}));
+    tn.rotation.x=-Math.PI/2; tn.receiveShadow=true; S.add(tn);
+    var cadreN=new THREE.Mesh(new THREE.RingGeometry(1.25,1.32,4,1),new THREE.MeshBasicMaterial({color:'#3BF3FF'}));
+    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.45); cadreN.scale.set(2.2,1.25,1); S.add(cadreN);
+  }
   /* la pioche : une pile dont la hauteur suit le nombre de cartes */
   var pile=new THREE.Mesh(new THREE.BoxGeometry(0.9,1,1.3),[T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),
     T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({map:texDos(),roughness:.55}),
     new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'})]);
   pile.castShadow=true; pile.receiveShadow=true; pile.userData.pioche=true; S.add(pile); sc.pile=pile;
-  S.add(new THREE.HemisphereLight('#FFDDB0','#2A140A',0.75));
-  var dir=new THREE.DirectionalLight('#FFE6C2',1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
+  S.add(new THREE.HemisphereLight(P.hemi[0],P.hemi[1],0.75));
+  var dir=new THREE.DirectionalLight(P.dir,1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024); ['left','bottom'].forEach(function(k){ dir.shadow.camera[k]=-6; }); ['right','top'].forEach(function(k){ dir.shadow.camera[k]=6; });
   S.add(dir);
-  var lum=new THREE.PointLight('#FFAA55',1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
+  var lum=new THREE.PointLight(P.ponct,1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
   sc.ray=new THREE.Raycaster(); sc.ptr=new THREE.Vector2();
   /* toucher une carte */
   var depart=null;
@@ -535,7 +681,7 @@ function apresRender3D(){
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;
   var l=document.createElement('link'); l.id='polices-cafe'; l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&display=swap';
+  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&display=swap';
   document.head.appendChild(l);
 }
 function demarrer3D(){
@@ -546,4 +692,26 @@ function demarrer3D(){
     monterSplash3D(); apresRender3D();
     if(EL&&EL.ouvert) renderEL();
   });
+}
+
+/* changer de thème sans recharger l'app */
+function changerTheme(cle){
+  try{ localStorage.setItem('coq:theme',cle); }catch(e){}
+  document.body.setAttribute('data-theme',cle);
+  /* l'accueil */
+  if(T3_SPLASH){ if(T3_SPLASH.canvas.parentNode) T3_SPLASH.canvas.parentNode.removeChild(T3_SPLASH.canvas); t3detruire(T3_SPLASH); T3_SPLASH=null; }
+  var sp=document.getElementById('splash'); if(sp) sp.classList.remove('sp-3d');
+  /* la roue */
+  if(T3_ROUE){ if(T3_ROUE.canvas.parentNode) T3_ROUE.canvas.parentNode.removeChild(T3_ROUE.canvas); t3detruire(T3_ROUE); T3_ROUE=null; }
+  var rb=document.getElementById('roueboite'); if(rb) rb.classList.remove('roue-3d');
+  if(t3pret()){ monterSplash3D(); apresRender3D(); }
+  if(typeof EL!=='undefined'&&EL.ouvert) renderEL();
+}
+function reglagesThemeHTML(){
+  var t=themeApp();
+  return '<div style="margin:16px 0 8px"><b>Thème de l’app</b><br>'
+    +'<span style="font-size:12.5px;color:var(--dim2)">Change les couleurs, l’accueil, la roue et la table du jeu en ligne.</span></div>'
+    +'<div class="th-l">'+THEMES_APP.map(function(x){
+      return '<button class="th'+(x.cle===t?' on':'')+'" data-theme-choix="'+x.cle+'"><i class="'+x.cle+'"></i><span><b>'+esc(x.nom)+'</b><small>'+esc(x.txt)+'</small></span></button>';
+    }).join('')+'</div>';
 }

@@ -2561,111 +2561,156 @@ body.el-actif{overflow:hidden}
 @media (max-width:370px){ .elc.grand{width:56px;height:80px} .elc.tas{width:54px;height:77px} }
 
 /* ============================================================
-   CAFÉ MAGHRÉBIN — la nouvelle peau de l'app
-   Bois, laiton, zellige majorelle et menthe, lumière de lanterne.
+   LES THÈMES : café maghrébin, casino luxe (le néon arcade est le style d'origine)
    ============================================================ */
-:root{
-  --neon-c:#4FC3A1; --neon-m:#D9633F; --neon-v:#3A5BC7; --neon-o:#F0B33A;
-  --bg:#2A170B; --bg2:#3E2414; --nuit:#120A05;
-  --surf:rgba(240,200,140,.07); --surf2:rgba(240,179,58,.15);
-  --line:rgba(201,160,78,.36); --line2:rgba(79,195,161,.5);
-  --txt:#F7EBD3; --dim:#DCC7A3; --dim2:#A98F6B;
-  --or:#F0B33A; --vert:#4FC3A1; --rouge:#D9633F; --bleu:#4FA3D9; --violet:#5470D0;
-  --disp:'El Messiri','Lalezar',Georgia,serif;
-  --lueur-c:0 0 10px rgba(79,195,161,.6);
-  --lueur-m:0 0 12px rgba(217,99,63,.6);
-  --lueur-o:0 0 12px rgba(240,179,58,.65);
-  --zellige:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.2%2C3.4%2010.2%2C10.2%203.4%2C8.2%200.0%2C14.4%20-3.4%2C8.2%20-10.2%2C10.2%20-8.2%2C3.4%20-14.4%2C0.0%20-8.2%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.2%20-0.0%2C-14.4%203.4%2C-8.2%2010.2%2C-10.2%208.2%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.2%2C3.4%2090.2%2C10.2%2083.4%2C8.2%2080.0%2C14.4%2076.6%2C8.2%2069.8%2C10.2%2071.8%2C3.4%2065.6%2C0.0%2071.8%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.2%2080.0%2C-14.4%2083.4%2C-8.2%2090.2%2C-10.2%2088.2%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.2%2C83.4%2010.2%2C90.2%203.4%2C88.2%200.0%2C94.4%20-3.4%2C88.2%20-10.2%2C90.2%20-8.2%2C83.4%20-14.4%2C80.0%20-8.2%2C76.6%20-10.2%2C69.8%20-3.4%2C71.8%20-0.0%2C65.6%203.4%2C71.8%2010.2%2C69.8%208.2%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.2%2C83.4%2090.2%2C90.2%2083.4%2C88.2%2080.0%2C94.4%2076.6%2C88.2%2069.8%2C90.2%2071.8%2C83.4%2065.6%2C80.0%2071.8%2C76.6%2069.8%2C69.8%2076.6%2C71.8%2080.0%2C65.6%2083.4%2C71.8%2090.2%2C69.8%2088.2%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E");
-}
-body{
-  background:
-    radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22) 0%,transparent 60%),
-    linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),
-    var(--zellige) 0 0/64px 64px;
-  background-attachment:fixed}
-body{--a1:#F0B33A;--a2:#D9633F;--a3:#4FC3A1}
-body[data-ambiance="partie"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
-body[data-ambiance="folklore"]{--a1:#D9633F;--a2:#F0B33A;--a3:#5470D0}
-body[data-ambiance="classement"]{--a1:#F0B33A;--a2:#C9A04E;--a3:#4FC3A1}
-body[data-ambiance="stats"]{--a1:#5470D0;--a2:#4FC3A1;--a3:#F0B33A}
-body[data-ambiance="profils"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
-body[data-ambiance="guide"]{--a1:#D9633F;--a2:#F0B33A;--a3:#4FC3A1}
-#decor{background:
-  linear-gradient(180deg,rgba(18,10,5,.0) 55%,rgba(18,10,5,.55)),
-  radial-gradient(70% 40% at 50% 100%,rgba(240,179,58,.14),transparent 70%)}
-#decor>*{display:none!important}
-#decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
-  background:linear-gradient(90deg,#C9A04E,#F6D58C,#C9A04E);opacity:.55}
-
-/* ---------- l'accueil en 3D ---------- */
-#splash.sp-3d{background:#1A0F09}
-#splash.sp-3d .arene{display:none}
 canvas.sp3d{position:absolute;inset:0;width:100%;height:100%;display:block}
-#splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:radial-gradient(75% 42% at 50% 38%,rgba(20,10,4,.72),rgba(20,10,4,.25) 75%,rgba(20,10,4,.45))}
 #splash .splash-in{position:relative;z-index:2}
-#splash.sp-3d .t-haut span{color:#F6D58C!important;text-shadow:0 2px 0 #6B3F20,0 0 18px rgba(240,179,58,.5)!important;
-  font-family:'Lalezar','El Messiri',Georgia,serif}
-#splash.sp-3d .t-bas{font-family:'Lalezar','El Messiri',Georgia,serif!important;
-  background:linear-gradient(180deg,#FFF1CF,#F0B33A 55%,#B8792A)!important;-webkit-background-clip:text!important;background-clip:text!important;
-  color:transparent!important;filter:drop-shadow(0 4px 0 #4A2A14) drop-shadow(0 0 22px rgba(240,179,58,.45))}
-#splash.sp-3d .t-bas em{color:inherit}
-#splash.sp-3d .by{background:#2F8F7A!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #C9A04E,0 6px 18px rgba(0,0,0,.4)!important}
-#splash.sp-3d .jouer{background:linear-gradient(180deg,#E07A4C,#B6452C)!important;color:#FFF3DE!important;
-  border:3px solid #F6D58C!important;box-shadow:0 6px 0 #6B2A18,0 0 30px rgba(224,122,76,.45)!important;
-  font-family:'Lalezar','El Messiri',Georgia,serif;letter-spacing:.14em}
-#splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#45B394,#2A7F68);color:#FFF6E2;border-color:#F6D58C;
-  box-shadow:0 5px 0 #18493C,0 0 22px rgba(79,195,161,.35)}
-#splash.sp-3d .sp-sec button{background:rgba(42,23,11,.82)!important;border:2px solid #C9A04E!important;color:#F6D58C!important}
-#splash.sp-3d .insere{color:#F6D58C!important;text-shadow:0 0 10px rgba(240,179,58,.6)}
-#splash.sp-3d .emblem{filter:drop-shadow(0 0 16px rgba(240,179,58,.6))}
-
-/* ---------- la roue en 3D ---------- */
 .roue-boite.roue-3d .roue-svg,.roue-boite.roue-3d .roue-amp,.roue-boite.roue-3d .roue-fleche{opacity:0}
 canvas.roue3d{position:absolute;inset:-6%;width:112%;height:112%;display:block;pointer-events:none}
-
-/* ---------- le jeu en ligne, au café ---------- */
-#enligne{background:
-  radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.2),transparent 60%),
-  linear-gradient(180deg,rgba(42,23,11,.94),rgba(18,10,5,.97)),var(--zellige) 0 0/64px 64px}
-.el-hero h1{background:linear-gradient(90deg,#F6D58C,#E07A4C,#4FC3A1);-webkit-background-clip:text;background-clip:text;
-  font-family:'Lalezar','El Messiri',Georgia,serif;font-weight:400;font-size:36px}
-.el-btn.prim{background:linear-gradient(180deg,#E07A4C,#B6452C);border-color:#F6D58C;box-shadow:0 4px 0 #6B2A18}
-.el-btn.coq{background:linear-gradient(180deg,#F6D58C,#F0B33A);color:#3A1E08}
-.el-btn.colle{background:rgba(79,195,161,.14);border-color:#4FC3A1;color:#8FE3C9}
-.el-btn.colle.on{background:#4FC3A1;color:#10241E}
-.el-btn.roue{background:linear-gradient(90deg,#F0B33A,#D9633F);color:#2A1206}
-.el-bloc,.el-j,.el-moi,.el-bl{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.32)}
-.el-codebox{background:linear-gradient(135deg,rgba(240,179,58,.18),rgba(47,143,122,.14));border-color:rgba(201,160,78,.6)}
-.el-seg button.on{background:rgba(217,99,63,.22);border-color:#E07A4C}
-.el-folkbar span{background:rgba(47,143,122,.18);border-color:rgba(79,195,161,.5)}
-.el-fen-in{background:linear-gradient(180deg,#3A2212,#221309);border-color:rgba(201,160,78,.45)}
-.el-titre b{color:#F0B33A}
-.el-statut b{color:#F0B33A}
-.elc.dos{background:#1E5446 var(--zellige) 0 0/22px 22px;border-color:#C9A04E;background-blend-mode:multiply}
-.elc.dos span{background:#1E5446;border-radius:50%;padding:2px}
-.el-3d{position:relative;height:min(62vh,560px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));
-  border-radius:0;overflow:hidden;touch-action:manipulation}
+.el-3d{position:relative;height:min(62vh,560px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));overflow:hidden;touch-action:manipulation}
 .el-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .el-moi3d{text-align:center;font-size:13.5px;color:var(--dim);margin:2px 0 4px}
 .el-moi3d b{color:var(--jc)}
-.el-moi3d em{color:#F0B33A;font-style:normal;font-weight:800}
-.el-folkbtn{background:rgba(240,179,58,.14);border-color:#C9A04E}
-.el-x{background:rgba(26,15,8,.6);border-color:rgba(201,160,78,.45)}
-/* barre du bas et grands boutons, couleurs du café */
-#nav{background:rgba(26,15,8,.96);border-top:1px solid rgba(201,160,78,.45);box-shadow:0 -6px 30px rgba(240,179,58,.12)}
-#nav .onglet:nth-child(4n+1){--o:#F0B33A!important}
-#nav .onglet:nth-child(4n+2){--o:#4FC3A1!important}
-#nav .onglet:nth-child(4n+3){--o:#E07A4C!important}
-#nav .onglet:nth-child(4n){--o:#7E9BE6!important}
-.btn-tourner{background:linear-gradient(180deg,#F6D58C,#F0B33A 45%,#D9633F)!important;color:#2A1206!important;
-  border-color:#FFF1CF!important;box-shadow:0 6px 0 #7A3A14,0 0 26px rgba(240,179,58,.4)!important}
-.mn-roue svg path:nth-of-type(5n+1){fill:#2B4BA6!important}
-.mn-roue svg path:nth-of-type(5n+2){fill:#C2523A!important}
-.mn-roue svg path:nth-of-type(5n+3){fill:#2F8F7A!important}
-.mn-roue svg path:nth-of-type(5n+4){fill:#E9A23B!important}
-.mn-roue svg path:nth-of-type(5n){fill:#7B3F8C!important}
-.mn-roue svg{filter:drop-shadow(0 0 18px rgba(240,179,58,.35))!important}
+.el-moi3d em{color:var(--or);font-style:normal;font-weight:800}
+.th-l{display:grid;gap:8px}
+.th{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.th.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or),0 0 16px rgba(255,210,100,.2)}
+.th i{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25)}
+.th b{display:block;font-size:14.5px}
+.th small{color:var(--dim2);font-size:12px}
+
+/* ---------- thème cafe ---------- */
+body[data-theme="cafe"]{
+  --neon-c:#4FC3A1; --neon-m:#D9633F; --neon-v:#5470D0; --neon-o:#F0B33A;
+  --bg:#2A170B; --bg2:#3E2414; --nuit:#120A05;
+  --surf:rgba(240,200,140,.07); --surf2:rgba(240,179,58,.15); --line:rgba(201,160,78,.36); --line2:rgba(79,195,161,.5);
+  --txt:#F7EBD3; --dim:#DCC7A3; --dim2:#A98F6B;
+  --or:#F0B33A; --vert:#4FC3A1; --rouge:#D9633F; --bleu:#4FA3D9; --violet:#5470D0;
+  --disp:'El Messiri','Lalezar',Georgia,serif;
+  --lueur-c:0 0 10px #4FC3A199; --lueur-m:0 0 12px #D9633F99; --lueur-o:0 0 12px #F0B33Aa6;
+  --motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.1%2C3.4%2010.2%2C10.2%203.4%2C8.1%200.0%2C14.4%20-3.4%2C8.1%20-10.2%2C10.2%20-8.1%2C3.4%20-14.4%2C0.0%20-8.1%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.1%20-0.0%2C-14.4%203.4%2C-8.1%2010.2%2C-10.2%208.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.1%2C3.4%2090.2%2C10.2%2083.4%2C8.1%2080.0%2C14.4%2076.6%2C8.1%2069.8%2C10.2%2071.9%2C3.4%2065.6%2C0.0%2071.9%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.1%2080.0%2C-14.4%2083.4%2C-8.1%2090.2%2C-10.2%2088.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.1%2C83.4%2010.2%2C90.2%203.4%2C88.1%200.0%2C94.4%20-3.4%2C88.1%20-10.2%2C90.2%20-8.1%2C83.4%20-14.4%2C80.0%20-8.1%2C76.6%20-10.2%2C69.8%20-3.4%2C71.9%20-0.0%2C65.6%203.4%2C71.9%2010.2%2C69.8%208.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.1%2C83.4%2090.2%2C90.2%2083.4%2C88.1%2080.0%2C94.4%2076.6%2C88.1%2069.8%2C90.2%2071.9%2C83.4%2065.6%2C80.0%2071.9%2C76.6%2069.8%2C69.8%2076.6%2C71.9%2080.0%2C65.6%2083.4%2C71.9%2090.2%2C69.8%2088.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E");
+  --a1:#F0B33A;--a2:#D9633F;--a3:#4FC3A1;
+  background:radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22) 0%,transparent 60%),linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),var(--motif) 0 0/64px 64px;
+  background-attachment:fixed}
+body[data-theme="cafe"][data-ambiance="partie"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-theme="cafe"][data-ambiance="folklore"]{--a1:#D9633F;--a2:#F0B33A;--a3:#5470D0}
+body[data-theme="cafe"][data-ambiance="stats"]{--a1:#5470D0;--a2:#4FC3A1;--a3:#F0B33A}
+body[data-theme="cafe"][data-ambiance="profils"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-theme="cafe"] #decor{background:linear-gradient(180deg,transparent 55%,#120A058c),radial-gradient(70% 40% at 50% 100%,#F0B33A24,transparent 70%)}
+body[data-theme="cafe"] #decor>*{display:none!important}
+body[data-theme="cafe"] #decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#C9A04E,#F6D58C,#C9A04E);opacity:.55}
+body[data-theme="cafe"] #nav{background:#120A05f5;border-top:1px solid rgba(201,160,78,.36);box-shadow:0 -6px 30px #F0B33A1f}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+1){--o:#F0B33A!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+2){--o:#4FC3A1!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+3){--o:#E07A4C!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n){--o:#7E9BE6!important}
+body[data-theme="cafe"] .btn-tourner{background:linear-gradient(180deg,#F6D58C,#F0B33A 45%,#D9633F)!important;color:#4A2A14!important;border-color:#FFF1CF!important;box-shadow:0 6px 0 #6B2A18,0 0 26px #F0B33A66!important}
+body[data-theme="cafe"] .mn-roue svg{filter:drop-shadow(0 0 18px #F0B33A59)!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+1){fill:#2B4BA6!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+2){fill:#C2523A!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+3){fill:#2F8F7A!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+4){fill:#E9A23B!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+5){fill:#7B3F8C!important}
+/* accueil 3D */
+body[data-theme="cafe"] #splash.sp-3d{background:#1A0F09}
+body[data-theme="cafe"] #splash.sp-3d .arene{display:none}
+body[data-theme="cafe"] #splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(75% 42% at 50% 38%,#120A05b8,#120A0540 75%,#120A0573)}
+body[data-theme="cafe"] #splash.sp-3d .t-haut span{color:#F6D58C!important;text-shadow:0 2px 0 #4A2A14,0 0 18px #F0B33A80!important;font-family:'Lalezar','El Messiri',Georgia,serif}
+body[data-theme="cafe"] #splash.sp-3d .t-bas{font-family:'Lalezar','El Messiri',Georgia,serif!important;background:linear-gradient(180deg,#FFF1CF,#F0B33A 55%,#B8792A)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 4px 0 #4A2A14) drop-shadow(0 0 22px #F0B33A73)}
+body[data-theme="cafe"] #splash.sp-3d .t-bas em{color:inherit}
+body[data-theme="cafe"] #splash.sp-3d .by{background:#2F8F7A!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #C9A04E,0 6px 18px rgba(0,0,0,.4)!important}
+body[data-theme="cafe"] #splash.sp-3d .jouer{background:linear-gradient(180deg,#E07A4C,#B6452C)!important;color:#FFF6E2!important;border:3px solid #F6D58C!important;box-shadow:0 6px 0 #6B2A18,0 0 30px #E07A4C73!important;font-family:'Lalezar','El Messiri',Georgia,serif;letter-spacing:.14em}
+body[data-theme="cafe"] #splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#45B394,#2A7F68);color:#FFF6E2;border-color:#F6D58C;box-shadow:0 5px 0 #18493C,0 0 22px #45B39459}
+body[data-theme="cafe"] #splash.sp-3d .sp-sec button{background:rgba(26,15,8,.62)!important;border:2px solid #C9A04E!important;color:#F6D58C!important}
+body[data-theme="cafe"] #splash.sp-3d .insere{color:#F6D58C!important;text-shadow:0 0 10px #F0B33A99}
+body[data-theme="cafe"] #splash.sp-3d .emblem{filter:drop-shadow(0 0 16px #F0B33A99)}
+/* jeu en ligne */
+body[data-theme="cafe"] #enligne{background:radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22),transparent 60%),linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),var(--motif) 0 0/64px 64px}
+body[data-theme="cafe"] .el-hero h1{background:linear-gradient(90deg,#F6D58C,#E07A4C,#45B394);-webkit-background-clip:text;background-clip:text;font-family:'Lalezar','El Messiri',Georgia,serif;font-weight:400;font-size:34px}
+body[data-theme="cafe"] .el-btn.prim{background:linear-gradient(180deg,#E07A4C,#B6452C);border-color:#F6D58C;box-shadow:0 4px 0 #6B2A18}
+body[data-theme="cafe"] .el-btn.coq{background:linear-gradient(180deg,#F6D58C,#F0B33A);color:#4A2A14}
+body[data-theme="cafe"] .el-btn.colle{background:#45B39424;border-color:#45B394;color:#F7EBD3}
+body[data-theme="cafe"] .el-btn.colle.on{background:#45B394;color:#120A05}
+body[data-theme="cafe"] .el-btn.roue{background:linear-gradient(90deg,#F0B33A,#D9633F);color:#4A2A14}
+body[data-theme="cafe"] .el-bloc,body[data-theme="cafe"] .el-j,body[data-theme="cafe"] .el-moi,body[data-theme="cafe"] .el-bl{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .el-codebox{background:linear-gradient(135deg,#F0B33A2e,#45B39424);border-color:#C9A04E99}
+body[data-theme="cafe"] .el-seg button.on{background:#E07A4C38;border-color:#E07A4C}
+body[data-theme="cafe"] .el-folkbar span{background:#45B3942e;border-color:#45B39480}
+body[data-theme="cafe"] .el-fen-in{background:linear-gradient(180deg,#3A2212,#221309);border-color:#C9A04E73}
+body[data-theme="cafe"] .el-titre b,body[data-theme="cafe"] .el-statut b{color:#F0B33A}
+body[data-theme="cafe"] .elc.dos{background:#1E5446 var(--motif) 0 0/22px 22px;border-color:#C9A04E;background-blend-mode:multiply}
+body[data-theme="cafe"] .elc.dos span{background:#1E5446;border-radius:50%;padding:2px}
+body[data-theme="cafe"] .el-folkbtn{background:#F0B33A24;border-color:#C9A04E}
+body[data-theme="cafe"] .el-x{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .bloc{background:linear-gradient(180deg,#3E2414d9,#120A05c7);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .tete h1{font-family:'El Messiri','Lalezar',Georgia,serif}
+
+/* ---------- thème casino ---------- */
+body[data-theme="casino"]{
+  --neon-c:#3FB07A; --neon-m:#B3202A; --neon-v:#2C6E9B; --neon-o:#D4AF37;
+  --bg:#0C2A1E; --bg2:#123D2B; --nuit:#050F0A;
+  --surf:rgba(212,175,55,.07); --surf2:rgba(212,175,55,.16); --line:rgba(212,175,55,.38); --line2:rgba(212,175,55,.6);
+  --txt:#F6EEDC; --dim:#D8C9A2; --dim2:#9E9070;
+  --or:#D4AF37; --vert:#3FB07A; --rouge:#C0283A; --bleu:#3E8FC2; --violet:#2C6E9B;
+  --disp:'Cinzel','Playfair Display',Georgia,serif;
+  --lueur-c:0 0 10px #3FB07A99; --lueur-m:0 0 12px #B3202A99; --lueur-o:0 0 12px #D4AF37a6;
+  --motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%3E%3Crect%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22%230F3B29%22/%3E%3Cpolygon%20points%3D%2230.0%2C4.0%2056.0%2C30.0%2030.0%2C56.0%204.0%2C30.0%22%20fill%3D%22none%22%20stroke%3D%22%23C9A44C%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2230.0%2C18.0%2042.0%2C30.0%2030.0%2C42.0%2018.0%2C30.0%22%20fill%3D%22%23163F2D%22%20stroke%3D%22%238E7432%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%223%22%20fill%3D%22%23C9A44C%22/%3E%3C/svg%3E");
+  --a1:#D4AF37;--a2:#B3202A;--a3:#3FB07A;
+  background:radial-gradient(110% 60% at 50% 0%,rgba(255,230,160,.18) 0%,transparent 60%),linear-gradient(180deg,rgba(10,36,25,.92),rgba(4,14,9,.97)),var(--motif) 0 0/46px 46px;
+  background-attachment:fixed}
+body[data-theme="casino"][data-ambiance="partie"]{--a1:#3FB07A;--a2:#D4AF37;--a3:#B3202A}
+body[data-theme="casino"][data-ambiance="folklore"]{--a1:#B3202A;--a2:#D4AF37;--a3:#2C6E9B}
+body[data-theme="casino"][data-ambiance="stats"]{--a1:#2C6E9B;--a2:#3FB07A;--a3:#D4AF37}
+body[data-theme="casino"][data-ambiance="profils"]{--a1:#3FB07A;--a2:#D4AF37;--a3:#B3202A}
+body[data-theme="casino"] #decor{background:linear-gradient(180deg,transparent 55%,#050F0A8c),radial-gradient(70% 40% at 50% 100%,#D4AF3724,transparent 70%)}
+body[data-theme="casino"] #decor>*{display:none!important}
+body[data-theme="casino"] #decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#D4AF37,#F2DC8C,#D4AF37);opacity:.55}
+body[data-theme="casino"] #nav{background:#050F0Af5;border-top:1px solid rgba(212,175,55,.38);box-shadow:0 -6px 30px #D4AF371f}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+1){--o:#D4AF37!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+2){--o:#3FB07A!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+3){--o:#E0526A!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n){--o:#7FB6E0!important}
+body[data-theme="casino"] .btn-tourner{background:linear-gradient(180deg,#F2DC8C,#D4AF37 45%,#B3202A)!important;color:#2A1E06!important;border-color:#FFF4CC!important;box-shadow:0 6px 0 #3E0710,0 0 26px #D4AF3766!important}
+body[data-theme="casino"] .mn-roue svg{filter:drop-shadow(0 0 18px #D4AF3759)!important}
+body[data-theme="casino"] .mn-roue svg path:nth-of-type(2n+1){fill:#B3202A!important}
+body[data-theme="casino"] .mn-roue svg path:nth-of-type(2n+2){fill:#151515!important}
+/* accueil 3D */
+body[data-theme="casino"] #splash.sp-3d{background:#06140D}
+body[data-theme="casino"] #splash.sp-3d .arene{display:none}
+body[data-theme="casino"] #splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(75% 42% at 50% 38%,#050F0Ab8,#050F0A40 75%,#050F0A73)}
+body[data-theme="casino"] #splash.sp-3d .t-haut span{color:#F2DC8C!important;text-shadow:0 2px 0 #2A1E06,0 0 18px #D4AF3780!important;font-family:'Cinzel','Playfair Display',Georgia,serif}
+body[data-theme="casino"] #splash.sp-3d .t-bas{font-family:'Cinzel','Playfair Display',Georgia,serif!important;background:linear-gradient(180deg,#FFF4CC,#D4AF37 55%,#8E6E1C)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 4px 0 #2A1E06) drop-shadow(0 0 22px #D4AF3773)}
+body[data-theme="casino"] #splash.sp-3d .t-bas em{color:inherit}
+body[data-theme="casino"] #splash.sp-3d .by{background:#7E1020!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #D4AF37,0 6px 18px rgba(0,0,0,.4)!important}
+body[data-theme="casino"] #splash.sp-3d .jouer{background:linear-gradient(180deg,#C0283A,#7E1020)!important;color:#FFF6E2!important;border:3px solid #F2DC8C!important;box-shadow:0 6px 0 #3E0710,0 0 30px #C0283A73!important;font-family:'Cinzel','Playfair Display',Georgia,serif;letter-spacing:.14em}
+body[data-theme="casino"] #splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#1F7A4D,#0F4C2F);color:#FFF6E2;border-color:#F2DC8C;box-shadow:0 5px 0 #062A19,0 0 22px #1F7A4D59}
+body[data-theme="casino"] #splash.sp-3d .sp-sec button{background:rgba(5,20,13,.66)!important;border:2px solid #D4AF37!important;color:#F2DC8C!important}
+body[data-theme="casino"] #splash.sp-3d .insere{color:#F2DC8C!important;text-shadow:0 0 10px #D4AF3799}
+body[data-theme="casino"] #splash.sp-3d .emblem{filter:drop-shadow(0 0 16px #D4AF3799)}
+/* jeu en ligne */
+body[data-theme="casino"] #enligne{background:radial-gradient(110% 60% at 50% 0%,rgba(255,230,160,.18),transparent 60%),linear-gradient(180deg,rgba(10,36,25,.92),rgba(4,14,9,.97)),var(--motif) 0 0/46px 46px}
+body[data-theme="casino"] .el-hero h1{background:linear-gradient(90deg,#F2DC8C,#C0283A,#1F7A4D);-webkit-background-clip:text;background-clip:text;font-family:'Cinzel','Playfair Display',Georgia,serif;font-weight:400;font-size:34px}
+body[data-theme="casino"] .el-btn.prim{background:linear-gradient(180deg,#C0283A,#7E1020);border-color:#F2DC8C;box-shadow:0 4px 0 #3E0710}
+body[data-theme="casino"] .el-btn.coq{background:linear-gradient(180deg,#F2DC8C,#D4AF37);color:#2A1E06}
+body[data-theme="casino"] .el-btn.colle{background:#1F7A4D24;border-color:#1F7A4D;color:#F6EEDC}
+body[data-theme="casino"] .el-btn.colle.on{background:#1F7A4D;color:#050F0A}
+body[data-theme="casino"] .el-btn.roue{background:linear-gradient(90deg,#D4AF37,#B3202A);color:#2A1E06}
+body[data-theme="casino"] .el-bloc,body[data-theme="casino"] .el-j,body[data-theme="casino"] .el-moi,body[data-theme="casino"] .el-bl{background:rgba(5,20,13,.66);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .el-codebox{background:linear-gradient(135deg,#D4AF372e,#1F7A4D24);border-color:#D4AF3799}
+body[data-theme="casino"] .el-seg button.on{background:#C0283A38;border-color:#C0283A}
+body[data-theme="casino"] .el-folkbar span{background:#1F7A4D2e;border-color:#1F7A4D80}
+body[data-theme="casino"] .el-fen-in{background:linear-gradient(180deg,#123D2B,#071D13);border-color:#D4AF3773}
+body[data-theme="casino"] .el-titre b,body[data-theme="casino"] .el-statut b{color:#D4AF37}
+body[data-theme="casino"] .elc.dos{background:#7E1020 var(--motif) 0 0/22px 22px;border-color:#D4AF37;background-blend-mode:multiply}
+body[data-theme="casino"] .elc.dos span{background:#7E1020;border-radius:50%;padding:2px}
+body[data-theme="casino"] .el-folkbtn{background:#D4AF3724;border-color:#D4AF37}
+body[data-theme="casino"] .el-x{background:rgba(5,20,13,.66);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .bloc{background:linear-gradient(180deg,#123D2Bd9,#050F0Ac7);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georgia,serif}
+.th i.cafe{background:#5A3419 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.1%2C3.4%2010.2%2C10.2%203.4%2C8.1%200.0%2C14.4%20-3.4%2C8.1%20-10.2%2C10.2%20-8.1%2C3.4%20-14.4%2C0.0%20-8.1%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.1%20-0.0%2C-14.4%203.4%2C-8.1%2010.2%2C-10.2%208.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.1%2C3.4%2090.2%2C10.2%2083.4%2C8.1%2080.0%2C14.4%2076.6%2C8.1%2069.8%2C10.2%2071.9%2C3.4%2065.6%2C0.0%2071.9%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.1%2080.0%2C-14.4%2083.4%2C-8.1%2090.2%2C-10.2%2088.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.1%2C83.4%2010.2%2C90.2%203.4%2C88.1%200.0%2C94.4%20-3.4%2C88.1%20-10.2%2C90.2%20-8.1%2C83.4%20-14.4%2C80.0%20-8.1%2C76.6%20-10.2%2C69.8%20-3.4%2C71.9%20-0.0%2C65.6%203.4%2C71.9%2010.2%2C69.8%208.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.1%2C83.4%2090.2%2C90.2%2083.4%2C88.1%2080.0%2C94.4%2076.6%2C88.1%2069.8%2C90.2%2071.9%2C83.4%2065.6%2C80.0%2071.9%2C76.6%2069.8%2C69.8%2076.6%2C71.9%2080.0%2C65.6%2083.4%2C71.9%2090.2%2C69.8%2088.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E") 0 0/24px 24px;background-blend-mode:multiply}
+.th i.casino{background:radial-gradient(circle at 50% 40%,#2A8A5A,#0F3B29)}
+.th i.neon{background:linear-gradient(135deg,#FF3BD1,#3BF3FF 55%,#FFD23F)}
 
 </style>
 </head>
@@ -7415,7 +7460,7 @@ function vueReglages(){
     +'<span style="font-size:12.5px;color:var(--dim2)">une pique au hasard sur un joueur</span></span>'
     +'<button class="tog '+(trashActif()?'on':'')+'" data-trash="1" aria-pressed="'
     +(trashActif()?'true':'false')+'"><i></i></button></div>'
-    +reglagesVoixHTML())
+    +reglagesVoixHTML()+reglagesThemeHTML())
   +bloc('<h2 style="margin-bottom:6px">Sauvegarde</h2>'
     +alerteStockage()
     +'<div class="sv-etat'+(sauvegardeEnRetard()?' retard':'')+'">'
@@ -10898,6 +10943,7 @@ function render(){
       +'<div><button class="eyebrow ch-nom" data-champs="1">'+esc(D.nom)
       +' <span>▾</span></button><h1>'+TITRES[vue]+'</h1></div>'
       +'<div class="tete-d">'
+      +'<button class="pastille-live btn-accueil" data-accueil="1" aria-label="Retour à l’accueil">‹ Accueil</button>'
       +(vue==='partie'||vue==='tournoi'
         ?'<button class="pastille-live" data-vue="menu">‹ Menu</button>'
         :(live&&!live.p.fait&&vue!=='menu'
@@ -11148,6 +11194,10 @@ function brancher(){
   if(bson) bson.onclick=function(){ reglerSon(!sonOk); render(); };
   var binc=$('[data-inc-ok]');
   if(binc) binc.onclick=function(){ try{ localStorage.removeItem('coq:derniere-erreur'); }catch(e){} render(); };
+  $$('[data-theme-choix]').forEach(function(b){ b.onclick=function(){
+    changerTheme(b.getAttribute('data-theme-choix'));
+    $$('[data-theme-choix]').forEach(function(x){ x.classList.toggle('on',x===b); });
+    toast('Thème : '+b.querySelector('b').textContent); }; });
   $$('[data-vx]').forEach(function(b){ b.onclick=function(){
     try{ localStorage.setItem('coq:voixChoix',b.getAttribute('data-vx')); }catch(e){}
     $$('[data-vx]').forEach(function(x){ x.classList.toggle('on',x===b); });
@@ -11315,14 +11365,7 @@ function demarrer(){
   if(document.body&&document.body.classList) document.body.classList.add('accueil');
   sp.innerHTML=ecranAccueil();
   window.__coqPret=true;
-  var b=document.getElementById('bjouer');
-  if(b) b.onclick=toquer;
-  var bpa=document.getElementById('bparam');
-  if(bpa) bpa.onclick=function(){ entrer(0,'reglages'); };
-  var bpr=document.getElementById('bprofil');
-  if(bpr) bpr.onclick=function(){ entrer(0,'profils'); };
-  var bel=document.getElementById('benligne');
-  if(bel) bel.onclick=function(){ ouvrirEnLigne(); };
+  brancherAccueil();
   enLigneAuDemarrage();
   setTimeout(function(){ if(typeof demarrer3D==='function') demarrer3D(); },0);
   if(recu){
@@ -11334,6 +11377,31 @@ function demarrer(){
     },420);
   }
 }
+/* les boutons de l'écran d'accueil */
+function brancherAccueil(){
+  var b=document.getElementById('bjouer');
+  if(b) b.onclick=toquer;
+  var bpa=document.getElementById('bparam');
+  if(bpa) bpa.onclick=function(){ entrer(0,'reglages'); };
+  var bpr=document.getElementById('bprofil');
+  if(bpr) bpr.onclick=function(){ entrer(0,'profils'); };
+  var bel=document.getElementById('benligne');
+  if(bel) bel.onclick=function(){ ouvrirEnLigne(); };
+}
+/* revenir à l'écran d'accueil depuis n'importe quel écran */
+function retourAccueil(){
+  var sp=document.getElementById('splash');
+  if(!sp){ sp=document.createElement('div'); sp.id='splash'; document.body.appendChild(sp); }
+  sp.className=''; sp.__toque=false;
+  sp.innerHTML=ecranAccueil();
+  if(document.body&&document.body.classList) document.body.classList.add('accueil');
+  brancherAccueil();
+  if(typeof monterSplash3D==='function'&&typeof t3pret==='function'&&t3pret()) monterSplash3D();
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('[data-accueil]');
+  if(b){ e.preventDefault(); retourAccueil(); }
+});
 
 /* exposition pour les tests hors navigateur */
 if(typeof globalThis!=='undefined'&&globalThis.__APP__)
@@ -12480,6 +12548,21 @@ function enLigneAuDemarrage(){
 var CAFE={bois:'#5A3419',boisClair:'#8E5A2E',majorelle:'#2B4BA6',menthe:'#2F8F7A',terracotta:'#C2523A',
   safran:'#F0B33A',laiton:'#C9A04E',creme:'#F4E6C8',nuit:'#140C08',vert:'#1E5446'};
 var T3={etat:'rien',promesse:null,tex:{},scenes:[]};
+var THEMES_APP=[
+  {cle:'cafe',nom:'Café maghrébin',txt:'Bois, laiton, zellige et thé à la menthe'},
+  {cle:'casino',nom:'Casino luxe',txt:'Tapis vert, acajou, or et jetons'},
+  {cle:'neon',nom:'Néon arcade',txt:'Le style d’origine : nuit, néons rose et cyan'}];
+function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(cafe|casino|neon)$/.test(t||'')?t:'cafe'; }
+try{ document.body.setAttribute('data-theme',themeApp()); }catch(e){}
+/* les couleurs de chaque thème pour la 3D */
+var T3P={
+  cafe:{fond:'#1A0F09',hemi:['#FFDDB0','#2A140A'],dir:'#FFE6C2',ponct:'#FFAA55',rim:'#C9A04E',
+    roue:['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'],ampoule:'#FFB347'},
+  casino:{fond:'#06140D',hemi:['#FFF1D0','#04110A'],dir:'#FFF4DC',ponct:'#FFE2A0',rim:'#D4AF37',
+    roue:['#B3202A','#151515'],vertRoue:'#1E7A46',ampoule:'#FFE7A0'},
+  neon:{fond:'#0B0420',hemi:['#B7A2FF','#12062E'],dir:'#E6DCFF',ponct:'#FF3BD1',rim:'#FF3BD1',
+    roue:['#FF3BD1','#3BF3FF','#FFD23F','#9B5CFF','#2DF5C3'],ampoule:'#3BF3FF'}};
+function t3p(){ return T3P[themeApp()]; }
 
 function webglOk(){
   try{ var c=document.createElement('canvas'); return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl'))); }
@@ -12566,8 +12649,26 @@ function texBois(){
 var T3_CW=256, T3_CH=372;
 function arrondi(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
 function texDos(){
-  if(T3.tex.dos) return T3.tex.dos;
-  T3.tex.dos=t3toile(T3_CW,T3_CH,function(x,w,h){
+  var th=themeApp(), k='dos-'+th;
+  if(T3.tex[k]) return T3.tex[k];
+  if(th==='casino') return (T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
+    x.fillStyle='#F6EEDC'; arrondi(x,0,0,w,h,22); x.fill();
+    x.fillStyle='#7E1020'; arrondi(x,12,12,w-24,h-24,14); x.fill();
+    x.save(); arrondi(x,12,12,w-24,h-24,14); x.clip(); x.strokeStyle='rgba(212,175,55,.55)'; x.lineWidth=2;
+    for(var i=-h;i<w+h;i+=22){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+h,h); x.stroke(); x.beginPath(); x.moveTo(i,h); x.lineTo(i+h,0); x.stroke(); }
+    x.restore(); x.strokeStyle='#D4AF37'; x.lineWidth=4; arrondi(x,22,22,w-44,h-44,10); x.stroke();
+    x.fillStyle='#F6EEDC'; x.beginPath(); x.arc(w/2,h/2,44,0,7); x.fill(); x.strokeStyle='#D4AF37'; x.lineWidth=5; x.stroke();
+    x.font='52px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3); }));
+  if(th==='neon') return (T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
+    x.fillStyle='#F4E9FF'; arrondi(x,0,0,w,h,22); x.fill();
+    var g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#7A1FB8'); g.addColorStop(1,'#3A0F78');
+    x.fillStyle=g; arrondi(x,10,10,w-20,h-20,16); x.fill();
+    x.strokeStyle='rgba(59,243,255,.5)'; x.lineWidth=2;
+    for(var i=20;i<w;i+=26){ x.beginPath(); x.moveTo(i,14); x.lineTo(i,h-14); x.stroke(); }
+    for(var j=20;j<h;j+=26){ x.beginPath(); x.moveTo(14,j); x.lineTo(w-14,j); x.stroke(); }
+    x.strokeStyle='#FF3BD1'; x.lineWidth=5; arrondi(x,20,20,w-40,h-40,10); x.stroke();
+    x.font='60px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3); }));
+  T3.tex[k]=t3toile(T3_CW,T3_CH,function(x,w,h){
     x.fillStyle=CAFE.laiton; arrondi(x,0,0,w,h,22); x.fill();
     x.save(); arrondi(x,10,10,w-20,h-20,16); x.clip();
     var c2=document.createElement('canvas'); c2.width=c2.height=256;
@@ -12579,7 +12680,57 @@ function texDos(){
     x.strokeStyle=CAFE.laiton; x.lineWidth=5; x.stroke();
     x.font='54px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('\u{1F413}',w/2,h/2+3);
   });
-  return T3.tex.dos;
+  return T3.tex[k];
+}
+/* feutre de casino, grille néon */
+function texFeutre(){
+  if(T3.tex.feutre) return T3.tex.feutre;
+  T3.tex.feutre=t3toile(512,512,function(x,w,h){
+    x.fillStyle='#1B6A43'; x.fillRect(0,0,w,h);
+    for(var i=0;i<9000;i++){ var v=t3hasard(i)*40-20; x.fillStyle='rgba('+(v>0?255:0)+','+(v>0?255:0)+','+(v>0?255:0)+','+(Math.abs(v)/900)+')';
+      x.fillRect(t3hasard(i+1)*w,t3hasard(i+2)*h,1.5,1.5); }
+  });
+  T3.tex.feutre.wrapS=T3.tex.feutre.wrapT=THREE.RepeatWrapping; return T3.tex.feutre;
+}
+function texGrille(){
+  if(T3.tex.grille) return T3.tex.grille;
+  T3.tex.grille=t3toile(256,256,function(x,w,h){
+    x.fillStyle='#120634'; x.fillRect(0,0,w,h);
+    x.strokeStyle='rgba(255,59,209,.85)'; x.lineWidth=3; x.strokeRect(0,0,w,h);
+    x.strokeStyle='rgba(59,243,255,.35)'; x.lineWidth=1.5; x.beginPath(); x.moveTo(w/2,0); x.lineTo(w/2,h); x.moveTo(0,h/2); x.lineTo(w,h/2); x.stroke();
+  });
+  T3.tex.grille.wrapS=T3.tex.grille.wrapT=THREE.RepeatWrapping; return T3.tex.grille;
+}
+function texDamas(){
+  if(T3.tex.damas) return T3.tex.damas;
+  T3.tex.damas=t3toile(256,256,function(x,w,h){
+    x.fillStyle='#0F3B29'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(212,175,55,.55)'; x.lineWidth=3;
+    for(var i=0;i<=2;i++) for(var j=0;j<=2;j++){ var cx=i*128,cy=j*128;
+      x.beginPath(); x.moveTo(cx,cy-56); x.lineTo(cx+56,cy); x.lineTo(cx,cy+56); x.lineTo(cx-56,cy); x.closePath(); x.stroke();
+      x.fillStyle='rgba(212,175,55,.6)'; x.beginPath(); x.arc(cx,cy,6,0,7); x.fill(); }
+  });
+  T3.tex.damas.wrapS=T3.tex.damas.wrapT=THREE.RepeatWrapping; return T3.tex.damas;
+}
+/* une pile de jetons de casino */
+function t3jetons(coul,n){
+  var g=new THREE.Group();
+  var mat=new THREE.MeshStandardMaterial({color:coul,roughness:.45,metalness:.1});
+  var bord=new THREE.MeshStandardMaterial({color:'#F6EEDC',roughness:.5});
+  for(var i=0;i<n;i++){ var j=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.07,28),[mat,bord,bord]);
+    j.position.set((t3hasard(i+n)-.5)*0.03,0.035+i*0.072,(t3hasard(i*3)-.5)*0.03); j.castShadow=true; g.add(j); }
+  return g;
+}
+/* lampe de banquier : pied en laiton, abat-jour vert */
+function t3lampe(){
+  var g=new THREE.Group(), mat=t3laiton();
+  var pied=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.3,0.08,24),mat);
+  var tige=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.9,10),mat); tige.position.y=0.45;
+  var abat=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.42,0.26,28,1,true,0,Math.PI),new THREE.MeshStandardMaterial({color:'#1F7A4D',emissive:'#0B3A22',side:THREE.DoubleSide,roughness:.3,metalness:.2}));
+  abat.rotation.z=Math.PI/2; abat.rotation.y=Math.PI/2; abat.position.set(0,0.95,0.1);
+  var lum=new THREE.PointLight('#FFE6B0',2.2,9,1.4); lum.position.set(0,0.82,0.15);
+  g.add(pied,tige,abat,lum); g.userData.lum=lum;
+  g.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  return g;
 }
 function texFace(c){
   var k='f'+c.r+c.s+c.c;
@@ -12710,7 +12861,8 @@ function t3taille(sc,w,h){
 var T3_SPLASH=null;
 function monterSplash3D(){
   var sp=document.getElementById('splash');
-  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')) return;
+  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||themeApp()==='neon') return;
+  if(themeApp()==='casino') return monterSplashCasino(sp);
   var canvas=document.createElement('canvas'); canvas.className='sp3d';
   sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
   var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60)};
@@ -12779,10 +12931,58 @@ function monterSplash3D(){
 /* ============================================================
    2. LA ROUE DU FOLKLORE en 3D (elle suit la roue SVG cachée)
    ============================================================ */
+function monterSplashCasino(sp){
+  var canvas=document.createElement('canvas'); canvas.className='sp3d';
+  sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
+  var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60)};
+  var S=sc.scene; S.background=new THREE.Color('#06140D'); S.fog=new THREE.Fog('#06140D',9,22);
+  var dm=texDamas(); dm.repeat.set(9,4);
+  var mur=new THREE.Mesh(new THREE.PlaneGeometry(22,12),new THREE.MeshStandardMaterial({map:dm,roughness:.8,color:'#8FA894'}));
+  mur.position.set(0,4,-5); S.add(mur);
+  var lambris=new THREE.Mesh(new THREE.BoxGeometry(22,1.4,0.2),new THREE.MeshStandardMaterial({map:texBois(),color:'#6B2A1A',roughness:.5}));
+  lambris.position.set(0,0.6,-4.9); S.add(lambris);
+  var filet=new THREE.Mesh(new THREE.BoxGeometry(22,0.08,0.24),t3laiton()); filet.position.set(0,1.32,-4.88); S.add(filet);
+  var f=texFeutre(); f.repeat.set(3,3);
+  var table=new THREE.Mesh(new THREE.BoxGeometry(12,0.22,10),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
+  table.position.set(0,-0.11,2.4); table.receiveShadow=true; S.add(table);
+  var rebord=new THREE.Mesh(new THREE.BoxGeometry(12.4,0.3,0.5),new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}));
+  rebord.position.set(0,0.0,-2.6); rebord.castShadow=true; S.add(rebord);
+  var anneau=new THREE.Mesh(new THREE.RingGeometry(1.7,1.76,64),t3laiton()); anneau.rotation.x=-Math.PI/2; anneau.position.set(0,0.004,0.5); anneau.scale.set(1.5,1,1); S.add(anneau);
+  [['#B3202A',8,-2.8,-0.5],['#151515',6,-2.3,-0.9],['#D4AF37',5,2.7,-0.4],['#1F5BA8',7,3.2,-0.9],['#F6EEDC',4,2.4,0.3]].forEach(function(j){
+    var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
+  var lampe=t3lampe(); lampe.position.set(-2.9,0,-1.7); lampe.rotation.y=0.5; lampe.scale.setScalar(1.3); S.add(lampe);
+  S.add(new THREE.HemisphereLight('#FFF1D0','#04110A',0.6));
+  var spot=new THREE.SpotLight('#FFF0CC',3.2,22,0.6,0.5,1.2); spot.position.set(0,8,3); spot.target.position.set(0,0,0.5); spot.castShadow=true;
+  spot.shadow.mapSize.set(1024,1024); S.add(spot,spot.target);
+  var faces=[{r:'A',s:'♠',c:'n'},{r:'R',s:'♥',c:'r'},{r:'D',s:'♠',c:'n'},{r:'J',s:'',c:''},{r:'V',s:'♦',c:'r'},{r:'E',s:'',c:''},{r:'10',s:'♣',c:'n'},{r:'7',s:'♥',c:'r'}];
+  var cartes=faces.map(function(fc,i){ var m=t3carte(fc); S.add(m);
+    m.userData={t:-i*1.1,duree:7.5,x:(t3hasard(i+3)-.5)*3.6,z:0.1+(t3hasard(i+8)-.5)*1.6,ry:(t3hasard(i+11)-.5)*1.4,spin:2+t3hasard(i)*3}; return m; });
+  sc.maj=function(dt,t){
+    var w=canvas.clientWidth||innerWidth, h=canvas.clientHeight||innerHeight; t3taille(sc,w,h);
+    var portrait=h>w; sc.cam.fov=portrait?52:40; sc.cam.updateProjectionMatrix();
+    sc.cam.position.set(Math.sin(t*0.12)*0.5,portrait?5.0:3.0,portrait?8.8:7.2); sc.cam.lookAt(0,portrait?0.55:0.9,0);
+    lampe.userData.lum.intensity=2.1+Math.sin(t*5)*0.05;
+    animerCartesSplash(cartes,dt);
+  };
+  T3_SPLASH=sc; t3boucle(sc);
+}
+function animerCartesSplash(cartes,dt){
+  cartes.forEach(function(m){
+    var u=m.userData; u.t+=t3ralenti()?dt*0.3:dt;
+    var p=((u.t%u.duree)+u.duree)%u.duree;
+    if(u.t<0){ m.visible=false; return; } m.visible=true;
+    var chute=Math.min(1,p/1.6), e=1-Math.pow(1-chute,3);
+    m.position.set(u.x*e+(1-e)*u.x*0.4,4.6*(1-e)+0.03,u.z);
+    m.rotation.set(-Math.PI/2+(1-e)*u.spin,0,u.ry+(1-e)*u.spin*0.6);
+    var fondu=p>u.duree-0.8?(u.duree-p)/0.8:1;
+    m.material[4].opacity=m.material[5].opacity=fondu; m.material[4].transparent=m.material[5].transparent=fondu<1;
+    if(p<0.05){ u.x=(Math.random()-.5)*3.6; u.z=0.1+(Math.random()-.5)*1.6; u.ry=(Math.random()-.5)*1.4; }
+  });
+}
 var T3_ROUE=null;
 function monterRoue3D(){
   var boite=document.getElementById('roueboite'), svg=document.getElementById('roue');
-  if(!boite||!svg||!t3pret()) return;
+  if(!boite||!svg||!t3pret()||themeApp()==='neon') return;
   if(T3_ROUE&&!T3_ROUE.fini&&boite.contains(T3_ROUE.canvas)) { T3_ROUE.svg=svg; return; }
   if(T3_ROUE&&!T3_ROUE.fini&&T3_ROUE.canvas){ boite.appendChild(T3_ROUE.canvas); T3_ROUE.svg=svg; majTexRoue(T3_ROUE,svg); return; }
   var canvas=document.createElement('canvas'); canvas.className='roue3d';
@@ -12795,10 +12995,10 @@ function monterRoue3D(){
     new THREE.MeshStandardMaterial({color:CAFE.bois})]);
   disque.rotation.x=Math.PI/2;
   var pivot=new THREE.Group(); pivot.add(disque); S.add(pivot);
-  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),t3laiton()); S.add(jante);
+  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),themeApp()==='casino'?new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}):t3laiton()); S.add(jante);
   var ampoules=[];
   for(var k=0;k<24;k++){ var a=k/24*Math.PI*2;
-    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFE2A0',emissive:'#FFB347',emissiveIntensity:1}));
+    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFF2D0',emissive:t3p().ampoule,emissiveIntensity:1}));
     b.position.set(Math.cos(a)*1.13,Math.sin(a)*1.13,0.03); S.add(b); ampoules.push(b); }
   var fleche=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.26,4),new THREE.MeshStandardMaterial({color:CAFE.terracotta,metalness:.3,roughness:.4}));
   fleche.visible=false;
@@ -12823,10 +13023,9 @@ function majTexRoue(sc,svg){
   try{
     var clone=svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('width','512'); clone.setAttribute('height','512');
     clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-    var pal=['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'];
-    var k=0;
-    clone.querySelectorAll('path').forEach(function(pth){ pth.setAttribute('fill',pal[k++%pal.length]); });
-    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill','#2A170B'); c.setAttribute('stroke','#C9A04E'); });
+    var P=t3p(), pal=P.roue, k=0, chemins=clone.querySelectorAll('path');
+    chemins.forEach(function(pth){ pth.setAttribute('fill',(P.vertRoue&&k===0)?P.vertRoue:pal[k%pal.length]); k++; });
+    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill',P.fond); c.setAttribute('stroke',P.rim); });
     var txt=new XMLSerializer().serializeToString(clone);
     var img=new Image();
     img.onload=function(){
@@ -12847,30 +13046,45 @@ function majTexRoue(sc,svg){
    ============================================================ */
 var T3_TABLE=null;
 function tableScene(){
-  if(T3_TABLE&&!T3_TABLE.fini) return T3_TABLE;
+  if(T3_TABLE&&!T3_TABLE.fini&&T3_TABLE.theme===themeApp()) return T3_TABLE;
+  if(T3_TABLE&&!T3_TABLE.fini){ if(T3_TABLE.canvas.parentNode) T3_TABLE.canvas.parentNode.removeChild(T3_TABLE.canvas); t3detruire(T3_TABLE); }
   var canvas=document.createElement('canvas'); canvas.className='el-canvas3d';
   var sc={canvas:canvas,r:t3rendu(canvas,{ombres:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(42,1,0.1,60),
     cartes:{},anims:{},etiquettes:{},cible:{}};
-  var S=sc.scene; S.background=new THREE.Color('#1A0F09');
-  var bois=texBois(); bois.repeat.set(2,3);
-  var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
-  table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
-  var z2=texZellige(3);
-  var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:z2,roughness:.7}));
-  tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
-  var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
-  var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
-  var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+  var P=t3p(), TH=themeApp(), S=sc.scene; S.background=new THREE.Color(P.fond); sc.theme=TH;
+  if(TH==='cafe'){
+    var bois=texBois(); bois.repeat.set(2,3);
+    var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
+    table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
+    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
+    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
+    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
+    var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
+    var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+  } else if(TH==='casino'){
+    var f=texFeutre(); f.repeat.set(3,4);
+    var tc=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
+    tc.rotation.x=-Math.PI/2; tc.receiveShadow=true; S.add(tc);
+    var an=new THREE.Mesh(new THREE.RingGeometry(1.25,1.31,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.45); an.scale.set(1.75,1,1); S.add(an);
+    [['#B3202A',7,2.7,0.0],['#151515',5,3.0,0.7],['#D4AF37',6,-2.8,0.5],['#1F5BA8',4,-3.0,-0.2]].forEach(function(j){
+      var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
+  } else {
+    var gr=texGrille(); gr.repeat.set(9,14);
+    var tn=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:gr,roughness:.9,emissive:'#1A0638'}));
+    tn.rotation.x=-Math.PI/2; tn.receiveShadow=true; S.add(tn);
+    var cadreN=new THREE.Mesh(new THREE.RingGeometry(1.25,1.32,4,1),new THREE.MeshBasicMaterial({color:'#3BF3FF'}));
+    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.45); cadreN.scale.set(2.2,1.25,1); S.add(cadreN);
+  }
   /* la pioche : une pile dont la hauteur suit le nombre de cartes */
   var pile=new THREE.Mesh(new THREE.BoxGeometry(0.9,1,1.3),[T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),
     T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({map:texDos(),roughness:.55}),
     new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'})]);
   pile.castShadow=true; pile.receiveShadow=true; pile.userData.pioche=true; S.add(pile); sc.pile=pile;
-  S.add(new THREE.HemisphereLight('#FFDDB0','#2A140A',0.75));
-  var dir=new THREE.DirectionalLight('#FFE6C2',1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
+  S.add(new THREE.HemisphereLight(P.hemi[0],P.hemi[1],0.75));
+  var dir=new THREE.DirectionalLight(P.dir,1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024); ['left','bottom'].forEach(function(k){ dir.shadow.camera[k]=-6; }); ['right','top'].forEach(function(k){ dir.shadow.camera[k]=6; });
   S.add(dir);
-  var lum=new THREE.PointLight('#FFAA55',1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
+  var lum=new THREE.PointLight(P.ponct,1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
   sc.ray=new THREE.Raycaster(); sc.ptr=new THREE.Vector2();
   /* toucher une carte */
   var depart=null;
@@ -13008,7 +13222,7 @@ function apresRender3D(){
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;
   var l=document.createElement('link'); l.id='polices-cafe'; l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&display=swap';
+  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&display=swap';
   document.head.appendChild(l);
 }
 function demarrer3D(){
@@ -13019,6 +13233,28 @@ function demarrer3D(){
     monterSplash3D(); apresRender3D();
     if(EL&&EL.ouvert) renderEL();
   });
+}
+
+/* changer de thème sans recharger l'app */
+function changerTheme(cle){
+  try{ localStorage.setItem('coq:theme',cle); }catch(e){}
+  document.body.setAttribute('data-theme',cle);
+  /* l'accueil */
+  if(T3_SPLASH){ if(T3_SPLASH.canvas.parentNode) T3_SPLASH.canvas.parentNode.removeChild(T3_SPLASH.canvas); t3detruire(T3_SPLASH); T3_SPLASH=null; }
+  var sp=document.getElementById('splash'); if(sp) sp.classList.remove('sp-3d');
+  /* la roue */
+  if(T3_ROUE){ if(T3_ROUE.canvas.parentNode) T3_ROUE.canvas.parentNode.removeChild(T3_ROUE.canvas); t3detruire(T3_ROUE); T3_ROUE=null; }
+  var rb=document.getElementById('roueboite'); if(rb) rb.classList.remove('roue-3d');
+  if(t3pret()){ monterSplash3D(); apresRender3D(); }
+  if(typeof EL!=='undefined'&&EL.ouvert) renderEL();
+}
+function reglagesThemeHTML(){
+  var t=themeApp();
+  return '<div style="margin:16px 0 8px"><b>Thème de l’app</b><br>'
+    +'<span style="font-size:12.5px;color:var(--dim2)">Change les couleurs, l’accueil, la roue et la table du jeu en ligne.</span></div>'
+    +'<div class="th-l">'+THEMES_APP.map(function(x){
+      return '<button class="th'+(x.cle===t?' on':'')+'" data-theme-choix="'+x.cle+'"><i class="'+x.cle+'"></i><span><b>'+esc(x.nom)+'</b><small>'+esc(x.txt)+'</small></span></button>';
+    }).join('')+'</div>';
 }
 
 })();

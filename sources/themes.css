@@ -1,0 +1,151 @@
+/* ============================================================
+   LES THÈMES : café maghrébin, casino luxe (le néon arcade est le style d'origine)
+   ============================================================ */
+canvas.sp3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#splash .splash-in{position:relative;z-index:2}
+.roue-boite.roue-3d .roue-svg,.roue-boite.roue-3d .roue-amp,.roue-boite.roue-3d .roue-fleche{opacity:0}
+canvas.roue3d{position:absolute;inset:-6%;width:112%;height:112%;display:block;pointer-events:none}
+.el-3d{position:relative;height:min(62vh,560px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));overflow:hidden;touch-action:manipulation}
+.el-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.el-moi3d{text-align:center;font-size:13.5px;color:var(--dim);margin:2px 0 4px}
+.el-moi3d b{color:var(--jc)}
+.el-moi3d em{color:var(--or);font-style:normal;font-weight:800}
+.th-l{display:grid;gap:8px}
+.th{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.th.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or),0 0 16px rgba(255,210,100,.2)}
+.th i{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.25)}
+.th b{display:block;font-size:14.5px}
+.th small{color:var(--dim2);font-size:12px}
+
+/* ---------- thème cafe ---------- */
+body[data-theme="cafe"]{
+  --neon-c:#4FC3A1; --neon-m:#D9633F; --neon-v:#5470D0; --neon-o:#F0B33A;
+  --bg:#2A170B; --bg2:#3E2414; --nuit:#120A05;
+  --surf:rgba(240,200,140,.07); --surf2:rgba(240,179,58,.15); --line:rgba(201,160,78,.36); --line2:rgba(79,195,161,.5);
+  --txt:#F7EBD3; --dim:#DCC7A3; --dim2:#A98F6B;
+  --or:#F0B33A; --vert:#4FC3A1; --rouge:#D9633F; --bleu:#4FA3D9; --violet:#5470D0;
+  --disp:'El Messiri','Lalezar',Georgia,serif;
+  --lueur-c:0 0 10px #4FC3A199; --lueur-m:0 0 12px #D9633F99; --lueur-o:0 0 12px #F0B33Aa6;
+  --motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.1%2C3.4%2010.2%2C10.2%203.4%2C8.1%200.0%2C14.4%20-3.4%2C8.1%20-10.2%2C10.2%20-8.1%2C3.4%20-14.4%2C0.0%20-8.1%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.1%20-0.0%2C-14.4%203.4%2C-8.1%2010.2%2C-10.2%208.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.1%2C3.4%2090.2%2C10.2%2083.4%2C8.1%2080.0%2C14.4%2076.6%2C8.1%2069.8%2C10.2%2071.9%2C3.4%2065.6%2C0.0%2071.9%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.1%2080.0%2C-14.4%2083.4%2C-8.1%2090.2%2C-10.2%2088.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.1%2C83.4%2010.2%2C90.2%203.4%2C88.1%200.0%2C94.4%20-3.4%2C88.1%20-10.2%2C90.2%20-8.1%2C83.4%20-14.4%2C80.0%20-8.1%2C76.6%20-10.2%2C69.8%20-3.4%2C71.9%20-0.0%2C65.6%203.4%2C71.9%2010.2%2C69.8%208.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.1%2C83.4%2090.2%2C90.2%2083.4%2C88.1%2080.0%2C94.4%2076.6%2C88.1%2069.8%2C90.2%2071.9%2C83.4%2065.6%2C80.0%2071.9%2C76.6%2069.8%2C69.8%2076.6%2C71.9%2080.0%2C65.6%2083.4%2C71.9%2090.2%2C69.8%2088.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E");
+  --a1:#F0B33A;--a2:#D9633F;--a3:#4FC3A1;
+  background:radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22) 0%,transparent 60%),linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),var(--motif) 0 0/64px 64px;
+  background-attachment:fixed}
+body[data-theme="cafe"][data-ambiance="partie"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-theme="cafe"][data-ambiance="folklore"]{--a1:#D9633F;--a2:#F0B33A;--a3:#5470D0}
+body[data-theme="cafe"][data-ambiance="stats"]{--a1:#5470D0;--a2:#4FC3A1;--a3:#F0B33A}
+body[data-theme="cafe"][data-ambiance="profils"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-theme="cafe"] #decor{background:linear-gradient(180deg,transparent 55%,#120A058c),radial-gradient(70% 40% at 50% 100%,#F0B33A24,transparent 70%)}
+body[data-theme="cafe"] #decor>*{display:none!important}
+body[data-theme="cafe"] #decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#C9A04E,#F6D58C,#C9A04E);opacity:.55}
+body[data-theme="cafe"] #nav{background:#120A05f5;border-top:1px solid rgba(201,160,78,.36);box-shadow:0 -6px 30px #F0B33A1f}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+1){--o:#F0B33A!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+2){--o:#4FC3A1!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n+3){--o:#E07A4C!important}
+body[data-theme="cafe"] #nav .onglet:nth-child(4n){--o:#7E9BE6!important}
+body[data-theme="cafe"] .btn-tourner{background:linear-gradient(180deg,#F6D58C,#F0B33A 45%,#D9633F)!important;color:#4A2A14!important;border-color:#FFF1CF!important;box-shadow:0 6px 0 #6B2A18,0 0 26px #F0B33A66!important}
+body[data-theme="cafe"] .mn-roue svg{filter:drop-shadow(0 0 18px #F0B33A59)!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+1){fill:#2B4BA6!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+2){fill:#C2523A!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+3){fill:#2F8F7A!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+4){fill:#E9A23B!important}
+body[data-theme="cafe"] .mn-roue svg path:nth-of-type(5n+5){fill:#7B3F8C!important}
+/* accueil 3D */
+body[data-theme="cafe"] #splash.sp-3d{background:#1A0F09}
+body[data-theme="cafe"] #splash.sp-3d .arene{display:none}
+body[data-theme="cafe"] #splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(75% 42% at 50% 38%,#120A05b8,#120A0540 75%,#120A0573)}
+body[data-theme="cafe"] #splash.sp-3d .t-haut span{color:#F6D58C!important;text-shadow:0 2px 0 #4A2A14,0 0 18px #F0B33A80!important;font-family:'Lalezar','El Messiri',Georgia,serif}
+body[data-theme="cafe"] #splash.sp-3d .t-bas{font-family:'Lalezar','El Messiri',Georgia,serif!important;background:linear-gradient(180deg,#FFF1CF,#F0B33A 55%,#B8792A)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 4px 0 #4A2A14) drop-shadow(0 0 22px #F0B33A73)}
+body[data-theme="cafe"] #splash.sp-3d .t-bas em{color:inherit}
+body[data-theme="cafe"] #splash.sp-3d .by{background:#2F8F7A!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #C9A04E,0 6px 18px rgba(0,0,0,.4)!important}
+body[data-theme="cafe"] #splash.sp-3d .jouer{background:linear-gradient(180deg,#E07A4C,#B6452C)!important;color:#FFF6E2!important;border:3px solid #F6D58C!important;box-shadow:0 6px 0 #6B2A18,0 0 30px #E07A4C73!important;font-family:'Lalezar','El Messiri',Georgia,serif;letter-spacing:.14em}
+body[data-theme="cafe"] #splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#45B394,#2A7F68);color:#FFF6E2;border-color:#F6D58C;box-shadow:0 5px 0 #18493C,0 0 22px #45B39459}
+body[data-theme="cafe"] #splash.sp-3d .sp-sec button{background:rgba(26,15,8,.62)!important;border:2px solid #C9A04E!important;color:#F6D58C!important}
+body[data-theme="cafe"] #splash.sp-3d .insere{color:#F6D58C!important;text-shadow:0 0 10px #F0B33A99}
+body[data-theme="cafe"] #splash.sp-3d .emblem{filter:drop-shadow(0 0 16px #F0B33A99)}
+/* jeu en ligne */
+body[data-theme="cafe"] #enligne{background:radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22),transparent 60%),linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),var(--motif) 0 0/64px 64px}
+body[data-theme="cafe"] .el-hero h1{background:linear-gradient(90deg,#F6D58C,#E07A4C,#45B394);-webkit-background-clip:text;background-clip:text;font-family:'Lalezar','El Messiri',Georgia,serif;font-weight:400;font-size:34px}
+body[data-theme="cafe"] .el-btn.prim{background:linear-gradient(180deg,#E07A4C,#B6452C);border-color:#F6D58C;box-shadow:0 4px 0 #6B2A18}
+body[data-theme="cafe"] .el-btn.coq{background:linear-gradient(180deg,#F6D58C,#F0B33A);color:#4A2A14}
+body[data-theme="cafe"] .el-btn.colle{background:#45B39424;border-color:#45B394;color:#F7EBD3}
+body[data-theme="cafe"] .el-btn.colle.on{background:#45B394;color:#120A05}
+body[data-theme="cafe"] .el-btn.roue{background:linear-gradient(90deg,#F0B33A,#D9633F);color:#4A2A14}
+body[data-theme="cafe"] .el-bloc,body[data-theme="cafe"] .el-j,body[data-theme="cafe"] .el-moi,body[data-theme="cafe"] .el-bl{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .el-codebox{background:linear-gradient(135deg,#F0B33A2e,#45B39424);border-color:#C9A04E99}
+body[data-theme="cafe"] .el-seg button.on{background:#E07A4C38;border-color:#E07A4C}
+body[data-theme="cafe"] .el-folkbar span{background:#45B3942e;border-color:#45B39480}
+body[data-theme="cafe"] .el-fen-in{background:linear-gradient(180deg,#3A2212,#221309);border-color:#C9A04E73}
+body[data-theme="cafe"] .el-titre b,body[data-theme="cafe"] .el-statut b{color:#F0B33A}
+body[data-theme="cafe"] .elc.dos{background:#1E5446 var(--motif) 0 0/22px 22px;border-color:#C9A04E;background-blend-mode:multiply}
+body[data-theme="cafe"] .elc.dos span{background:#1E5446;border-radius:50%;padding:2px}
+body[data-theme="cafe"] .el-folkbtn{background:#F0B33A24;border-color:#C9A04E}
+body[data-theme="cafe"] .el-x{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .bloc{background:linear-gradient(180deg,#3E2414d9,#120A05c7);border-color:rgba(201,160,78,.36)}
+body[data-theme="cafe"] .tete h1{font-family:'El Messiri','Lalezar',Georgia,serif}
+
+/* ---------- thème casino ---------- */
+body[data-theme="casino"]{
+  --neon-c:#3FB07A; --neon-m:#B3202A; --neon-v:#2C6E9B; --neon-o:#D4AF37;
+  --bg:#0C2A1E; --bg2:#123D2B; --nuit:#050F0A;
+  --surf:rgba(212,175,55,.07); --surf2:rgba(212,175,55,.16); --line:rgba(212,175,55,.38); --line2:rgba(212,175,55,.6);
+  --txt:#F6EEDC; --dim:#D8C9A2; --dim2:#9E9070;
+  --or:#D4AF37; --vert:#3FB07A; --rouge:#C0283A; --bleu:#3E8FC2; --violet:#2C6E9B;
+  --disp:'Cinzel','Playfair Display',Georgia,serif;
+  --lueur-c:0 0 10px #3FB07A99; --lueur-m:0 0 12px #B3202A99; --lueur-o:0 0 12px #D4AF37a6;
+  --motif:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%3E%3Crect%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22%230F3B29%22/%3E%3Cpolygon%20points%3D%2230.0%2C4.0%2056.0%2C30.0%2030.0%2C56.0%204.0%2C30.0%22%20fill%3D%22none%22%20stroke%3D%22%23C9A44C%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2230.0%2C18.0%2042.0%2C30.0%2030.0%2C42.0%2018.0%2C30.0%22%20fill%3D%22%23163F2D%22%20stroke%3D%22%238E7432%22%20stroke-width%3D%221%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2230%22%20r%3D%223%22%20fill%3D%22%23C9A44C%22/%3E%3C/svg%3E");
+  --a1:#D4AF37;--a2:#B3202A;--a3:#3FB07A;
+  background:radial-gradient(110% 60% at 50% 0%,rgba(255,230,160,.18) 0%,transparent 60%),linear-gradient(180deg,rgba(10,36,25,.92),rgba(4,14,9,.97)),var(--motif) 0 0/46px 46px;
+  background-attachment:fixed}
+body[data-theme="casino"][data-ambiance="partie"]{--a1:#3FB07A;--a2:#D4AF37;--a3:#B3202A}
+body[data-theme="casino"][data-ambiance="folklore"]{--a1:#B3202A;--a2:#D4AF37;--a3:#2C6E9B}
+body[data-theme="casino"][data-ambiance="stats"]{--a1:#2C6E9B;--a2:#3FB07A;--a3:#D4AF37}
+body[data-theme="casino"][data-ambiance="profils"]{--a1:#3FB07A;--a2:#D4AF37;--a3:#B3202A}
+body[data-theme="casino"] #decor{background:linear-gradient(180deg,transparent 55%,#050F0A8c),radial-gradient(70% 40% at 50% 100%,#D4AF3724,transparent 70%)}
+body[data-theme="casino"] #decor>*{display:none!important}
+body[data-theme="casino"] #decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#D4AF37,#F2DC8C,#D4AF37);opacity:.55}
+body[data-theme="casino"] #nav{background:#050F0Af5;border-top:1px solid rgba(212,175,55,.38);box-shadow:0 -6px 30px #D4AF371f}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+1){--o:#D4AF37!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+2){--o:#3FB07A!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n+3){--o:#E0526A!important}
+body[data-theme="casino"] #nav .onglet:nth-child(4n){--o:#7FB6E0!important}
+body[data-theme="casino"] .btn-tourner{background:linear-gradient(180deg,#F2DC8C,#D4AF37 45%,#B3202A)!important;color:#2A1E06!important;border-color:#FFF4CC!important;box-shadow:0 6px 0 #3E0710,0 0 26px #D4AF3766!important}
+body[data-theme="casino"] .mn-roue svg{filter:drop-shadow(0 0 18px #D4AF3759)!important}
+body[data-theme="casino"] .mn-roue svg path:nth-of-type(2n+1){fill:#B3202A!important}
+body[data-theme="casino"] .mn-roue svg path:nth-of-type(2n+2){fill:#151515!important}
+/* accueil 3D */
+body[data-theme="casino"] #splash.sp-3d{background:#06140D}
+body[data-theme="casino"] #splash.sp-3d .arene{display:none}
+body[data-theme="casino"] #splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(75% 42% at 50% 38%,#050F0Ab8,#050F0A40 75%,#050F0A73)}
+body[data-theme="casino"] #splash.sp-3d .t-haut span{color:#F2DC8C!important;text-shadow:0 2px 0 #2A1E06,0 0 18px #D4AF3780!important;font-family:'Cinzel','Playfair Display',Georgia,serif}
+body[data-theme="casino"] #splash.sp-3d .t-bas{font-family:'Cinzel','Playfair Display',Georgia,serif!important;background:linear-gradient(180deg,#FFF4CC,#D4AF37 55%,#8E6E1C)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 4px 0 #2A1E06) drop-shadow(0 0 22px #D4AF3773)}
+body[data-theme="casino"] #splash.sp-3d .t-bas em{color:inherit}
+body[data-theme="casino"] #splash.sp-3d .by{background:#7E1020!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #D4AF37,0 6px 18px rgba(0,0,0,.4)!important}
+body[data-theme="casino"] #splash.sp-3d .jouer{background:linear-gradient(180deg,#C0283A,#7E1020)!important;color:#FFF6E2!important;border:3px solid #F2DC8C!important;box-shadow:0 6px 0 #3E0710,0 0 30px #C0283A73!important;font-family:'Cinzel','Playfair Display',Georgia,serif;letter-spacing:.14em}
+body[data-theme="casino"] #splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#1F7A4D,#0F4C2F);color:#FFF6E2;border-color:#F2DC8C;box-shadow:0 5px 0 #062A19,0 0 22px #1F7A4D59}
+body[data-theme="casino"] #splash.sp-3d .sp-sec button{background:rgba(5,20,13,.66)!important;border:2px solid #D4AF37!important;color:#F2DC8C!important}
+body[data-theme="casino"] #splash.sp-3d .insere{color:#F2DC8C!important;text-shadow:0 0 10px #D4AF3799}
+body[data-theme="casino"] #splash.sp-3d .emblem{filter:drop-shadow(0 0 16px #D4AF3799)}
+/* jeu en ligne */
+body[data-theme="casino"] #enligne{background:radial-gradient(110% 60% at 50% 0%,rgba(255,230,160,.18),transparent 60%),linear-gradient(180deg,rgba(10,36,25,.92),rgba(4,14,9,.97)),var(--motif) 0 0/46px 46px}
+body[data-theme="casino"] .el-hero h1{background:linear-gradient(90deg,#F2DC8C,#C0283A,#1F7A4D);-webkit-background-clip:text;background-clip:text;font-family:'Cinzel','Playfair Display',Georgia,serif;font-weight:400;font-size:34px}
+body[data-theme="casino"] .el-btn.prim{background:linear-gradient(180deg,#C0283A,#7E1020);border-color:#F2DC8C;box-shadow:0 4px 0 #3E0710}
+body[data-theme="casino"] .el-btn.coq{background:linear-gradient(180deg,#F2DC8C,#D4AF37);color:#2A1E06}
+body[data-theme="casino"] .el-btn.colle{background:#1F7A4D24;border-color:#1F7A4D;color:#F6EEDC}
+body[data-theme="casino"] .el-btn.colle.on{background:#1F7A4D;color:#050F0A}
+body[data-theme="casino"] .el-btn.roue{background:linear-gradient(90deg,#D4AF37,#B3202A);color:#2A1E06}
+body[data-theme="casino"] .el-bloc,body[data-theme="casino"] .el-j,body[data-theme="casino"] .el-moi,body[data-theme="casino"] .el-bl{background:rgba(5,20,13,.66);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .el-codebox{background:linear-gradient(135deg,#D4AF372e,#1F7A4D24);border-color:#D4AF3799}
+body[data-theme="casino"] .el-seg button.on{background:#C0283A38;border-color:#C0283A}
+body[data-theme="casino"] .el-folkbar span{background:#1F7A4D2e;border-color:#1F7A4D80}
+body[data-theme="casino"] .el-fen-in{background:linear-gradient(180deg,#123D2B,#071D13);border-color:#D4AF3773}
+body[data-theme="casino"] .el-titre b,body[data-theme="casino"] .el-statut b{color:#D4AF37}
+body[data-theme="casino"] .elc.dos{background:#7E1020 var(--motif) 0 0/22px 22px;border-color:#D4AF37;background-blend-mode:multiply}
+body[data-theme="casino"] .elc.dos span{background:#7E1020;border-radius:50%;padding:2px}
+body[data-theme="casino"] .el-folkbtn{background:#D4AF3724;border-color:#D4AF37}
+body[data-theme="casino"] .el-x{background:rgba(5,20,13,.66);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .bloc{background:linear-gradient(180deg,#123D2Bd9,#050F0Ac7);border-color:rgba(212,175,55,.38)}
+body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georgia,serif}
+.th i.cafe{background:#5A3419 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.1%2C3.4%2010.2%2C10.2%203.4%2C8.1%200.0%2C14.4%20-3.4%2C8.1%20-10.2%2C10.2%20-8.1%2C3.4%20-14.4%2C0.0%20-8.1%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.1%20-0.0%2C-14.4%203.4%2C-8.1%2010.2%2C-10.2%208.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.1%2C3.4%2090.2%2C10.2%2083.4%2C8.1%2080.0%2C14.4%2076.6%2C8.1%2069.8%2C10.2%2071.9%2C3.4%2065.6%2C0.0%2071.9%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.1%2080.0%2C-14.4%2083.4%2C-8.1%2090.2%2C-10.2%2088.1%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.1%2C83.4%2010.2%2C90.2%203.4%2C88.1%200.0%2C94.4%20-3.4%2C88.1%20-10.2%2C90.2%20-8.1%2C83.4%20-14.4%2C80.0%20-8.1%2C76.6%20-10.2%2C69.8%20-3.4%2C71.9%20-0.0%2C65.6%203.4%2C71.9%2010.2%2C69.8%208.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.1%2C83.4%2090.2%2C90.2%2083.4%2C88.1%2080.0%2C94.4%2076.6%2C88.1%2069.8%2C90.2%2071.9%2C83.4%2065.6%2C80.0%2071.9%2C76.6%2069.8%2C69.8%2076.6%2C71.9%2080.0%2C65.6%2083.4%2C71.9%2090.2%2C69.8%2088.1%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E") 0 0/24px 24px;background-blend-mode:multiply}
+.th i.casino{background:radial-gradient(circle at 50% 40%,#2A8A5A,#0F3B29)}
+.th i.neon{background:linear-gradient(135deg,#FF3BD1,#3BF3FF 55%,#FFD23F)}
