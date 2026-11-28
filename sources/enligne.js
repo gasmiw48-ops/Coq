@@ -95,6 +95,7 @@ function ouvrirEnLigne(code){
   var box=document.getElementById('enligne');
   if(!box){ box=document.createElement('div'); box.id='enligne'; document.body.appendChild(box); brancherEnLigne(box); }
   box.hidden=false; document.body.classList.add('el-actif');
+  if(typeof charger3D==='function') charger3D().then(function(ok){ if(ok&&EL.ouvert) renderEL(); });
   if(code) rejoindreTable(code); else renderEL();
 }
 function fermerEnLigne(){
@@ -189,6 +190,7 @@ function renderEL(){
   else if(EL.etat.phase==='salon') h=vueSalonEL();
   else h=vueTableEL();
   box.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL();
+  if(typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
   if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
 }
@@ -270,6 +272,14 @@ function vueTableEL(){
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk>\u{1F3A1}</button>':'')
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>';
   h+=bandeauFolk(et);
+  if(t3pret()){
+    var moiJ3=coqJ(et,moi);
+    return h+'<div class="el-3d" id="el3d"></div>'
+      +'<div class="el-statut">'+statutEL(et)+'</div>'+actionsEL(et)
+      +'<div class="el-moi3d" style="--jc:'+moiJ3.coul+'"><b>'+esc(moiJ3.nom)+'</b> · '+moiJ3.score+' pts'
+      +(et.coq&&et.coq.par===moi?' · \u{1F413} tu as coqué':'')+(monTour?' · <em>à toi</em>':'')+'</div>'
+      +journalEL(et);
+  }
   /* les adversaires */
   h+='<div class="el-adv n'+Math.min(autres.length,4)+'">'+autres.map(function(j){
     var m=et.mains[j.id], tour=et.phase==='jeu'&&et.tour===j.id;

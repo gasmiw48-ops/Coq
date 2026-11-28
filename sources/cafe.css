@@ -1,0 +1,106 @@
+/* ============================================================
+   CAFÉ MAGHRÉBIN — la nouvelle peau de l'app
+   Bois, laiton, zellige majorelle et menthe, lumière de lanterne.
+   ============================================================ */
+:root{
+  --neon-c:#4FC3A1; --neon-m:#D9633F; --neon-v:#3A5BC7; --neon-o:#F0B33A;
+  --bg:#2A170B; --bg2:#3E2414; --nuit:#120A05;
+  --surf:rgba(240,200,140,.07); --surf2:rgba(240,179,58,.15);
+  --line:rgba(201,160,78,.36); --line2:rgba(79,195,161,.5);
+  --txt:#F7EBD3; --dim:#DCC7A3; --dim2:#A98F6B;
+  --or:#F0B33A; --vert:#4FC3A1; --rouge:#D9633F; --bleu:#4FA3D9; --violet:#5470D0;
+  --disp:'El Messiri','Lalezar',Georgia,serif;
+  --lueur-c:0 0 10px rgba(79,195,161,.6);
+  --lueur-m:0 0 12px rgba(217,99,63,.6);
+  --lueur-o:0 0 12px rgba(240,179,58,.65);
+  --zellige:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23E9D7B1%22/%3E%3Cpolygon%20points%3D%2233.6%2C0.0%2019.2%2C8.0%2023.8%2C23.8%208.0%2C19.2%200.0%2C33.6%20-8.0%2C19.2%20-23.8%2C23.8%20-19.2%2C8.0%20-33.6%2C0.0%20-19.2%2C-8.0%20-23.8%2C-23.8%20-8.0%2C-19.2%20-0.0%2C-33.6%208.0%2C-19.2%2023.8%2C-23.8%2019.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C0.0%208.2%2C3.4%2010.2%2C10.2%203.4%2C8.2%200.0%2C14.4%20-3.4%2C8.2%20-10.2%2C10.2%20-8.2%2C3.4%20-14.4%2C0.0%20-8.2%2C-3.4%20-10.2%2C-10.2%20-3.4%2C-8.2%20-0.0%2C-14.4%203.4%2C-8.2%2010.2%2C-10.2%208.2%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C0.0%2099.2%2C8.0%20103.8%2C23.8%2088.0%2C19.2%2080.0%2C33.6%2072.0%2C19.2%2056.2%2C23.8%2060.8%2C8.0%2046.4%2C0.0%2060.8%2C-8.0%2056.2%2C-23.8%2072.0%2C-19.2%2080.0%2C-33.6%2088.0%2C-19.2%20103.8%2C-23.8%2099.2%2C-8.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C0.0%2088.2%2C3.4%2090.2%2C10.2%2083.4%2C8.2%2080.0%2C14.4%2076.6%2C8.2%2069.8%2C10.2%2071.8%2C3.4%2065.6%2C0.0%2071.8%2C-3.4%2069.8%2C-10.2%2076.6%2C-8.2%2080.0%2C-14.4%2083.4%2C-8.2%2090.2%2C-10.2%2088.2%2C-3.4%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2233.6%2C80.0%2019.2%2C88.0%2023.8%2C103.8%208.0%2C99.2%200.0%2C113.6%20-8.0%2C99.2%20-23.8%2C103.8%20-19.2%2C88.0%20-33.6%2C80.0%20-19.2%2C72.0%20-23.8%2C56.2%20-8.0%2C60.8%20-0.0%2C46.4%208.0%2C60.8%2023.8%2C56.2%2019.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2214.4%2C80.0%208.2%2C83.4%2010.2%2C90.2%203.4%2C88.2%200.0%2C94.4%20-3.4%2C88.2%20-10.2%2C90.2%20-8.2%2C83.4%20-14.4%2C80.0%20-8.2%2C76.6%20-10.2%2C69.8%20-3.4%2C71.8%20-0.0%2C65.6%203.4%2C71.8%2010.2%2C69.8%208.2%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%22113.6%2C80.0%2099.2%2C88.0%20103.8%2C103.8%2088.0%2C99.2%2080.0%2C113.6%2072.0%2C99.2%2056.2%2C103.8%2060.8%2C88.0%2046.4%2C80.0%2060.8%2C72.0%2056.2%2C56.2%2072.0%2C60.8%2080.0%2C46.4%2088.0%2C60.8%20103.8%2C56.2%2099.2%2C72.0%22%20fill%3D%22%232B4BA6%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2294.4%2C80.0%2088.2%2C83.4%2090.2%2C90.2%2083.4%2C88.2%2080.0%2C94.4%2076.6%2C88.2%2069.8%2C90.2%2071.8%2C83.4%2065.6%2C80.0%2071.8%2C76.6%2069.8%2C69.8%2076.6%2C71.8%2080.0%2C65.6%2083.4%2C71.8%2090.2%2C69.8%2088.2%2C76.6%22%20fill%3D%22%232F8F7A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221.2%22/%3E%3Cpolygon%20points%3D%2240.0%2C16.0%2047.7%2C32.3%2064.0%2C40.0%2047.7%2C47.7%2040.0%2C64.0%2032.3%2C47.7%2016.0%2C40.0%2032.3%2C32.3%22%20fill%3D%22%23C2523A%22%20stroke%3D%22%231A0F08%22%20stroke-width%3D%221%22/%3E%3C/svg%3E");
+}
+body{
+  background:
+    radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.22) 0%,transparent 60%),
+    linear-gradient(180deg,rgba(42,23,11,.93),rgba(18,10,5,.97)),
+    var(--zellige) 0 0/64px 64px;
+  background-attachment:fixed}
+body{--a1:#F0B33A;--a2:#D9633F;--a3:#4FC3A1}
+body[data-ambiance="partie"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-ambiance="folklore"]{--a1:#D9633F;--a2:#F0B33A;--a3:#5470D0}
+body[data-ambiance="classement"]{--a1:#F0B33A;--a2:#C9A04E;--a3:#4FC3A1}
+body[data-ambiance="stats"]{--a1:#5470D0;--a2:#4FC3A1;--a3:#F0B33A}
+body[data-ambiance="profils"]{--a1:#4FC3A1;--a2:#F0B33A;--a3:#D9633F}
+body[data-ambiance="guide"]{--a1:#D9633F;--a2:#F0B33A;--a3:#4FC3A1}
+#decor{background:
+  linear-gradient(180deg,rgba(18,10,5,.0) 55%,rgba(18,10,5,.55)),
+  radial-gradient(70% 40% at 50% 100%,rgba(240,179,58,.14),transparent 70%)}
+#decor>*{display:none!important}
+#decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:linear-gradient(90deg,#C9A04E,#F6D58C,#C9A04E);opacity:.55}
+
+/* ---------- l'accueil en 3D ---------- */
+#splash.sp-3d{background:#1A0F09}
+#splash.sp-3d .arene{display:none}
+canvas.sp3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#splash.sp-3d::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(75% 42% at 50% 38%,rgba(20,10,4,.72),rgba(20,10,4,.25) 75%,rgba(20,10,4,.45))}
+#splash .splash-in{position:relative;z-index:2}
+#splash.sp-3d .t-haut span{color:#F6D58C!important;text-shadow:0 2px 0 #6B3F20,0 0 18px rgba(240,179,58,.5)!important;
+  font-family:'Lalezar','El Messiri',Georgia,serif}
+#splash.sp-3d .t-bas{font-family:'Lalezar','El Messiri',Georgia,serif!important;
+  background:linear-gradient(180deg,#FFF1CF,#F0B33A 55%,#B8792A)!important;-webkit-background-clip:text!important;background-clip:text!important;
+  color:transparent!important;filter:drop-shadow(0 4px 0 #4A2A14) drop-shadow(0 0 22px rgba(240,179,58,.45))}
+#splash.sp-3d .t-bas em{color:inherit}
+#splash.sp-3d .by{background:#2F8F7A!important;color:#FFF6E2!important;box-shadow:0 0 0 3px #C9A04E,0 6px 18px rgba(0,0,0,.4)!important}
+#splash.sp-3d .jouer{background:linear-gradient(180deg,#E07A4C,#B6452C)!important;color:#FFF3DE!important;
+  border:3px solid #F6D58C!important;box-shadow:0 6px 0 #6B2A18,0 0 30px rgba(224,122,76,.45)!important;
+  font-family:'Lalezar','El Messiri',Georgia,serif;letter-spacing:.14em}
+#splash.sp-3d .enligne-btn{background:linear-gradient(180deg,#45B394,#2A7F68);color:#FFF6E2;border-color:#F6D58C;
+  box-shadow:0 5px 0 #18493C,0 0 22px rgba(79,195,161,.35)}
+#splash.sp-3d .sp-sec button{background:rgba(42,23,11,.82)!important;border:2px solid #C9A04E!important;color:#F6D58C!important}
+#splash.sp-3d .insere{color:#F6D58C!important;text-shadow:0 0 10px rgba(240,179,58,.6)}
+#splash.sp-3d .emblem{filter:drop-shadow(0 0 16px rgba(240,179,58,.6))}
+
+/* ---------- la roue en 3D ---------- */
+.roue-boite.roue-3d .roue-svg,.roue-boite.roue-3d .roue-amp,.roue-boite.roue-3d .roue-fleche{opacity:0}
+canvas.roue3d{position:absolute;inset:-6%;width:112%;height:112%;display:block;pointer-events:none}
+
+/* ---------- le jeu en ligne, au café ---------- */
+#enligne{background:
+  radial-gradient(110% 60% at 50% 0%,rgba(255,170,80,.2),transparent 60%),
+  linear-gradient(180deg,rgba(42,23,11,.94),rgba(18,10,5,.97)),var(--zellige) 0 0/64px 64px}
+.el-hero h1{background:linear-gradient(90deg,#F6D58C,#E07A4C,#4FC3A1);-webkit-background-clip:text;background-clip:text;
+  font-family:'Lalezar','El Messiri',Georgia,serif;font-weight:400;font-size:36px}
+.el-btn.prim{background:linear-gradient(180deg,#E07A4C,#B6452C);border-color:#F6D58C;box-shadow:0 4px 0 #6B2A18}
+.el-btn.coq{background:linear-gradient(180deg,#F6D58C,#F0B33A);color:#3A1E08}
+.el-btn.colle{background:rgba(79,195,161,.14);border-color:#4FC3A1;color:#8FE3C9}
+.el-btn.colle.on{background:#4FC3A1;color:#10241E}
+.el-btn.roue{background:linear-gradient(90deg,#F0B33A,#D9633F);color:#2A1206}
+.el-bloc,.el-j,.el-moi,.el-bl{background:rgba(26,15,8,.62);border-color:rgba(201,160,78,.32)}
+.el-codebox{background:linear-gradient(135deg,rgba(240,179,58,.18),rgba(47,143,122,.14));border-color:rgba(201,160,78,.6)}
+.el-seg button.on{background:rgba(217,99,63,.22);border-color:#E07A4C}
+.el-folkbar span{background:rgba(47,143,122,.18);border-color:rgba(79,195,161,.5)}
+.el-fen-in{background:linear-gradient(180deg,#3A2212,#221309);border-color:rgba(201,160,78,.45)}
+.el-titre b{color:#F0B33A}
+.el-statut b{color:#F0B33A}
+.elc.dos{background:#1E5446 var(--zellige) 0 0/22px 22px;border-color:#C9A04E;background-blend-mode:multiply}
+.elc.dos span{background:#1E5446;border-radius:50%;padding:2px}
+.el-3d{position:relative;height:min(62vh,560px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));
+  border-radius:0;overflow:hidden;touch-action:manipulation}
+.el-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.el-moi3d{text-align:center;font-size:13.5px;color:var(--dim);margin:2px 0 4px}
+.el-moi3d b{color:var(--jc)}
+.el-moi3d em{color:#F0B33A;font-style:normal;font-weight:800}
+.el-folkbtn{background:rgba(240,179,58,.14);border-color:#C9A04E}
+.el-x{background:rgba(26,15,8,.6);border-color:rgba(201,160,78,.45)}
+/* barre du bas et grands boutons, couleurs du café */
+#nav{background:rgba(26,15,8,.96);border-top:1px solid rgba(201,160,78,.45);box-shadow:0 -6px 30px rgba(240,179,58,.12)}
+#nav .onglet:nth-child(4n+1){--o:#F0B33A!important}
+#nav .onglet:nth-child(4n+2){--o:#4FC3A1!important}
+#nav .onglet:nth-child(4n+3){--o:#E07A4C!important}
+#nav .onglet:nth-child(4n){--o:#7E9BE6!important}
+.btn-tourner{background:linear-gradient(180deg,#F6D58C,#F0B33A 45%,#D9633F)!important;color:#2A1206!important;
+  border-color:#FFF1CF!important;box-shadow:0 6px 0 #7A3A14,0 0 26px rgba(240,179,58,.4)!important}
+.mn-roue svg path:nth-of-type(5n+1){fill:#2B4BA6!important}
+.mn-roue svg path:nth-of-type(5n+2){fill:#C2523A!important}
+.mn-roue svg path:nth-of-type(5n+3){fill:#2F8F7A!important}
+.mn-roue svg path:nth-of-type(5n+4){fill:#E9A23B!important}
+.mn-roue svg path:nth-of-type(5n){fill:#7B3F8C!important}
+.mn-roue svg{filter:drop-shadow(0 0 18px rgba(240,179,58,.35))!important}
