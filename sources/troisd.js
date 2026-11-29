@@ -520,7 +520,7 @@ function demarrer3D(){
     if(EL&&EL.ouvert) renderEL();
     /* quand la police du jeu arrive, on redessine les cartes avec elle */
     try{ document.fonts.load('80px "Lilita One"').then(function(){
-      Object.keys(T3.tex).forEach(function(k){ if(/^(F2|D2)/.test(k)){ T3.tex[k].dispose(); delete T3.tex[k]; } });
+      Object.keys(T3.tex).forEach(function(k){ if(/^(F3|D3)/.test(k)){ T3.tex[k].dispose(); delete T3.tex[k]; } });
       if(T3_TABLE&&!T3_TABLE.fini){ Object.keys(T3_TABLE.cartes).forEach(function(u){ T3_TABLE.cartes[u].userData.fk=null; });
         T3_TABLE.pile.material[2].map=texDos2(); T3_TABLE.pile.material[2].needsUpdate=true; if(EL.ouvert) placerTable3D(); }
     }); }catch(e){}
