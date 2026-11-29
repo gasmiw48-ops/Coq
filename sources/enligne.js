@@ -328,8 +328,7 @@ function vueTableEL(){
     var moiJ3=coqJ(et,moi);
     return h+'<div class="el-3d" id="el3d"></div>'
       +'<div class="el-statut">'+statutEL(et)+'</div>'+actionsEL(et)
-      +'<div class="el-moi3d" style="--jc:'+moiJ3.coul+'"><b>'+esc(moiJ3.nom)+'</b> · '+moiJ3.score+' pts'
-      +(et.coq&&et.coq.par===moi?' · \u{1F413} tu as coqué':'')+(monTour?' · <em>à toi</em>':'')+'</div>'
+
       +journalEL(et);
   }
   /* les adversaires */
