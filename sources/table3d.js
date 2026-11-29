@@ -295,12 +295,12 @@ function syncTable3D(et,moi){
   var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length;
   var angles={1:[0],2:[-38,38],3:[-74,0,74]}[n];
   if(!angles){ angles=[]; for(var k=0;k<n;k++) angles.push(-98+k*196/(n-1)); }
-  var cz=-0.1, Rx=2.75, Rz=2.85;
+  var cz=-0.1, Rx=2.45, Rz=2.85;
   sc.hudJoueurs=[];
   autres.forEach(function(j,k){
     var phi=angles[k]*Math.PI/180, S={x:Rx*Math.sin(phi),z:cz-Rz*Math.cos(phi)};
     var L=Math.hypot(S.x,S.z-cz)||1, d={x:S.x/L,z:(S.z-cz)/L};
-    eventail(j.id,et.mains[j.id]||[],S,d,0.95,n>3?0.42:0.55,0.5);
+    eventail(j.id,et.mains[j.id]||[],S,d,0.95,n>3?0.78:0.95,0.5);
     sc.ancres[j.id]=new THREE.Vector3(S.x+d.x*0.7,1.75,S.z+d.z*0.7);
     sc.hudJoueurs.push(j.id);
     if(et.phase==='jeu'&&et.tour===j.id&&et.tenue)
