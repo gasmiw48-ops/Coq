@@ -224,7 +224,7 @@ body.el-actif{overflow:hidden}
 .el-btn.petit.on{background:rgba(255,59,92,.2);border-color:#FF3B5C}
 
 /* ============ la table façon jeu vidéo ============ */
-.el-3d{position:relative;height:min(66vh,600px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));overflow:hidden;
+.el-3d{position:relative;height:min(72vh,680px);margin:4px calc(-1*max(14px,env(safe-area-inset-left,0px)));overflow:hidden;
   touch-action:none;border-radius:0;
   background:
     repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.07) 0deg 9deg,rgba(255,255,255,0) 9deg 18deg),
