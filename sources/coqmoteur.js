@@ -111,7 +111,7 @@ function coqLancerManche(et){
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
-  et.interdit=false; et.bilan=null; et.choix=[];
+  et.interdit=false; et.bilan=null; et.choix=[]; et.echange=null;
   /* folklore : les tirages de la manche */
   if(et.regles.mode==='folklore') coqTiragesManche(et,actifs);
   et.phase=et.choix.length?'choix':'depart';
@@ -181,6 +181,7 @@ function coqRetirerRestant(et,id){
 }
 function coqFinTour(et){
   var id=et.tour;
+  if(et.echange&&et.echange.reste!=null&&--et.echange.reste<=0) et.echange=null;
   et.tenue=null; et.pouvoir=null; et.etape='debut';
   if(et.coq){
     if(id===et.coq.par&&!et.coq.joue){ et.coq.joue=true; }
@@ -429,6 +430,13 @@ function agirCoq(et0,moi,a,maintenant){
   case 'pouvoir':
     return coqPouvoirAction(et,moi,a,oui,non);
 
+  case 'ranger':   /* je déplace mes cartes sur la table */
+    if(et.phase!=='jeu'&&et.phase!=='depart') return non('');
+    var mm=et.mains[moi]; if(!mm) return non('');
+    if(a.de==null||a.vers==null||a.de<0||a.vers<0||a.de>=mm.length||a.vers>=mm.length||a.de===a.vers) return non('');
+    var tmp=mm[a.de]; mm[a.de]=mm[a.vers]; mm[a.vers]=tmp;
+    return oui();
+
   case 'vu':   /* fermer la fenêtre d'une carte regardée */
     delete et.vus[moi];
     if(et.pouvoir&&et.pouvoir.par===moi&&et.pouvoir.attendVu){ coqFinPouvoir(et); }
@@ -522,6 +530,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
     var vise=[s1.j,s3.j].filter(function(x){ return x!==moi; });
     for(var q=0;q<vise.length;q++) if(coqProtege(et,vise[q],moi)){ coqFinPouvoir(et); return oui(); }
     var c1=et.mains[s1.j][s1.i]; et.mains[s1.j][s1.i]=et.mains[s3.j][s3.i]; et.mains[s3.j][s3.i]=c1;
+    et.echange={a:{j:s1.j,i:s1.i},b:{j:s3.j,i:s3.i},h:Date.now(),u:[et.mains[s1.j][s1.i].u,et.mains[s3.j][s3.i].u],reste:2};
     coqLog(et,(type==='valetnoir'?'🗡️ Valet noir':'🗡️ Valet rouge (à l’aveugle)')+' : '+coqNom(et,moi)+' échange une carte de '
       +coqNom(et,s1.j)+' avec une de '+coqNom(et,s3.j)+'.','pouvoir');
     if(type==='valetnoir'&&(s1.j===moi||s3.j===moi)){
@@ -545,6 +554,8 @@ function coqColler(et,moi,a,maintenant,oui,non){
   if(s.j!==moi&&(a.donner==null||!et.mains[moi][a.donner])) return non('Choisis une de tes cartes à lui donner.');
   if(!coqFenetreOuverte(et,dessus,maintenant)) return non('Trop tard : le joueur suivant a déjà pioché.');
   var carte=et.mains[s.j][s.i];
+  /* deux joueurs collent la même carte : le plus rapide gagne, l'autre arrive trop tard (sans pénalité) */
+  if(a.uid!=null&&carte.u!==a.uid) return non('Trop tard : quelqu’un a collé cette carte avant toi.');
   var raison=coqCollable(et,carte,dessus);
   if(raison){
     /* collage raté : la carte reste, carte(s) de pénalité */

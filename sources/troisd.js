@@ -515,30 +515,35 @@ function tableScene(){
     var bois=texBois(); bois.repeat.set(2,3);
     var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
     table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
-    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
-    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
-    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
-    var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
-    var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.9),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
+    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.3); tapis.receiveShadow=true; S.add(tapis);
+    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(3.5,2.1),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.3); S.add(cadre);
+    var v=t3verreThe(); v.position.set(2.7,0,-3.0); v.scale.setScalar(1.1); S.add(v);
+    var th=t3theiere(); th.position.set(-2.7,0,-3.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
   } else if(TH==='casino'){
     var f=texFeutre(); f.repeat.set(3,4);
     var tc=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
     tc.rotation.x=-Math.PI/2; tc.receiveShadow=true; S.add(tc);
-    var an=new THREE.Mesh(new THREE.RingGeometry(1.25,1.31,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.45); an.scale.set(1.75,1,1); S.add(an);
-    [['#B3202A',7,2.7,0.0],['#151515',5,3.0,0.7],['#D4AF37',6,-2.8,0.5],['#1F5BA8',4,-3.0,-0.2]].forEach(function(j){
+    var an=new THREE.Mesh(new THREE.RingGeometry(1.0,1.05,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.3); an.scale.set(1.65,1,1); S.add(an);
+    [['#B3202A',7,2.6,-3.0],['#151515',5,2.95,-2.6],['#D4AF37',6,-2.7,-3.0],['#1F5BA8',4,-2.95,-2.6]].forEach(function(j){
       var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
   } else {
     var gr=texGrille(); gr.repeat.set(9,14);
     var tn=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:gr,roughness:.9,emissive:'#1A0638'}));
     tn.rotation.x=-Math.PI/2; tn.receiveShadow=true; S.add(tn);
     var cadreN=new THREE.Mesh(new THREE.RingGeometry(1.25,1.32,4,1),new THREE.MeshBasicMaterial({color:'#3BF3FF'}));
-    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.45); cadreN.scale.set(2.2,1.25,1); S.add(cadreN);
+    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.3); cadreN.scale.set(1.75,1.05,1); S.add(cadreN);
   }
   /* la pioche : une pile dont la hauteur suit le nombre de cartes */
   var pile=new THREE.Mesh(new THREE.BoxGeometry(0.9,1,1.3),[T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),
     T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({map:texDos(),roughness:.55}),
     new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'})]);
   pile.castShadow=true; pile.receiveShadow=true; pile.userData.pioche=true; S.add(pile); sc.pile=pile;
+  /* zone invisible de la défausse, pour la toucher même vide */
+  var zd=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.7),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  zd.rotation.x=-Math.PI/2; zd.position.set(0.85,0.01,0.35); zd.userData.defausse=true; S.add(zd); sc.zoneDef=zd;
+  var zt=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  zt.rotation.x=-Math.PI/2; zt.position.y=0.005; zt.userData.table=true; S.add(zt); sc.zoneTable=zt;
   S.add(new THREE.HemisphereLight(P.hemi[0],P.hemi[1],0.75));
   var dir=new THREE.DirectionalLight(P.dir,1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024); ['left','bottom'].forEach(function(k){ dir.shadow.camera[k]=-6; }); ['right','top'].forEach(function(k){ dir.shadow.camera[k]=6; });
@@ -546,20 +551,49 @@ function tableScene(){
   var lum=new THREE.PointLight(P.ponct,1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
   sc.ray=new THREE.Raycaster(); sc.ptr=new THREE.Vector2();
   /* toucher une carte */
-  var depart=null;
-  canvas.addEventListener('pointerdown',function(e){ depart={x:e.clientX,y:e.clientY}; });
+  var depart=null, glisse=null, plan=new THREE.Plane(new THREE.Vector3(0,1,0),0), pt=new THREE.Vector3();
+  function viser(e){ var r=canvas.getBoundingClientRect(); sc.ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1); sc.ray.setFromCamera(sc.ptr,sc.cam); }
+  canvas.addEventListener('pointerdown',function(e){
+    depart={x:e.clientX,y:e.clientY}; glisse=null;
+    viser(e);
+    var mes=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.userData.slot&&m.userData.slot.indexOf(EL.moi+':')===0; });
+    var h=sc.ray.intersectObjects(mes,false)[0];
+    if(h) depart.carte=h.object;
+  });
+  canvas.addEventListener('pointermove',function(e){
+    if(!depart||!depart.carte) return;
+    if(!glisse&&Math.abs(e.clientX-depart.x)+Math.abs(e.clientY-depart.y)>14){
+      var et=EL.etat; if(!et||(et.phase!=='jeu'&&et.phase!=='depart')) return;
+      glisse={m:depart.carte,de:Number(depart.carte.userData.slot.split(':')[1])};
+      try{ canvas.setPointerCapture(e.pointerId); }catch(x){}
+    }
+    if(glisse){ viser(e); if(sc.ray.ray.intersectPlane(plan,pt)){ var m=glisse.m; m.userData.anim=null; m.position.set(pt.x,0.45,pt.z); } e.preventDefault(); }
+  });
   canvas.addEventListener('pointerup',function(e){
+    if(glisse){
+      var g=glisse; glisse=null; depart=null;
+      var best=null, bd=9;
+      (sc.mesPlaces||[]).forEach(function(p){ var dd=Math.hypot(p.x-g.m.position.x,p.z-g.m.position.z); if(dd<bd){ bd=dd; best=p; } });
+      g.m.userData.cle=null;
+      if(best&&best.i!==g.de&&bd<0.9) jouer({type:'ranger',de:g.de,vers:best.i}); else placerTable3D();
+      return;
+    }
     if(!depart||Math.abs(e.clientX-depart.x)+Math.abs(e.clientY-depart.y)>12) return; depart=null;
     var r=canvas.getBoundingClientRect();
     sc.ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
     sc.ray.setFromCamera(sc.ptr,sc.cam);
-    var objs=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.visible&&m.userData.slot; });
-    objs.push(sc.pile);
+    var objs=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.visible&&(m.userData.slot||m.userData.surDef); });
+    objs.push(sc.pile,sc.zoneDef,sc.zoneTable);
     var hit=sc.ray.intersectObjects(objs,false)[0];
     if(!hit) return;
-    var o=hit.object;
-    if(o.userData.pioche){ var et=EL.etat; if(et&&et.tour===EL.moi&&et.etape==='debut'&&!et.pouvoir) jouer({type:'piocher'}); return; }
-    if(o.userData.slot) toucherSlot(o.userData.slot);
+    var o=hit.object, maint=performance.now();
+    if(o.userData.slot){ sc.dernierTap=0; toucherSlot(o.userData.slot); return; }
+    if(o.userData.pioche){ sc.dernierTap=0; toucherPioche(); return; }
+    if(o.userData.defausse||o.userData.surDef){ sc.dernierTap=0; toucherDefausse(); return; }
+    /* la table : deux tapes rapides = toc toc */
+    if(sc.dernierTap&&maint-sc.dernierTap<420){ sc.dernierTap=0; toquerTable(); return; }
+    sc.dernierTap=maint;
+    if(EL.sel){ EL.sel=null; renderEL(); }
   });
   sc.maj=function(dt,t){
     var w=canvas.clientWidth||360, h=canvas.clientHeight||420; t3taille(sc,w,h);
@@ -581,9 +615,10 @@ function animerCarte3D(sc,m,dt,t){
   m.position.y+=Math.sin(Math.PI*e)*a.saut;
   m.quaternion.slerpQuaternions(a.qde,a.qvers,e);
   var s=a.sde+(a.svers-a.sde)*e; m.scale.set(s,s,s);
-  var lueur=m.userData.cible?0.22+Math.sin(t*6)*0.12:0;
-  m.material[4].emissive.setRGB(lueur,lueur*0.62,lueur*0.12);
-  m.material[5].emissive.setRGB(lueur,lueur*0.62,lueur*0.12);
+  var lueur=m.userData.cible?0.22+Math.sin(t*6)*0.12:0, r=lueur, g=lueur*0.62, b=lueur*0.12;
+  if(!lueur&&m.userData.echange){ var l2=0.16+Math.sin(t*3)*0.06; r=l2; g=l2*0.95; b=l2*0.8; }
+  m.material[4].emissive.setRGB(r,g,b);
+  m.material[5].emissive.setRGB(r,g,b);
   if(m.userData.cible&&a.t>=1) m.position.y=a.vers.y+0.05+Math.sin(t*5)*0.03;
 }
 function poseVers(m,o){
@@ -614,53 +649,83 @@ function etiquette3D(sc,id,txt,coul,actif){
   e.visible=true;
   return e;
 }
-/* place toutes les cartes selon l'état du jeu */
+/* place toutes les cartes selon l'état du jeu :
+   chaque joueur a sa place autour de la table, ses cartes en carré de 2 × 2 */
+var T3_VU_ECHANGE={};
+function grilleMain(n,i){
+  var col, rang;
+  if(i<4){ col=i%2; rang=Math.floor(i/2); } else { col=2+Math.floor((i-4)/2); rang=(i-4)%2; }
+  var cols=n<=4?2:2+Math.ceil((n-4)/2);
+  return {col:col-(cols-1)/2,rang:rang};   /* rang 0 = la rangée près du joueur */
+}
 function syncTable3D(et,moi){
   var sc=tableScene(), vus={};
-  function carte(c,o,slot,face){
+  /* les deux cartes échangées par un valet brillent quelques secondes */
+  var ech=et.echange&&et.echange.u?et.echange.u:[];
+  function estEchange(c){ return ech.indexOf(c.u)>=0; }
+  function carte(c,o,slot,face,surDef){
     if(!c) return;
     var m=sc.cartes[c.u];
     var montre=face?c:null;
-    if(!m){ m=t3carte(montre); m.position.set(-1.0,0.12,0.45); m.quaternion.setFromEuler(new THREE.Euler(Math.PI/2,0,0)); sc.scene.add(m); sc.cartes[c.u]=m; }
+    if(!m){ m=t3carte(montre); var pp=sc.pile.position; m.position.set(pp.x,(sc.pile.scale.y||0.1)+0.05,pp.z);
+      m.quaternion.setFromEuler(new THREE.Euler(Math.PI/2,0.65,0)); sc.scene.add(m); sc.cartes[c.u]=m; }
     var fk=montre?(c.r+c.s):'dos';
     if(m.userData.fk!==fk){ m.userData.fk=fk; m.material[4].map=montre?texFace(c):texDos(); m.material[4].needsUpdate=true; }
-    m.userData.slot=slot||null; m.userData.cible=!!(slot&&cibleSlot(slot.split(':')[0],Number(slot.split(':')[1])));
+    m.userData.slot=slot||null; m.userData.surDef=!!surDef;
+    m.userData.cible=!!(slot&&cibleSlot(slot.split(':')[0],Number(slot.split(':')[1])));
+    m.userData.echange=estEchange(c);
     m.visible=true; poseVers(m,o); vus[c.u]=1;
   }
-  /* ma main, en bas */
-  var mien=et.mains[moi]||[], n=mien.length, esp=Math.min(1.12,5.6/Math.max(1,n-1));
-  mien.forEach(function(c,i){ carte(c,{x:(i-(n-1)/2)*esp,y:0.02,z:3.05,s:1.15},moi+':'+i,false); });
-  /* les adversaires, en haut, en une ou deux rangées */
-  var autres=et.joueurs.filter(function(j){ return j.id!==moi; });
-  var rangs=autres.length>3?2:1, parRang=Math.ceil(autres.length/rangs);
+  /* une main posée devant sa place : S = la place, d = direction centre → place */
+  function poserMain(id,main,S,d,echelle,dx,dz){
+    var px=d.z, pz=-d.x, ry=Math.atan2(d.x,d.z), n=main.length;
+    main.forEach(function(c,i){
+      var g=grilleMain(n,i), lx=g.col*dx, lz=(g.rang===0?0.5:-0.5)*dz;
+      carte(c,{x:S.x+lx*px+lz*d.x,y:0.02,z:S.z+lx*pz+lz*d.z,ry:ry,s:echelle},id+':'+i,false);
+    });
+  }
+  /* moi, en bas */
+  var mien=et.mains[moi]||[];
+  poserMain(moi,mien,{x:0,z:2.95},{x:0,z:1},1.08,1.08,1.5);
+  /* au départ, les cartes choisies se retournent 5 secondes (sur mon écran seulement) */
+  if(et.phase==='depart') mien.forEach(function(c,i){ if(c&&departVisible(i)){ var m=sc.cartes[c.u];
+    if(m){ if(m.userData.fk!==(c.r+c.s)){ m.userData.fk=c.r+c.s; m.material[4].map=texFace(c); m.material[4].needsUpdate=true; }
+      var a=m.userData.anim, base=a?a.vers:m.position; poseVers(m,{x:base.x,y:0.35,z:base.z,face:true,debout:false,s:1.12}); } } });
+  sc.mesPlaces=mien.map(function(c,i){ var g=grilleMain(mien.length,i); return {i:i,x:g.col*1.08,z:2.95+(g.rang===0?0.5:-0.5)*1.5}; });
+  /* les adversaires tout autour */
+  var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length;
+  var angles={1:[0],2:[-34,34],3:[-72,0,72]}[n];
+  if(!angles){ angles=[]; for(var k=0;k<n;k++) angles.push(-96+k*192/(n-1)); }
   Object.keys(sc.etiquettes).forEach(function(k){ sc.etiquettes[k].visible=false; });
+  var cz=0.2, Rx=2.55, Rz=2.85;
   autres.forEach(function(j,k){
-    var rg=Math.floor(k/parRang), pos=k%parRang, nb=Math.min(parRang,autres.length-rg*parRang);
-    var cx=nb===1?0:(pos-(nb-1)/2)*(5.6/Math.max(1,nb-1))*(nb===2?0.75:1);
-    var cz=rangs===1?-2.2:(rg===0?-3.0:-1.5);
-    if(rangs===2&&rg===1) cx+=0.0;
-    var m=et.mains[j.id]||[], nn=m.length, e2=Math.min(0.62,(nb>2?1.7:2.6)/Math.max(1,nn-1));
-    m.forEach(function(c,i){ carte(c,{x:cx+(i-(nn-1)/2)*e2,y:0.02,z:cz,s:0.62},j.id+':'+i,false); });
+    var phi=angles[k]*Math.PI/180;
+    var S={x:Rx*Math.sin(phi),z:cz-Rz*Math.cos(phi)};
+    var L=Math.hypot(S.x,S.z-cz)||1, d={x:S.x/L,z:(S.z-cz)/L};
+    var petit=n>3?0.52:0.6;
+    poserMain(j.id,et.mains[j.id]||[],S,d,petit,petit*1.02,petit*1.42);
     var badges=(et.coq&&et.coq.par===j.id?' \u{1F413}':'')+(et.bloques[j.id]?' ★':'')+(j.elimine?' \u{1F480}':'');
     var tour=et.phase==='jeu'&&et.tour===j.id;
     var lab=etiquette3D(sc,j.id,j.nom+' · '+j.score+badges,j.coul,tour);
-    lab.position.set(cx,0.5,cz-0.85); lab.scale.set(nb>2?1.75:2.2,nb>2?0.44:0.55,1);
-    /* la carte qu'il vient de piocher, face cachée au-dessus de son jeu */
-    if(tour&&et.tenue) carte(et.tenue,{x:cx,y:0.9,z:cz+0.35,s:0.7},null,false);
+    var lx=S.x+d.x*(petit*1.35), lz=S.z+d.z*(petit*1.35);
+    lx=Math.max(-2.55,Math.min(2.55,lx)); lz=Math.max(-3.9,lz);
+    lab.position.set(lx,0.55,lz); lab.scale.set(n>2?1.7:2.1,n>2?0.43:0.53,1);
+    if(tour&&et.tenue) carte(et.tenue,{x:S.x-d.x*0.95,y:0.85,z:S.z-d.z*0.95,ry:Math.atan2(d.x,d.z),s:0.62},null,false);
   });
-  /* la pioche */
+  /* la pioche, posée en diagonale */
   var hp=Math.max(0.02,et.pioche.length*0.006);
-  sc.pile.scale.set(1,hp,1); sc.pile.position.set(-1.0,hp/2,0.45); sc.pile.visible=et.pioche.length>0;
+  sc.pile.scale.set(1,hp,1); sc.pile.position.set(-0.85,hp/2,0.3); sc.pile.rotation.y=0.65; sc.pile.visible=et.pioche.length>0;
   var jouable=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir;
   sc.pile.material[2].emissive=new THREE.Color(jouable?'#7A4A10':'#000000');
-  /* la défausse : les 3 dernières, un peu de travers */
-  var d=et.defausse, debut=Math.max(0,d.length-3);
-  for(var i=debut;i<d.length;i++){
-    var c=d[i]; carte(c,{x:1.0+(t3hasard(c.u)-.5)*0.12,y:0.02+(i-debut)*0.016,z:0.45+(t3hasard(c.u+1)-.5)*0.1,ry:(t3hasard(c.u+2)-.5)*0.35,face:true},null,true);
+  /* la défausse : les cartes jetées s'éparpillent */
+  var dd=et.defausse, debut=Math.max(0,dd.length-7);
+  for(var i=debut;i<dd.length;i++){
+    var c=dd[i], a=t3hasard(c.u)*Math.PI*2, r=0.08+t3hasard(c.u+1)*0.3;
+    carte(c,{x:0.85+Math.cos(a)*r,y:0.02+(i-debut)*0.014,z:0.35+Math.sin(a)*r*0.8,ry:(t3hasard(c.u+2)-.5)*2.2,face:true},null,true,true);
   }
+  sc.zoneDef.position.set(0.85,0.01,0.35);
   /* ma carte piochée, levée face à moi */
-  if(et.tenue&&et.tour===moi) carte(et.tenue,{x:0,y:2.2,z:1.75,face:true,debout:true,s:1.1},null,true);
-  /* on retire les cartes qui ne sont plus visibles */
+  if(et.tenue&&et.tour===moi) carte(et.tenue,{x:2.05,y:1.25,z:2.55,face:true,debout:true,ry:-0.25,s:0.95},null,true);
   Object.keys(sc.cartes).forEach(function(u){ if(!vus[u]){ var m=sc.cartes[u]; sc.scene.remove(m); m.material[4].dispose(); m.material[5].dispose(); delete sc.cartes[u]; } });
   return sc;
 }
@@ -715,3 +780,13 @@ function reglagesThemeHTML(){
       return '<button class="th'+(x.cle===t?' on':'')+'" data-theme-choix="'+x.cle+'"><i class="'+x.cle+'"></i><span><b>'+esc(x.nom)+'</b><small>'+esc(x.txt)+'</small></span></button>';
     }).join('')+'</div>';
 }
+/* pour les tests (mode local seulement) : où se trouve une carte ou la pioche à l'écran */
+if(/[?&]local=1/.test(location.search)) window.__coqPos=function(quoi){
+  var sc=T3_TABLE; if(!sc) return null;
+  var o=null;
+  if(quoi==='pioche') o=sc.pile; else if(quoi==='defausse') o=sc.zoneDef; else if(quoi==='table'){ var rr=sc.canvas.getBoundingClientRect(); return {x:rr.left+rr.width*0.1,y:rr.top+rr.height*0.55}; }
+  else Object.keys(sc.cartes).forEach(function(k){ if(sc.cartes[k].userData.slot===quoi) o=sc.cartes[k]; });
+  if(!o) return null;
+  var v=o.position.clone().project(sc.cam), r=sc.canvas.getBoundingClientRect();
+  return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};
+};

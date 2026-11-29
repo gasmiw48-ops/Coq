@@ -2560,6 +2560,48 @@ body.el-actif{overflow:hidden}
 .el-notes{text-align:left;font-size:12.5px;color:#FFD23F;display:grid;gap:3px;margin-bottom:6px}
 @media (max-width:370px){ .elc.grand{width:56px;height:80px} .elc.tas{width:54px;height:77px} }
 
+/* départ : cartes choisies, chrono */
+.elc.choisie{outline:3px solid #F0B33A;outline-offset:2px}
+.el-chrono{font-weight:800;color:var(--or,#FFD23F)}
+.el-chrono b{font-size:22px;margin:0 3px}
+/* chat */
+.el-folkbtn{position:relative;margin-left:4px}
+.el-folkbtn.appel-on{border-color:#5BE37A;background:rgba(91,227,122,.18)}
+.ch-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#FF3B5C;color:#fff;
+  font:800 11px/18px var(--ui);font-style:normal;text-align:center;padding:0 4px}
+.ch-fil{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}
+.ch-fil.petit{max-height:220px}
+.ch-m{align-self:flex-start;max-width:84%;padding:7px 11px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.08);font-size:14px;line-height:1.35}
+.ch-m.moi{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(240,179,58,.18)}
+.ch-m b{display:block;font-size:11.5px;margin-bottom:1px}
+.ch-m span{word-break:break-word}
+.ch-vide{color:var(--dim2,#8FA3D6);font-size:13px;text-align:center;padding:12px}
+.ch-emo{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.ch-emo button{flex:none;font-size:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 7px;cursor:pointer}
+.ch-saisie{display:flex;gap:6px;margin-top:8px}
+.ch-saisie input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font:500 16px var(--ui)}
+.ch-saisie .el-btn{width:auto;margin:0;padding:10px 14px}
+.ch-panneau{position:fixed;left:0;right:0;bottom:0;z-index:9200;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(30,18,10,.97),rgba(14,8,4,.99));border-top:1px solid rgba(240,179,58,.45);border-radius:20px 20px 0 0;
+  box-shadow:0 -14px 40px rgba(0,0,0,.5);max-width:560px;margin:0 auto}
+.ch-tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ch-bulle{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9300;max-width:86vw;
+  padding:9px 14px;border-radius:14px;background:rgba(20,12,6,.94);border:1px solid rgba(240,179,58,.6);color:#F7EBD3;font:600 13.5px var(--ui);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:ch-in .25s ease-out;transition:opacity .5s}
+.ch-bulle.part{opacity:0}
+@keyframes ch-in{from{transform:translate(-50%,-10px);opacity:0}}
+/* appel */
+.ap-l{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.ap-p{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.ap-p.ok{border-color:#5BE37A;color:#B9F5C8}
+.ap-b{display:flex;gap:8px;flex-wrap:wrap}
+.ap-b .el-btn,.ap-mini .el-btn{width:auto;margin:0}
+.ap-mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+.ap-mini .ap-l{margin:0}
+.el-btn.vert{background:linear-gradient(180deg,#45B394,#2A7F68);border-color:#9FE3C9}
+.el-btn.rouge{background:linear-gradient(180deg,#E05A4C,#A8322A);border-color:#FFB3A8}
+.el-btn.petit.on{background:rgba(255,59,92,.2);border-color:#FF3B5C}
+
 /* ============================================================
    LES THÈMES : café maghrébin, casino luxe (le néon arcade est le style d'origine)
    ============================================================ */
@@ -11524,7 +11566,7 @@ function coqLancerManche(et){
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
-  et.interdit=false; et.bilan=null; et.choix=[];
+  et.interdit=false; et.bilan=null; et.choix=[]; et.echange=null;
   /* folklore : les tirages de la manche */
   if(et.regles.mode==='folklore') coqTiragesManche(et,actifs);
   et.phase=et.choix.length?'choix':'depart';
@@ -11594,6 +11636,7 @@ function coqRetirerRestant(et,id){
 }
 function coqFinTour(et){
   var id=et.tour;
+  if(et.echange&&et.echange.reste!=null&&--et.echange.reste<=0) et.echange=null;
   et.tenue=null; et.pouvoir=null; et.etape='debut';
   if(et.coq){
     if(id===et.coq.par&&!et.coq.joue){ et.coq.joue=true; }
@@ -11842,6 +11885,13 @@ function agirCoq(et0,moi,a,maintenant){
   case 'pouvoir':
     return coqPouvoirAction(et,moi,a,oui,non);
 
+  case 'ranger':   /* je déplace mes cartes sur la table */
+    if(et.phase!=='jeu'&&et.phase!=='depart') return non('');
+    var mm=et.mains[moi]; if(!mm) return non('');
+    if(a.de==null||a.vers==null||a.de<0||a.vers<0||a.de>=mm.length||a.vers>=mm.length||a.de===a.vers) return non('');
+    var tmp=mm[a.de]; mm[a.de]=mm[a.vers]; mm[a.vers]=tmp;
+    return oui();
+
   case 'vu':   /* fermer la fenêtre d'une carte regardée */
     delete et.vus[moi];
     if(et.pouvoir&&et.pouvoir.par===moi&&et.pouvoir.attendVu){ coqFinPouvoir(et); }
@@ -11935,6 +11985,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
     var vise=[s1.j,s3.j].filter(function(x){ return x!==moi; });
     for(var q=0;q<vise.length;q++) if(coqProtege(et,vise[q],moi)){ coqFinPouvoir(et); return oui(); }
     var c1=et.mains[s1.j][s1.i]; et.mains[s1.j][s1.i]=et.mains[s3.j][s3.i]; et.mains[s3.j][s3.i]=c1;
+    et.echange={a:{j:s1.j,i:s1.i},b:{j:s3.j,i:s3.i},h:Date.now(),u:[et.mains[s1.j][s1.i].u,et.mains[s3.j][s3.i].u],reste:2};
     coqLog(et,(type==='valetnoir'?'🗡️ Valet noir':'🗡️ Valet rouge (à l’aveugle)')+' : '+coqNom(et,moi)+' échange une carte de '
       +coqNom(et,s1.j)+' avec une de '+coqNom(et,s3.j)+'.','pouvoir');
     if(type==='valetnoir'&&(s1.j===moi||s3.j===moi)){
@@ -11958,6 +12009,8 @@ function coqColler(et,moi,a,maintenant,oui,non){
   if(s.j!==moi&&(a.donner==null||!et.mains[moi][a.donner])) return non('Choisis une de tes cartes à lui donner.');
   if(!coqFenetreOuverte(et,dessus,maintenant)) return non('Trop tard : le joueur suivant a déjà pioché.');
   var carte=et.mains[s.j][s.i];
+  /* deux joueurs collent la même carte : le plus rapide gagne, l'autre arrive trop tard (sans pénalité) */
+  if(a.uid!=null&&carte.u!==a.uid) return non('Trop tard : quelqu’un a collé cette carte avant toi.');
   var raison=coqCollable(et,carte,dessus);
   if(raison){
     /* collage raté : la carte reste, carte(s) de pénalité */
@@ -11994,9 +12047,11 @@ function elParam(n){ try{ return new URLSearchParams(location.search).get(n); }c
 function elLS(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
 /* ---------- transport : Supabase ---------- */
-function sbFetch(chemin,corps){
+function sbFetch(chemin,corps,entetes){
+  var h={apikey:SB_CLE,Authorization:'Bearer '+SB_CLE,'Content-Type':'application/json'};
+  if(entetes) for(var k in entetes) h[k]=entetes[k];
   return fetch(SB_URL+chemin,{method:corps?'POST':'GET',
-    headers:{apikey:SB_CLE,Authorization:'Bearer '+SB_CLE,'Content-Type':'application/json'},
+    headers:h,
     body:corps?JSON.stringify(corps):undefined}).then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error(t||('HTTP '+r.status)); });
       return r.json();
@@ -12006,6 +12061,25 @@ var TR_SB={
   lire:function(code){ return sbFetch('/rest/v1/coq_salles?code=eq.'+code+'&select=etat,version').then(function(l){ return l[0]||null; }); },
   creer:function(code,etat){ return sbFetch('/rest/v1/rpc/coq_creer',{p_code:code,p_etat:etat}); },
   ecrire:function(code,version,etat){ return sbFetch('/rest/v1/rpc/coq_jouer',{p_code:code,p_version:version,p_etat:etat}); },
+  chatLire:function(code,apres){
+    return sbFetch('/rest/v1/coq_chat?code=eq.'+code+'&id=gt.'+(apres||0)+'&order=id.asc&limit=80&select=id,auteur,nom,coul,txt,cree');
+  },
+  chatEcrire:function(code,m){
+    return sbFetch('/rest/v1/coq_chat',{code:code,auteur:m.auteur,nom:m.nom,coul:m.coul,txt:m.txt},{Prefer:'return=representation'});
+  },
+  /* la voix : on se passe les messages WebRTC par un canal Supabase */
+  signal:function(code,recu){
+    var ch=null, fini=false, attente=[];
+    chargerSupabase().then(function(lib){
+      if(fini||!lib) return;
+      var cli=EL.cli||(EL.cli=lib.createClient(SB_URL,SB_CLE));
+      ch=cli.channel('appel-'+code,{config:{broadcast:{self:false}}})
+        .on('broadcast',{event:'sig'},function(m){ if(m&&m.payload) recu(m.payload); })
+        .subscribe(function(st){ if(st==='SUBSCRIBED'){ ch.pret=true; attente.splice(0).forEach(function(x){ ch.send({type:'broadcast',event:'sig',payload:x}); }); } });
+    });
+    return {envoyer:function(x){ if(ch&&ch.pret) ch.send({type:'broadcast',event:'sig',payload:x}); else attente.push(x); },
+      fermer:function(){ fini=true; try{ if(ch&&EL.cli) EL.cli.removeChannel(ch); }catch(e){} }};
+  },
   ecouter:function(code,cb){
     var arret=false, canal=null, direct=false, minuteur=null;
     function sonder(){
@@ -12021,6 +12095,8 @@ var TR_SB={
         canal=cli.channel('salle-'+code)
           .on('postgres_changes',{event:'UPDATE',schema:'public',table:'coq_salles',filter:'code=eq.'+code},
             function(p){ if(p&&p.new) cb(p.new.etat,p.new.version); })
+          .on('postgres_changes',{event:'INSERT',schema:'public',table:'coq_chat',filter:'code=eq.'+code},
+            function(p){ if(p&&p.new) chatRecu([p.new]); })
           .subscribe(function(st){ direct=st==='SUBSCRIBED'; EL.direct=direct; majPastilleReseau(); });
         EL.cli=cli;
       }catch(e){}
@@ -12051,6 +12127,21 @@ var TR_LOCAL={
     var l=TR_LOCAL._l(code); if(!l||l.version!==version) return Promise.resolve(null);
     TR_LOCAL._e(code,{etat:etat,version:version+1}); return Promise.resolve(version+1);
   },
+  chatLire:function(code,apres){
+    var l=[]; try{ l=JSON.parse(localStorage.getItem('coq:mockchat:'+code))||[]; }catch(e){}
+    return Promise.resolve(l.filter(function(m){ return m.id>(apres||0); }));
+  },
+  chatEcrire:function(code,m){
+    var l=[]; try{ l=JSON.parse(localStorage.getItem('coq:mockchat:'+code))||[]; }catch(e){}
+    var x={id:(l.length?l[l.length-1].id:0)+1,auteur:m.auteur,nom:m.nom,coul:m.coul,txt:m.txt,cree:new Date().toISOString()};
+    l.push(x); localStorage.setItem('coq:mockchat:'+code,JSON.stringify(l.slice(-200)));
+    return Promise.resolve([x]);
+  },
+  signal:function(code,recu){
+    var bc=new BroadcastChannel('coq-appel-'+code);
+    bc.onmessage=function(e){ recu(e.data); };
+    return {envoyer:function(x){ bc.postMessage(x); },fermer:function(){ bc.close(); }};
+  },
   ecouter:function(code,cb){
     var t=setInterval(function(){ var l=TR_LOCAL._l(code); if(l) cb(l.etat,l.version); },400);
     function ev(e){ if(e.key==='coq:mock:'+code){ var l=TR_LOCAL._l(code); if(l) cb(l.etat,l.version); } }
@@ -12062,7 +12153,8 @@ function TR(){ return (elParam('local')||elLS('coq:el:mock')==='1')?TR_LOCAL:TR_
 
 /* ---------- état de l'écran ---------- */
 var EL={ouvert:false,code:null,etat:null,version:0,moi:null,stop:null,sel:null,envoi:false,
-  depart:null,erreur:null,direct:false,vueRegles:false,dernierLog:0};
+  depart:null,erreur:null,direct:false,vueRegles:false,dernierLog:0,
+  chat:[],chatMax:0,chatOuvert:false,nonLus:0,chatStop:null,sig:null,presents:{}};
 function elMoi(){
   var p=elParam('moi'); if(p) return p;
   var id=elLS('coq:el:id');
@@ -12081,6 +12173,9 @@ function ouvrirEnLigne(code){
   if(code) rejoindreTable(code); else renderEL();
 }
 function fermerEnLigne(){
+  quitterAppel(true);
+  if(EL.chatStop) EL.chatStop(); EL.chatStop=null; EL.chat=[]; EL.chatMax=0; EL.nonLus=0; EL.chatOuvert=false;
+  if(EL.sig){ EL.sig.fermer(); EL.sig=null; } EL.presents={};
   if(EL.stop) EL.stop(); EL.stop=null; EL.code=null; EL.etat=null; EL.sel=null;
   var box=document.getElementById('enligne'); if(box){ box.hidden=true; box.innerHTML=''; }
   document.body.classList.remove('el-actif');
@@ -12108,6 +12203,8 @@ function connecter(code,etat,version){
   elLS('coq:el:derniere',code);
   try{ history.replaceState(null,'',location.pathname+'?table='+code+(elParam('local')?'&local=1':'')+(elParam('moi')?'&moi='+elParam('moi'):'')); }catch(e){}
   EL.stop=TR().ecouter(code,recevoir);
+  demarrerChat(code);
+  demarrerSignal(code);
   renderEL();
 }
 function erreurReseau(e){
@@ -12171,7 +12268,11 @@ function renderEL(){
   else if(!EL.code||!EL.etat||!coqJ(EL.etat,EL.moi)) h=vueAccueilEL();
   else if(EL.etat.phase==='salon') h=vueSalonEL();
   else h=vueTableEL();
-  box.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL();
+  var saisie=box.querySelector('[data-el-msg]'), garde=null;
+  if(saisie) garde={v:saisie.value,f:document.activeElement===saisie,a:saisie.selectionStart,b:saisie.selectionEnd};
+  box.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL()+panneauChatEL();
+  if(garde){ var s2=box.querySelector('[data-el-msg]'); if(s2){ s2.value=garde.v; if(garde.f){ s2.focus(); try{ s2.setSelectionRange(garde.a,garde.b); }catch(e){} } } }
+  var fil=box.querySelector('.ch-fil'); if(fil) fil.scrollTop=fil.scrollHeight;
   if(typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
   if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
@@ -12229,6 +12330,7 @@ function vueSalonEL(){
       +'</div>';
   }
   h+='</div>';
+  h+=blocAppel(false)+blocChatSalon();
   h+=hote?'<button class="el-btn prim gros" data-el-demarrer '+(et.joueurs.length<2?'disabled':'')+'>Lancer la partie</button>'
     :'<p class="el-attente">En attente que '+esc(coqNom(et,et.hote))+' lance la partie…</p>';
   return h;
@@ -12252,7 +12354,10 @@ function vueTableEL(){
   var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹</button>'
     +'<span class="el-titre">Manche '+et.manche+' · <b>'+EL.code+'</b></span>'
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk>\u{1F3A1}</button>':'')
+    +'<button class="el-folkbtn" data-el-chat>\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button>'
+    +'<button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+'>'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}️'):'\u{1F4DE}')+'</button>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>';
+  if(APPEL.actif||enAppel().length) h+=blocAppel(true);
   h+=bandeauFolk(et);
   if(t3pret()){
     var moiJ3=coqJ(et,moi);
@@ -12323,12 +12428,15 @@ function bandeauFolk(et){
 /* quelles cartes on peut toucher maintenant */
 function cibleSlot(j,i){
   var s=EL.sel, et=EL.etat, moi=EL.moi, p=et.pouvoir;
+  if(et.phase==='depart'){ var d=EL.depart; return j===moi&&!et.prets[moi]&&!(d&&d.fin)&&coqNbVues(et,moi)>0&&!(d&&d.manche===et.manche&&d.choix.indexOf(i)>=0); }
   if(et.phase!=='jeu') return false;
   if(s&&s.mode==='coller') return true;
   if(s&&s.mode==='donner') return j===moi;
   if(et.tour===moi&&et.etape==='decider'&&!p) return j===moi;
   if(p&&p.par===moi){
     var intouch=et.coq&&et.coq.par===j&&j!==moi;
+    if(p.type==='roinoir') return j!==moi&&!intouch;
+    if(p.type==='etoile') return !intouch;
     if(p.type==='damerouge') return j===moi;
     if(p.type==='damenoire') return !intouch;
     if(p.type==='valetnoir'||p.type==='valetrouge') return !intouch&&!(s&&s.slot1&&s.slot1.j===j);
@@ -12338,8 +12446,8 @@ function cibleSlot(j,i){
 function nomPouvoir(t){
   return {damerouge:'Dame rouge : touche une de tes cartes pour la regarder.',
     damenoire:'Dame noire : touche n’importe quelle carte pour la regarder.',
-    roinoir:'Roi noir : choisis l’adversaire qui pioche une carte de plus.',
-    etoile:'Étoile : choisis le joueur qui ne jouera pas son prochain tour.',
+    roinoir:'Roi noir : touche une carte de l’adversaire qui pioche une carte de plus.',
+    etoile:'Étoile : touche une carte du joueur qui ne jouera pas son prochain tour.',
     valetnoir:'Valet noir : touche deux cartes de deux joueurs pour les échanger.',
     valetrouge:'Valet rouge : touche deux cartes à échanger, à l’aveugle.',
     joker:'Joker : choisis la figure qu’il devient.'}[t]||'';
@@ -12350,13 +12458,10 @@ function statutEL(et){
     var c=et.choix.filter(function(x){ return !x.fait; })[0];
     return c?'Tirage du folklore : '+esc(coqNom(et,c.par))+' fait son choix…':'';
   }
-  if(et.phase==='depart'){
-    var att=coqActifs(et).filter(function(id){ return !et.prets[id]; });
-    return et.prets[moi]?'En attente de '+att.map(function(id){ return esc(coqNom(et,id)); }).join(', ')+'…':'Regarde tes cartes de départ.';
-  }
+  if(et.phase==='depart') return statutDepart(et);
   if(et.phase!=='jeu') return '';
   if(s&&s.mode==='coller') return '✋ Touche la carte à coller (la tienne, ou celle d’un adversaire).';
-  if(s&&s.mode==='donner') return 'Touche une de tes cartes à lui donner en échange.';
+  if(s&&s.mode==='donner') return '✋ Tu colles la carte de <b>'+esc(coqNom(et,s.slot.j))+'</b> : touche une de tes cartes à lui donner. <small>(touche la table pour annuler)</small>';
   if(p&&p.par===moi){
     if(p.type.indexOf('valet')===0&&s&&s.slot1) return 'Touche la deuxième carte, chez un autre joueur.';
     return nomPouvoir(p.type);
@@ -12364,10 +12469,14 @@ function statutEL(et){
   if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…';
   var coqTxt=et.coq?' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour':'';
   if(et.tour===moi){
-    if(et.etape==='debut') return '<b>À toi de jouer.</b> Pioche'+(et.coq?'':', ou toque sur la table pour coquer')+'.'+coqTxt;
-    if(et.etape==='decider') return '<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;
+    if(et.etape==='debut') return t3pret()
+      ?'<b>À toi.</b> Touche la pioche'+(et.coq?'':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
+      :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':', ou toque sur la table pour coquer')+'.'+coqTxt;
+    if(et.etape==='decider') return t3pret()
+      ?'<b>Touche la défausse</b> pour jeter ta pioche, ou une de tes cartes pour l’échanger.'+coqTxt
+      :'<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;
   }
-  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt;
+  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt+(t3pret()?'<br><small>Pour coller, touche directement la carte.</small>':'');
 }
 function actionsEL(et){
   var moi=EL.moi, p=et.pouvoir, b=[];
@@ -12377,13 +12486,14 @@ function actionsEL(et){
       b.push('<div class="el-figs">'+[['V','n','Valet noir'],['V','r','Valet rouge'],['D','n','Dame noire'],['D','r','Dame rouge'],['R','n','Roi noir'],['R','r','Roi rouge']]
         .map(function(f){ return '<button class="el-fig '+(f[1]==='r'?'rouge':'noir')+'" data-el-fig="'+f[0]+f[1]+'">'+f[2]+'</button>'; }).join('')+'</div>');
     }
-    if(p.type==='roinoir'||p.type==='etoile'){
+    if((p.type==='roinoir'||p.type==='etoile')&&!t3pret()){
       b.push('<div class="el-figs">'+coqActifs(et).filter(function(id){ return (p.type==='etoile'||id!==moi)&&!(et.coq&&et.coq.par===id); })
         .map(function(id){ return '<button class="el-fig" data-el-cible="'+id+'">'+esc(coqNom(et,id))+'</button>'; }).join('')+'</div>');
     }
     b.push('<button class="el-btn petit" data-el-passer>Ne pas utiliser</button>');
     return '<div class="el-actions">'+b.join('')+'</div>';
   }
+  if(t3pret()) return EL.sel?'<div class="el-actions"><button class="el-btn petit" data-el-annuler>Annuler</button></div>':'';
   if(et.tour===moi&&!p){
     if(et.etape==='debut'){
       if(!et.coq) b.push('<button class="el-btn coq" data-el-coquer>\u{1F44A} Toc toc : coquer</button>');
@@ -12418,7 +12528,7 @@ function overlaysEL(){
     var c=et.choix.filter(function(x){ return x.par===moi&&!x.fait; })[0];
     if(c) return fenetreEL(choixEL(et,c),'folk');
   }
-  if(et.phase==='depart'&&!et.prets[moi]) return fenetreEL(departEL(et),'depart');
+  if(et.phase==='depart'&&!et.prets[moi]&&(!t3pret()||!coqNbVues(et,moi))) return fenetreEL(departEL(et),'depart');
   if(et.phase==='bilan'||et.phase==='finpartie') return fenetreEL(bilanEL(et),'bilan');
   return '';
 }
@@ -12432,15 +12542,13 @@ function choixEL(et,c){
   return t+'<div class="el-figs">'+autres.map(function(id){ return '<button class="el-fig" data-el-choix="'+id+'">'+esc(coqNom(et,id))+'</button>'; }).join('')+'</div>';
 }
 function departEL(et){
-  var n=coqNbVues(et,EL.moi), m=et.mains[EL.moi]||[];
+  var n=coqNbVues(et,EL.moi), m=et.mains[EL.moi]||[], d=departEtat();
   if(!n) return '<div class="el-gros">\u{1F576}️</div><h2>À l’aveugle</h2><p>Cette manche, tu ne regardes aucune de tes cartes.</p>'
     +'<button class="el-btn prim" data-el-pret>Compris</button>';
-  var vu=EL.depart===et.manche;
-  var t='<h2>Tes cartes de départ</h2><p>Tu as '+m.length+' cartes. Tu regardes les '+n+' premières, une seule fois.'
+  return '<h2>Tes cartes de départ</h2><p>'+statutDepart(et)
     +(et.folk&&et.folk.melange===EL.moi?' <b>Grand mélange :</b> ensuite, ta main sera mélangée.':'')+'</p>'
-    +'<div class="el-vue">'+m.map(function(c,i){ return i<n&&vu?elCarte(c,'xl'):elDos('xl'); }).join('')+'</div>';
-  return t+(vu?'<button class="el-btn prim" data-el-pret>C’est mémorisé</button>'
-    :'<button class="el-btn prim" data-el-voir>\u{1F440} Voir mes '+n+' cartes</button>');
+    +'<div class="el-vue">'+m.map(function(c,i){ return departVisible(i)?elCarte(c,'xl')
+      :elDos('xl'+(cibleSlot(EL.moi,i)?' cible':'')+(d.choix.indexOf(i)>=0?' choisie':''),'data-el-slot="'+EL.moi+':'+i+'"'); }).join('')+'</div>';
 }
 function bilanEL(et){
   var b=et.bilan||{}, fin=et.phase==='finpartie';
@@ -12496,6 +12604,14 @@ function brancherEnLigne(box){
     if(d.elFig){ jouer({type:'pouvoir',figure:{r:d.elFig[0],c:d.elFig[1]}}); return; }
     if(d.elCible){ jouer({type:'pouvoir',cible:d.elCible}); return; }
     if(d.elVu!==undefined){ jouer({type:'vu'}); return; }
+    if(d.elAnnuler!==undefined){ EL.sel=null; renderEL(); return; }
+    if(d.elEmo){ envoyerChat(d.elEmo); return; }
+    if(d.elEnvoyer!==undefined){ var ch2=box.querySelector('[data-el-msg]'); if(ch2){ envoyerChat(ch2.value); ch2.value=''; } return; }
+    if(d.elChat!==undefined){ EL.chatOuvert=true; EL.nonLus=0; renderEL(); return; }
+    if(d.elChatfermer!==undefined){ EL.chatOuvert=false; renderEL(); return; }
+    if(d.elAppel!==undefined){ rejoindreAppel(); return; }
+    if(d.elMuet!==undefined){ basculerMuet(); return; }
+    if(d.elRaccrocher!==undefined){ quitterAppel(); return; }
     if(d.elColler!==undefined){ EL.sel=EL.sel&&(EL.sel.mode==='coller'||EL.sel.mode==='donner')?null:{mode:'coller'}; renderEL(); return; }
     if(d.elSuivante!==undefined){ jouer({type:'suivante'}); return; }
     if(d.elRejouer!==undefined){ jouer({type:'rejouer'}); return; }
@@ -12503,28 +12619,60 @@ function brancherEnLigne(box){
   });
   box.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target.matches('[data-el-code]')) rejoindreTable(e.target.value);
+    if(e.key==='Enter'&&e.target.matches('[data-el-msg]')){ e.preventDefault(); envoyerChat(e.target.value); e.target.value=''; }
   });
 }
 function toucherSlot(ref){
   var et=EL.etat, moi=EL.moi, q=ref.split(':'), slot={j:q[0],i:Number(q[1])}, s=EL.sel, p=et.pouvoir;
+  if(et&&et.phase==='depart'){ choisirDepart(slot); return; }
+  if(!et||et.phase!=='jeu') return;
+  /* un pouvoir à moi : la carte touchée est sa cible */
+  if(p&&p.par===moi){
+    if(p.type==='damerouge'||p.type==='damenoire'){ jouer({type:'pouvoir',slot:slot}); return; }
+    if(p.type==='roinoir'||p.type==='etoile'){ EL.sel=null; jouer({type:'pouvoir',cible:slot.j}); return; }
+    if(p.type==='valetnoir'||p.type==='valetrouge'){
+      if(!s||!s.slot1){ EL.sel={mode:'valet',slot1:slot}; renderEL(); return; }
+      if(s.slot1.j===slot.j&&s.slot1.i===slot.i){ EL.sel=null; renderEL(); return; }
+      var s1=s.slot1; EL.sel=null; jouer({type:'pouvoir',slot1:s1,slot2:slot}); return;
+    }
+    return;
+  }
+  if(p){ toast('Attends : '+coqNom(et,p.par)+' utilise un pouvoir.'); return; }
+  /* je colle la carte d'un adversaire : je choisis la mienne à lui donner */
+  if(s&&s.mode==='donner'){
+    if(slot.j!==moi){ var c2=et.mains[slot.j][slot.i]; EL.sel={mode:'donner',slot:slot,uid:c2&&c2.u}; renderEL(); return; }
+    var cible=s.slot; EL.sel=null; jouer({type:'coller',slot:cible,donner:slot.i,uid:s.uid}); return;
+  }
   if(s&&s.mode==='coller'){
     if(slot.j===moi){ EL.sel=null; jouer({type:'coller',slot:slot}); }
     else { EL.sel={mode:'donner',slot:slot}; renderEL(); }
     return;
   }
-  if(s&&s.mode==='donner'){
-    if(slot.j!==moi) return;
-    var cible=s.slot; EL.sel=null; jouer({type:'coller',slot:cible,donner:slot.i}); return;
-  }
-  if(p&&p.par===moi){
-    if(p.type==='damerouge'||p.type==='damenoire'){ jouer({type:'pouvoir',slot:slot}); return; }
-    if(p.type==='valetnoir'||p.type==='valetrouge'){
-      if(!s||!s.slot1){ EL.sel={mode:'valet',slot1:slot}; renderEL(); return; }
-      var s1=s.slot1; EL.sel=null; jouer({type:'pouvoir',slot1:s1,slot2:slot}); return;
-    }
-    return;
-  }
+  /* mon tour, j'ai pioché : toucher ma carte = l'échanger */
   if(et.tour===moi&&et.etape==='decider'&&slot.j===moi){ jouer({type:'echanger',i:slot.i}); return; }
+  /* sinon, toucher une carte = la coller */
+  if(!et.defausse.length){ toast('Rien sur la défausse pour coller.'); return; }
+  var cc=et.mains[slot.j]&&et.mains[slot.j][slot.i]; if(!cc) return;
+  if(slot.j===moi){ jouer({type:'coller',slot:slot,uid:cc.u}); return; }
+  EL.sel={mode:'donner',slot:slot,uid:cc.u}; renderEL();
+}
+function toucherPioche(){
+  var et=EL.etat; if(!et||et.phase!=='jeu') return;
+  if(et.tour!==EL.moi){ toast('Ce n’est pas ton tour.'); return; }
+  if(et.etape==='debut') jouer({type:'piocher'});
+}
+function toucherDefausse(){
+  var et=EL.etat; if(!et||et.phase!=='jeu') return;
+  if(et.tour===EL.moi&&et.etape==='decider'){ jouer({type:'jeter'}); return; }
+  if(EL.sel){ EL.sel=null; renderEL(); }
+}
+/* taper deux fois sur la table : toc toc, je coque */
+function toquerTable(){
+  var et=EL.etat; if(!et||et.phase!=='jeu') return;
+  if(EL.sel){ EL.sel=null; renderEL(); return; }
+  if(et.tour!==EL.moi||et.etape!=='debut'||et.coq) return;
+  try{ reveillerAudio(); jouerSon('toc'); vibrer([28,160,28,160,28]); }catch(e){}
+  jouer({type:'coquer'});
 }
 function partagerTable(){
   var url=lienTable(), txt='Viens jouer au Coq ! Table '+EL.code+' : '+url;
@@ -12537,6 +12685,201 @@ function enLigneAuDemarrage(){
   var c=elParam('table'); if(!c) return false;
   setTimeout(function(){ ouvrirEnLigne(c); },60);
   return true;
+}
+
+/* ---------- le départ : je touche les cartes que je veux regarder, 5 secondes ---------- */
+var DEPART_MS=5000;
+function departEtat(){
+  var et=EL.etat; if(!et) return null;
+  if(!EL.depart||EL.depart.manche!==et.manche) EL.depart={manche:et.manche,choix:[],fin:0,fait:false};
+  return EL.depart;
+}
+function choisirDepart(slot){
+  var et=EL.etat, d=departEtat(), n=coqNbVues(et,EL.moi);
+  if(slot.j!==EL.moi||et.prets[EL.moi]||d.fin||!n) return;
+  var k=d.choix.indexOf(slot.i);
+  if(k>=0) d.choix.splice(k,1); else if(d.choix.length<n) d.choix.push(slot.i);
+  if(d.choix.length===Math.min(n,(et.mains[EL.moi]||[]).length)){
+    d.fin=Date.now()+DEPART_MS;
+    var tic=setInterval(function(){
+      if(!EL.ouvert||!EL.depart||EL.depart!==d){ clearInterval(tic); return; }
+      if(Date.now()>=d.fin){ clearInterval(tic); d.fait=true; renderEL(); jouer({type:'pret'}); return; }
+      majChronoDepart();
+    },250);
+  }
+  renderEL();
+}
+function departVisible(i){
+  var d=EL.depart, et=EL.etat;
+  return !!(d&&et&&d.manche===et.manche&&d.fin&&!d.fait&&Date.now()<d.fin&&d.choix.indexOf(i)>=0);
+}
+function majChronoDepart(){
+  var c=document.querySelector('.el-chrono b'); var d=EL.depart;
+  if(c&&d&&d.fin) c.textContent=Math.max(0,Math.ceil((d.fin-Date.now())/1000));
+  if(typeof placerTable3D==='function') placerTable3D();
+}
+function statutDepart(et){
+  var n=coqNbVues(et,EL.moi), d=departEtat();
+  if(et.prets[EL.moi]){
+    var att=coqActifs(et).filter(function(id){ return !et.prets[id]; });
+    return 'En attente de '+att.map(function(id){ return esc(coqNom(et,id)); }).join(', ')+'…';
+  }
+  if(!n) return '\u{1F576}️ À l’aveugle : tu ne regardes aucune carte cette manche.';
+  if(d.fin) return '<span class="el-chrono">\u{1F440} Mémorise ! <b>'+Math.max(0,Math.ceil((d.fin-Date.now())/1000))+'</b> s</span>';
+  return '<b>Touche '+n+' de tes cartes</b> pour les regarder ('+d.choix.length+'/'+n+'). Tu auras 5 secondes.';
+}
+
+/* ---------- le chat ---------- */
+var CHAT_EMOJIS=['\u{1F413}','\u{1F602}','\u{1F525}','\u{1F621}','\u{1F44F}','\u{1F480}','\u{1F64F}','\u{1F440}'];
+function demarrerChat(code){
+  if(EL.chatStop) EL.chatStop();
+  var arret=false, t=null;
+  function sonder(){
+    if(arret) return;
+    TR().chatLire(code,EL.chatMax).then(function(l){ if(!arret) chatRecu(l||[]); },function(){});
+    t=setTimeout(sonder,EL.direct?8000:2500);
+  }
+  sonder();
+  EL.chatStop=function(){ arret=true; clearTimeout(t); };
+}
+function chatRecu(l){
+  var nouveaux=l.filter(function(m){ return m.id>EL.chatMax; });
+  if(!nouveaux.length) return;
+  nouveaux.forEach(function(m){ EL.chat.push(m); EL.chatMax=Math.max(EL.chatMax,m.id); });
+  if(EL.chat.length>150) EL.chat=EL.chat.slice(-150);
+  var dAutres=nouveaux.filter(function(m){ return m.auteur!==EL.moi; });
+  if(dAutres.length&&!(EL.chatOuvert||(EL.etat&&EL.etat.phase==='salon'))){
+    EL.nonLus+=dAutres.length;
+    var m=dAutres[dAutres.length-1]; bulleChat(m.nom+' : '+m.txt);
+    try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){}
+  }
+  renderEL();
+}
+function bulleChat(t){
+  var b=document.createElement('div'); b.className='ch-bulle'; b.textContent=t;
+  var box=document.getElementById('enligne'); if(!box) return;
+  box.appendChild(b); setTimeout(function(){ b.classList.add('part'); },2600); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },3200);
+}
+function envoyerChat(txt){
+  txt=String(txt||'').trim().slice(0,300); if(!txt||!EL.code) return;
+  var j=coqJ(EL.etat,EL.moi)||{nom:elNom()||'?',coul:'#fff'};
+  TR().chatEcrire(EL.code,{auteur:EL.moi,nom:j.nom.slice(0,24),coul:j.coul,txt:txt}).then(function(l){ chatRecu(l||[]); },function(){ toast('Message non envoyé.'); });
+}
+function filChatHTML(max){
+  var l=EL.chat.slice(-(max||60));
+  if(!l.length) return '<div class="ch-vide">Pas encore de message. Lance le trash talk \u{1F413}</div>';
+  return l.map(function(m){
+    var moi=m.auteur===EL.moi;
+    return '<div class="ch-m'+(moi?' moi':'')+'"><b style="color:'+esc(m.coul||'#fff')+'">'+esc(moi?'Toi':m.nom)+'</b><span>'+esc(m.txt)+'</span></div>';
+  }).join('');
+}
+function saisieChatHTML(){
+  return '<div class="ch-emo">'+CHAT_EMOJIS.map(function(e){ return '<button data-el-emo="'+e+'">'+e+'</button>'; }).join('')+'</div>'
+    +'<div class="ch-saisie"><input data-el-msg maxlength="300" placeholder="Écris à la table…" enterkeyhint="send"><button class="el-btn prim" data-el-envoyer>Envoyer</button></div>';
+}
+function blocChatSalon(){
+  return '<div class="el-bloc"><div class="el-lab">\u{1F4AC} Discussion</div><div class="ch-fil petit">'+filChatHTML(40)+'</div>'+saisieChatHTML()+'</div>';
+}
+function panneauChatEL(){
+  if(!EL.chatOuvert||!EL.etat||EL.etat.phase==='salon') return '';
+  return '<div class="ch-panneau"><div class="ch-tete"><b>\u{1F4AC} Discussion</b><button class="el-x" data-el-chatfermer>Fermer</button></div>'
+    +'<div class="ch-fil">'+filChatHTML(80)+'</div>'+saisieChatHTML()+'</div>';
+}
+
+/* ---------- l'appel vocal : chacun relié à chacun (WebRTC) ---------- */
+var APPEL={actif:false,micro:null,pairs:{},muet:false,ping:null};
+var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
+   username:'openrelayproject',credential:'openrelayproject'}];
+function demarrerSignal(code){
+  if(EL.sig) EL.sig.fermer();
+  EL.presents={};
+  EL.sig=TR().signal(code,recuSignal);
+  EL.sig.envoyer({t:'qui',de:EL.moi});
+}
+function envoyerSig(x){ x.de=EL.moi; try{ x=JSON.parse(JSON.stringify(x)); }catch(e){} if(EL.sig) EL.sig.envoyer(x); }
+function recuSignal(m){
+  if(!m||m.de===EL.moi) return;
+  if(m.a&&m.a!==EL.moi) return;
+  if(m.t==='present'||m.t==='hello'){ var avant=!!EL.presents[m.de]; EL.presents[m.de]=Date.now(); if(!avant) renderEL(); }
+  if(m.t==='qui'&&APPEL.actif) envoyerSig({t:'present'});
+  if(m.t==='bye'){ delete EL.presents[m.de]; fermerPair(m.de); renderEL(); return; }
+  if(!APPEL.actif) return;
+  if(m.t==='hello'){ envoyerSig({t:'ack',a:m.de}); if(EL.moi<m.de) offrir(m.de); return; }
+  if(m.t==='ack'){ EL.presents[m.de]=Date.now(); if(EL.moi<m.de) offrir(m.de); return; }
+  if(m.t==='offer'){ var pc=pair(m.de);
+    pc.setRemoteDescription(m.sdp).then(function(){ return pc.createAnswer(); }).then(function(r){ return pc.setLocalDescription(r); })
+      .then(function(){ envoyerSig({t:'answer',a:m.de,sdp:pc.localDescription}); }).catch(function(){}); return; }
+  if(m.t==='answer'){ var p2=APPEL.pairs[m.de]; if(p2) p2.pc.setRemoteDescription(m.sdp).catch(function(){}); return; }
+  if(m.t==='ice'){ var p3=APPEL.pairs[m.de]; if(p3&&m.c) p3.pc.addIceCandidate(m.c).catch(function(){}); }
+}
+function pair(id){
+  if(APPEL.pairs[id]) return APPEL.pairs[id].pc;
+  var pc=new RTCPeerConnection({iceServers:ICE});
+  var audio=document.createElement('audio'); audio.autoplay=true; audio.setAttribute('playsinline','');
+  var zone=document.getElementById('el-audio'); if(!zone){ zone=document.createElement('div'); zone.id='el-audio'; zone.hidden=true; document.body.appendChild(zone); }
+  zone.appendChild(audio);
+  APPEL.pairs[id]={pc:pc,audio:audio,etat:'connexion'};
+  if(APPEL.micro) APPEL.micro.getTracks().forEach(function(t){ pc.addTrack(t,APPEL.micro); });
+  pc.onicecandidate=function(e){ if(e.candidate) envoyerSig({t:'ice',a:id,c:e.candidate}); };
+  pc.ontrack=function(e){ audio.srcObject=e.streams[0]; var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){}); };
+  pc.onconnectionstatechange=function(){ if(APPEL.pairs[id]){ APPEL.pairs[id].etat=pc.connectionState; renderEL(); }
+    if(pc.connectionState==='failed') toast('L’appel avec '+coqNom(EL.etat,id)+' ne passe pas sur ce réseau.'); };
+  return pc;
+}
+function offrir(id){
+  var pc=pair(id);
+  pc.createOffer().then(function(o){ return pc.setLocalDescription(o); })
+    .then(function(){ envoyerSig({t:'offer',a:id,sdp:pc.localDescription}); }).catch(function(){});
+}
+function fermerPair(id){
+  var p=APPEL.pairs[id]; if(!p) return;
+  try{ p.pc.close(); }catch(e){} if(p.audio&&p.audio.parentNode) p.audio.parentNode.removeChild(p.audio);
+  delete APPEL.pairs[id];
+}
+function rejoindreAppel(){
+  if(APPEL.actif) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){ toast('L’appel n’est pas possible sur ce navigateur.'); return; }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+    APPEL.micro=st; APPEL.actif=true; APPEL.muet=false;
+    envoyerSig({t:'hello'});
+    APPEL.ping=setInterval(function(){ envoyerSig({t:'present'});
+      var t=Date.now(); Object.keys(EL.presents).forEach(function(id){ if(t-EL.presents[id]>14000){ delete EL.presents[id]; fermerPair(id); } }); },5000);
+    toast('\u{1F399}️ Tu es dans l’appel.');
+    renderEL();
+  },function(){ toast('Autorise le micro pour rejoindre l’appel.'); });
+}
+function quitterAppel(silence){
+  if(!APPEL.actif) return;
+  envoyerSig({t:'bye'});
+  Object.keys(APPEL.pairs).forEach(fermerPair);
+  if(APPEL.micro) APPEL.micro.getTracks().forEach(function(t){ t.stop(); });
+  clearInterval(APPEL.ping); APPEL.actif=false; APPEL.micro=null;
+  if(!silence) renderEL();
+}
+function basculerMuet(){
+  if(!APPEL.micro) return; APPEL.muet=!APPEL.muet;
+  APPEL.micro.getAudioTracks().forEach(function(t){ t.enabled=!APPEL.muet; });
+  renderEL();
+}
+function enAppel(){
+  var l=Object.keys(EL.presents);
+  if(APPEL.actif&&l.indexOf(EL.moi)<0) l.push(EL.moi);
+  return l;
+}
+function blocAppel(compact){
+  var et=EL.etat, l=enAppel();
+  var noms=l.map(function(id){ var p=APPEL.pairs[id];
+    var ok=id===EL.moi||(p&&p.etat==='connected');
+    return '<span class="ap-p'+(ok?' ok':'')+'">'+esc(id===EL.moi?'Toi':coqNom(et,id))+'</span>'; }).join('');
+  var b=APPEL.actif
+    ?'<button class="el-btn petit'+(APPEL.muet?' on':'')+'" data-el-muet>'+(APPEL.muet?'\u{1F507} Micro coupé':'\u{1F399}️ Micro ouvert')+'</button>'
+     +'<button class="el-btn petit rouge" data-el-raccrocher>Raccrocher</button>'
+    :'<button class="el-btn petit vert" data-el-appel>\u{1F4DE} '+(l.length?'Rejoindre l’appel ('+l.length+')':'Lancer un appel')+'</button>';
+  if(compact) return '<div class="ap-mini">'+b+(l.length?'<div class="ap-l">'+noms+'</div>':'')+'</div>';
+  return '<div class="el-bloc"><div class="el-lab">\u{1F4DE} Appel vocal</div>'
+    +(l.length?'<div class="ap-l">'+noms+'</div>':'<p class="el-aide">Parlez-vous pendant la partie, chacun avec son téléphone.</p>')
+    +'<div class="ap-b">'+b+'</div></div>';
 }
 
 /* ============================================================
@@ -13056,30 +13399,35 @@ function tableScene(){
     var bois=texBois(); bois.repeat.set(2,3);
     var table=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:bois,roughness:.62}));
     table.rotation.x=-Math.PI/2; table.receiveShadow=true; S.add(table);
-    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.2),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
-    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.45); tapis.receiveShadow=true; S.add(tapis);
-    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.4),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.45); S.add(cadre);
-    var v=t3verreThe(); v.position.set(2.75,0,0.3); v.scale.setScalar(1.1); S.add(v);
-    var th=t3theiere(); th.position.set(-2.8,0,0.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
+    var tapis=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.9),new THREE.MeshStandardMaterial({map:texZellige(3),roughness:.7}));
+    tapis.rotation.x=-Math.PI/2; tapis.position.set(0,0.004,0.3); tapis.receiveShadow=true; S.add(tapis);
+    var cadre=new THREE.Mesh(new THREE.PlaneGeometry(3.5,2.1),t3laiton()); cadre.rotation.x=-Math.PI/2; cadre.position.set(0,0.002,0.3); S.add(cadre);
+    var v=t3verreThe(); v.position.set(2.7,0,-3.0); v.scale.setScalar(1.1); S.add(v);
+    var th=t3theiere(); th.position.set(-2.7,0,-3.1); th.rotation.y=0.9; th.scale.setScalar(0.85); S.add(th);
   } else if(TH==='casino'){
     var f=texFeutre(); f.repeat.set(3,4);
     var tc=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:f,roughness:.95}));
     tc.rotation.x=-Math.PI/2; tc.receiveShadow=true; S.add(tc);
-    var an=new THREE.Mesh(new THREE.RingGeometry(1.25,1.31,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.45); an.scale.set(1.75,1,1); S.add(an);
-    [['#B3202A',7,2.7,0.0],['#151515',5,3.0,0.7],['#D4AF37',6,-2.8,0.5],['#1F5BA8',4,-3.0,-0.2]].forEach(function(j){
+    var an=new THREE.Mesh(new THREE.RingGeometry(1.0,1.05,64),t3laiton()); an.rotation.x=-Math.PI/2; an.position.set(0,0.004,0.3); an.scale.set(1.65,1,1); S.add(an);
+    [['#B3202A',7,2.6,-3.0],['#151515',5,2.95,-2.6],['#D4AF37',6,-2.7,-3.0],['#1F5BA8',4,-2.95,-2.6]].forEach(function(j){
       var p=t3jetons(j[0],j[1]); p.position.set(j[2],0,j[3]); S.add(p); });
   } else {
     var gr=texGrille(); gr.repeat.set(9,14);
     var tn=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshStandardMaterial({map:gr,roughness:.9,emissive:'#1A0638'}));
     tn.rotation.x=-Math.PI/2; tn.receiveShadow=true; S.add(tn);
     var cadreN=new THREE.Mesh(new THREE.RingGeometry(1.25,1.32,4,1),new THREE.MeshBasicMaterial({color:'#3BF3FF'}));
-    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.45); cadreN.scale.set(2.2,1.25,1); S.add(cadreN);
+    cadreN.rotation.x=-Math.PI/2; cadreN.rotation.z=Math.PI/4; cadreN.position.set(0,0.006,0.3); cadreN.scale.set(1.75,1.05,1); S.add(cadreN);
   }
   /* la pioche : une pile dont la hauteur suit le nombre de cartes */
   var pile=new THREE.Mesh(new THREE.BoxGeometry(0.9,1,1.3),[T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),
     T3.matBord||new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({map:texDos(),roughness:.55}),
     new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'}),new THREE.MeshStandardMaterial({color:'#E8DCC0'})]);
   pile.castShadow=true; pile.receiveShadow=true; pile.userData.pioche=true; S.add(pile); sc.pile=pile;
+  /* zone invisible de la défausse, pour la toucher même vide */
+  var zd=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.7),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  zd.rotation.x=-Math.PI/2; zd.position.set(0.85,0.01,0.35); zd.userData.defausse=true; S.add(zd); sc.zoneDef=zd;
+  var zt=new THREE.Mesh(new THREE.PlaneGeometry(9,14),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  zt.rotation.x=-Math.PI/2; zt.position.y=0.005; zt.userData.table=true; S.add(zt); sc.zoneTable=zt;
   S.add(new THREE.HemisphereLight(P.hemi[0],P.hemi[1],0.75));
   var dir=new THREE.DirectionalLight(P.dir,1.5); dir.position.set(-2.5,9,4); dir.castShadow=true;
   dir.shadow.mapSize.set(1024,1024); ['left','bottom'].forEach(function(k){ dir.shadow.camera[k]=-6; }); ['right','top'].forEach(function(k){ dir.shadow.camera[k]=6; });
@@ -13087,20 +13435,49 @@ function tableScene(){
   var lum=new THREE.PointLight(P.ponct,1.3,12,1.5); lum.position.set(0,3.5,0.5); S.add(lum); sc.lum=lum;
   sc.ray=new THREE.Raycaster(); sc.ptr=new THREE.Vector2();
   /* toucher une carte */
-  var depart=null;
-  canvas.addEventListener('pointerdown',function(e){ depart={x:e.clientX,y:e.clientY}; });
+  var depart=null, glisse=null, plan=new THREE.Plane(new THREE.Vector3(0,1,0),0), pt=new THREE.Vector3();
+  function viser(e){ var r=canvas.getBoundingClientRect(); sc.ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1); sc.ray.setFromCamera(sc.ptr,sc.cam); }
+  canvas.addEventListener('pointerdown',function(e){
+    depart={x:e.clientX,y:e.clientY}; glisse=null;
+    viser(e);
+    var mes=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.userData.slot&&m.userData.slot.indexOf(EL.moi+':')===0; });
+    var h=sc.ray.intersectObjects(mes,false)[0];
+    if(h) depart.carte=h.object;
+  });
+  canvas.addEventListener('pointermove',function(e){
+    if(!depart||!depart.carte) return;
+    if(!glisse&&Math.abs(e.clientX-depart.x)+Math.abs(e.clientY-depart.y)>14){
+      var et=EL.etat; if(!et||(et.phase!=='jeu'&&et.phase!=='depart')) return;
+      glisse={m:depart.carte,de:Number(depart.carte.userData.slot.split(':')[1])};
+      try{ canvas.setPointerCapture(e.pointerId); }catch(x){}
+    }
+    if(glisse){ viser(e); if(sc.ray.ray.intersectPlane(plan,pt)){ var m=glisse.m; m.userData.anim=null; m.position.set(pt.x,0.45,pt.z); } e.preventDefault(); }
+  });
   canvas.addEventListener('pointerup',function(e){
+    if(glisse){
+      var g=glisse; glisse=null; depart=null;
+      var best=null, bd=9;
+      (sc.mesPlaces||[]).forEach(function(p){ var dd=Math.hypot(p.x-g.m.position.x,p.z-g.m.position.z); if(dd<bd){ bd=dd; best=p; } });
+      g.m.userData.cle=null;
+      if(best&&best.i!==g.de&&bd<0.9) jouer({type:'ranger',de:g.de,vers:best.i}); else placerTable3D();
+      return;
+    }
     if(!depart||Math.abs(e.clientX-depart.x)+Math.abs(e.clientY-depart.y)>12) return; depart=null;
     var r=canvas.getBoundingClientRect();
     sc.ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
     sc.ray.setFromCamera(sc.ptr,sc.cam);
-    var objs=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.visible&&m.userData.slot; });
-    objs.push(sc.pile);
+    var objs=Object.keys(sc.cartes).map(function(k){ return sc.cartes[k]; }).filter(function(m){ return m.visible&&(m.userData.slot||m.userData.surDef); });
+    objs.push(sc.pile,sc.zoneDef,sc.zoneTable);
     var hit=sc.ray.intersectObjects(objs,false)[0];
     if(!hit) return;
-    var o=hit.object;
-    if(o.userData.pioche){ var et=EL.etat; if(et&&et.tour===EL.moi&&et.etape==='debut'&&!et.pouvoir) jouer({type:'piocher'}); return; }
-    if(o.userData.slot) toucherSlot(o.userData.slot);
+    var o=hit.object, maint=performance.now();
+    if(o.userData.slot){ sc.dernierTap=0; toucherSlot(o.userData.slot); return; }
+    if(o.userData.pioche){ sc.dernierTap=0; toucherPioche(); return; }
+    if(o.userData.defausse||o.userData.surDef){ sc.dernierTap=0; toucherDefausse(); return; }
+    /* la table : deux tapes rapides = toc toc */
+    if(sc.dernierTap&&maint-sc.dernierTap<420){ sc.dernierTap=0; toquerTable(); return; }
+    sc.dernierTap=maint;
+    if(EL.sel){ EL.sel=null; renderEL(); }
   });
   sc.maj=function(dt,t){
     var w=canvas.clientWidth||360, h=canvas.clientHeight||420; t3taille(sc,w,h);
@@ -13122,9 +13499,10 @@ function animerCarte3D(sc,m,dt,t){
   m.position.y+=Math.sin(Math.PI*e)*a.saut;
   m.quaternion.slerpQuaternions(a.qde,a.qvers,e);
   var s=a.sde+(a.svers-a.sde)*e; m.scale.set(s,s,s);
-  var lueur=m.userData.cible?0.22+Math.sin(t*6)*0.12:0;
-  m.material[4].emissive.setRGB(lueur,lueur*0.62,lueur*0.12);
-  m.material[5].emissive.setRGB(lueur,lueur*0.62,lueur*0.12);
+  var lueur=m.userData.cible?0.22+Math.sin(t*6)*0.12:0, r=lueur, g=lueur*0.62, b=lueur*0.12;
+  if(!lueur&&m.userData.echange){ var l2=0.16+Math.sin(t*3)*0.06; r=l2; g=l2*0.95; b=l2*0.8; }
+  m.material[4].emissive.setRGB(r,g,b);
+  m.material[5].emissive.setRGB(r,g,b);
   if(m.userData.cible&&a.t>=1) m.position.y=a.vers.y+0.05+Math.sin(t*5)*0.03;
 }
 function poseVers(m,o){
@@ -13155,53 +13533,83 @@ function etiquette3D(sc,id,txt,coul,actif){
   e.visible=true;
   return e;
 }
-/* place toutes les cartes selon l'état du jeu */
+/* place toutes les cartes selon l'état du jeu :
+   chaque joueur a sa place autour de la table, ses cartes en carré de 2 × 2 */
+var T3_VU_ECHANGE={};
+function grilleMain(n,i){
+  var col, rang;
+  if(i<4){ col=i%2; rang=Math.floor(i/2); } else { col=2+Math.floor((i-4)/2); rang=(i-4)%2; }
+  var cols=n<=4?2:2+Math.ceil((n-4)/2);
+  return {col:col-(cols-1)/2,rang:rang};   /* rang 0 = la rangée près du joueur */
+}
 function syncTable3D(et,moi){
   var sc=tableScene(), vus={};
-  function carte(c,o,slot,face){
+  /* les deux cartes échangées par un valet brillent quelques secondes */
+  var ech=et.echange&&et.echange.u?et.echange.u:[];
+  function estEchange(c){ return ech.indexOf(c.u)>=0; }
+  function carte(c,o,slot,face,surDef){
     if(!c) return;
     var m=sc.cartes[c.u];
     var montre=face?c:null;
-    if(!m){ m=t3carte(montre); m.position.set(-1.0,0.12,0.45); m.quaternion.setFromEuler(new THREE.Euler(Math.PI/2,0,0)); sc.scene.add(m); sc.cartes[c.u]=m; }
+    if(!m){ m=t3carte(montre); var pp=sc.pile.position; m.position.set(pp.x,(sc.pile.scale.y||0.1)+0.05,pp.z);
+      m.quaternion.setFromEuler(new THREE.Euler(Math.PI/2,0.65,0)); sc.scene.add(m); sc.cartes[c.u]=m; }
     var fk=montre?(c.r+c.s):'dos';
     if(m.userData.fk!==fk){ m.userData.fk=fk; m.material[4].map=montre?texFace(c):texDos(); m.material[4].needsUpdate=true; }
-    m.userData.slot=slot||null; m.userData.cible=!!(slot&&cibleSlot(slot.split(':')[0],Number(slot.split(':')[1])));
+    m.userData.slot=slot||null; m.userData.surDef=!!surDef;
+    m.userData.cible=!!(slot&&cibleSlot(slot.split(':')[0],Number(slot.split(':')[1])));
+    m.userData.echange=estEchange(c);
     m.visible=true; poseVers(m,o); vus[c.u]=1;
   }
-  /* ma main, en bas */
-  var mien=et.mains[moi]||[], n=mien.length, esp=Math.min(1.12,5.6/Math.max(1,n-1));
-  mien.forEach(function(c,i){ carte(c,{x:(i-(n-1)/2)*esp,y:0.02,z:3.05,s:1.15},moi+':'+i,false); });
-  /* les adversaires, en haut, en une ou deux rangées */
-  var autres=et.joueurs.filter(function(j){ return j.id!==moi; });
-  var rangs=autres.length>3?2:1, parRang=Math.ceil(autres.length/rangs);
+  /* une main posée devant sa place : S = la place, d = direction centre → place */
+  function poserMain(id,main,S,d,echelle,dx,dz){
+    var px=d.z, pz=-d.x, ry=Math.atan2(d.x,d.z), n=main.length;
+    main.forEach(function(c,i){
+      var g=grilleMain(n,i), lx=g.col*dx, lz=(g.rang===0?0.5:-0.5)*dz;
+      carte(c,{x:S.x+lx*px+lz*d.x,y:0.02,z:S.z+lx*pz+lz*d.z,ry:ry,s:echelle},id+':'+i,false);
+    });
+  }
+  /* moi, en bas */
+  var mien=et.mains[moi]||[];
+  poserMain(moi,mien,{x:0,z:2.95},{x:0,z:1},1.08,1.08,1.5);
+  /* au départ, les cartes choisies se retournent 5 secondes (sur mon écran seulement) */
+  if(et.phase==='depart') mien.forEach(function(c,i){ if(c&&departVisible(i)){ var m=sc.cartes[c.u];
+    if(m){ if(m.userData.fk!==(c.r+c.s)){ m.userData.fk=c.r+c.s; m.material[4].map=texFace(c); m.material[4].needsUpdate=true; }
+      var a=m.userData.anim, base=a?a.vers:m.position; poseVers(m,{x:base.x,y:0.35,z:base.z,face:true,debout:false,s:1.12}); } } });
+  sc.mesPlaces=mien.map(function(c,i){ var g=grilleMain(mien.length,i); return {i:i,x:g.col*1.08,z:2.95+(g.rang===0?0.5:-0.5)*1.5}; });
+  /* les adversaires tout autour */
+  var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length;
+  var angles={1:[0],2:[-34,34],3:[-72,0,72]}[n];
+  if(!angles){ angles=[]; for(var k=0;k<n;k++) angles.push(-96+k*192/(n-1)); }
   Object.keys(sc.etiquettes).forEach(function(k){ sc.etiquettes[k].visible=false; });
+  var cz=0.2, Rx=2.55, Rz=2.85;
   autres.forEach(function(j,k){
-    var rg=Math.floor(k/parRang), pos=k%parRang, nb=Math.min(parRang,autres.length-rg*parRang);
-    var cx=nb===1?0:(pos-(nb-1)/2)*(5.6/Math.max(1,nb-1))*(nb===2?0.75:1);
-    var cz=rangs===1?-2.2:(rg===0?-3.0:-1.5);
-    if(rangs===2&&rg===1) cx+=0.0;
-    var m=et.mains[j.id]||[], nn=m.length, e2=Math.min(0.62,(nb>2?1.7:2.6)/Math.max(1,nn-1));
-    m.forEach(function(c,i){ carte(c,{x:cx+(i-(nn-1)/2)*e2,y:0.02,z:cz,s:0.62},j.id+':'+i,false); });
+    var phi=angles[k]*Math.PI/180;
+    var S={x:Rx*Math.sin(phi),z:cz-Rz*Math.cos(phi)};
+    var L=Math.hypot(S.x,S.z-cz)||1, d={x:S.x/L,z:(S.z-cz)/L};
+    var petit=n>3?0.52:0.6;
+    poserMain(j.id,et.mains[j.id]||[],S,d,petit,petit*1.02,petit*1.42);
     var badges=(et.coq&&et.coq.par===j.id?' \u{1F413}':'')+(et.bloques[j.id]?' ★':'')+(j.elimine?' \u{1F480}':'');
     var tour=et.phase==='jeu'&&et.tour===j.id;
     var lab=etiquette3D(sc,j.id,j.nom+' · '+j.score+badges,j.coul,tour);
-    lab.position.set(cx,0.5,cz-0.85); lab.scale.set(nb>2?1.75:2.2,nb>2?0.44:0.55,1);
-    /* la carte qu'il vient de piocher, face cachée au-dessus de son jeu */
-    if(tour&&et.tenue) carte(et.tenue,{x:cx,y:0.9,z:cz+0.35,s:0.7},null,false);
+    var lx=S.x+d.x*(petit*1.35), lz=S.z+d.z*(petit*1.35);
+    lx=Math.max(-2.55,Math.min(2.55,lx)); lz=Math.max(-3.9,lz);
+    lab.position.set(lx,0.55,lz); lab.scale.set(n>2?1.7:2.1,n>2?0.43:0.53,1);
+    if(tour&&et.tenue) carte(et.tenue,{x:S.x-d.x*0.95,y:0.85,z:S.z-d.z*0.95,ry:Math.atan2(d.x,d.z),s:0.62},null,false);
   });
-  /* la pioche */
+  /* la pioche, posée en diagonale */
   var hp=Math.max(0.02,et.pioche.length*0.006);
-  sc.pile.scale.set(1,hp,1); sc.pile.position.set(-1.0,hp/2,0.45); sc.pile.visible=et.pioche.length>0;
+  sc.pile.scale.set(1,hp,1); sc.pile.position.set(-0.85,hp/2,0.3); sc.pile.rotation.y=0.65; sc.pile.visible=et.pioche.length>0;
   var jouable=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir;
   sc.pile.material[2].emissive=new THREE.Color(jouable?'#7A4A10':'#000000');
-  /* la défausse : les 3 dernières, un peu de travers */
-  var d=et.defausse, debut=Math.max(0,d.length-3);
-  for(var i=debut;i<d.length;i++){
-    var c=d[i]; carte(c,{x:1.0+(t3hasard(c.u)-.5)*0.12,y:0.02+(i-debut)*0.016,z:0.45+(t3hasard(c.u+1)-.5)*0.1,ry:(t3hasard(c.u+2)-.5)*0.35,face:true},null,true);
+  /* la défausse : les cartes jetées s'éparpillent */
+  var dd=et.defausse, debut=Math.max(0,dd.length-7);
+  for(var i=debut;i<dd.length;i++){
+    var c=dd[i], a=t3hasard(c.u)*Math.PI*2, r=0.08+t3hasard(c.u+1)*0.3;
+    carte(c,{x:0.85+Math.cos(a)*r,y:0.02+(i-debut)*0.014,z:0.35+Math.sin(a)*r*0.8,ry:(t3hasard(c.u+2)-.5)*2.2,face:true},null,true,true);
   }
+  sc.zoneDef.position.set(0.85,0.01,0.35);
   /* ma carte piochée, levée face à moi */
-  if(et.tenue&&et.tour===moi) carte(et.tenue,{x:0,y:2.2,z:1.75,face:true,debout:true,s:1.1},null,true);
-  /* on retire les cartes qui ne sont plus visibles */
+  if(et.tenue&&et.tour===moi) carte(et.tenue,{x:2.05,y:1.25,z:2.55,face:true,debout:true,ry:-0.25,s:0.95},null,true);
   Object.keys(sc.cartes).forEach(function(u){ if(!vus[u]){ var m=sc.cartes[u]; sc.scene.remove(m); m.material[4].dispose(); m.material[5].dispose(); delete sc.cartes[u]; } });
   return sc;
 }
@@ -13256,6 +13664,16 @@ function reglagesThemeHTML(){
       return '<button class="th'+(x.cle===t?' on':'')+'" data-theme-choix="'+x.cle+'"><i class="'+x.cle+'"></i><span><b>'+esc(x.nom)+'</b><small>'+esc(x.txt)+'</small></span></button>';
     }).join('')+'</div>';
 }
+/* pour les tests (mode local seulement) : où se trouve une carte ou la pioche à l'écran */
+if(/[?&]local=1/.test(location.search)) window.__coqPos=function(quoi){
+  var sc=T3_TABLE; if(!sc) return null;
+  var o=null;
+  if(quoi==='pioche') o=sc.pile; else if(quoi==='defausse') o=sc.zoneDef; else if(quoi==='table'){ var rr=sc.canvas.getBoundingClientRect(); return {x:rr.left+rr.width*0.1,y:rr.top+rr.height*0.55}; }
+  else Object.keys(sc.cartes).forEach(function(k){ if(sc.cartes[k].userData.slot===quoi) o=sc.cartes[k]; });
+  if(!o) return null;
+  var v=o.position.clone().project(sc.cam), r=sc.canvas.getBoundingClientRect();
+  return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};
+};
 
 })();
 </script>
