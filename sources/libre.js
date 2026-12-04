@@ -30,6 +30,7 @@ function enchainementLibre(L){
 
 function vueLibre(){
   var L=libreEtat();
+  if(tirage&&tirage.libre) return ecranTirage();
   if(libreFiche){ var f=L.historique.filter(function(p){ return p.id===libreFiche; })[0]; if(f) return ficheLibreHTML(f); libreFiche=null; }
   if(L.partie&&!L.partie.fait) return ecranLibrePartie(L.partie);
   if(L.partie&&L.partie.fait) return ecranLibreFin(L.partie);
@@ -46,7 +47,8 @@ function ecranLibreAccueil(L){
     +'<div class="ci-t" style="margin-top:16px">Éliminé à</div><div class="lb-lims">'
     +[50,100,150,200].map(function(n){ return '<button class="lb-lim'+(lim===n?' on':'')+'" data-lb-lim="'+n+'">'+n+'</button>'; }).join('')+'</div>'
     +blocEnchainement(L)
-    +'<button class="btn p lb-go" data-lb-go="1"'+((libreBrouillon||[]).length<2?' disabled':'')+'>\u{1F0CF} Commencer la partie libre</button>');
+    +'<button class="btn p lb-go" data-lb-tirage="1"'+((libreBrouillon||[]).length<2?' disabled':'')+'>\u{1F3B0} Tirer qui commence et qui distribue</button>'
+    +'<button class="btn lien lb-sans" data-lb-go="1"'+((libreBrouillon||[]).length<2?' disabled':'')+'>Commencer sans tirage</button>');
   var n=L.historique.length;
   h+='<div class="lb-tabs"><button class="'+(libreOnglet==='classement'?'on':'')+'" data-lb-onglet="classement">\u{1F947} Classement</button>'
     +'<button class="'+(libreOnglet==='historique'?'on':'')+'" data-lb-onglet="historique">\u{1F4DC} Historique ('+n+')</button></div>';
@@ -73,7 +75,8 @@ function ecranLibrePartie(p){
   var ordre=p.joueurs.slice().sort(function(a,b){ return t[a]-t[b]; });
   var cm=p.commence&&joueur(D,p.commence);
   var h='<div class="lb-tete"><div><span class="lb-pill">\u{1F0CF} Partie libre</span>'
-    +(cm?'<span class="lb-pill or">'+esc(cm.nom)+' commence'+(p.bonus&&p.bonus[p.commence]?' · '+p.bonus[p.commence]:'')+'</span>':'')
+    +(cm?'<span class="lb-pill or">▶️ '+esc(cm.nom)+' commence'+(p.bonus&&p.bonus[p.commence]?' · '+p.bonus[p.commence]:'')+'</span>':'')
+    +(p.roles&&p.roles.distribue&&joueur(D,p.roles.distribue)?'<span class="lb-pill or">\u{1F0CF} '+esc(joueur(D,p.roles.distribue).nom)+' distribue</span>':'')
     +'<h2>Manche '+(p.manches.length+1)+'</h2></div>'
     +'<div class="lb-lim-t">éliminé à <b>'+lim+'</b></div></div>';
   /* le tableau des scores */
@@ -243,16 +246,12 @@ function brancherLibre(){
   $$('[data-lb-onglet]').forEach(function(b){ b.onclick=function(){ libreOnglet=b.getAttribute('data-lb-onglet'); retour('clic'); render(); }; });
   $$('[data-lb-fiche]').forEach(function(b){ b.onclick=function(){ libreFiche=b.getAttribute('data-lb-fiche'); libreAbandon=0; retour('clic'); render(); window.scrollTo(0,0); }; });
   $$('[data-lb-retour]').forEach(function(b){ b.onclick=function(){ libreFiche=null; libreOnglet='historique'; render(); }; });
-  $$('[data-lb-go]').forEach(function(b){ b.onclick=function(){
-    var sel=(libreBrouillon||[]).filter(function(id){ return joueur(D,id); });
-    if(sel.length<2){ toast('Il faut au moins 2 joueurs.'); return; }
-    var L=libreEtat(), e=enchainementLibre(L), on=e&&(libreSuite===null?e.auto:libreSuite);
-    L.partie={id:uid(),joueurs:sel.slice(),limite:libreLimite||D.limite||100,manches:[],elimines:[],debut:Date.now(),suite:!!on};
-    if(on&&sel.indexOf(e.gagnant)>=0){ L.partie.commence=e.gagnant; L.partie.bonus={}; L.partie.bonus[e.gagnant]=e.bonus;
-      toast(joueur(D,e.gagnant).nom+' commence avec '+e.bonus,'ok'); }
-    libreSuite=null;
-    libreSaisie={}; libreCoq=null; libreAbandon=0;
-    sauver(); retour('valide'); render(); window.scrollTo(0,0);
+  $$('[data-lb-go]').forEach(function(b){ b.onclick=function(){ lancerPartieLibre(null); }; });
+  $$('[data-lb-tirage]').forEach(function(b){ b.onclick=function(){
+    var sel=selLibre(); if(sel.length<2){ toast('Il faut au moins 2 joueurs.'); return; }
+    var e=enchainementLibre(libreEtat()), on=e&&(libreSuite===null?e.auto:libreSuite);
+    demarrerTiragesLibre(sel,on&&sel.indexOf(e.gagnant)>=0?e.gagnant:null);
+    retour('clic'); render(); window.scrollTo(0,0);
   }; });
   $$('[data-lb-pts]').forEach(function(i){
     i.oninput=function(){ libreSaisie[i.getAttribute('data-lb-pts')]=i.value; };
@@ -285,4 +284,29 @@ function brancherLibre(){
       L.historique=L.historique.filter(function(p){ return p.id!==id; }); libreFiche=null; libreAbandon=0; libreOnglet='historique';
       sauver(); toast('Partie supprimée.'); render(); return; }
     libreAbandon=Date.now(); render(); }; });
+}
+
+function selLibre(){ return (libreBrouillon||[]).filter(function(id){ return joueur(D,id); }); }
+/* la roue « qui commence / qui distribue » : si le gagnant enchaîne, il commence d'office */
+function demarrerTiragesLibre(ids,commenceAuto){
+  var liste=ROLES.filter(function(r){ return r.cle!=='note'&&!(commenceAuto&&r.cle==='commence'); });
+  tirage={i:0,roles:commenceAuto?{commence:commenceAuto}:{},liste:liste,auto:commenceAuto?['commence']:[],
+    joueurs:ids.slice(),exclus:[],tires:[],exclusRole:{},choisi:null,anim:false,fini:false,
+    folk:true,libre:true,titreRecap:'Partie libre',
+    suite:function(roles){ lancerPartieLibre(roles); },
+    refaire:function(){ demarrerTiragesLibre(ids,commenceAuto); }};
+}
+function lancerPartieLibre(roles){
+  var sel=selLibre();
+  if(sel.length<2){ toast('Il faut au moins 2 joueurs.'); return; }
+  var L=libreEtat(), e=enchainementLibre(L), on=e&&(libreSuite===null?e.auto:libreSuite);
+  var p={id:uid(),joueurs:sel.slice(),limite:libreLimite||D.limite||100,manches:[],elimines:[],debut:Date.now(),suite:!!on};
+  if(on&&sel.indexOf(e.gagnant)>=0){ p.commence=e.gagnant; p.bonus={}; p.bonus[e.gagnant]=e.bonus; }
+  if(roles){ p.roles={}; Object.keys(roles).forEach(function(k){ p.roles[k]=roles[k]; });
+    if(roles.commence) p.commence=roles.commence; }
+  /* celui qui commence passe en tête de la liste */
+  if(p.commence){ var k=p.joueurs.indexOf(p.commence); if(k>0) p.joueurs=p.joueurs.slice(k).concat(p.joueurs.slice(0,k)); }
+  L.partie=p; libreSaisie={}; libreCoq=null; libreAbandon=0; libreSuite=null;
+  if(p.bonus&&p.commence) toast(joueur(D,p.commence).nom+' commence avec '+p.bonus[p.commence],'ok');
+  sauver(); retour('valide'); render(); window.scrollTo(0,0);
 }
