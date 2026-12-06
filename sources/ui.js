@@ -5543,6 +5543,26 @@ function roueAvant(p){
   while(i>=1){ var t=(p.tirs||[])[i]; if(t&&t.roue) return t.roue; i--; }
   return roueDepart(p);
 }
+var chaosAngle=0;
+function tournerVers(gagnante,fin){
+  var n=ROUE.length, pas=360/n, base=chaosAngle, tours=4+Math.floor(Math.random()*3);
+  var cible=base+tours*360+((((360-(gagnante*pas+pas/2))-(base%360))%360)+360)%360;
+  chaosAngle=cible;
+  var el=document.getElementById('roue'), boite=document.getElementById('roueboite');
+  if(boite){ boite.classList.remove('secoue'); boite.classList.add('elance'); }
+  if(el){ el.setAttribute('class','roue-svg recule'); el.style.transform='rotate('+(base-15)+'deg)'; }
+  vibrer('roue');
+  if(sonOk){ var tt=340, pp=55;
+    for(var k=0;k<42&&tt<3900;k++){ (function(d){ setTimeout(function(){ jouerSon('roueTick'); },d); })(tt); tt+=pp; pp*=1.085; } }
+  setTimeout(function(){ var e2=document.getElementById('roue');
+    if(e2){ e2.setAttribute('class','roue-svg lance'); e2.style.transform='rotate('+cible+'deg)'; } },330);
+  setTimeout(function(){
+    var b2=document.getElementById('roueboite'), fl=document.getElementById('roueflash');
+    if(b2){ b2.classList.remove('elance'); b2.classList.add('secoue'); }
+    if(fl) fl.setAttribute('class','roue-flash eclate');
+    retour('roueFin'); fin();
+  },4000);
+}
 function tirerRoueChaos(p){
   var avant=roueAvant(p), n=nbRoueChaos(p), pris=[];
   for(var k=0;k<n;k++){
@@ -5565,13 +5585,26 @@ function blocTirs(p){
   if(p.fait) return '';
   var n=p.manches.length+1, t=tirsDe(p);
   if(chaosAttend(p)){
+    var nR=nbRoueChaos(p), puce=function(c){ var q=regleDe(c);
+      return '<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span>'
+        +'<span class="tr-t"><b>'+esc(q.nom)+'</b> · '+esc(q.court)+'</span></div>'; };
+    if(!t.roue){
+      var av0=roueAvant(p);
+      return bloc('<div class="eyebrow">\u{1F3B2} Chaos total · manche '+n+'</div>'
+        +'<h2 style="margin:2px 0 6px">La roue tourne à nouveau</h2>'
+        +'<p class="aide" style="text-align:center;margin:0 0 12px">Elle tire '+nR+' pouvoir'+(nR>1?'s':'')
+        +' de partie pour cette manche, différent'+(nR>1?'s':'')+' de la manche d’avant'
+        +(av0.length?' ('+av0.map(function(c){ return regleDe(c).emo+' '+esc(regleDe(c).nom); }).join(', ')+')':'')+'.</p>'
+        +roueSVG(chaosAngle,null)
+        +'<button class="btn-tourner" data-chaos-roue="1"'+(tirAnim?' disabled':'')+'>TOURNER</button>','tirage');
+    }
     var lp=pouvoirsChaos(p);
     return bloc('<div class="eyebrow">\u{1F3B2} Chaos total · manche '+n+'</div>'
-      +'<h2 style="margin:2px 0 6px">Nouvelle roue, nouveau pouvoir</h2>'
-      +'<p class="aide" style="text-align:center;margin:0 0 12px">La roue relance '+nbRoueChaos(p)+' pouvoir'+(nbRoueChaos(p)>1?'s':'')+' de partie (différent'+(nbRoueChaos(p)>1?'s':'')+' de la manche d’avant), puis la machine tire le pouvoir de manche.</p>'
+      +'<div class="tr-chips">'+t.roue.map(puce).join('')+'</div>'
+      +'<h2 style="margin:12px 0 12px">Le pouvoir de cette manche</h2>'
       +fenetreRepos(lp,rangeePouvoir)
       +'<div class="tqui">Tirage parmi <b>'+lp.length+' pouvoirs</b></div>'
-      +'<button class="btn p xl" data-tir-pouvoir="1"'+(tirAnim?' disabled':'')+'>\u{1F3B2} Relancer la roue et la machine</button>','tirage');
+      +'<button class="btn p xl" data-tir-pouvoir="1"'+(tirAnim?' disabled':'')+'>\u{1F3B0} Tirer le pouvoir de la manche</button>','tirage');
   }
   var ks=tirsActifs(p); if(!ks.length) return '';
   var faits=ks.filter(function(k){ return t[k]; }).map(function(k){
@@ -5699,6 +5732,25 @@ function ouvrirRevoirPouvoir(){
 function brancherTirs(){
   $$('[data-tir-cache]').forEach(function(b){ b.onclick=function(){ lancerPouvoirCache(b.getAttribute('data-tir-cache')); }; });
   var brp=$('[data-revoir-pouvoir]'); if(brp) brp.onclick=ouvrirRevoirPouvoir;
+  var bcr=$('[data-chaos-roue]');
+  if(bcr) bcr.onclick=function(){
+    var p=folkloreEtat().partie; if(!p||tirAnim) return;
+    var liste=tirerRoueChaos(p), i=0;
+    tirAnim=true; bcr.disabled=true; retour('choix');
+    (function suivant(){
+      if(i>=liste.length){
+        tirAnim=false;
+        var q=folkloreEtat().partie; if(!q) return;
+        q.tirs=q.tirs||[]; var t=q.tirs[q.manches.length]=q.tirs[q.manches.length]||{};
+        t.roue=liste; sauver(); render(); return;
+      }
+      var cle=liste[i], idx=-1; ROUE.forEach(function(r,k){ if(r.cle===cle) idx=k; });
+      tournerVers(idx,function(){
+        var r=regleDe(cle); toast(r.emo+'  '+r.nom,'ok'); i++;
+        setTimeout(suivant,i<liste.length?900:1300);
+      });
+    })();
+  };
   var bp=$('[data-tir-pouvoir]');
   if(bp) bp.onclick=function(){
     var p=folkloreEtat().partie; if(!p||tirAnim) return;
