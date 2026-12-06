@@ -30,7 +30,12 @@ function coqPaquet(){
   for(var e=0;e<3;e++) p.push({u:u++,r:'E',s:'',c:''});
   return coqMelanger(p);
 }
-function coqA(et,cle){ return et.regles&&et.regles.mode==='folklore'&&(et.regles.partie.indexOf(cle)>=0||(et.folk&&et.folk.actifs&&et.folk.actifs.indexOf(cle)>=0)); }
+function coqA(et,cle){
+  if(!et.regles||et.regles.mode!=='folklore') return false;
+  /* chaos total : les pouvoirs de la roue sont retirés à chaque manche */
+  if(et.folk&&et.folk.roue) return cle==='chaos'||et.folk.actifs.indexOf(cle)>=0;
+  return et.regles.partie.indexOf(cle)>=0||(et.folk&&et.folk.actifs&&et.folk.actifs.indexOf(cle)>=0);
+}
 function coqAM(et,cle){ return et.regles&&et.regles.mode==='folklore'&&et.folk&&et.folk.actifs&&et.folk.actifs.indexOf(cle)>=0; }
 
 /* valeur d'une carte en points */
@@ -107,24 +112,36 @@ function coqLancerManche(et){
   var actifs=coqActifs(et);
   et.donneur=(et.donneur+1)%et.joueurs.length;
   while(et.joueurs[et.donneur].elimine) et.donneur=(et.donneur+1)%et.joueurs.length;
+  et.choix=[];
+  if(et.regles.mode==='folklore') coqTiragesManche(et,actifs);
   var p=coqPaquet(); et.pioche=p; et.defausse=[]; et.mains={};
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
-  et.interdit=false; et.bilan=null; et.choix=[]; et.echange=null;
-  /* folklore : les tirages de la manche */
-  if(et.regles.mode==='folklore') coqTiragesManche(et,actifs);
+  et.interdit=false; et.bilan=null; et.echange=null;
   et.phase=et.choix.length?'choix':'depart';
   et.etape=null; et.tour=null;
   coqLog(et,'Manche '+et.manche+' : '+coqNom(et,et.joueurs[et.donneur].id)+' distribue.','manche');
 }
 function coqTiragesManche(et,actifs){
-  var manche=et.regles.manche.slice();
+  var manche=et.regles.manche.slice(), partie=et.regles.partie, roue=null;
+  var ok=function(l,c){ return l.indexOf(c)<0&&!COQ_FOLK_INCOMP.some(function(x){
+    return (x[0]===c&&l.indexOf(x[1])>=0)||(x[1]===c&&l.indexOf(x[0])>=0); }); };
   if(et.regles.partie.indexOf('chaos')>=0&&et.manche>1){
-    var dispo=COQ_FOLK_MANCHE.filter(function(c){ return manche.indexOf(c)<0; });
+    /* la roue est relancée : autant de pouvoirs de partie qu'au départ, différents de la manche d'avant */
+    var depart=et.regles.partie.filter(function(c){ return c!=='chaos'; });
+    var avant=(et.folk&&et.folk.roue)||depart, n=Math.max(1,depart.length);
+    roue=[];
+    coqMelanger(COQ_FOLK_PARTIE.filter(function(c){ return c!=='chaos'&&avant.indexOf(c)<0; }))
+      .forEach(function(c){ if(roue.length<n&&ok(roue,c)) roue.push(c); });
+    coqMelanger(COQ_FOLK_PARTIE.filter(function(c){ return c!=='chaos'; }))
+      .forEach(function(c){ if(roue.length<n&&ok(roue,c)) roue.push(c); });
+    partie=['chaos'].concat(roue);
+    var dispo=COQ_FOLK_MANCHE.filter(function(c){ return manche.indexOf(c)<0&&ok(roue,c); });
     if(dispo.length){ manche=[dispo[coqHasard(dispo.length)]]; }
   }
-  var f={actifs:et.regles.partie.concat(manche),manche:manche};
+  var f={actifs:partie.concat(manche),manche:manche};
+  if(roue){ f.roue=roue; coqLog(et,'Chaos total : la roue est relancée.','folk'); }
   function quelquun(sauf){ var a=actifs.filter(function(x){ return x!==sauf; }); return a[coqHasard(a.length)]; }
   var valeurs=['A','2','3','4','5','6','7','8','9','10','V','D','R','J','E'];
   manche.forEach(function(k){

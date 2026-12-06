@@ -372,6 +372,7 @@ function vueTableEL(){
 function bandeauFolk(et){
   if(et.regles.mode!=='folklore'||!et.folk) return '';
   var f=et.folk, moi=EL.moi, l=[];
+  if(f.roue) l.push('\u{1F3B2} Roue relancée : '+f.roue.map(function(c){ var r=regleDe(c); return r?r.emo+' '+esc(r.nom):c; }).join(', '));
   if(f.harissa) l.push('\u{1F336}️ Harissa : '+coqNomValeur(f.harissa)+' ×2');
   if(f.russe) l.push('\u{1F3B0} Carte maudite : '+coqNomValeur(f.russe));
   if(f.temoin&&f.temoin.valeur) l.push('\u{1F4E2} Témoin : '+coqNomValeur(f.temoin.valeur)+(f.temoin.gagnant?' ✓ '+esc(coqNom(et,f.temoin.gagnant)):''));
@@ -480,7 +481,7 @@ function journalEL(et){
 function overlaysEL(){
   var et=EL.etat, moi=EL.moi;
   if(!et||!EL.code||!coqJ(et,moi)) return '';
-  if(EL.vueRegles) return fenetreEL('<h2>\u{1F3A1} Les pouvoirs</h2>'+listeFolk(et.regles.partie,'partie',false)
+  if(EL.vueRegles) return fenetreEL('<h2>\u{1F3A1} Les pouvoirs</h2>'+listeFolk((et.folk&&et.folk.roue)?['chaos'].concat(et.folk.roue):et.regles.partie,'partie',false)
     +listeFolk(et.folk?et.folk.manche:et.regles.manche,'manche',false)+'<button class="el-btn prim" data-el-fermerfolk>Fermer</button>');
   /* une carte regardée (dame, valet noir) */
   if(et.vus&&et.vus[moi]) return fenetreEL('<div class="el-lab">Tu regardes '
