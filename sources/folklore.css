@@ -1,0 +1,138 @@
+/* ============================================================
+   LA ROUE DU FOLKLORE — fête foraine, couleurs partout
+   ============================================================ */
+.folk{text-align:center;position:relative}
+/* le halo reste dans la largeur : au-dela, il cree un defilement horizontal
+   que rien ne trahit, car un pseudo-element echappe aux inspections */
+.folk::before{content:"";position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);
+  width:min(96vw,500px);height:min(96vw,500px);border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,
+    rgba(255,59,209,.18),rgba(255,210,63,.18),rgba(62,243,255,.18),
+    rgba(45,245,195,.18),rgba(155,92,255,.18),rgba(255,59,209,.18));
+  filter:blur(38px);animation:tournoie 22s linear infinite}
+.folk-tete{position:relative;margin-bottom:14px}
+.folk-titre{font-family:var(--disp);font-size:clamp(26px,8vw,40px);line-height:.96;
+  letter-spacing:-.02em;color:#fff;
+  text-shadow:0 0 7px #fff,0 0 20px rgba(255,59,209,.9),0 0 48px rgba(255,210,63,.6)}
+.folk-titre em{font-style:normal;color:var(--neon-o);
+  text-shadow:0 0 7px #fff,0 0 22px rgba(255,210,63,.95),0 0 56px rgba(255,138,59,.7)}
+.folk-sous{font-size:13.5px;color:var(--dim);margin-top:8px;letter-spacing:.08em}
+
+/* les ampoules débordent du viewBox : la boîte les contient pour ne pas
+   créer de défilement horizontal sur petit écran */
+.roue-boite{position:relative;width:min(74vw,290px);margin:0 auto 20px;aspect-ratio:1;
+  padding:7%;overflow:visible}
+.roue-svg,.roue-amp{position:absolute;inset:7%;width:86%;height:86%;overflow:visible}
+.roue-svg{filter:drop-shadow(0 0 22px rgba(255,59,209,.45))}
+/* l'élan : un petit recul sec, puis le grand lancer qui ralentit longuement */
+.roue-svg.recule{transition:transform .33s cubic-bezier(.4,0,.6,1)}
+.roue-svg.lance{transition:transform 3.6s cubic-bezier(.13,.68,.09,1)}
+.roue-boite.elance .roue-fleche{animation:claque .11s linear infinite}
+.roue-boite.elance .amp{animation-duration:.22s}
+.roue-boite.secoue{animation:secousse .5s cubic-bezier(.3,.9,.4,1)}
+.roue-svg path{stroke:rgba(11,7,32,.75);stroke-width:.6}
+.roue-svg path.gagnant{filter:brightness(1.5) saturate(1.3);
+  animation:secteur 1.1s ease-in-out infinite}
+.roue-svg text{pointer-events:none}
+.amp{fill:#fff;animation:ampoule 1.1s ease-in-out infinite}
+.amp.a1{animation-delay:.36s} .amp.a2{animation-delay:.72s}
+.roue-fleche{position:absolute;left:50%;top:1%;margin-left:-13px;width:0;height:0;
+  border-left:13px solid transparent;border-right:13px solid transparent;
+  border-top:24px solid var(--neon-o);z-index:3;
+  filter:drop-shadow(0 0 10px rgba(255,210,63,.95))}
+.roue-flash{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,210,63,.4) 36%,transparent 68%)}
+.roue-flash.eclate{animation:eclat .72s ease-out}
+
+.btn-tourner{width:min(74vw,290px);padding:19px;border-radius:999px;font-size:21px;
+  font-weight:800;letter-spacing:.22em;color:#1A0A28;
+  background:linear-gradient(135deg,#FFD23F,#FF8A3B 46%,#FF3BD1);
+  border:2.5px solid rgba(255,255,255,.7);
+  box-shadow:0 0 0 6px rgba(255,210,63,.15),0 0 36px rgba(255,138,59,.7),
+    0 0 80px rgba(255,59,209,.45),inset 0 3px 14px rgba(255,255,255,.45);
+  animation:palpiteFolk 2.2s ease-in-out infinite;transition:transform .14s}
+.btn-tourner:active{transform:scale(.95)}
+.btn-tourner:disabled{opacity:.5;animation:none;pointer-events:none}
+.btn-tourner.roule{animation:pulseTourne 1s ease-in-out infinite;
+  letter-spacing:.3em;opacity:.85}
+.fcarte.neuve{animation:carteSurgit .55s cubic-bezier(.2,1.35,.35,1) backwards}
+.folk-note{font-size:12px;color:var(--dim2);margin-top:14px;line-height:1.5}
+.folk-hist{margin-top:22px;text-align:left}
+.fh{display:flex;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px solid rgba(155,92,255,.16);font-size:13.5px}
+.fh:last-child{border:none}
+.fhe{font-size:17px;flex:none}
+.fhn{font-weight:650;flex:none}
+.fhr{color:var(--dim2);font-size:12.5px;margin-left:auto;text-align:right}
+
+/* --- la règle tirée --- */
+.folk-res{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.fcarte{position:relative;padding:18px 16px;border-radius:22px;text-align:center;overflow:hidden;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--c) 26%,rgba(20,13,51,.85)),
+    rgba(12,7,30,.9));
+  border:1.5px solid var(--c);
+  box-shadow:0 0 34px color-mix(in srgb,var(--c) 42%,transparent);
+}
+.fcarte::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 10px,transparent 10px 22px)}
+.fcton{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
+  color:var(--c);text-shadow:0 0 12px var(--c)}
+.fcemo{font-size:42px;margin:6px 0 2px;
+  filter:drop-shadow(0 0 16px color-mix(in srgb,var(--c) 75%,transparent));
+  animation:flotteFolk 3s ease-in-out infinite}
+.fcnom{font-family:var(--disp);font-size:26px;letter-spacing:-.02em;
+  text-shadow:0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}
+.fcregle{font-size:15px;color:var(--txt);margin-top:10px;line-height:1.5;position:relative}
+.fceffet{font-size:13px;color:var(--dim);margin-top:8px;font-style:italic;position:relative}
+
+/* --- bandeau pendant la partie --- */
+.folk-bandeau{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fb{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;padding:9px 13px;
+  border-radius:999px;font-size:12.5px;font-weight:700;
+  background:color-mix(in srgb,var(--c) 18%,rgba(12,7,30,.8));
+  border:1px solid var(--c);color:var(--c);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 34%,transparent)}
+.fbe{font-size:15px;flex:none}
+.fbn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.fr{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  background:color-mix(in srgb,var(--c) 16%,transparent);
+  border:1px solid var(--c);color:var(--c)}
+
+@keyframes tournoie{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes ampoule{0%,100%{fill:#fff;opacity:1}50%{fill:#FFD23F;opacity:.3}}
+@keyframes secteur{0%,100%{filter:brightness(1.5) saturate(1.3)}
+  50%{filter:brightness(2.2) saturate(1.6)}}
+@keyframes eclat{0%{opacity:0;transform:scale(.5)}
+  22%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.3)}}
+/* la flèche claque sur chaque secteur qui défile */
+@keyframes claque{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg) translateY(2px)}}
+@keyframes secousse{0%{transform:scale(1)}28%{transform:scale(1.045)}
+  56%{transform:scale(.985)}100%{transform:scale(1)}}
+@keyframes pulseTourne{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes palpiteFolk{
+  0%,100%{box-shadow:0 0 0 6px rgba(255,210,63,.15),0 0 36px rgba(255,138,59,.7),
+    0 0 80px rgba(255,59,209,.45),inset 0 3px 14px rgba(255,255,255,.45)}
+  50%{box-shadow:0 0 0 11px rgba(255,210,63,.09),0 0 52px rgba(255,138,59,.9),
+    0 0 110px rgba(255,59,209,.6),inset 0 3px 14px rgba(255,255,255,.5)}}
+@keyframes carteSurgit{from{opacity:0;transform:translateY(22px) scale(.9) rotate(-2deg)}}
+@keyframes flotteFolk{0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-7px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){
+  .folk::before,.amp,.fcemo,.btn-tourner,.roue-fleche{animation:none !important}
+  .roue-svg.lance{transition-duration:.7s}
+  .roue-svg.recule{transition-duration:.1s}}
+/* bouton chaos total activé à la main */
+.btn-chaos{display:flex;align-items:center;gap:12px;width:min(92%,380px);margin:14px auto 4px;padding:10px 14px;border-radius:18px;cursor:pointer;text-align:left;
+  background:rgba(255,59,209,.08);border:1px dashed rgba(255,59,209,.55);color:var(--txt);font:inherit}
+.btn-chaos.on{border-style:solid;background:linear-gradient(90deg,rgba(255,59,209,.25),rgba(155,92,255,.2));box-shadow:0 0 18px rgba(255,59,209,.35)}
+.btn-chaos:disabled{opacity:.5}
+.bc-e{font-size:26px}
+.bc-t{flex:1;min-width:0}
+.bc-t b{display:block;font-size:15px}
+.bc-t small{font-size:12px;color:var(--dim)}
+.bc-s{flex:none;width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;border:1px solid rgba(255,255,255,.2)}
+.bc-s i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.btn-chaos.on .bc-s{background:#FF3BD1;border-color:#FF3BD1}
+.btn-chaos.on .bc-s i{left:21px}
+.fcarte.chaos-force{outline:2px dashed rgba(255,59,209,.6);outline-offset:3px}

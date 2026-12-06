@@ -2376,6 +2376,20 @@ body[data-ambiance] #decor::after{content:'';position:absolute;inset:0;pointer-e
   .folk::before,.amp,.fcemo,.btn-tourner,.roue-fleche{animation:none !important}
   .roue-svg.lance{transition-duration:.7s}
   .roue-svg.recule{transition-duration:.1s}}
+/* bouton chaos total activé à la main */
+.btn-chaos{display:flex;align-items:center;gap:12px;width:min(92%,380px);margin:14px auto 4px;padding:10px 14px;border-radius:18px;cursor:pointer;text-align:left;
+  background:rgba(255,59,209,.08);border:1px dashed rgba(255,59,209,.55);color:var(--txt);font:inherit}
+.btn-chaos.on{border-style:solid;background:linear-gradient(90deg,rgba(255,59,209,.25),rgba(155,92,255,.2));box-shadow:0 0 18px rgba(255,59,209,.35)}
+.btn-chaos:disabled{opacity:.5}
+.bc-e{font-size:26px}
+.bc-t{flex:1;min-width:0}
+.bc-t b{display:block;font-size:15px}
+.bc-t small{font-size:12px;color:var(--dim)}
+.bc-s{flex:none;width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;border:1px solid rgba(255,255,255,.2)}
+.bc-s i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.btn-chaos.on .bc-s{background:#FF3BD1;border-color:#FF3BD1}
+.btn-chaos.on .bc-s i{left:21px}
+.fcarte.chaos-force{outline:2px dashed rgba(255,59,209,.6);outline-offset:3px}
 
 /* ============================================================
    LE COQ EN LIGNE
@@ -9289,6 +9303,23 @@ function vueFolklore(){
   return ecranRoue(F);
 }
 
+/* le chaos total peut être activé à la main, sans tomber dessus sur la roue */
+function chaosForce(F){ return !!(F&&F.chaosForce); }
+function boutonChaos(F,tourne){
+  var on=chaosForce(F);
+  return '<button class="btn-chaos'+(on?' on':'')+'" data-chaos-force="1"'+(tourne?' disabled':'')+'>'
+    +'<span class="bc-e">\u{1F3B2}</span><span class="bc-t"><b>Chaos total</b><small>'
+    +(on?'Activé : nouveau pouvoir de manche à chaque manche':'Touche pour l’ajouter sans passer par la roue')+'</small></span>'
+    +'<span class="bc-s"><i></i></span></button>';
+}
+function carteChaosForce(F,tourne){
+  if(!chaosForce(F)) return '';
+  var r=regleDe('chaos');
+  return '<div class="fcarte chaos-force" style="--c:'+r.c+'">'
+    +(tourne?'':'<button class="fc-x" data-chaos-force="1" aria-label="Retirer le chaos total">\u2715</button>')
+    +'<div class="fcton">Activé à la main</div><div class="fcemo">'+r.emo+'</div>'
+    +'<div class="fcnom">'+esc(r.nom)+'</div><p class="fcregle">'+esc(r.regle)+'</p><p class="fceffet">'+esc(r.effet)+'</p></div>';
+}
 function ecranRoue(F){
   var choisies=(roue&&roue.choisies)?roue.choisies:[];
   var tourne=!!(roue&&roue.tourne);
@@ -9362,10 +9393,11 @@ function ecranRoue(F){
     +roueSVG(roue?roue.angle:0,(roue&&!tourne)?roue.gagnante:null)
     +'<button class="btn-tourner'+(tourne?' roule':'')+'" data-tourner="1"'
       +((tourne||plein)?' disabled':'')+'>'+libelle+'</button>'
+    +boutonChaos(F,tourne)
     +((!pret&&!tourne)?reglagesNombre():'')
     +(choisies.length?'':'<p class="folk-note">'+ROUE.length+' pouvoirs sur la roue · '+MANCHE.length+' pouvoirs de manche · '
       +'rien de tout ça ne compte au championnat</p>')
-    +(cartes?'<div class="folk-res">'+cartes+'</div>':'')
+    +((cartes||chaosForce(F))?'<div class="folk-res">'+cartes+carteChaosForce(F,tourne)+'</div>':'')
     +(manches.length?'<div class="folk-res">'+manches.map(function(cle){
         var r=regleDe(cle);
         return '<div class="fcarte manche" style="--c:'+r.c+'">'
@@ -10684,6 +10716,10 @@ function brancherPouvoirManche(){
     else F.nbManche=Math.max(0,Math.min(3,nbManche()+d));
     if(nbPartie()+nbManche()<1){ if(k==='partie') F.nbPartie=1; else F.nbManche=1; }
     sauver(); retour('clic'); render(); }; });
+  $$('[data-chaos-force]').forEach(function(x){ x.onclick=function(){
+    var F=folkloreEtat(); F.chaosForce=!F.chaosForce;
+    if(F.chaosForce&&roue&&roue.choisies) roue.choisies=roue.choisies.filter(function(c){ return c!=='chaos'; });
+    sauver(); retour('clic'); toast(F.chaosForce?'\u{1F3B2} Chaos total activé pour la partie':'Chaos total désactivé'); render(); }; });
   $$('[data-suppr-regle]').forEach(function(x){ x.onclick=function(){
     if(!roue||roue.tourne) return; var c=x.getAttribute('data-suppr-regle');
     roue.choisies=(roue.choisies||[]).filter(function(y){ return y!==c; });
@@ -10711,6 +10747,7 @@ function tournerRoue(){
   if(!nbPartie()) return;
   var n=ROUE.length, pas=360/n;
   var dispo=ROUE.map(function(r,i){ return i; }).filter(function(i){
+    if(ROUE[i].cle==='chaos'&&chaosForce(folkloreEtat())) return false;
     return compatible(ROUE[i].cle,(roue&&roue.choisies)?roue.choisies:[]); });
   if(!dispo.length) return;
   var gagnante=dispo[Math.floor(Math.random()*dispo.length)];
@@ -10820,6 +10857,7 @@ function brancherFolklore(){
     var ordre=D.joueurs.filter(function(j){ return folkBrouillon.indexOf(j.id)>=0; })
       .map(function(j){ return j.id; });
     var regles=roue.choisies.concat(roue.manches||[]);
+    if(chaosForce(F)&&regles.indexOf('chaos')<0) regles.push('chaos');
     var avecTirage=!bs.getAttribute('data-sans-tirage');
     var lancer=function(roles){
       var demarrer=function(secret){
