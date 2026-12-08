@@ -142,9 +142,19 @@ function coqTiragesManche(et,actifs){
   }
   var f={actifs:partie.concat(manche),manche:manche};
   if(roue){ f.roue=roue; coqLog(et,'Chaos total : la roue est relancée.','folk'); }
-  function quelquun(sauf){ var a=actifs.filter(function(x){ return x!==sauf; }); return a[coqHasard(a.length)]; }
+  /* équilibré : qui a déjà eu un rôle dans la partie a moins de chances de le ravoir */
+  var cpt=et.cptTirs=et.cptTirs||{}, kc=null;
+  function quelquun(sauf){
+    var a=actifs.filter(function(x){ return x!==sauf; });
+    var w=a.map(function(id){ var c=(cpt[kc]&&cpt[kc][id])||0; return 1/Math.pow(1+c,2); });
+    var tot=w.reduce(function(x,y){ return x+y; },0), r=Math.random()*tot, g=a[a.length-1];
+    for(var i=0;i<a.length;i++){ r-=w[i]; if(r<=0){ g=a[i]; break; } }
+    cpt[kc]=cpt[kc]||{}; cpt[kc][g]=(cpt[kc][g]||0)+1;
+    return g;
+  }
   var valeurs=['A','2','3','4','5','6','7','8','9','10','V','D','R','J','E'];
   manche.forEach(function(k){
+    kc=k;
     if(k==='traitre'){ f.traitre={id:quelquun()}; et.choix.push({type:'traitre',par:f.traitre.id}); }
     if(k==='russe') f.russe=valeurs[coqHasard(valeurs.length)];
     if(k==='temoin'){ f.temoin={id:quelquun()}; et.choix.push({type:'temoin',par:f.temoin.id}); }

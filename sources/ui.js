@@ -308,6 +308,13 @@ function eligibles(t){
   return {liste:e,relance:false,doffice:e.length===1,exclus:ex};
 }
 function auHasard(liste){ return liste[Math.floor(Math.random()*liste.length)]; }
+/* tirage pondéré : poids(x) donne la chance relative de chaque élément */
+function auHasardPondere(liste,poids){
+  var w=liste.map(function(x){ return Math.max(0.0001,poids(x)); }), tot=w.reduce(function(a,b){ return a+b; },0);
+  var r=Math.random()*tot;
+  for(var i=0;i<liste.length;i++){ r-=w[i]; if(r<=0) return liste[i]; }
+  return liste[liste.length-1];
+}
 
 /* Le premier rôle n'est tiré qu'à la partie 1 : à la partie 2, c'est le
    vainqueur de la partie 1 qui ouvre. Les deux autres rôles sont toujours tirés. */
@@ -5522,6 +5529,34 @@ function candidatsTir(p,k){
   if(k==='duel2'){ var a=tirsDe(p).duel; l=l.filter(function(id){ return id!==a; }); }
   return l;
 }
+/* Équilibrage : plus un joueur a déjà eu un rôle (cette partie, et un peu les
+   parties récentes), moins il a de chances de l'avoir encore. Celui qui l'avait
+   à la manche d'avant est fortement freiné. */
+function cleTir(k){ return k==='duel2'?'duel':k; }
+function poidsJoueurTir(p,k,id){
+  var c=0, n=p.manches.length, base=cleTir(k), memes=function(t){ return t&&(t[base]===id||(base==='duel'&&t.duel2===id)); };
+  (p.tirs||[]).forEach(function(t,i){ if(i<n&&memes(t)) c+=(i===n-1?3:1); });
+  var j=joueur(D,id), nom=j?j.nom:null, F=folkloreEtat();
+  if(nom) (F.historique||[]).slice(-6).forEach(function(h){ (h.tirs||[]).forEach(function(t){
+    if(t&&(t[base]===nom||(base==='duel'&&t.duel2===nom))) c+=0.5; }); });
+  return 1/Math.pow(1+c,2);
+}
+function tirerJoueur(p,k,liste){
+  if(TIRS[k].liste||TIRS[k].carte===true) return auHasard(liste);
+  return auHasardPondere(liste,function(id){ return poidsJoueurTir(p,k,id); });
+}
+/* pouvoirs : ceux sortis souvent dans les dernières parties ont moins de chances */
+function poidsPouvoir(cle){
+  var F=folkloreEtat(), c=0;
+  (F.historique||[]).slice(-8).forEach(function(h){
+    if((h.regles||[]).indexOf(cle)>=0) c+=1;
+    (h.tirs||[]).forEach(function(t){ if(t&&t.pouvoir===cle) c+=0.5; });
+  });
+  var p=F.partie;
+  if(p&&p.tirs) p.tirs.forEach(function(t){ if(t&&(t.pouvoir===cle||(t.roue||[]).indexOf(cle)>=0)) c+=1; });
+  return 1/Math.pow(1+c,1.5);
+}
+function tirerPouvoir(liste){ return auHasardPondere(liste,poidsPouvoir); }
 function nomTir(k,v){ return TIRS[k].carte===true?v:joueur(D,v).nom; }
 function rangeePiece(v,cls){
   return '<div class="sl-r pv'+(cls?' '+cls:'')+'" style="--c:#FFD23F"><span class="sl-pe">\u{1FA99}</span><span>'+esc(v)+'</span></div>';
@@ -5568,7 +5603,7 @@ function tirerRoueChaos(p){
   for(var k=0;k<n;k++){
     var l=ROUE.map(function(r){ return r.cle; }).filter(function(c){ return c!=='chaos'&&compatible(c,pris); });
     var neufs=l.filter(function(c){ return avant.indexOf(c)<0; });
-    var g=auHasard(neufs.length?neufs:l); if(g) pris.push(g);
+    var g=tirerPouvoir(neufs.length?neufs:l); if(g) pris.push(g);
   }
   return pris;
 }
@@ -5635,7 +5670,8 @@ function blocTirs(p){
       +'<b>'+d.emo+' '+esc(d.titre)+'</b></div>'
       +fenetreRepos(liste,rendreTir(prochain))
       +'<div class="tqui">'+(d.carte===true?'Tirage parmi les <b>15 valeurs</b> du paquet'
-        :'Tirage parmi <b>'+liste.length+' joueurs</b>, tout le monde est dedans')+'</div>'
+        :'Tirage parmi <b>'+liste.length+' joueurs</b>, tout le monde est dedans'
+          +'<br><small>⚖️ Équilibré : qui l’a déjà eu a moins de chances</small>')+'</div>'
       +'<button class="btn p xl" data-tir-lancer="'+prochain+'"'+(tirAnim?' disabled':'')+'>'
       +'\u{1F3B0} Tirer '+esc(d.qui)+'</button>';
   } else if(kv){
@@ -5756,7 +5792,7 @@ function brancherTirs(){
     var p=folkloreEtat().partie; if(!p||tirAnim) return;
     p.tirs=p.tirs||[]; var t0=p.tirs[p.manches.length]=p.tirs[p.manches.length]||{};
     if(!t0.roue){ t0.roue=tirerRoueChaos(p); sauver(); }
-    var liste=pouvoirsChaos(p), g=auHasard(liste);
+    var liste=pouvoirsChaos(p), g=tirerPouvoir(liste);
     tirAnim=true; bp.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
       tirAnim=false;
@@ -5788,7 +5824,7 @@ function brancherTirs(){
   $$('[data-tir-lancer]').forEach(function(b){ b.onclick=function(){
     var p=folkloreEtat().partie, k=b.getAttribute('data-tir-lancer');
     if(!p||tirAnim) return;
-    var liste=candidatsTir(p,k), g=auHasard(liste);
+    var liste=candidatsTir(p,k), g=tirerJoueur(p,k,liste);
     tirAnim=true; b.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
       tirAnim=false;
@@ -6781,7 +6817,7 @@ function brancherPouvoirManche(){
   b.onclick=function(){
     if(pmAnim||!roue) return;
     var liste=pouvoirsManchePossibles((roue.choisies||[]).concat(roue.manches||[])); if(!liste.length) return;
-    var g=auHasard(liste), jeton=roue.jeton;
+    var g=tirerPouvoir(liste), jeton=roue.jeton;
     pmAnim=true; b.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
       pmAnim=false;
@@ -6802,7 +6838,7 @@ function tournerRoue(){
     if(ROUE[i].cle==='chaos'&&chaosForce(folkloreEtat())) return false;
     return compatible(ROUE[i].cle,(roue&&roue.choisies)?roue.choisies:[]); });
   if(!dispo.length) return;
-  var gagnante=dispo[Math.floor(Math.random()*dispo.length)];
+  var gagnante=auHasardPondere(dispo,function(i){ return poidsPouvoir(ROUE[i].cle); });
   var base=roue?roue.angle:0;
   var tours=5+Math.floor(Math.random()*3);
   var cible=base+tours*360+((((360-(gagnante*pas+pas/2))-(base%360))%360)+360)%360;
