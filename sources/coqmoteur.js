@@ -138,7 +138,8 @@ function coqTiragesManche(et,actifs){
       .forEach(function(c){ if(roue.length<n&&ok(roue,c)) roue.push(c); });
     partie=['chaos'].concat(roue);
     var dispo=COQ_FOLK_MANCHE.filter(function(c){ return manche.indexOf(c)<0&&ok(roue,c); });
-    if(dispo.length){ manche=[dispo[coqHasard(dispo.length)]]; }
+    /* sans machine à pouvoirs au départ, seul la roue est relancée */
+    if(manche.length&&dispo.length){ manche=[dispo[coqHasard(dispo.length)]]; }
   }
   var f={actifs:partie.concat(manche),manche:manche};
   if(roue){ f.roue=roue; coqLog(et,'Chaos total : la roue est relancée.','folk'); }

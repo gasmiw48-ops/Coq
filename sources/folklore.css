@@ -136,3 +136,6 @@
 .btn-chaos.on .bc-s{background:#FF3BD1;border-color:#FF3BD1}
 .btn-chaos.on .bc-s i{left:21px}
 .fcarte.chaos-force{outline:2px dashed rgba(255,59,209,.6);outline-offset:3px}
+.btn-chaos.mach{background:rgba(255,210,63,.07);border-color:rgba(255,210,63,.5)}
+.btn-chaos.mach.on{background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(255,138,59,.16));box-shadow:0 0 16px rgba(255,210,63,.3)}
+.btn-chaos.mach.on .bc-s{background:#FFD23F;border-color:#FFD23F}

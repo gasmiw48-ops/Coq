@@ -5142,8 +5142,8 @@ var REGLES=[
    regle:'Chaque collage réussi doit être célébré à voix haute (un youyou, un « zorna ! »…). Collage oublié ou silencieux : 2 points.',
    effet:'Chaque collage devient un mariage.'},
   {cle:'chaos', emo:'\u{1F3B2}', nom:'Le chaos total', c:'#FF3BD1', ton:'chaos',
-   court:'Roue et pouvoir relancés chaque manche',
-   regle:'Rien ne reste : à partir de la manche 2, la roue relance les pouvoirs de partie (toujours différents de la manche d’avant) et la machine à sous tire un nouveau pouvoir de manche, avant chaque manche.',
+   court:'La roue est relancée chaque manche',
+   regle:'Rien ne reste : à partir de la manche 2, la roue relance les pouvoirs de partie (toujours différents de la manche d’avant) avant chaque manche. Si la machine à pouvoirs est activée, elle tire aussi un nouveau pouvoir de manche.',
    effet:'Personne ne sait ce qui l’attend.'},
   {cle:'noces', emo:'\u{1F48D}', nom:'Les noces', c:'#FF5BB0', ton:'cadeau',
    court:'Dame sur valet',
@@ -5176,7 +5176,8 @@ var MANCHE=REGLES.filter(function(r){ return r.cat==='manche'; });
 var ROUE_MAX=2;
 /* combien de pouvoirs de partie (roue) et de manche (machine) : réglable */
 function nbPartie(){ var F=folkloreEtat(); return F.nbPartie===undefined?2:F.nbPartie; }
-function nbManche(){ var F=folkloreEtat(); return F.nbManche===undefined?1:F.nbManche; }
+function nbManche(){ var F=folkloreEtat(); if(F.machineOff) return 0; return F.nbManche===undefined?1:F.nbManche; }
+function machineOn(){ return !folkloreEtat().machineOff; }
 var REGLES_RETIREES=[
   {cle:'enchere', cat:'manche', emo:'\u{1F91D}', nom:'L’enchère', c:'#FFD23F', ton:'cadeau',
    court:'Une enchère par manche',
@@ -5284,11 +5285,19 @@ function vueFolklore(){
 
 /* le chaos total peut être activé à la main, sans tomber dessus sur la roue */
 function chaosForce(F){ return !!(F&&F.chaosForce); }
+/* la machine à pouvoirs de manche est en option */
+function boutonMachine(F,tourne){
+  var on=!F.machineOff;
+  return '<button class="btn-chaos mach'+(on?' on':'')+'" data-machine-on="1"'+(tourne?' disabled':'')+'>'
+    +'<span class="bc-e">\u{1F3B0}</span><span class="bc-t"><b>Machine à pouvoirs de manche</b><small>'
+    +(on?'Activée : la machine tire aussi des pouvoirs de manche':'Désactivée : seulement les pouvoirs de la roue')+'</small></span>'
+    +'<span class="bc-s"><i></i></span></button>';
+}
 function boutonChaos(F,tourne){
   var on=chaosForce(F);
   return '<button class="btn-chaos'+(on?' on':'')+'" data-chaos-force="1"'+(tourne?' disabled':'')+'>'
     +'<span class="bc-e">\u{1F3B2}</span><span class="bc-t"><b>Chaos total</b><small>'
-    +(on?'Activé : roue et pouvoir de manche relancés à chaque manche':'Touche pour l’ajouter sans passer par la roue')+'</small></span>'
+    +(on?(machineOn()?'Activé : la roue et la machine sont relancées à chaque manche':'Activé : la roue est relancée à chaque manche'):'Touche pour l’ajouter sans passer par la roue')+'</small></span>'
     +'<span class="bc-s"><i></i></span></button>';
 }
 function carteChaosForce(F,tourne){
@@ -5372,7 +5381,7 @@ function ecranRoue(F){
     +roueSVG(roue?roue.angle:0,(roue&&!tourne)?roue.gagnante:null)
     +'<button class="btn-tourner'+(tourne?' roule':'')+'" data-tourner="1"'
       +((tourne||plein)?' disabled':'')+'>'+libelle+'</button>'
-    +boutonChaos(F,tourne)
+    +boutonMachine(F,tourne)+boutonChaos(F,tourne)
     +((!pret&&!tourne)?reglagesNombre():'')
     +(choisies.length?'':'<p class="folk-note">'+ROUE.length+' pouvoirs sur la roue · '+MANCHE.length+' pouvoirs de manche · '
       +'rien de tout ça ne compte au championnat</p>')
@@ -5564,7 +5573,7 @@ function rangeePiece(v,cls){
 function rendreTir(k){ return TIRS[k].liste?rangeePiece:(TIRS[k].carte===true?rangeeCarte:null); }
 /* le chaos total : à partir de la manche 2, le pouvoir de manche est retiré au sort */
 function chaosEnJeu(p){ return p.regles.indexOf('chaos')>=0&&p.manches.length>0; }
-function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.pouvoir||!t.roue); }
+function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.roue||(!p.sansMachine&&!t.pouvoir)); }
 /* en chaos, les pouvoirs de la roue sont eux aussi retirés à chaque manche */
 function reglesManche(p){
   if(!chaosEnJeu(p)) return p.regles;
@@ -5710,13 +5719,15 @@ function blocTirs(p){
   } else {
     corps='<div class="tr-pret">✅ Tout est tiré. À vous de jouer la manche '+n+'.</div>';
   }
-  var chip=chaosEnJeu(p)&&t.pouvoir?(function(){ var r=regleDe(t.pouvoir);
+  var chip=chaosEnJeu(p)&&(t.pouvoir||t.roue)?(function(){ var r=t.pouvoir?regleDe(t.pouvoir):null;
     return (t.roue||[]).map(function(c){ var q=regleDe(c);
       return '<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span>'
         +'<span class="tr-t">Roue de la manche : <b>'+esc(q.nom)+'</b> · '+esc(q.court)+'</span></div>'; }).join('')
-      +'<div class="tr-chip" style="--c:'+r.c+'"><span class="tr-e">'+r.emo+'</span>'
+      +(r?'<div class="tr-chip" style="--c:'+r.c+'"><span class="tr-e">'+r.emo+'</span>'
       +'<span class="tr-t">Pouvoir de la manche : <b>'+esc(r.nom)+'</b></span>'
-      +'<button class="tr-re" data-tir-relance="pouvoir" aria-label="Retirer au sort">\u21BB</button></div>'; })():'';
+      +'<button class="tr-re" data-tir-relance="pouvoir" aria-label="Retirer au sort">\u21BB</button></div>'
+      :'<div class="tr-chip" style="--c:#FF3BD1"><span class="tr-e">\u{1F3B2}</span><span class="tr-t">Roue relancée pour la manche</span>'
+      +'<button class="tr-re" data-tir-relance="pouvoir" aria-label="Relancer la roue">\u21BB</button></div>'); })():'';
   var aCache=ks.some(function(k){ return TIRS[k].cache&&t[k]; });
   return bloc('<div class="eyebrow">Tirages de la manche '+n+'</div>'
     +((faits||chip)?'<div class="tr-chips">'+chip+faits+'</div>':'')+corps
@@ -6795,7 +6806,7 @@ function reglagesNombre(){
   };
   var a=nbPartie(), b=nbManche();
   return '<div class="nb-box">'+lig('partie','\u{1F3A1} Pouvoirs de partie (roue)',a,a+b<=1?a:0,4)
-    +lig('manche','\u{1F3B0} Pouvoirs de manche (machine)',b,a+b<=1?b:0,3)+'</div>';
+    +(machineOn()?lig('manche','\u{1F3B0} Pouvoirs de manche (machine)',b,a+b<=1?b:0,3):'')+'</div>';
 }
 function brancherPouvoirManche(){
   $$('[data-nb]').forEach(function(x){ x.onclick=function(){
@@ -6804,6 +6815,10 @@ function brancherPouvoirManche(){
     else F.nbManche=Math.max(0,Math.min(3,nbManche()+d));
     if(nbPartie()+nbManche()<1){ if(k==='partie') F.nbPartie=1; else F.nbManche=1; }
     sauver(); retour('clic'); render(); }; });
+  $$('[data-machine-on]').forEach(function(x){ x.onclick=function(){
+    var F=folkloreEtat(); F.machineOff=!F.machineOff;
+    if(F.machineOff){ if(roue) roue.manches=[]; if(nbPartie()<1) F.nbPartie=1; }
+    sauver(); retour('clic'); toast(F.machineOff?'\u{1F3B0} Machine à pouvoirs désactivée':'\u{1F3B0} Machine à pouvoirs activée'); render(); }; });
   $$('[data-chaos-force]').forEach(function(x){ x.onclick=function(){
     var F=folkloreEtat(); F.chaosForce=!F.chaosForce;
     if(F.chaosForce&&roue&&roue.choisies) roue.choisies=roue.choisies.filter(function(c){ return c!=='chaos'; });
@@ -6952,7 +6967,7 @@ function brancherFolklore(){
         F.partie={joueurs:ordre,manches:[],elimines:[],scores:{},
           bonus:null,tirs:[],
           premier:null,second:null,fait:false,limite:D.limite,
-          regles:regles,secret:secret||null,roles:roles||null};
+          regles:regles,secret:secret||null,roles:roles||null,sansMachine:nbManche()===0};
         if(secret&&secret.roles){
           F.partie.rolesM=[{roles:secret.roles,remedes:secret.remedes||{}}];
           secret.nbRoles=Object.keys(secret.roles).filter(function(k){ return secret.roles[k]; }).length;
