@@ -167,3 +167,18 @@
 .fruit-util{color:#C9A8FF;letter-spacing:2px;margin:4px 0}
 .fruit-util small{letter-spacing:0;color:var(--dim)}
 .fruit-fiche p{margin:8px 0 4px;line-height:1.4}
+.fen-in:has(.fruit-vue){max-height:88vh;overflow-y:auto}
+.fs-vide{margin:14px 0 4px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:var(--dim);text-align:center}
+.fs{margin-top:14px;text-align:left}
+.fs-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.fs-t{background:rgba(155,92,255,.12);border:1px solid rgba(155,92,255,.3);border-radius:12px;padding:8px 4px;text-align:center}
+.fs-t b{display:block;font-size:18px}
+.fs-t small{font-size:10px;color:var(--dim)}
+.fs-l{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.fs-l span{color:var(--dim)}
+.fs-l small{grid-column:2;text-align:right;font-size:11px;color:var(--dim)}
+.fs-tab{margin-top:10px;font-size:12px}
+.fs-h,.fs-r{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:4px;padding:5px 4px;text-align:center}
+.fs-h{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.fs-h span:first-child,.fs-r span:first-child{text-align:left}
+.fs-r:nth-child(even){background:rgba(255,255,255,.04);border-radius:8px}

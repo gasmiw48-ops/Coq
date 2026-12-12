@@ -5394,6 +5394,43 @@ function boutonFruits(F){
     +'<span class="rd-go">\u203A</span></button>'
     +(fruitsOuvert&&!fenFermee.fruits?fenetreFruits(F):'');
 }
+/* statistiques d'un fruit, tirées de l'historique des parties folkloriques */
+function statsFruit(F,cle){
+  var parts=[], pers={};
+  (F.historique||[]).forEach(function(h){ (h.fruits||[]).forEach(function(x){
+    if(x.cle!==cle) return;
+    var rang=-1; (h.classement||[]).forEach(function(c,i){ if(c.nom===x.qui) rang=i; });
+    var g=h.gagnant===x.qui, d=rang>=0&&rang===(h.classement.length-1);
+    parts.push({qui:x.qui,g:g,der:d,util:x.util||0,date:h.date});
+    var o=pers[x.qui]=pers[x.qui]||{nom:x.qui,n:0,g:0,der:0,util:0};
+    o.n++; if(g) o.g++; if(d) o.der++; o.util+=x.util||0;
+  }); });
+  return {parts:parts,pers:Object.keys(pers).map(function(k){ return pers[k]; })};
+}
+function statsFruitHTML(F,fr){
+  var st=statsFruit(F,fr.cle), P=st.parts, L=st.pers;
+  if(!P.length) return '<div class="fs-vide">\u{1F4CA} Aucune partie avec ce fruit pour l’instant. Les stats apparaîtront dès qu’il sera tombé sur quelqu’un.</div>';
+  var g=P.filter(function(x){ return x.g; }).length, der=P.filter(function(x){ return x.der; }).length;
+  var util=P.reduce(function(a,x){ return a+x.util; },0);
+  var top=function(f,cmp){ var l=L.filter(cmp||function(){ return true; }).slice().sort(function(a,b){ return f(b)-f(a); }); return l.length&&f(l[0])>0?l[0]:null; };
+  var plus=top(function(o){ return o.n; }), gagne=top(function(o){ return o.g; }), perd=top(function(o){ return o.der; }),
+      taux=top(function(o){ return o.n?o.g/o.n:0; },function(o){ return o.n>=2; });
+  var dern=P.slice().sort(function(a,b){ return b.date-a.date; })[0];
+  var tuile=function(v,l){ return '<div class="fs-t"><b>'+v+'</b><small>'+l+'</small></div>'; };
+  var ligne=function(e,l,o,v){ return o?'<div class="fs-l"><span>'+e+' '+l+'</span><b>'+esc(o.nom)+'</b><small>'+v+'</small></div>':''; };
+  return '<div class="fs">'
+    +'<div class="fs-tuiles">'+tuile(P.length,'fois tombé')+tuile(Math.round(g/P.length*100)+' %','victoires avec')
+      +tuile(der,'fois dernier')+tuile(util,'utilisations')+'</div>'
+    +ligne('\u{1F91D}','L’a eu le plus',plus,plus?plus.n+' fois':'')
+    +ligne('\u{1F3C6}','Gagne le plus avec',gagne,gagne?gagne.g+' victoire'+(gagne.g>1?'s':''):'')
+    +ligne('\u{1F4C8}','Meilleur taux',taux,taux?Math.round(taux.g/taux.n*100)+' % ('+taux.n+' parties)':'')
+    +ligne('\u{1F480}','Perd le plus avec',perd,perd?perd.der+' fois dernier':'')
+    +'<div class="fs-l"><span>\u{1F552} Dernier porteur</span><b>'+esc(dern.qui)+'</b><small>'+(dern.g?'a gagné':dern.der?'a fini dernier':'')+'</small></div>'
+    +'<div class="fs-tab"><div class="fs-h"><span>Joueur</span><span>Eu</span><span>Gagné</span><span>Dernier</span><span>Utilisé</span></div>'
+    +L.sort(function(a,b){ return b.n-a.n||b.g-a.g; }).map(function(o){
+      return '<div class="fs-r"><span>'+esc(o.nom)+'</span><span>'+o.n+'</span><span>'+o.g+'</span><span>'+o.der+'</span><span>'+o.util+'</span></div>'; }).join('')
+    +'</div></div>';
+}
 function fenetreFruits(F){
   var on=!!F.fruitsOn, fr=fruitChoisi?fruitDe(fruitChoisi):null, contenu;
   if(fr){
@@ -5402,7 +5439,8 @@ function fenetreFruits(F){
       +(t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
       +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+' <span>no Mi</span></div>'
       +'<div class="fruit-util">'+Array(fr.util+1).join('\u25C6')+' <small>utilisable '+fr.util+' fois</small></div>'
-      +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>';
+      +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
+      +statsFruitHTML(F,fr);
   } else {
     contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
@@ -6938,6 +6976,8 @@ function ficheFolk(p){
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
   if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
+  /* fruits du démon : qui l'avait, combien de fois utilisé */
+  if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
   if(p.roles){ f.roles={}; Object.keys(p.roles).forEach(function(k){ f.roles[k]=nomDe(p.roles[k]); }); }
   if(rolesM(p)){ f.rolesParManche=p.rolesM.map(function(rr){ var o={};
     if(rr) Object.keys(rr.roles).forEach(function(id){ if(rr.roles[id]) o[nomDe(id)]=rr.roles[id]; }); return o; }); }
