@@ -139,3 +139,6 @@
 .btn-chaos.mach{background:rgba(255,210,63,.07);border-color:rgba(255,210,63,.5)}
 .btn-chaos.mach.on{background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(255,138,59,.16));box-shadow:0 0 16px rgba(255,210,63,.3)}
 .btn-chaos.mach.on .bc-s{background:#FFD23F;border-color:#FFD23F}
+/* roue lancée en pleine partie */
+.btn-chaos.rd{width:100%;margin:12px 0 4px;background:rgba(59,198,255,.08);border:1px solid rgba(59,198,255,.45)}
+.btn-chaos.rd .rd-go{font-size:28px;color:var(--dim)}

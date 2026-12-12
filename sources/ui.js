@@ -5449,6 +5449,7 @@ function ecranFolkPartie(F){
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
       +revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
+    +(fini?'':blocRoueDirect(p))
     +(fini?tirsRecap(p):'')
     +boutonVoix('fk')
     +'<div class="jcartes">'+cartes+'</div>'
@@ -5505,6 +5506,42 @@ var TIRS={
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };
 var CARTES_MAUDITES=['As','2','3','4','5','6','7','8','9','10','Valet','Dame','Roi','Joker','Étoile'];
+var rdOuvert=false, rdRes=null;   /* roue lancée en pleine partie */
+/* pouvoirs que la roue peut encore ajouter en pleine partie */
+function roueDirectDispo(p){
+  var act=reglesManche(p);
+  return ROUE.map(function(r,i){ return i; }).filter(function(i){
+    var c=ROUE[i].cle; return c!=='chaos'&&act.indexOf(c)<0&&compatible(c,act); });
+}
+function blocRoueDirect(p){
+  if(p.fait||chaosAttend(p)) return '';
+  var chaos=chaosEnJeu(p), aj=(p.ajouts||[]);
+  var btn='<button class="btn-chaos rd" data-rd-ouvrir="1"><span class="bc-e">\u{1F3A1}</span>'
+    +'<span class="bc-t"><b>Lancer la roue des pouvoirs</b><small>'
+    +(aj.length?aj.length+' pouvoir'+(aj.length>1?'s':'')+' ajouté'+(aj.length>1?'s':'')+' en cours de partie':'N’importe quand, même en pleine manche')
+    +'</small></span><span class="rd-go">\u203A</span></button>';
+  if(!rdOuvert||fenFermee.rd) return btn;
+  var contenu;
+  if(rdRes){
+    var r=regleDe(rdRes);
+    contenu='<div class="eyebrow">\u{1F3A1} La roue a parlé</div>'
+      +'<div class="folk-res"><div class="fcarte" style="--c:'+r.c+'"><div class="fcton">Ajouté '+(chaos?'pour cette manche':'à la partie')+'</div>'
+      +'<div class="fcemo">'+r.emo+'</div><div class="fcnom">'+esc(r.nom)+'</div>'
+      +'<p class="fcregle">'+esc(r.regle)+'</p><p class="fceffet">'+esc(r.effet)+'</p></div></div>'
+      +'<div class="duo" style="margin-top:12px"><button class="btn" data-rd-annule="1">↻ Retirer et relancer</button>'
+      +'<button class="btn p" data-rd-fin="1">C’est parti</button></div>';
+  } else {
+    var n=roueDirectDispo(p).length;
+    contenu='<div class="eyebrow">\u{1F3A1} En pleine partie · manche '+(p.manches.length+1)+'</div>'
+      +'<h2 style="margin:2px 0 6px">Un nouveau pouvoir entre en jeu</h2>'
+      +'<p class="aide" style="text-align:center;margin:0 0 12px">Le pouvoir tiré s’ajoute '
+      +(chaos?'à cette manche (chaos total : la roue repart de zéro à la manche suivante)':'à la partie, tout de suite et jusqu’à la fin')
+      +'. Elle ne peut pas tomber sur un pouvoir déjà en jeu ('+n+' possibles).</p>'
+      +roueSVG(chaosAngle,null)
+      +'<button class="btn-tourner" data-rd-tourner="1"'+((tirAnim||!n)?' disabled':'')+'>TOURNER</button>';
+  }
+  return btn+fenetreTirage(contenu,'rd');
+}
 var tirAnim=false, trPhase=null;   /* trPhase : le traître devant l'écran ({phase, choix}) */
 function rangeeCarte(v,cls){
   var court=v==='Étoile'?'★':v==='Joker'?'\u{1F0CF}':(/^\d/.test(v)?v:v.charAt(0));
@@ -5779,6 +5816,34 @@ function ouvrirRevoirPouvoir(){
 function brancherTirs(){
   $$('[data-tir-cache]').forEach(function(b){ b.onclick=function(){ lancerPouvoirCache(b.getAttribute('data-tir-cache')); }; });
   var brp=$('[data-revoir-pouvoir]'); if(brp) brp.onclick=ouvrirRevoirPouvoir;
+  $$('[data-rd-ouvrir]').forEach(function(b){ b.onclick=function(){
+    rdOuvert=true; rdRes=null; delete fenFermee.rd; retour('clic'); render(); }; });
+  var brd=$('[data-rd-tourner]');
+  if(brd) brd.onclick=function(){
+    var p=folkloreEtat().partie; if(!p||tirAnim) return;
+    var dispo=roueDirectDispo(p); if(!dispo.length) return;
+    var idx=auHasardPondere(dispo,function(i){ return poidsPouvoir(ROUE[i].cle); });
+    tirAnim=true; brd.disabled=true; retour('choix');
+    tournerVers(idx,function(){
+      setTimeout(function(){
+        tirAnim=false;
+        var q=folkloreEtat().partie; if(!q) return;
+        var g=ROUE[idx].cle;
+        if(chaosEnJeu(q)){ q.tirs=q.tirs||[]; var t=q.tirs[q.manches.length]=q.tirs[q.manches.length]||{}; t.roue=(t.roue||[]).concat(g); }
+        else q.regles.push(g);
+        q.ajouts=(q.ajouts||[]).concat({cle:g,manche:q.manches.length+1,chaos:chaosEnJeu(q)});
+        rdRes=g; sauver(); var r=regleDe(g); toast(r.emo+'  '+r.nom+' entre en jeu','ok'); render();
+      },700);
+    });
+  };
+  $$('[data-rd-fin]').forEach(function(b){ b.onclick=function(){ rdOuvert=false; rdRes=null; retour('clic'); render(); }; });
+  $$('[data-rd-annule]').forEach(function(b){ b.onclick=function(){
+    var q=folkloreEtat().partie, g=rdRes; if(!q||!g) return;
+    var t=(q.tirs||[])[q.manches.length];
+    if(t&&t.roue&&t.roue.indexOf(g)>=0&&chaosEnJeu(q)) t.roue=t.roue.filter(function(c){ return c!==g; });
+    else { var i=q.regles.lastIndexOf(g); if(i>=0) q.regles.splice(i,1); }
+    q.ajouts=(q.ajouts||[]).filter(function(a,i,l){ return !(i===l.length-1&&a.cle===g); });
+    rdRes=null; sauver(); toast('Pouvoir annulé'); render(); }; });
   var bcr=$('[data-chaos-roue]');
   if(bcr) bcr.onclick=function(){
     var p=folkloreEtat().partie; if(!p||tirAnim) return;
