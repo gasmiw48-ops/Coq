@@ -182,3 +182,14 @@
 .fs-h{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
 .fs-h span:first-child,.fs-r span:first-child{text-align:left}
 .fs-r:nth-child(even){background:rgba(255,255,255,.04);border-radius:8px}
+.fp-cartes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px auto;max-width:280px}
+.fp-c{aspect-ratio:3/4;border-radius:16px;border:2px solid rgba(155,92,255,.6);cursor:pointer;font-size:38px;color:#fff;
+  background:repeating-linear-gradient(45deg,#2A1650 0 10px,#341C62 10px 20px);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .45s}
+.fp-c span{opacity:.5}
+.fp-c.retourne{transform:rotateY(90deg) scale(1.05)}
+.fr-carte{text-align:center;padding:8px 4px;border-radius:18px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.fr-carte p{margin:8px 0 0;line-height:1.4}
+.fr-rev{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid var(--c)}
+.fr-rev span{flex:1;font-size:14px}
+.fr-rev small{color:var(--dim)}
+.fr-feuille .pied{display:flex;gap:8px;justify-content:center}

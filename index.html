@@ -2436,6 +2436,17 @@ body[data-ambiance] #decor::after{content:'';position:absolute;inset:0;pointer-e
 .fs-h{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
 .fs-h span:first-child,.fs-r span:first-child{text-align:left}
 .fs-r:nth-child(even){background:rgba(255,255,255,.04);border-radius:8px}
+.fp-cartes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px auto;max-width:280px}
+.fp-c{aspect-ratio:3/4;border-radius:16px;border:2px solid rgba(155,92,255,.6);cursor:pointer;font-size:38px;color:#fff;
+  background:repeating-linear-gradient(45deg,#2A1650 0 10px,#341C62 10px 20px);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .45s}
+.fp-c span{opacity:.5}
+.fp-c.retourne{transform:rotateY(90deg) scale(1.05)}
+.fr-carte{text-align:center;padding:8px 4px;border-radius:18px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.fr-carte p{margin:8px 0 0;line-height:1.4}
+.fr-rev{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid var(--c)}
+.fr-rev span{flex:1;font-size:14px}
+.fr-rev small{color:var(--dim)}
+.fr-feuille .pied{display:flex;gap:8px;justify-content:center}
 
 /* ============================================================
    LE COQ EN LIGNE
@@ -9505,6 +9516,128 @@ function statsFruitHTML(F,fr){
       return '<div class="fs-r"><span>'+esc(o.nom)+'</span><span>'+o.n+'</span><span>'+o.g+'</span><span>'+o.der+'</span><span>'+o.util+'</span></div>'; }).join('')
     +'</div></div>';
 }
+/* ---------- les fruits en partie ----------
+   Au début, chacun pioche une carte parmi 4 sur le téléphone : une seule
+   cache un fruit. Tout le monde peut en avoir un, ou pas. En partie, on
+   revoit son fruit et on l'utilise (le fruit se révèle à ce moment-là). */
+function fruitsAttendent(p){ return !!(p.fruitsOn&&!p.fruitsFait); }
+function fruitDeJoueur(p,id){ var r=null; (p.fruits||[]).forEach(function(f){ if(f.qui===id) r=f; }); return r; }
+function imgFruit(fr,taille){
+  var src=fruitVignette(fr);
+  return src?'<img class="fr-img" src="'+src+'" alt="" style="width:'+taille+'px;height:'+taille+'px">'
+    :'<span class="fruit-emo" style="font-size:'+Math.round(taille*.6)+'px;line-height:'+taille+'px">'+fr.emo+'</span>';
+}
+function carteFruitHTML(f){
+  var fr=fruitDe(f.cle), reste=fr.util-(f.util||0);
+  return '<div class="fr-carte" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,140)
+    +'<div class="fruit-nom">'+esc(fr.nom)+' <span>no Mi</span></div>'
+    +'<div class="fruit-util">'+Array(reste+1).join('\u25C6')+Array((f.util||0)+1).join('\u25C7')
+    +' <small>'+(reste>0?'encore '+reste+' fois':'épuisé')+'</small></div><p>'+esc(fr.pouvoir)+'</p></div>';
+}
+function blocFruitsPartie(p){
+  if(!p.fruitsOn) return '';
+  if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+    +'<h2 style="margin:2px 0 6px">La pioche des fruits</h2>'
+    +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : une seule cache un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
+    +'<button class="btn p xl" data-fruits-pioche="1">\u{1F0CF} Commencer la pioche</button>','tirage');
+  var rev=(p.fruits||[]).filter(function(f){ return f.revele; });
+  return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits du démon</div>'
+    +'<div class="aide">'+(rev.length?'':'Personne ne s’est encore dévoilé.')+'</div></div></div>'
+    +rev.map(function(f){ var fr=fruitDe(f.cle), j=joueur(D,f.qui);
+      return '<div class="fr-rev" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,34)+'<span><b>'+esc(j?j.nom:'?')+'</b> · '+esc(fr.nom)+'</span>'
+        +'<small>'+(f.util||0)+'/'+fr.util+'</small></div>'; }).join('')
+    +'<div class="duo" style="margin-top:10px"><button class="btn" data-fruit-perso="revoir">\u{1F440} Revoir mon fruit</button>'
+    +'<button class="btn p" data-fruit-perso="utiliser">\u26A1 Utiliser mon fruit</button></div>','serre');
+}
+function blocFruitsFin(p){
+  if(!p.fruitsOn||!(p.fruits||[]).length) return '';
+  return bloc('<div class="eyebrow">\u{1F348} Les fruits de la partie</div>'
+    +p.fruits.map(function(f){ var fr=fruitDe(f.cle), j=joueur(D,f.qui);
+      return '<div class="fr-rev" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,34)+'<span><b>'+esc(j?j.nom:'?')+'</b> · '+esc(fr.nom)+'</span>'
+        +'<small>utilisé '+(f.util||0)+'/'+fr.util+'</small></div>'; }).join(''),'serre');
+}
+function modaleFruit(corps,pied){
+  $('#modale').innerHTML='<div class="ov" id="ov"><div class="feuille fr-feuille"><div class="poignee"></div>'+corps
+    +'<div class="pied">'+(pied||'<button class="btn" data-fermer="1">Fermer</button>')+'</div></div></div>';
+  var bf=$('[data-fermer]'); if(bf) bf.onclick=fermerModale;
+}
+/* la pioche : un joueur après l'autre */
+function piocheFruits(i){
+  var p=folkloreEtat().partie; if(!p) return;
+  var act=p.joueurs.filter(function(id){ return encoreEnJeu(p,D.limite).indexOf(id)>=0; });
+  if(i>=act.length){ p.fruitsFait=true; sauver(); fermerModale(); render(); retour('badge');
+    toast('\u{1F348} Les fruits sont distribués. Qui en a un ? Mystère…','ok'); return; }
+  var j=joueur(D,act[i]);
+  modaleFruit('<div class="pr masque" style="padding:10px 0"><div class="pr-cadenas">\u{1F348}</div>'
+    +'<div class="pr-nom" style="color:'+j.couleur+'">'+esc(j.nom)+'</div>'
+    +'<p class="pr-texte">Passe le téléphone à '+esc(j.nom)+'. Les autres détournent les yeux.</p>'
+    +'<button class="btn p xl" style="width:100%;margin-top:14px" data-fp-moi="1">C’est moi</button></div>',
+    '<span class="aide">'+(i+1)+' / '+act.length+'</span>');
+  $('[data-fp-moi]').onclick=function(){
+    retour('clic');
+    modaleFruit('<h2 style="text-align:center">'+esc(j.nom)+', choisis une carte</h2>'
+      +'<p class="aide" style="text-align:center">Une seule des quatre cache un fruit du démon.</p>'
+      +'<div class="fp-cartes">'+[0,1,2,3].map(function(k){ return '<button class="fp-c" data-fp-c="'+k+'"><span>\u{1F348}</span></button>'; }).join('')+'</div>',' ');
+    $$('[data-fp-c]').forEach(function(b){ b.onclick=function(){
+      var q=folkloreEtat().partie; if(!q) return;
+      var gagne=Math.random()<0.25, f=null;
+      if(gagne){
+        var pris=(q.fruits||[]).map(function(x){ return x.cle; });
+        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; });
+        var fr=auHasard(libres); if(fr){ f={cle:fr.cle,qui:act[i],util:0,revele:false}; q.fruits=(q.fruits||[]).concat(f); sauver(); }
+      }
+      b.classList.add('retourne'); retour(f?'badge':'clic');
+      setTimeout(function(){
+        modaleFruit(f?'<div class="eyebrow" style="text-align:center">\u{1F348} Tu as mangé un fruit du démon !</div>'+carteFruitHTML(f)
+            +'<p class="aide" style="text-align:center">Garde le secret. Tu pourras le revoir et l’utiliser pendant la partie.</p>'
+          :'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Rien pour toi</div>'
+            +'<p class="pr-texte">Cette carte était vide. Fais comme si de rien n’était.</p></div>',
+          '<button class="btn p xl" style="width:100%" data-fp-suite="1">Je cache · joueur suivant</button>');
+        $('[data-fp-suite]').onclick=function(){ retour('clic'); piocheFruits(i+1); };
+      },450);
+    }; });
+  };
+}
+/* revoir ou utiliser son fruit */
+function fruitPerso(mode){
+  var p=folkloreEtat().partie; if(!p) return;
+  modaleFruit('<h2>'+(mode==='utiliser'?'Utiliser mon fruit':'Revoir mon fruit')+'</h2><p class="aide" style="margin-bottom:12px">Touche ton nom.</p>'
+    +'<div class="pr-cibles">'+encoreEnJeu(p,D.limite).map(function(id){ var a=joueur(D,id);
+      return '<button class="pr-cible" data-fq="'+id+'" style="--c:'+a.couleur+'">'+av(a,34)+'<span class="prc-n">'+esc(a.nom)+'</span></button>'; }).join('')+'</div>');
+  $$('[data-fq]').forEach(function(b){ b.onclick=function(){
+    var id=b.getAttribute('data-fq'), f=fruitDeJoueur(p,id), j=joueur(D,id);
+    var montrer=function(){
+      var fr=f?fruitDe(f.cle):null, reste=fr?fr.util-(f.util||0):0;
+      modaleFruit(f?carteFruitHTML(f):'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Pas de fruit</div><p class="pr-texte">Tu n’as pas de fruit du démon cette partie.</p></div>',
+        (f&&mode==='utiliser'&&reste>0?'<button class="btn" data-fermer="1">Pas maintenant</button><button class="btn p" data-fq-go="1">\u26A1 Utiliser ('+reste+')</button>'
+          :'<button class="btn" data-fermer="1">Je cache</button>'));
+      var go=$('[data-fq-go]'); if(go) go.onclick=function(){ utiliserFruit(p,f); };
+    };
+    if(mode==='utiliser'||(f&&f.revele)) montrer();
+    else modaleFruit('<div class="pr masque" style="padding:10px 0"><div class="pr-cadenas">\u{1F910}</div><div class="pr-nom" style="color:'+j.couleur+'">'+esc(j.nom)+'</div>'
+      +'<p class="pr-texte">Seul '+esc(j.nom)+' regarde.</p><button class="btn p xl" style="width:100%;margin-top:14px" data-fq-voir="1">Afficher</button></div>'), $('[data-fq-voir]').onclick=montrer;
+  }; });
+}
+function utiliserFruit(p,f){
+  var fr=fruitDe(f.cle); f.util=(f.util||0)+1; f.revele=true;
+  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')';
+  /* Kaze Kaze : la machine retire le pouvoir de manche */
+  if(f.cle==='kaze'){
+    var t=tirsDe(p);
+    if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue') delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
+    else {
+      var vieux=p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; });
+      if(vieux.length){
+        var v=vieux[0], reste=p.regles.filter(function(c){ return c!==v; });
+        var neuf=tirerPouvoir(MANCHE.map(function(r){ return r.cle; }).filter(function(c){ return c!==v&&compatible(c,reste); }));
+        if(neuf){ p.regles[p.regles.indexOf(v)]=neuf;
+          if(TIRS[v]){ delete t[v]; if(TIRS[v].paire) delete t[TIRS[v].paire]; if(TIRS[v].victime) delete t[TIRS[v].victime]; if(v==='traitre') delete t.cible; }
+          msg+=' '+regleDe(v).nom+' → '+regleDe(neuf).emo+' '+regleDe(neuf).nom; }
+      }
+    }
+  }
+  sauver(); fermerModale(); render(); retour('badge'); toast(msg,'ok');
+}
 function fenetreFruits(F){
   var on=!!F.fruitsOn, fr=fruitChoisi?fruitDe(fruitChoisi):null, contenu;
   if(fr){
@@ -9519,7 +9652,7 @@ function fenetreFruits(F){
     contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
-      +'<small>Un fruit maximum par partie · règles de distribution à venir</small></span><span class="bc-s"><i></i></span></button>'
+      +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : une seule cache un fruit</small></span><span class="bc-s"><i></i></span></button>'
       +'<div class="fruits-grille">'+FRUITS.map(function(f){
         var img=FRUIT_IMG[f.cle];
         return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
@@ -9684,7 +9817,9 @@ function ecranFolkPartie(F){
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
       +revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
+    +(fini?'':blocFruitsPartie(p))
     +(fini?'':blocRoueDirect(p))
+    +(fini?blocFruitsFin(p):'')
     +(fini?tirsRecap(p):'')
     +boutonVoix('fk')
     +'<div class="jcartes">'+cartes+'</div>'
@@ -9817,6 +9952,7 @@ function tirUnique(p,c,avant){
 function tirsDe(p){ return ((p.tirs||[])[p.manches.length])||{}; }
 function tirsPrets(p){
   if(p.fait) return true;
+  if(fruitsAttendent(p)) return false;
   if(rolesAttendent(p)) return false;
   return tirsPouvoirsPrets(p);
 }
@@ -10075,6 +10211,8 @@ function ouvrirRevoirPouvoir(){
   dessiner(null,false);
 }
 function brancherTirs(){
+  var bfp=$('[data-fruits-pioche]'); if(bfp) bfp.onclick=function(){ retour('clic'); piocheFruits(0); };
+  $$('[data-fruit-perso]').forEach(function(b){ b.onclick=function(){ retour('clic'); fruitPerso(b.getAttribute('data-fruit-perso')); }; });
   $$('[data-tir-cache]').forEach(function(b){ b.onclick=function(){ lancerPouvoirCache(b.getAttribute('data-tir-cache')); }; });
   var brp=$('[data-revoir-pouvoir]'); if(brp) brp.onclick=ouvrirRevoirPouvoir;
   $$('[data-rd-ouvrir]').forEach(function(b){ b.onclick=function(){
@@ -11337,7 +11475,8 @@ function brancherFolklore(){
         F.partie={joueurs:ordre,manches:[],elimines:[],scores:{},
           bonus:null,tirs:[],
           premier:null,second:null,fait:false,limite:D.limite,
-          regles:regles,secret:secret||null,roles:roles||null,sansMachine:nbManche()===0};
+          regles:regles,secret:secret||null,roles:roles||null,sansMachine:nbManche()===0,
+          fruitsOn:!!F.fruitsOn,fruits:[]};
         if(secret&&secret.roles){
           F.partie.rolesM=[{roles:secret.roles,remedes:secret.remedes||{}}];
           secret.nbRoles=Object.keys(secret.roles).filter(function(k){ return secret.roles[k]; }).length;
