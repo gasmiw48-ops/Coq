@@ -5249,10 +5249,6 @@ var REGLES=[
    court:'Aucun accord, seul contre tous', fache:['pacte'],
    regle:'Avant chaque manche, la machine désigne le loup solitaire : il ne fait d’accord avec personne. Personne ne peut l’aider, s’allier avec lui ou lui faire une faveur, et lui non plus. S’il gagne la manche seul, il enlève 10 points. L’app compte toute seule.',
    effet:'Le loup chasse seul.'},
-  {cle:'madara', emo:'\u{1F300}', nom:'Madara', c:'#C81E3C', ton:'cadeau',
-   court:'Un joueur peut ressusciter',
-   regle:'Au début, la machine désigne Madara pour toute la partie. S’il est éliminé avant la manche 7, il ressuscite une fois : il revient en jeu avec la moitié de la limite (50 points sur une limite de 100). L’app s’en occupe toute seule.',
-   effet:'On ne tue pas Madara aussi facilement.'},
   {cle:'dj', cat:'manche', emo:'\u{1F3A7}', nom:'Le DJ', c:'#B44DFF', ton:'regle',
    court:'Il choisit la musique',
    regle:'Avant chaque manche, la machine désigne le DJ : il choisit la musique de la manche, mais il n’a pas le droit de coquer.',
@@ -5270,6 +5266,10 @@ function nbPartie(){ var F=folkloreEtat(); return F.nbPartie===undefined?2:F.nbP
 function nbManche(){ var F=folkloreEtat(); if(F.machineOff) return 0; return F.nbManche===undefined?1:F.nbManche; }
 function machineOn(){ return !folkloreEtat().machineOff; }
 var REGLES_RETIREES=[
+  {cle:'madara', emo:'\u{1F300}', nom:'Madara', c:'#C81E3C', ton:'cadeau',
+   court:'Un joueur peut ressusciter',
+   regle:'Au début, la machine désigne Madara pour toute la partie. S’il est éliminé avant la manche 7, il ressuscite une fois : il revient en jeu avec la moitié de la limite (50 points sur une limite de 100). L’app s’en occupe toute seule.',
+   effet:'On ne tue pas Madara aussi facilement.'},
   {cle:'enchere', cat:'manche', emo:'\u{1F91D}', nom:'L’enchère', c:'#FFD23F', ton:'cadeau',
    court:'Une enchère par manche',
    regle:'Avant chaque manche, la machine désigne le seul joueur qui peut faire l’enchère : avant de piocher, il annonce « je finis cette manche sous 15 ». Réussi : il enlève 10 points. Raté : il en ajoute 10.',
@@ -5802,7 +5802,6 @@ var TIRS={
   toutourien:{emo:'\u{1F4B0}',titre:'Tout ou rien',qui:'la mise',phrase:': si c’est Double, tous les points de la manche comptent deux fois',carte:true,liste:['Normal','Double'],pe:'\u{1F4B0}'},
   chanson:{emo:'\u{1F3B6}',titre:'Le chanteur',qui:'le chanteur',phrase:'chante à chaque collage'},
   loup:{emo:'\u{1F43A}',titre:'Le loup solitaire',qui:'le loup solitaire',phrase:'est le loup solitaire : aucun accord, −10 s’il gagne seul'},
-  madara:{emo:'\u{1F300}',titre:'Madara',qui:'Madara',phrase:'est Madara : il peut ressusciter une fois avant la manche 7',unique:true},
   dj:{emo:'\u{1F3A7}',titre:'Le DJ',qui:'le DJ',phrase:'est le DJ : il choisit la musique, pas de coq'},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
