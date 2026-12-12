@@ -4841,7 +4841,7 @@ function guideRoue(){
       +'<p class="grl-r">'+esc(r.regle)+'</p>'
       +(TIRS[r.cle]?'<p class="grl-a">\u{1F4F1} L’app s’en occupe : avant chaque manche, '
         +(TIRS[r.cle].cache?'chacun pioche une carte en secret : une seule cache '+TIRS[r.cle].titre.toLowerCase()+'.':TIRS[r.cle].carte===true?'la machine à sous tire '+TIRS[r.cle].qui+'.'
-          :'les noms défilent et la machine désigne '+(r.cle==='duel'?'les deux duellistes':TIRS[r.cle].qui)+'.')
+          :'les noms défilent et la machine désigne '+(r.cle==='duel'?'les deux duellistes':r.cle==='pacte'?'les deux alliés':TIRS[r.cle].qui)+'.')
         +(r.cle==='traitre'?' Il choisit sa cible seul devant le téléphone, et l’app compte ses 10 points.':'')
         +'</p>':'')
       +(fachees.length?'<p class="grl-f">\u{1F6AB} Jamais avec : '
@@ -5166,6 +5166,97 @@ var REGLES=[
    regle:'Tous les valets deviennent des valets noirs : les valets rouges prennent '
      +'le pouvoir du valet noir pour toute la partie. Un joker qui devient un valet est noir lui aussi.',
    effet:'Quatre valets noirs en circulation. Les échanges pleuvent.'}
+  ,
+  /* --- 12 décembre : nouveaux pouvoirs de partie (roue) --- */
+  {cle:'unemain', emo:'\u{1F44B}', nom:'Une main sous la table', c:'#FF8A3B', ton:'interdit',
+   court:'On joue d’une seule main',
+   regle:'Toute la partie, chacun joue avec une seule main : l’autre reste sous la table. Une main qui remonte sur la table coûte une carte de pénalité.',
+   effet:'Piocher, coller, toquer : tout devient acrobatique.'},
+  {cle:'collerisque', emo:'\u{1F4A5}', nom:'Collage risqué', c:'#FF3B3B', ton:'interdit',
+   court:'Collage raté = 2 cartes', fache:['colleplus'],
+   regle:'Un collage raté coûte deux cartes de pénalité au lieu d’une.',
+   effet:'On réfléchit à deux fois avant de taper.'},
+  {cle:'damesplus', emo:'\u{1F5E3}️', nom:'Dames bavardes', c:'#FF5BB0', ton:'cadeau',
+   court:'La dame fait voir 2 cartes', fache:['damesko','figx2'],
+   regle:'Une dame jouée fait regarder deux cartes au lieu d’une : la dame noire, deux cartes de n’importe qui ; la dame rouge, deux de ses propres cartes.',
+   effet:'Les mémoires se remplissent deux fois plus vite.'},
+  {cle:'valetsfous', emo:'\u{1F92A}', nom:'Valets fous', c:'#9B5CFF', ton:'chaos',
+   court:'Échange forcé, à l’aveugle', fache:['fievre'],
+   regle:'Le valet (rouge ou noir) échange obligatoirement une de tes cartes avec une carte d’un adversaire, sans regarder. On ne peut plus échanger deux cartes d’adversaires.',
+   effet:'Chaque valet te fait perdre une carte que tu connaissais.'},
+  {cle:'paires', emo:'\u{1F46F}', nom:'Paires bénies', c:'#2DF5C3', ton:'cadeau',
+   court:'Une paire = 0 point',
+   regle:'Au décompte, deux cartes de même valeur dans ta main valent 0 toutes les deux. Une seule paire compte par main.',
+   effet:'Deux 9 qui ne coûtent plus rien : ça change tout.'},
+  {cle:'sept', emo:'7️⃣', nom:'Le 7 maudit', c:'#B44DFF', ton:'chaos',
+   court:'Le 7 vaut 17',
+   regle:'Au décompte, chaque 7 vaut 17 points au lieu de 7.',
+   effet:'Une carte banale devient une bombe.'},
+  {cle:'figx2', emo:'⚡', nom:'Figures survoltées', c:'#FFD23F', ton:'chaos',
+   court:'Pouvoirs des figures × 2', fache:['damesko','damesplus'],
+   regle:'Tous les pouvoirs comptent double : la dame fait regarder deux cartes, le valet fait deux échanges, le roi noir fait piocher deux cartes de plus, l’étoile jouée bloque deux tours. Un joker devenu figure est survolté aussi.',
+   effet:'Chaque figure devient une bombe à retardement.'},
+  /* --- 12 décembre : nouveaux pouvoirs de manche (machine) --- */
+  {cle:'quartier', cat:'manche', emo:'\u{1F3D8}️', nom:'Le roi du quartier', c:'#FFD23F', ton:'chaos',
+   court:'Il gagne : les autres +5',
+   regle:'Avant chaque manche, la machine désigne le roi du quartier. S’il gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5. L’app compte toute seule.',
+   effet:'Toute la table se ligue contre lui.'},
+  {cle:'pickpocket', cat:'manche', emo:'\u{1F9E4}', nom:'Le pickpocket', c:'#8AF0FF', ton:'chaos',
+   court:'Il vole une carte',
+   regle:'Avant chaque manche, la machine désigne le pickpocket. Une fois dans la manche, il prend une carte au hasard chez un voisin et lui donne une des siennes à la place.',
+   effet:'Garde un œil sur tes cartes.'},
+  {cle:'fantome', cat:'manche', emo:'\u{1F47B}', nom:'Le fantôme', c:'#C9D6FF', ton:'cadeau',
+   court:'Intouchable par les figures',
+   regle:'Avant chaque manche, la machine désigne le fantôme : ses cartes ne peuvent pas être visées par un pouvoir (valet, dame noire, roi noir, étoile). On peut quand même lui coller une carte.',
+   effet:'Les pouvoirs le traversent.'},
+  {cle:'chouchou', cat:'manche', emo:'\u{1F970}', nom:'Le chouchou', c:'#FF5BB0', ton:'cadeau',
+   court:'Il regarde 3 cartes', fache:['aveugle'],
+   regle:'Avant chaque manche, la machine désigne le chouchou : au départ, il regarde trois de ses cartes au lieu de deux.',
+   effet:'Le préféré de la table.'},
+  {cle:'puni', cat:'manche', emo:'\u{1F623}', nom:'Le puni', c:'#3B7BFF', ton:'interdit',
+   court:'Il ne regarde qu’une carte', fache:['aveugle'],
+   regle:'Avant chaque manche, la machine désigne le puni : au départ, il ne regarde qu’une seule de ses cartes.',
+   effet:'Au coin, avec une seule carte en tête.'},
+  {cle:'muet', cat:'manche', emo:'\u{1F910}', nom:'Le muet', c:'#8AF0FF', ton:'interdit',
+   court:'Ni parler ni coquer', fache:['silence'],
+   regle:'Avant chaque manche, la machine désigne le muet : il n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.',
+   effet:'Il subit en silence.'},
+  {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
+   court:'Il pioche 2, garde la pire',
+   regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes, garde la plus forte en points et jette l’autre.',
+   effet:'Les yeux plus gros que le ventre.'},
+  {cle:'pacte', cat:'manche', emo:'\u{1F91D}', nom:'Le pacte', c:'#5BE37A', ton:'cadeau',
+   court:'Deux joueurs alliés',
+   regle:'Avant chaque manche, la machine tire deux alliés. Si l’un des deux gagne la manche, l’autre enlève 5 points aussi. L’app compte toute seule.',
+   effet:'Ton allié gagne, tu gagnes.'},
+  {cle:'chantage', cat:'manche', emo:'\u{1F5DD}️', nom:'Le chantage', c:'#FF3B8E', ton:'chaos',
+   court:'Un maître chanteur secret',
+   regle:'Avant chaque manche, chacun pioche une carte sur le téléphone : une seule cache le chantage. Une fois dans la manche, le maître chanteur oblige un joueur à lui montrer la carte qu’il désigne.',
+   effet:'Personne ne sait qui va frapper.'},
+  {cle:'de', cat:'manche', emo:'\u{1F3AF}', nom:'Le dé', c:'#4D7CFF', ton:'cadeau',
+   court:'Le gagnant enlève le dé × 2',
+   regle:'Avant chaque manche, la machine lance le dé (de 1 à 6). Le gagnant de la manche enlève deux fois ce nombre. L’app compte toute seule.',
+   effet:'Un 6, et la victoire vaut −12.'},
+  {cle:'toutourien', cat:'manche', emo:'\u{1F4B0}', nom:'Tout ou rien', c:'#FFD23F', ton:'chaos',
+   court:'Manche peut-être doublée',
+   regle:'Avant chaque manche, la machine tire « Normal » ou « Double ». Double : tous les points de la manche comptent deux fois. L’app compte toute seule.',
+   effet:'Une manche à ne surtout pas perdre.'},
+  {cle:'chanson', cat:'manche', emo:'\u{1F3B6}', nom:'La chanson', c:'#2DF5C3', ton:'regle',
+   court:'Il chante pour coller',
+   regle:'Avant chaque manche, la machine désigne le chanteur : chaque fois qu’il colle, il doit chanter au moins une phrase. Sinon, le collage est raté.',
+   effet:'Le collage devient un concert.'},
+  {cle:'loup', cat:'manche', emo:'\u{1F43A}', nom:'Le loup solitaire', c:'#8A9BB0', ton:'chaos',
+   court:'Aucun accord, seul contre tous', fache:['pacte'],
+   regle:'Avant chaque manche, la machine désigne le loup solitaire : il ne fait d’accord avec personne. Personne ne peut l’aider, s’allier avec lui ou lui faire une faveur, et lui non plus. S’il gagne la manche seul, il enlève 10 points. L’app compte toute seule.',
+   effet:'Le loup chasse seul.'},
+  {cle:'madara', emo:'\u{1F300}', nom:'Madara', c:'#C81E3C', ton:'cadeau',
+   court:'Un joueur peut ressusciter',
+   regle:'Au début, la machine désigne Madara pour toute la partie. S’il est éliminé avant la manche 7, il ressuscite une fois : il revient en jeu avec la moitié de la limite (50 points sur une limite de 100). L’app s’en occupe toute seule.',
+   effet:'On ne tue pas Madara aussi facilement.'},
+  {cle:'dj', cat:'manche', emo:'\u{1F3A7}', nom:'Le DJ', c:'#B44DFF', ton:'regle',
+   court:'Il choisit la musique',
+   regle:'Avant chaque manche, la machine désigne le DJ : il choisit la musique de la manche, mais il n’a pas le droit de coquer.',
+   effet:'L’ambiance avant la victoire.'}
 ];
 /* Les règles retirées de la roue restent lisibles dans l'historique
    des parties déjà jouées avec elles. */
@@ -5249,8 +5340,8 @@ function roueSVG(angle,gagnante){
       +' A'+R+','+R+' 0 0 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+ROUE[i].c+'"'
       +brille+'/>';
     var am=((i+0.5)*pas-90)*Math.PI/180;
-    var lx=50+(R*0.68)*Math.cos(am), ly=50+(R*0.68)*Math.sin(am);
-    labels+='<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-size="7.5" '
+    var rl=n>20?0.77:0.68, lx=50+(R*rl)*Math.cos(am), ly=50+(R*rl)*Math.sin(am);
+    labels+='<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-size="'+(n>20?6:7.5)+'" '
       +'text-anchor="middle" dominant-baseline="central">'+ROUE[i].emo+'</text>';
   }
   /* les ampoules du pourtour, comme une roue de fête foraine */
@@ -5489,7 +5580,7 @@ var TIRS={
   domino:{emo:'\u{1F0CF}',titre:'Le domino',qui:'le domino',phrase:'doit coller après chaque collage'},
   russe:{emo:'\u{1F3B0}',titre:'La carte maudite',qui:'la carte maudite',phrase:'est la carte maudite : 20 points pour qui l’a à la fin',carte:true},
   feu:{emo:'\u{1F525}',titre:'Le joueur en feu',qui:'le joueur en feu',phrase:'est en feu : −10 s’il gagne la manche, +5 sinon'},
-  duel:{emo:'\u2694\uFE0F',titre:'Le premier duelliste',qui:'le premier duelliste',phrase:'est en duel'},
+  duel:{emo:'\u2694\uFE0F',titre:'Le premier duelliste',qui:'le premier duelliste',phrase:'est en duel',paire:'duel2'},
   duel2:{emo:'\u2694\uFE0F',titre:'Le second duelliste',qui:'le second duelliste',phrase:'est en duel',suite:'duel'},
   harissa:{emo:'\u{1F336}\uFE0F',titre:'La carte harissa',qui:'la carte harissa',phrase:'est la carte harissa : elle compte double',carte:true},
   ambianceur:{emo:'\u{1F3A4}',titre:'L’ambianceur',qui:'l’ambianceur',phrase:'commente la manche à voix haute'},
@@ -5502,6 +5593,23 @@ var TIRS={
   miroir:{emo:'\u{1FA9E}',titre:'Le miroir',qui:'le miroir',phrase:'est le miroir : s’il gagne, les autres prennent +3',cache:true,
     carte:'TU ES LE MIROIR',dit:'Si tu gagnes la manche, ton reflet frappe : tous les autres prennent 3 points.'},
   pileface:{emo:'\u{1FA99}',titre:'Pile ou face',qui:'la pièce',phrase:': pile, le gagnant −5 · face, le dernier +5',carte:true,liste:['Pile','Face']},
+  quartier:{emo:'\u{1F3D8}\uFE0F',titre:'Le roi du quartier',qui:'le roi du quartier',phrase:'est le roi du quartier : s’il gagne, les autres +5, sinon lui +5'},
+  pickpocket:{emo:'\u{1F9E4}',titre:'Le pickpocket',qui:'le pickpocket',phrase:'est le pickpocket : il vole une carte une fois'},
+  fantome:{emo:'\u{1F47B}',titre:'Le fantôme',qui:'le fantôme',phrase:'est le fantôme : aucun pouvoir ne le touche'},
+  chouchou:{emo:'\u{1F970}',titre:'Le chouchou',qui:'le chouchou',phrase:'est le chouchou : il regarde 3 cartes'},
+  puni:{emo:'\u{1F623}',titre:'Le puni',qui:'le puni',phrase:'est puni : il ne regarde qu’une carte'},
+  muet:{emo:'\u{1F910}',titre:'Le muet',qui:'le muet',phrase:'est muet : ni parler ni coquer'},
+  gourmand:{emo:'\u{1F369}',titre:'Le gourmand',qui:'le gourmand',phrase:'est gourmand : il pioche 2 et garde la pire'},
+  pacte:{emo:'\u{1F91D}',titre:'Le premier allié',qui:'le premier allié',phrase:'a signé le pacte',paire:'pacte2'},
+  pacte2:{emo:'\u{1F91D}',titre:'Le second allié',qui:'le second allié',phrase:'a signé le pacte',suite:'pacte'},
+  chantage:{emo:'\u{1F5DD}\uFE0F',titre:'Le chantage',qui:'le maître chanteur',phrase:'fait chanter la table',cache:true,
+    carte:'TU AS LE CHANTAGE',dit:'Une fois dans la manche, tu obliges un joueur à te montrer la carte que tu désignes. Garde le secret jusque-là.'},
+  de:{emo:'\u{1F3AF}',titre:'Le dé',qui:'le dé',phrase:': le gagnant de la manche enlève deux fois ce nombre',carte:true,liste:['1','2','3','4','5','6'],pe:'\u{1F3B2}'},
+  toutourien:{emo:'\u{1F4B0}',titre:'Tout ou rien',qui:'la mise',phrase:': si c’est Double, tous les points de la manche comptent deux fois',carte:true,liste:['Normal','Double'],pe:'\u{1F4B0}'},
+  chanson:{emo:'\u{1F3B6}',titre:'Le chanteur',qui:'le chanteur',phrase:'chante à chaque collage'},
+  loup:{emo:'\u{1F43A}',titre:'Le loup solitaire',qui:'le loup solitaire',phrase:'est le loup solitaire : aucun accord, −10 s’il gagne seul'},
+  madara:{emo:'\u{1F300}',titre:'Madara',qui:'Madara',phrase:'est Madara : il peut ressusciter une fois avant la manche 7',unique:true},
+  dj:{emo:'\u{1F3A7}',titre:'Le DJ',qui:'le DJ',phrase:'est le DJ : il choisit la musique, pas de coq'},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };
@@ -5552,8 +5660,15 @@ function tirsActifs(p){
   if(!p||!p.regles) return [];
   if(p.aveugles&&!p.tirs){ p.tirs=p.aveugles.map(function(id){ return id?{aveugle1:id}:{}; }); delete p.aveugles; }
   var ks=[];
-  pouvoirsManche(p).forEach(function(c){ if(TIRS[c]&&!TIRS[c].suite){ ks.push(c); if(c==='duel') ks.push('duel2'); } });
+  pouvoirsManche(p).forEach(function(c){ if(TIRS[c]&&!TIRS[c].suite){ ks.push(c); if(TIRS[c].paire) ks.push(TIRS[c].paire); } });
+  /* pouvoirs de partie tirés une seule fois (Madara) */
+  reglesManche(p).forEach(function(c){ if(TIRS[c]&&TIRS[c].unique&&!tirUnique(p,c,true)) ks.push(c); });
   return ks;
+}
+function tirUnique(p,c,avant){
+  var n=p.manches.length, r=null;
+  (p.tirs||[]).forEach(function(t,i){ if(!r&&t&&t[c]&&(!avant||i<n)) r=t[c]; });
+  return r;
 }
 function tirsDe(p){ return ((p.tirs||[])[p.manches.length])||{}; }
 function tirsPrets(p){
@@ -5572,19 +5687,19 @@ function candidatsTir(p,k){
   if(TIRS[k].liste) return TIRS[k].liste;
   if(TIRS[k].carte===true) return CARTES_MAUDITES;
   var l=encoreEnJeu(p,D.limite);
-  if(k==='duel2'){ var a=tirsDe(p).duel; l=l.filter(function(id){ return id!==a; }); }
+  if(TIRS[k].suite){ var a=tirsDe(p)[TIRS[k].suite]; l=l.filter(function(id){ return id!==a; }); }
   return l;
 }
 /* Équilibrage : plus un joueur a déjà eu un rôle (cette partie, et un peu les
    parties récentes), moins il a de chances de l'avoir encore. Celui qui l'avait
    à la manche d'avant est fortement freiné. */
-function cleTir(k){ return k==='duel2'?'duel':k; }
+function cleTir(k){ return (TIRS[k]&&TIRS[k].suite)||k; }
 function poidsJoueurTir(p,k,id){
-  var c=0, n=p.manches.length, base=cleTir(k), memes=function(t){ return t&&(t[base]===id||(base==='duel'&&t.duel2===id)); };
+  var c=0, n=p.manches.length, base=cleTir(k), deux=TIRS[base]&&TIRS[base].paire, memes=function(t){ return t&&(t[base]===id||(deux&&t[deux]===id)); };
   (p.tirs||[]).forEach(function(t,i){ if(i<n&&memes(t)) c+=(i===n-1?3:1); });
   var j=joueur(D,id), nom=j?j.nom:null, F=folkloreEtat();
   if(nom) (F.historique||[]).slice(-6).forEach(function(h){ (h.tirs||[]).forEach(function(t){
-    if(t&&(t[base]===nom||(base==='duel'&&t.duel2===nom))) c+=0.5; }); });
+    if(t&&(t[base]===nom||(deux&&t[deux]===nom))) c+=0.5; }); });
   return 1/Math.pow(1+c,2);
 }
 function tirerJoueur(p,k,liste){
@@ -5607,7 +5722,9 @@ function nomTir(k,v){ return TIRS[k].carte===true?v:joueur(D,v).nom; }
 function rangeePiece(v,cls){
   return '<div class="sl-r pv'+(cls?' '+cls:'')+'" style="--c:#FFD23F"><span class="sl-pe">\u{1FA99}</span><span>'+esc(v)+'</span></div>';
 }
-function rendreTir(k){ return TIRS[k].liste?rangeePiece:(TIRS[k].carte===true?rangeeCarte:null); }
+function rendreTir(k){
+  if(TIRS[k].pe) return function(v,cls){ return '<div class="sl-r pv'+(cls?' '+cls:'')+'" style="--c:#FFD23F"><span class="sl-pe">'+TIRS[k].pe+'</span><span>'+esc(v)+'</span></div>'; };
+  return TIRS[k].liste?rangeePiece:(TIRS[k].carte===true?rangeeCarte:null); }
 /* le chaos total : à partir de la manche 2, le pouvoir de manche est retiré au sort */
 function chaosEnJeu(p){ return p.regles.indexOf('chaos')>=0&&p.manches.length>0; }
 function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.roue||(!p.sansMachine&&!t.pouvoir)); }
@@ -5916,7 +6033,7 @@ function brancherTirs(){
     if(TIRS[k]&&TIRS[k].cache){ sauver(); lancerPouvoirCache(k); return; }
     if(TIRS[k]&&TIRS[k].victime) delete t[TIRS[k].victime];
     if(k==='pouvoir'){ Object.keys(t).forEach(function(x){ delete t[x]; }); trPhase=null; }
-    if(k==='duel') delete t.duel2;
+    if(TIRS[k]&&TIRS[k].paire) delete t[TIRS[k].paire];
     sauver(); retour('clic'); render();
   }; });
   var bm=$('[data-tr-moi]');
@@ -5946,6 +6063,10 @@ function effetsManche(p,act){
   var ajoute=function(id,v){ manche.scores[id]=Number(manche.scores[id])+v; };
   var ef=[];
   var en=function(id){ return id&&act.indexOf(id)>=0; };
+  if(t.toutourien==='Double'){
+    act.forEach(function(id){ ajoute(id,brut[id]); });
+    ef.push('\u{1F4B0} Tout ou rien : manche doublée');
+  }
   if(t.traitre&&t.cible&&en(t.traitre)&&en(t.cible)){
     t.touche=brut[t.cible]===mini;
     if(t.touche){ ajoute(t.traitre,10); ef.push('\u{1F575}️ '+nom(t.traitre)+' visait '+nom(t.cible)+' : +10'); }
@@ -5970,6 +6091,19 @@ function effetsManche(p,act){
     act.forEach(function(id){ if(id!==t.miroir) ajoute(id,3); });
     ef.push('\u{1FA9E} '+nom(t.miroir)+' gagne : son reflet frappe, +3 pour les autres');
   }
+  if(en(t.quartier)){
+    if(brut[t.quartier]===mini){ act.forEach(function(id){ if(id!==t.quartier) ajoute(id,5); }); ef.push('\u{1F3D8}\uFE0F '+nom(t.quartier)+' règne sur le quartier : +5 pour les autres'); }
+    else { ajoute(t.quartier,5); ef.push('\u{1F3D8}\uFE0F '+nom(t.quartier)+' perd son quartier : +5'); }
+  }
+  if(en(t.pacte)&&en(t.pacte2)){
+    [[t.pacte,t.pacte2],[t.pacte2,t.pacte]].forEach(function(x){
+      if(brut[x[0]]===mini){ ajoute(x[1],-5); ef.push('\u{1F91D} '+nom(x[0])+' gagne : son allié '+nom(x[1])+' −5'); } });
+  }
+  if(t.de&&Number(t.de)>0){
+    var gdes=act.filter(function(id){ return brut[id]===mini; }), v=2*Number(t.de);
+    gdes.forEach(function(id){ ajoute(id,-v); });
+    ef.push('\u{1F3AF} dé '+t.de+' : '+gdes.map(nom).join(', ')+' −'+v);
+  }
   if(t.pileface==='Pile'||t.pileface==='Face'){
     var cible=t.pileface==='Pile'?mini:maxi, qui=act.filter(function(id){ return brut[id]===cible; });
     qui.forEach(function(id){ ajoute(id,t.pileface==='Pile'?-5:5); });
@@ -5982,6 +6116,21 @@ function effetsManche(p,act){
   if(reglesManche(p).indexOf('coqfeu')>=0&&en(manche.coq)){
     if(brut[manche.coq]===0){ ajoute(manche.coq,-5); ef.push('\u{1F413} coq de feu réussi pour '+nom(manche.coq)+' : −5'); }
     else { ajoute(manche.coq,10); ef.push('\u{1F413} coq de feu raté pour '+nom(manche.coq)+' : +10'); }
+  }
+  if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
+    ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
+  }
+  /* Madara : éliminé avant la manche 7, il ressuscite une fois */
+  delete t.madaraRes;
+  var md=reglesManche(p).indexOf('madara')>=0?tirUnique(p,'madara',false):null;
+  var dejaRes=(p.tirs||[]).some(function(x,i){ return i<p.manches.length&&x&&x.madaraRes; });
+  if(en(md)&&!dejaRes&&p.manches.length+1<7){
+    var tot=cumuls(p)[md]+Number(manche.scores[md]);
+    if(tot>=D.limite){
+      var vise=Math.round(D.limite/2);
+      ajoute(md,vise-tot); t.madaraRes=true;
+      ef.push('\u{1F300} Madara ressuscite : '+nom(md)+' revient à '+vise);
+    }
   }
   if(ef.length) t.effets=ef; else delete t.effets;
   return ef.length?ef.join(' · '):null;
