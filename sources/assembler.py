@@ -1,0 +1,106 @@
+import io
+
+def lire(p):
+    with io.open(p, 'r', encoding='utf-8') as f:
+        return f.read()
+
+css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
+       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css'))
+moteur = lire('/home/claude/moteur.js')
+moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
+ui = lire('/home/claude/ui.js')
+cm = lire('/home/claude/coqmoteur.js')
+cm = cm[:cm.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
+ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js')
+decor = lire('/home/claude/decor.html')
+
+page = u'''<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Le Coq by Wass v1</title>
+<meta name="theme-color" content="#141C42">
+<meta name="description" content="Le championnat du Coq : parties en direct, classement, statistiques et titres.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+%s
+</style>
+</head>
+<body>
+%s
+<div id="splash"></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modale"></div>
+<div id="tiroir"></div>
+<div id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+/* toute l'application vit dans cette fonction : aucune variable ne peut entrer
+   en conflit avec une propriete reservee de window (top, name, status...) */
+/* Filet de sécurité. Avant le démarrage, une erreur affiche un écran clair avec
+   un bouton pour réessayer. Après, l'app reste en place : on garde juste la trace
+   de l'erreur (Réglages), sans jamais effacer ce qui est à l'écran. */
+function coqTrace(msg,l){
+  try{ localStorage.setItem('coq:derniere-erreur',JSON.stringify({m:String(msg).slice(0,300),l:l||0,t:Date.now()})); }catch(e){}
+}
+window.onerror=function(msg,src,l){
+  var m=String(msg||'');
+  /* bruits sans conséquence venus du navigateur ou de la page hôte */
+  if(/ResizeObserver|Script error|Non-Error promise|AbortError/i.test(m)) return true;
+  coqTrace(m,l);
+  if(window.__coqPret) return true;
+  var b=document.getElementById('splash')||document.getElementById('app')||document.body;
+  b.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'
+    +'background:#0B0420;padding:24px;font:15px/1.6 system-ui;color:#F4F6FC;text-align:center">'
+    +'<div><div style="font-size:44px">\\ud83d\\udc13</div>'
+    +'<div style="font-size:20px;font-weight:700;margin:8px 0">Le Coq n\\u2019a pas pu d\\u00e9marrer</div>'
+    +'<div style="color:#B9B0E6;font-size:13px;margin-bottom:18px">'+m.replace(/</g,'&lt;')+' (ligne '+l+')</div>'
+    +'<button onclick="location.reload()" style="font:700 16px system-ui;padding:14px 26px;border-radius:999px;'
+    +'border:2px solid #fff;color:#fff;background:linear-gradient(90deg,#FF3BD1,#9B5CFF,#3BF3FF)">R\\u00e9essayer</button>'
+    +'<div style="margin-top:14px"><button onclick="try{localStorage.setItem(\\'coq:decor\\',\\'sobre\\')}catch(e){};location.reload()" '
+    +'style="font:600 13px system-ui;padding:8px 14px;border-radius:999px;border:1px solid #6B5FB0;color:#B9B0E6;background:none">'
+    +'R\\u00e9essayer sans animations</button></div></div></div>';
+  return true;
+};
+if(window.addEventListener) window.addEventListener('unhandledrejection',function(e){
+  try{ var r=e&&e.reason; coqTrace(r&&r.message||r&&r.code||'promesse rejet\\u00e9e',0); }catch(x){}
+});
+
+%s
+
+%s
+})();
+</script>
+</body>
+</html>
+'''
+page = page % (css, decor, moteur, ui)
+
+with io.open('/home/claude/championnat.html', 'w', encoding='utf-8') as f:
+    f.write(page)
+
+# controles d'integrite
+assert page.count('<script>') == 1 and page.count('</script>') == 1
+assert page.count('<style>') == 1 and page.count('</style>') == 1
+assert page.rstrip().endswith('</html>')
+print('assemble : %d octets' % len(page.encode('utf-8')))
+
+# --- version pour la publication claude.ai : la plateforme fournit le squelette ---
+import re as _re
+corps = page.split('<body>',1)[1].rsplit('</body>',1)[0]
+tete = page.split('<head>',1)[1].split('</head>',1)[0]
+style = tete[tete.index('<style>'):tete.index('</style>')+8]
+art = (u'<title>Le Coq by Wass v1</title>\n'
+       u'<meta name="theme-color" content="#141C42">\n'
+       u'<meta name="description" content="Le championnat du Coq : parties en direct, classement, statistiques, tournois.">\n'
+       + style + u'\n' + corps.strip() + u'\n')
+with io.open('/home/claude/championnat-artefact.html', 'w', encoding='utf-8') as f:
+    f.write(art)
+assert '<html' not in art and '<body' not in art and art.count('<script>') == 1
+print('artefact : %d octets' % len(art.encode('utf-8')))

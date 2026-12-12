@@ -5384,6 +5384,38 @@ function boutonMachine(F,tourne){
     +(on?'Activée : la machine tire aussi des pouvoirs de manche':'Désactivée : seulement les pouvoirs de la roue')+'</small></span>'
     +'<span class="bc-s"><i></i></span></button>';
 }
+/* ---------- les fruits du démon : une fenêtre à part ---------- */
+var fruitsOuvert=false, fruitChoisi=null;
+function boutonFruits(F){
+  var on=!!F.fruitsOn;
+  return '<button class="btn-chaos fruit'+(on?' on':'')+'" data-fruits-ouvrir="1">'
+    +'<span class="bc-e">\u{1F348}</span><span class="bc-t"><b>Fruits du démon</b><small>'
+    +(on?'Activés · '+FRUITS.length+' fruits':'Désactivés · touche pour voir les '+FRUITS.length+' fruits')+'</small></span>'
+    +'<span class="rd-go">\u203A</span></button>'
+    +(fruitsOuvert&&!fenFermee.fruits?fenetreFruits(F):'');
+}
+function fenetreFruits(F){
+  var on=!!F.fruitsOn, fr=fruitChoisi?fruitDe(fruitChoisi):null, contenu;
+  if(fr){
+    contenu='<button class="btn lien" data-fruit-retour="1">\u2039 Tous les fruits</button>'
+      +'<div class="fruit-vue" id="fruitvue" data-fruit="'+fr.cle+'">'
+      +(t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
+      +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+' <span>no Mi</span></div>'
+      +'<div class="fruit-util">'+Array(fr.util+1).join('\u25C6')+' <small>utilisable '+fr.util+' fois</small></div>'
+      +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>';
+  } else {
+    contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+      +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
+      +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
+      +'<small>Un fruit maximum par partie · règles de distribution à venir</small></span><span class="bc-s"><i></i></span></button>'
+      +'<div class="fruits-grille">'+FRUITS.map(function(f){
+        var img=FRUIT_IMG[f.cle];
+        return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
+          +(t3pret()?'<img data-fruit-img="'+f.cle+'" alt=""'+(img?' class="pret" src="'+img+'"':'')+'>':'<span class="fruit-emo">'+f.emo+'</span>')
+          +'<b>'+esc(f.nom)+'</b><small>'+Array(f.util+1).join('\u25C6')+'</small></button>'; }).join('')+'</div>';
+  }
+  return fenetreTirage(contenu,'fruits');
+}
 function boutonChaos(F,tourne){
   var on=chaosForce(F);
   return '<button class="btn-chaos'+(on?' on':'')+'" data-chaos-force="1"'+(tourne?' disabled':'')+'>'
@@ -5472,7 +5504,7 @@ function ecranRoue(F){
     +roueSVG(roue?roue.angle:0,(roue&&!tourne)?roue.gagnante:null)
     +'<button class="btn-tourner'+(tourne?' roule':'')+'" data-tourner="1"'
       +((tourne||plein)?' disabled':'')+'>'+libelle+'</button>'
-    +boutonMachine(F,tourne)+boutonChaos(F,tourne)
+    +boutonMachine(F,tourne)+boutonChaos(F,tourne)+boutonFruits(F)
     +((!pret&&!tourne)?reglagesNombre():'')
     +(choisies.length?'':'<p class="folk-note">'+ROUE.length+' pouvoirs sur la roue · '+MANCHE.length+' pouvoirs de manche · '
       +'rien de tout ça ne compte au championnat</p>')
@@ -7029,6 +7061,16 @@ function brancherPouvoirManche(){
     else F.nbManche=Math.max(0,Math.min(3,nbManche()+d));
     if(nbPartie()+nbManche()<1){ if(k==='partie') F.nbPartie=1; else F.nbManche=1; }
     sauver(); retour('clic'); render(); }; });
+  $$('[data-fruits-ouvrir]').forEach(function(x){ x.onclick=function(){
+    fruitsOuvert=true; fruitChoisi=null; delete fenFermee.fruits; retour('clic'); render();
+    if(!t3pret()) charger3D().then(function(ok){ if(ok&&fruitsOuvert) render(); }); }; });
+  $$('[data-fruits-on]').forEach(function(x){ x.onclick=function(){
+    var F=folkloreEtat(); F.fruitsOn=!F.fruitsOn; sauver(); retour('clic');
+    toast(F.fruitsOn?'\u{1F348} Fruits du démon activés':'Fruits du démon désactivés'); render(); }; });
+  $$('[data-fruit-voir]').forEach(function(x){ x.onclick=function(){ fruitChoisi=x.getAttribute('data-fruit-voir'); retour('clic'); render(); }; });
+  $$('[data-fruit-retour]').forEach(function(x){ x.onclick=function(){ fruitChoisi=null; retour('clic'); render(); }; });
+  if(fenFermee.fruits&&fruitsOuvert){ fruitsOuvert=false; fruitChoisi=null; }
+  if(fruitsOuvert&&!fruitChoisi) vignettesFruits();
   $$('[data-machine-on]').forEach(function(x){ x.onclick=function(){
     var F=folkloreEtat(); F.machineOff=!F.machineOff;
     if(F.machineOff){ if(roue) roue.manches=[]; if(nbPartie()<1) F.nbPartie=1; }

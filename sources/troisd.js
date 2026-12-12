@@ -504,6 +504,7 @@ function majTexRoue(sc,svg){
 function apresRender3D(){
   if(!t3pret()) return;
   if(document.getElementById('roueboite')) monterRoue3D();
+  if(document.getElementById('fruitvue')) monterFruit3D();
 }
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;

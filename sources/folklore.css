@@ -142,3 +142,28 @@
 /* roue lancée en pleine partie */
 .btn-chaos.rd{width:100%;margin:12px 0 4px;background:rgba(59,198,255,.08);border:1px solid rgba(59,198,255,.45)}
 .btn-chaos.rd .rd-go{font-size:28px;color:var(--dim)}
+/* fruits du démon */
+.btn-chaos.fruit{background:rgba(155,92,255,.08);border:1px solid rgba(155,92,255,.5)}
+.btn-chaos.fruit.on{background:linear-gradient(90deg,rgba(155,92,255,.28),rgba(255,59,209,.16));box-shadow:0 0 16px rgba(155,92,255,.35)}
+.btn-chaos.fruit .rd-go{font-size:28px;color:var(--dim)}
+.btn-chaos.fruit-sw{width:100%;margin:6px 0 14px}
+.btn-chaos.fruit-sw.on .bc-s{background:#9B5CFF;border-color:#9B5CFF}
+.btn-chaos.fruit-sw.on .bc-s i{left:21px}
+.fruits-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow-y:auto;padding:2px}
+.fruit-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;cursor:pointer;font:inherit;color:var(--txt);
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 30%,transparent),rgba(255,255,255,.03) 70%);border:1px solid rgba(255,255,255,.1)}
+.fruit-c img{width:74px;height:74px;opacity:0;transition:opacity .3s}
+.fruit-c img.pret{opacity:1}
+.fruit-c b{font-size:12px;line-height:1.1;text-align:center}
+.fruit-c small{font-size:10px;color:var(--c);letter-spacing:1px}
+.fruit-emo{font-size:46px;line-height:74px}
+.fruit-vue{width:100%;height:min(46vh,300px);display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(155,92,255,.25),transparent 65%)}
+.fruit-vue canvas{width:100%;height:100%;display:block;touch-action:none}
+.fruit-vue .fruit-emo{font-size:110px;line-height:1}
+.fruit-fiche{text-align:center}
+.fruit-nom{font-size:24px;font-weight:800}
+.fruit-nom span{font-size:14px;opacity:.6;font-weight:600}
+.fruit-util{color:#C9A8FF;letter-spacing:2px;margin:4px 0}
+.fruit-util small{letter-spacing:0;color:var(--dim)}
+.fruit-fiche p{margin:8px 0 4px;line-height:1.4}
