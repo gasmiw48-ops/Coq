@@ -8175,3 +8175,28 @@ if(typeof globalThis!=='undefined'&&globalThis.__APP__)
 if(typeof document!=='undefined'&&document.getElementById){
   demarrer();
 }
+
+/* ---------- raccourcis clavier (version PC) ----------
+   Échap : ferme la fenêtre ouverte · Espace : fait tourner la roue ou la machine
+   N : noter la manche · 1 à 9 : changer d'onglet */
+document.addEventListener('keydown',function(e){
+  var cible=e.target, tape=cible&&(cible.tagName==='INPUT'||cible.tagName==='TEXTAREA'||cible.tagName==='SELECT'||cible.isContentEditable);
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  var clic=function(sel){ var b=document.querySelector(sel); if(b&&!b.disabled&&b.offsetParent!==null){ e.preventDefault(); b.click(); return true; } return false; };
+  if(e.key==='Escape'){
+    if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    if(clic('.fen-tir [data-fen-fermer]')) return;
+    return;
+  }
+  if(tape) return;
+  if(e.key===' '||e.key==='Enter'){
+    if(document.querySelector('#modale .ov')||(cible&&cible.tagName==='BUTTON')) return;
+    clic('[data-chaos-roue]:not([disabled])')||clic('[data-rd-tourner]')||clic('[data-tourner]')
+      ||clic('[data-tir-lancer]')||clic('[data-tir-pouvoir]')||clic('[data-pm-lancer]');
+    return;
+  }
+  if((e.key==='n'||e.key==='N')&&!document.querySelector('#modale .ov')){ clic('[data-folkmanche]')||clic('.barre-action .btn'); return; }
+  if(/^[1-9]$/.test(e.key)&&!document.querySelector('#modale .ov')){
+    var o=document.querySelectorAll('#nav .onglet')[Number(e.key)-1]; if(o){ e.preventDefault(); o.click(); }
+  }
+});

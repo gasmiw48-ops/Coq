@@ -196,7 +196,9 @@ function tableScene(){
   brancherGestes3D(sc);
   sc.maj=function(dt,t){
     var w=canvas.clientWidth||360, h=canvas.clientHeight||480; t3taille(sc,w,h);
-    var portrait=h>w*1.05;
+    var portrait=h>w*1.05, large=w>h*1.08;
+    sc.large=large;
+    if(sc.etat&&sc.largeUtilise!==large&&w>0&&canvas.clientWidth>0) syncTable3D(sc.etat,sc.moi);
     sc.cam.fov=portrait?49:42; sc.cam.updateProjectionMatrix();
     sc.cam.position.set(0,portrait?8.6:6.0,portrait?10.4:9.2); sc.cam.lookAt(0,0,portrait?1.55:0.9);
     fleches.rotation.z+=dt*0.25*(sc.sens||1);
@@ -293,9 +295,12 @@ function syncTable3D(et,moi){
   sc.ancres[moi]=null;
   /* les adversaires autour */
   var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length;
-  var angles={1:[0],2:[-38,38],3:[-74,0,74]}[n];
+  /* écran large (PC) : les adversaires s'étalent sur la largeur */
+  var cw=sc.canvas?sc.canvas.clientWidth:0, ch=sc.canvas?sc.canvas.clientHeight:0;
+  var large=cw>0?cw>ch*1.08:!!sc.large; sc.largeUtilise=large;
+  var angles=(large?{1:[0],2:[-46,46],3:[-78,0,78]}:{1:[0],2:[-38,38],3:[-74,0,74]})[n];
   if(!angles){ angles=[]; for(var k=0;k<n;k++) angles.push(-98+k*196/(n-1)); }
-  var cz=0.0, Rx=3.0, Rz=3.5;
+  var cz=0.0, Rx=large?3.7:3.0, Rz=large?3.4:3.5;
   sc.hudJoueurs=[];
   autres.forEach(function(j,k){
     var phi=angles[k]*Math.PI/180, S={x:Rx*Math.sin(phi),z:cz-Rz*Math.cos(phi)};

@@ -5,7 +5,7 @@ def lire(p):
         return f.read()
 
 css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
-       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css'))
+       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css'))
 moteur = lire('/home/claude/moteur.js')
 moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
 ui = lire('/home/claude/ui.js')

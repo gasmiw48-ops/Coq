@@ -2964,6 +2964,103 @@ body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georg
 .th i.casino{background:radial-gradient(circle at 50% 40%,#2A8A5A,#0F3B29)}
 .th i.neon{background:linear-gradient(135deg,#FF3BD1,#3BF3FF 55%,#FFD23F)}
 
+/* ============================================================
+   VERSION PC — écrans larges (ordinateur, tablette à l'horizontale)
+   Barre latérale à gauche, contenu plus large, écrans clés en deux
+   colonnes, fenêtres centrées, survol à la souris.
+   ============================================================ */
+@media (min-width:1024px) and (min-height:560px){
+  :root{--nav:0px;--side:236px}
+
+  /* ---------- barre latérale ---------- */
+  #nav{top:0;bottom:0;right:auto;width:var(--side);flex-direction:column;align-items:stretch;gap:4px;
+    padding:22px 14px 18px;border-top:none!important;border-right:1px solid rgba(255,255,255,.1);
+    box-shadow:6px 0 30px rgba(0,0,0,.35)!important;overflow-y:auto}
+  #nav::before{content:'\1F413  Le Coq';display:block;padding:4px 12px 18px;margin-bottom:6px;
+    font:700 24px/1.1 'Lalezar','El Messiri',system-ui,sans-serif;color:var(--txt);letter-spacing:.01em;
+    border-bottom:1px solid rgba(255,255,255,.1)}
+  #nav::after{content:'by Wass · version PC';margin-top:auto;padding:14px 12px 0;font-size:11px;color:var(--dim);letter-spacing:.06em}
+  .onglet,.onglet.on{flex:none;justify-content:flex-start;padding:11px 14px;border-radius:14px;opacity:.72;font-size:14px}
+  .onglet span,.onglet.on span{max-width:none;opacity:1;margin-left:12px;font-size:14px;letter-spacing:0}
+  .onglet:hover{opacity:1;background:color-mix(in srgb,var(--o) 12%,transparent)}
+  .onglet.on{opacity:1}
+  .onglet .point{top:50%;right:12px;transform:translateY(-50%)}
+  body:not(.accueil) #app{margin-left:calc(var(--side) + max(0px,(100vw - var(--side) - 1180px)/2));margin-right:auto}
+
+  /* ---------- contenu ---------- */
+  #app{max-width:1180px;padding:26px 36px 120px}
+  .tete{max-width:none}
+  .barre-action{left:var(--side);bottom:0}
+  .barre-action .btn{max-width:520px}
+  #toasts{left:var(--side);bottom:96px}
+  .tete-d [data-accueil]{display:inline-flex}
+
+  /* fenêtres et feuilles : au centre, plus larges */
+  .ov{align-items:center;padding:28px;padding-left:calc(var(--side) + 28px)}
+  .feuille{max-width:640px;border-radius:26px;max-height:86vh}
+  .fen-tir{padding-left:var(--side)}
+  .fen-in{width:min(100%,560px)}
+  .fen-in:has(.fruit-vue),.fen-in:has(.fruits-grille){width:min(100%,820px)}
+  .fruits-grille{grid-template-columns:repeat(5,1fr);max-height:58vh}
+  .fruit-c img{width:96px;height:96px}
+  .fen-in:has(.fruit-vue){display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-items:start}
+  .fen-in:has(.fruit-vue) > *{grid-column:1/-1}
+  .fen-in:has(.fruit-vue) .fruit-vue{grid-column:1;grid-row:3 / span 2;height:380px}
+  .fen-in:has(.fruit-vue) .fruit-fiche,.fen-in:has(.fruit-vue) .fs,.fen-in:has(.fruit-vue) .fs-vide{grid-column:2;text-align:left}
+  .fen-in:has(.fruit-vue) .fs-tuiles{grid-template-columns:repeat(2,1fr)}
+
+  /* ---------- menu ---------- */
+  .mn-grille{grid-template-columns:repeat(4,1fr)}
+  .mn{max-width:1100px}
+
+  /* ---------- roue du folklore : roue à gauche, réglages à droite ---------- */
+  .folk:has(> .roue-boite){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;align-items:start}
+  .folk:has(> .roue-boite) > *{grid-column:2}
+  .folk:has(> .roue-boite) > .folk-tete{grid-column:1/-1}
+  .folk:has(> .roue-boite) > .roue-boite{grid-column:1;grid-row:2 / span 12;width:min(100%,470px);position:sticky;top:20px;justify-self:center;margin-top:10px}
+  .folk:has(> .roue-boite) > .btn-tourner{grid-column:1;grid-row:14;justify-self:center;margin-top:22px}
+  .folk:has(> .roue-boite) .btn-chaos{width:100%;margin:0 0 12px}
+  .folk:has(> .roue-boite) .folk-res{grid-column:1/-1}
+  .folk-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+
+  /* ---------- parties : joueurs à droite, tirages et outils à gauche ---------- */
+  #app:has(> .jcartes){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);column-gap:28px;align-items:start}
+  #app:has(> .jcartes) > *{grid-column:1;min-width:0}
+  #app:has(> .jcartes) > .tete{grid-column:1/-1}
+  #app:has(> .jcartes) > .folk-bandeau{grid-column:1/-1}
+  #app:has(> .jcartes) > .jcartes{grid-column:2;grid-row:2 / span 30;position:sticky;top:20px}
+  #app:has(> .folk-bandeau) > .jcartes{grid-row:3 / span 30}
+  #app:has(> .jcartes) > .fen-tir,#app:has(> .jcartes) > .barre-action{grid-column:auto}
+
+  /* listes longues : deux colonnes quand c'est de la lecture */
+  .classement,.cl-liste{max-width:900px;margin-inline:auto}
+
+  /* ---------- jeu en ligne ---------- */
+  .el-in{max-width:1000px;padding:14px 32px 40px}
+  /* salon : deux colonnes */
+  .el-in:has(.el-codebox){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  .el-in:has(.el-codebox) > *{grid-column:auto;min-width:0}
+  .el-in:has(.el-codebox) > .el-tete,.el-in:has(.el-codebox) > .el-codebox,.el-in:has(.el-codebox) > .el-btn,
+  .el-in:has(.el-codebox) > :last-child{grid-column:1/-1}
+  /* table : la 3D à gauche, statut, actions et journal à droite */
+  .el-in:has(> .el-3d){max-width:1560px;display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:22px;align-items:start}
+  .el-in:has(> .el-3d) > *{grid-column:2;min-width:0}
+  .el-in:has(> .el-3d) > .el-tete{grid-column:1/-1}
+  .el-in:has(> .el-3d) > .el-3d{grid-column:1;grid-row:2 / span 20;height:calc(100vh - 86px)!important;max-height:none!important;border-radius:22px;margin:0}
+  .el-in:has(> .el-3d) > .el-statut{margin-top:0}
+  .el-in:has(> .el-3d) .el-journal{max-height:calc(100vh - 380px);overflow-y:auto}
+  /* la discussion s'ouvre en panneau à droite */
+  .ch-panneau{left:auto!important;right:18px!important;bottom:18px!important;top:76px;width:380px;border-radius:20px;display:flex;flex-direction:column}
+  .ch-panneau .ch-fil{flex:1;max-height:none!important}
+
+  /* ---------- souris ---------- */
+  .btn,.btn-chaos,.fruit-c,.jcarte,.mn-grille > *,.btn-tourner{transition:transform .15s,filter .15s,box-shadow .2s}
+  .btn:hover:not(:disabled),.btn-chaos:hover:not(:disabled),.fruit-c:hover,.mn-grille > *:hover,.btn-tourner:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+  .raccourci{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;font-size:11px;border:1px solid currentColor;opacity:.6}
+}
+/* la touche raccourci n'a pas de sens sur téléphone */
+@media not all and (min-width:1024px){ .raccourci{display:none} }
+
 </style>
 </head>
 <body>
@@ -12261,6 +12358,31 @@ if(typeof document!=='undefined'&&document.getElementById){
   demarrer();
 }
 
+/* ---------- raccourcis clavier (version PC) ----------
+   Échap : ferme la fenêtre ouverte · Espace : fait tourner la roue ou la machine
+   N : noter la manche · 1 à 9 : changer d'onglet */
+document.addEventListener('keydown',function(e){
+  var cible=e.target, tape=cible&&(cible.tagName==='INPUT'||cible.tagName==='TEXTAREA'||cible.tagName==='SELECT'||cible.isContentEditable);
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  var clic=function(sel){ var b=document.querySelector(sel); if(b&&!b.disabled&&b.offsetParent!==null){ e.preventDefault(); b.click(); return true; } return false; };
+  if(e.key==='Escape'){
+    if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    if(clic('.fen-tir [data-fen-fermer]')) return;
+    return;
+  }
+  if(tape) return;
+  if(e.key===' '||e.key==='Enter'){
+    if(document.querySelector('#modale .ov')||(cible&&cible.tagName==='BUTTON')) return;
+    clic('[data-chaos-roue]:not([disabled])')||clic('[data-rd-tourner]')||clic('[data-tourner]')
+      ||clic('[data-tir-lancer]')||clic('[data-tir-pouvoir]')||clic('[data-pm-lancer]');
+    return;
+  }
+  if((e.key==='n'||e.key==='N')&&!document.querySelector('#modale .ov')){ clic('[data-folkmanche]')||clic('.barre-action .btn'); return; }
+  if(/^[1-9]$/.test(e.key)&&!document.querySelector('#modale .ov')){
+    var o=document.querySelectorAll('#nav .onglet')[Number(e.key)-1]; if(o){ e.preventDefault(); o.click(); }
+  }
+});
+
 /* ============================================================
    L'ONGLET PARTIE LIBRE
    Une partie avec de vraies cartes, hors championnat : on note les
@@ -14781,7 +14903,9 @@ function tableScene(){
   brancherGestes3D(sc);
   sc.maj=function(dt,t){
     var w=canvas.clientWidth||360, h=canvas.clientHeight||480; t3taille(sc,w,h);
-    var portrait=h>w*1.05;
+    var portrait=h>w*1.05, large=w>h*1.08;
+    sc.large=large;
+    if(sc.etat&&sc.largeUtilise!==large&&w>0&&canvas.clientWidth>0) syncTable3D(sc.etat,sc.moi);
     sc.cam.fov=portrait?49:42; sc.cam.updateProjectionMatrix();
     sc.cam.position.set(0,portrait?8.6:6.0,portrait?10.4:9.2); sc.cam.lookAt(0,0,portrait?1.55:0.9);
     fleches.rotation.z+=dt*0.25*(sc.sens||1);
@@ -14878,9 +15002,12 @@ function syncTable3D(et,moi){
   sc.ancres[moi]=null;
   /* les adversaires autour */
   var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length;
-  var angles={1:[0],2:[-38,38],3:[-74,0,74]}[n];
+  /* écran large (PC) : les adversaires s'étalent sur la largeur */
+  var cw=sc.canvas?sc.canvas.clientWidth:0, ch=sc.canvas?sc.canvas.clientHeight:0;
+  var large=cw>0?cw>ch*1.08:!!sc.large; sc.largeUtilise=large;
+  var angles=(large?{1:[0],2:[-46,46],3:[-78,0,78]}:{1:[0],2:[-38,38],3:[-74,0,74]})[n];
   if(!angles){ angles=[]; for(var k=0;k<n;k++) angles.push(-98+k*196/(n-1)); }
-  var cz=0.0, Rx=3.0, Rz=3.5;
+  var cz=0.0, Rx=large?3.7:3.0, Rz=large?3.4:3.5;
   sc.hudJoueurs=[];
   autres.forEach(function(j,k){
     var phi=angles[k]*Math.PI/180, S={x:Rx*Math.sin(phi),z:cz-Rz*Math.cos(phi)};
