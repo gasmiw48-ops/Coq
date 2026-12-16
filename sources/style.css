@@ -2061,3 +2061,7 @@ body[data-ambiance] #decor::after{content:'';position:absolute;inset:0;pointer-e
 .rj{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.05);border-left:3px solid var(--c)}
 .rj span{flex:1;font-weight:700}
 .rj .btn{padding:8px 14px;min-height:0}
+.sync-code{font:800 40px/1 'Lilita One','Nunito',system-ui,sans-serif;letter-spacing:.22em;text-align:center;margin:14px 0 6px;color:#FFD23F;text-shadow:0 0 18px rgba(255,210,63,.4)}
+.sync-rej{display:flex;gap:8px}
+.sync-rej input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);font-size:18px;letter-spacing:.15em}
+.sync-etat{font-size:13px;color:var(--dim);text-align:center;margin-top:8px;min-height:18px}

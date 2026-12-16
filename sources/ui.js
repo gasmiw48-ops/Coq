@@ -57,6 +57,7 @@ function sauver(){
   instantane(false);
   majIndex();
   nuagePlanifier();
+  syncPlanifier();
 }
 /* écrit localement une version reçue, sans changer sa date ni la renvoyer */
 function ecrireLocal(){
@@ -3607,7 +3608,7 @@ function vueReglages(){
             :'<button class="btn xs danger" data-supj2="'+j.id+'">Retirer</button>')+'</div>';
   }).join('');
   var nbChamps=lireListe().ids.length||1;
-  return bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
+  return reglagesSyncHTML()+bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
       +'<p class="aide" style="margin-bottom:12px">Ouvert : <b style="color:var(--txt)">'
       +esc(D.nom)+'</b> · '+nbChamps+' championnat'+(nbChamps>1?'s':'')+' en tout.</p>'
       +'<button class="btn p" data-champs="1" style="width:100%">Changer, créer, renommer</button>')
