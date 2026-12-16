@@ -60,7 +60,7 @@ function syncAppliquer(d){
   if(D&&d.id&&D.id&&d.id!==D.id){ try{ rangerChamp(D); }catch(e){} }
   /* les photos ne voyagent pas : on garde celles de cet appareil */
   if(D&&D.journees) d.journees.forEach(function(j){ var a=null; D.journees.forEach(function(x){ if(x.id===j.id) a=x; }); if(a&&a.photos&&a.photos.length) j.photos=a.photos; });
-  D=d; ecrireLocal();
+  D=d; ecrireLocal(); syncLive=null;
   var tape=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(!$('#ov')&&!tape) render(); else nuage.attente=true;
   toast('\u{1F4E1} Mis à jour depuis l’autre appareil','ok');
@@ -73,7 +73,7 @@ function syncSonder(){
     if(r&&Number(r.version)>SYNC.version&&r.appareil!==SYNC.app) syncTirer();
     if(SYNC.etat!=='envoi') syncEtat('ok');
   },function(e){ if(SYNC.etat!=='envoi') syncEtat('erreur',e); });
-  SYNC.sonde=setTimeout(syncSonder,document.hidden?15000:4000);
+  SYNC.sonde=setTimeout(syncSonder,document.hidden?15000:2000);
 }
 function syncEcouter(){
   syncArreterCanal();
@@ -84,6 +84,7 @@ function syncEcouter(){
       var cli=SYNC.cli||(SYNC.cli=lib.createClient(SB_URL,SB_CLE));
       var ch=cli.channel('sync-'+code,{config:{broadcast:{self:false}}})
         .on('broadcast',{event:'maj'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app&&p.v>SYNC.version) syncTirer(); })
+        .on('broadcast',{event:'live'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app) syncLiveRecu(p); })
         .subscribe(function(st){ if(st==='SUBSCRIBED') ch.pret=true; });
       SYNC.canal=ch;
     }catch(e){}
@@ -132,7 +133,11 @@ function reglagesSyncHTML(){
   if(SYNC.code) return bloc('<h2 style="margin-bottom:6px">\u{1F4E1} Téléphone ↔ PC</h2>'
     +'<p class="aide">Cet appareil est relié. Ce qui est noté ici s’affiche sur les autres appareils reliés en quelques secondes, et inversement.</p>'
     +'<div class="sync-code">'+SYNC.code+'</div>'
-    +'<p class="aide" style="text-align:center">Sur l’autre appareil : Réglages → Téléphone ↔ PC → entre ce code.</p>'
+    +'<p class="aide" style="text-align:center"><b>Sur l’autre appareil, ne crée pas de nouveau code</b> : Réglages → Téléphone ↔ PC → tape ce code → Rejoindre.</p>'
+    +'<div class="switch" style="margin-top:12px"><span>Cet écran suit l’autre appareil<br><span style="font-size:12.5px;color:var(--dim2)">change d’onglet tout seul et montre les points pendant qu’on les tape</span></span>'
+    +'<button class="tog '+(syncSuivre()?'on':'')+'" data-sync-suivre="1"><i></i></button></div>'
+    +'<div class="sync-rej" style="margin-top:12px"><input id="synccode" maxlength="6" autocomplete="off" placeholder="Rejoindre un autre code" style="text-transform:uppercase">'
+    +'<button class="btn" data-sync-rejoindre="1">Rejoindre</button></div>'
     +'<div class="sync-etat" id="syncetat">'+syncEtatTexte()+'</div>'
     +'<div class="duo" style="margin-top:10px"><button class="btn" data-sync-tirer="1">↻ Actualiser</button>'
     +'<button class="btn lien danger" data-sync-quitter="1">Arrêter la synchro</button></div>');
@@ -145,11 +150,59 @@ function reglagesSyncHTML(){
     +'<div class="sync-etat" id="syncetat">'+syncEtatTexte()+'</div>');
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer]');
+  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer],[data-sync-suivre]');
   if(!b) return;
+  if(b.hasAttribute('data-sync-suivre')){ syncLs('coq:sync:suivre',syncSuivre()?'0':'1'); render(); return; }
   if(b.hasAttribute('data-sync-creer')) syncCreer();
   else if(b.hasAttribute('data-sync-rejoindre')){ var i=document.getElementById('synccode'); syncRejoindre(i?i.value:''); }
   else if(b.hasAttribute('data-sync-quitter')) syncQuitter();
   else if(b.hasAttribute('data-sync-tirer')) syncTirer().then(function(n){ if(!n) toast('Déjà à jour'); },function(){ toast('Pas de connexion'); });
 });
+/* ---------- le direct : ce qui se passe sur l'autre appareil, avant même la sauvegarde ----------
+   - l'écran : l'appareil qui « suit » va sur le même onglet que l'autre ;
+   - la saisie : les points tapés s'affichent sur l'autre appareil pendant qu'on les tape. */
+function syncSuivre(){ var v=syncLs('coq:sync:suivre'); return v===null?true:v==='1'; }
+function syncDiffuser(p){
+  if(!SYNC.code||!SYNC.canal||!SYNC.canal.pret) return;
+  p.app=SYNC.app; try{ SYNC.canal.send({type:'broadcast',event:'live',payload:p}); }catch(e){}
+}
+var syncVueEnvoyee=null, syncVueRecue=null, syncLive=null, syncLiveMin=null;
+function syncApresRender(){
+  if(typeof SYNC==='undefined'||!SYNC.code) return;
+  if(vue!==syncVueEnvoyee&&vue!==syncVueRecue){ syncVueEnvoyee=vue; syncDiffuser({vue:vue}); }
+  syncVueRecue=null;
+  dessinerLive();
+}
+function syncSaisieActuelle(){
+  var v={}, n=0;
+  document.querySelectorAll('[data-pts],[data-lb-pts]').forEach(function(i){
+    var id=i.getAttribute('data-pts')||i.getAttribute('data-lb-pts'); if(i.value!==''){ v[id]=i.value; n++; } });
+  var coq=document.querySelector('.coq-on[data-coq],[data-coq].on,[data-lb-coq].on,[data-mcoq].on');
+  return {valeurs:v,n:n,coq:coq?(coq.getAttribute('data-coq')||coq.getAttribute('data-lb-coq')||coq.getAttribute('data-mcoq')):null};
+}
+var syncSaisieMin=null;
+document.addEventListener('input',function(e){
+  if(!SYNC.code||!e.target.matches||!e.target.matches('[data-pts],[data-lb-pts]')) return;
+  clearTimeout(syncSaisieMin);
+  syncSaisieMin=setTimeout(function(){ var s=syncSaisieActuelle(); syncDiffuser({saisie:s.valeurs,coq:s.coq,vue:vue}); },120);
+});
+function syncLiveRecu(p){
+  if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; render(); }
+  if(p.saisie){
+    syncLive={valeurs:p.saisie,coq:p.coq,t:Date.now()};
+    clearTimeout(syncLiveMin); syncLiveMin=setTimeout(function(){ syncLive=null; dessinerLive(); },20000);
+    dessinerLive();
+  }
+}
+function dessinerLive(){
+  var el=document.getElementById('synclive');
+  var ids=syncLive?Object.keys(syncLive.valeurs):[];
+  if(!syncLive||!ids.length){ if(el) el.remove(); return; }
+  ids.forEach(function(id){ document.querySelectorAll('[data-pts="'+id+'"],[data-lb-pts="'+id+'"]').forEach(function(i){
+    if(i!==document.activeElement) i.value=syncLive.valeurs[id]; }); });
+  if(!el){ el=document.createElement('div'); el.id='synclive'; document.body.appendChild(el); }
+  el.innerHTML='<div class="sl-t">\u{1F4F1} Saisie en direct sur l’autre appareil</div>'
+    +ids.map(function(id){ var j=joueur(D,id)||{nom:'?',couleur:'#999'};
+      return '<div class="sl-l" style="--c:'+j.couleur+'"><span>'+esc(j.nom)+(syncLive.coq===id?' \u{1F413}':'')+'</span><b>'+esc(String(syncLive.valeurs[id]))+'</b></div>'; }).join('');
+}
 setTimeout(syncDemarrer,0);

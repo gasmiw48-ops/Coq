@@ -2065,3 +2065,10 @@ body[data-ambiance] #decor::after{content:'';position:absolute;inset:0;pointer-e
 .sync-rej{display:flex;gap:8px}
 .sync-rej input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);font-size:18px;letter-spacing:.15em}
 .sync-etat{font-size:13px;color:var(--dim);text-align:center;margin-top:8px;min-height:18px}
+#synclive{position:fixed;z-index:95;right:16px;bottom:calc(var(--nav) + 100px);width:min(300px,86vw);padding:12px 14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(30,22,70,.96),rgba(14,9,36,.96));border:1px solid rgba(59,243,255,.55);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 24px rgba(59,243,255,.25);
+  animation:monte .25s}
+#synclive .sl-t{font-size:12px;font-weight:800;letter-spacing:.04em;color:#7FE7FF;margin-bottom:8px}
+#synclive .sl-l{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;margin-top:4px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--c);font-weight:700}
+#synclive .sl-l b{font-size:20px;color:#FFD23F}
+@media (min-width:1024px){ #synclive{bottom:24px;right:24px;width:340px} #synclive .sl-l b{font-size:24px} }

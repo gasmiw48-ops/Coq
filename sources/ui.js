@@ -1262,6 +1262,17 @@ function contexteTable(){
       titre:'Journée '+live.jr.num+' · partie '+live.p.num,
       noter:function(){ ouvrirManche(); }};
   }
+  if(modeTable.source==='folk'){
+    var F=folkloreEtat(); if(!F.partie) return null;
+    return {p:F.partie,lim:D.limite,jf:function(id){ return joueur(D,id); },titre:'Partie folklorique',
+      noter:function(){ ouvrirFolkManche(); }};
+  }
+  if(modeTable.source==='libre'){
+    var L=libreEtat(); if(!L.partie) return null;
+    return {p:L.partie,lim:libreLim(L.partie),jf:function(id){ return joueur(D,id); },titre:'Partie libre',
+      noter:function(){ quitterTable(); vue='libre'; render();
+        setTimeout(function(){ var i=$('[data-lb-pts]'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } },80); }};
+  }
   if(modeTable.source==='tournoi'&&typeof contexteTableTournoi==='function')
     return contexteTableTournoi();
   return null;
@@ -5736,6 +5747,7 @@ function ecranFolkPartie(F){
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
       +revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
+    +(fini?'':'<button class="btn-table" data-table="folk" style="width:100%;margin:0 0 12px">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>')
     +(fini?'':blocFruitsPartie(p))
     +(fini?'':blocRoueDirect(p))
     +(fini?blocFruitsFin(p):'')
@@ -7753,6 +7765,7 @@ var NAV_TEINTE={menu:'#3BF3FF',folklore:'#FF3BD1',libre:'#5BE37A',classement:'#F
                 journees:'#2DF5C3',stats:'#9B5CFF',profils:'#FF5C8A',
                 guide:'#FF8A3B',reglages:'#8AF0FF'};
 function render(){
+  setTimeout(syncApresRender,0);
   var corps={menu:vueMenu,partie:vuePartie,folklore:vueFolklore,libre:vueLibre,
              classement:vueClassement,journees:vueJournees,stats:vueStats,
              profils:vueProfils,guide:vueGuide,reglages:vueReglages,tournoi:vueTournoi}[vue]();

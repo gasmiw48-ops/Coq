@@ -79,6 +79,7 @@ function ecranLibrePartie(p){
     +(p.roles&&p.roles.distribue&&joueur(D,p.roles.distribue)?'<span class="lb-pill or">\u{1F0CF} '+esc(joueur(D,p.roles.distribue).nom)+' distribue</span>':'')
     +'<h2>Manche '+(p.manches.length+1)+'</h2></div>'
     +'<div class="lb-lim-t">éliminé à <b>'+lim+'</b></div></div>';
+  h+='<button class="btn-table" data-table="libre" style="width:100%;margin:0 0 12px">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>';
   /* le tableau des scores */
   h+='<div class="lb-tab">'+ordre.map(function(id,k){
     var j=joueur(D,id)||{nom:'?',couleur:'#999'}, out=actifs.indexOf(id)<0, pc=Math.max(0,Math.min(100,t[id]/lim*100));
