@@ -85,6 +85,8 @@ function syncEcouter(){
       var ch=cli.channel('sync-'+code,{config:{broadcast:{self:false}}})
         .on('broadcast',{event:'maj'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app&&p.v>SYNC.version) syncTirer(); })
         .on('broadcast',{event:'live'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app) syncLiveRecu(p); })
+        .on('broadcast',{event:'ecran'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app) miroirRecu(p); })
+        .on('broadcast',{event:'regarde'},function(m){ var p=m&&m.payload; if(p&&p.app!==SYNC.app){ MIROIR.spectateur=Date.now(); miroirEnvoyer(true); } })
         .subscribe(function(st){ if(st==='SUBSCRIBED') ch.pret=true; });
       SYNC.canal=ch;
     }catch(e){}
@@ -134,7 +136,8 @@ function reglagesSyncHTML(){
     +'<p class="aide">Cet appareil est relié. Ce qui est noté ici s’affiche sur les autres appareils reliés en quelques secondes, et inversement.</p>'
     +'<div class="sync-code">'+SYNC.code+'</div>'
     +'<p class="aide" style="text-align:center"><b>Sur l’autre appareil, ne crée pas de nouveau code</b> : Réglages → Téléphone ↔ PC → tape ce code → Rejoindre.</p>'
-    +'<div class="switch" style="margin-top:12px"><span>Cet écran suit l’autre appareil<br><span style="font-size:12.5px;color:var(--dim2)">change d’onglet tout seul et montre les points pendant qu’on les tape</span></span>'
+    +'<button class="btn p" style="width:100%;margin-top:12px" data-direct-voir="1">\u{1F4E1} Voir l’écran de l’autre appareil en direct</button>'
+    +'<div class="switch" style="margin-top:12px"><span>Changer d’onglet avec l’autre appareil<br><span style="font-size:12.5px;color:var(--dim2)">sans le direct complet : juste l’onglet</span></span>'
     +'<button class="tog '+(syncSuivre()?'on':'')+'" data-sync-suivre="1"><i></i></button></div>'
     +'<div class="sync-rej" style="margin-top:12px"><input id="synccode" maxlength="6" autocomplete="off" placeholder="Rejoindre un autre code" style="text-transform:uppercase">'
     +'<button class="btn" data-sync-rejoindre="1">Rejoindre</button></div>'
@@ -161,7 +164,7 @@ document.addEventListener('click',function(e){
 /* ---------- le direct : ce qui se passe sur l'autre appareil, avant même la sauvegarde ----------
    - l'écran : l'appareil qui « suit » va sur le même onglet que l'autre ;
    - la saisie : les points tapés s'affichent sur l'autre appareil pendant qu'on les tape. */
-function syncSuivre(){ var v=syncLs('coq:sync:suivre'); return v===null?true:v==='1'; }
+function syncSuivre(){ return syncLs('coq:sync:suivre')==='1'&&!MIROIR.gel; }
 function syncDiffuser(p){
   if(!SYNC.code||!SYNC.canal||!SYNC.canal.pret) return;
   p.app=SYNC.app; try{ SYNC.canal.send({type:'broadcast',event:'live',payload:p}); }catch(e){}
@@ -205,4 +208,136 @@ function dessinerLive(){
     +ids.map(function(id){ var j=joueur(D,id)||{nom:'?',couleur:'#999'};
       return '<div class="sl-l" style="--c:'+j.couleur+'"><span>'+esc(j.nom)+(syncLive.coq===id?' \u{1F413}':'')+'</span><b>'+esc(String(syncLive.valeurs[id]))+'</b></div>'; }).join('');
 }
-setTimeout(syncDemarrer,0);
+/* ---------- LE DIRECT COMPLET : l'écran de l'autre appareil, tel quel ----------
+   L'appareil qui regarde demande l'écran (« regarde », toutes les 4 s) ; l'autre
+   envoie alors ce qu'il affiche (#app, #modale, #nav, les champs remplis, le défilement)
+   à chaque changement. Le PC l'affiche à l'identique, sans qu'on puisse cliquer dedans.
+   ❄️ Freeze : on garde la page qu'on voit (ex. le mode table), elle continue de se
+   mettre à jour avec les scores, même si le téléphone va ailleurs. */
+var MIROIR={actif:false,gel:false,spectateur:0,ping:null,obs:null,min:null,dernier:null,etat:null,envoye:''};
+function miroirActif(){ return MIROIR.actif; }
+function miroirEtatLocal(){ return {vue:vue,table:(typeof modeTable!=='undefined'&&modeTable)?modeTable.source:null}; }
+function miroirInstantane(){
+  var champs=[]; document.querySelectorAll('#app input,#modale input,#app select,#modale select').forEach(function(i,k){ champs.push(i.type==='checkbox'?(i.checked?'1':'0'):i.value); });
+  var h=document.documentElement, max=Math.max(1,h.scrollHeight-window.innerHeight);
+  return {app:$('#app').innerHTML,modale:$('#modale').innerHTML,nav:$('#nav').innerHTML,champs:champs,
+    amb:document.body.getAttribute('data-ambiance')||'',accueil:document.body.classList.contains('accueil'),
+    defile:Math.round(window.scrollY/max*1000)/1000,etat:miroirEtatLocal()};
+}
+function miroirEnvoyer(force){
+  if(!SYNC.code||MIROIR.actif||Date.now()-MIROIR.spectateur>12000) return;
+  clearTimeout(MIROIR.min);
+  MIROIR.min=setTimeout(function(){
+    var p=miroirInstantane(), cle=p.app.length+':'+p.modale.length+':'+p.champs.join('|')+':'+p.defile+':'+p.accueil;
+    if(!force&&cle===MIROIR.envoye) return;
+    MIROIR.envoye=cle; p.app=p.app; syncDiffuserEcran(p);
+  },force?0:220);
+}
+function syncDiffuserEcran(p){
+  if(!SYNC.canal||!SYNC.canal.pret) return;
+  var pl={app:SYNC.app,e:p};
+  if(JSON.stringify(pl).length>240000){ p.app='<div class="bloc" style="text-align:center;padding:30px">\u{1F4E1} Cette page est trop grande pour le direct.</div>'; p.champs=[]; }
+  try{ SYNC.canal.send({type:'broadcast',event:'ecran',payload:pl}); }catch(e){}
+}
+/* côté téléphone : on surveille l'écran pour l'envoyer quand quelqu'un regarde */
+function miroirSurveiller(){
+  if(MIROIR.obs||typeof MutationObserver==='undefined') return;
+  MIROIR.obs=new MutationObserver(function(){ miroirEnvoyer(false); });
+  ['#app','#modale','#nav'].forEach(function(sel){ var el=$(sel); if(el) MIROIR.obs.observe(el,{childList:true,subtree:true,attributes:true,characterData:true}); });
+  document.addEventListener('input',function(){ miroirEnvoyer(false); },true);
+  window.addEventListener('scroll',function(){ miroirEnvoyer(false); },{passive:true});
+}
+/* côté PC : afficher l'écran reçu */
+function miroirRecu(p){
+  if(!MIROIR.actif||!p.e) return;
+  var e=p.e; MIROIR.dernier=Date.now(); MIROIR.etat=e.etat;
+  $('#app').innerHTML=e.app; $('#modale').innerHTML=e.modale; $('#nav').innerHTML=e.nav;
+  if(e.amb) document.body.setAttribute('data-ambiance',e.amb);
+  var k=0; document.querySelectorAll('#app input,#modale input,#app select,#modale select').forEach(function(i){
+    var v=e.champs[k++]; if(v===undefined) return; if(i.type==='checkbox') i.checked=v==='1'; else i.value=v; });
+  var h=document.documentElement; window.scrollTo(0,Math.round(e.defile*Math.max(0,h.scrollHeight-window.innerHeight)));
+  if(typeof apresRender3D==='function') try{ apresRender3D(); }catch(er){}
+  miroirBarre(e.accueil?'L’autre appareil est sur l’écran d’accueil':'');
+}
+function miroirDemander(){
+  if(!MIROIR.actif) return;
+  if(SYNC.canal&&SYNC.canal.pret) try{ SYNC.canal.send({type:'broadcast',event:'regarde',payload:{app:SYNC.app}}); }catch(e){}
+  clearTimeout(MIROIR.ping); MIROIR.ping=setTimeout(miroirDemander,4000);
+  if(MIROIR.dernier&&Date.now()-MIROIR.dernier>15000) miroirBarre('L’autre appareil ne répond pas (écran éteint ?)');
+}
+function miroirDemarrer(){
+  if(!SYNC.code){ toast('Relie d’abord les appareils : Réglages → Téléphone ↔ PC'); vue='reglages'; render(); return; }
+  fermerModale(); if(typeof modeTable!=='undefined'&&modeTable) quitterTable();
+  MIROIR.actif=true; MIROIR.gel=false; MIROIR.dernier=null; miroirGelBadge();
+  document.body.classList.add('en-miroir');
+  miroirBarre('Connexion à l’autre appareil…');
+  if(!SYNC.canal) syncEcouter();
+  setTimeout(miroirDemander,SYNC.canal&&SYNC.canal.pret?0:900);
+}
+function miroirArreter(){
+  MIROIR.actif=false; clearTimeout(MIROIR.ping); document.body.classList.remove('en-miroir');
+  var b=document.getElementById('miroirbarre'); if(b) b.remove();
+  $('#modale').innerHTML=''; render();
+}
+/* ❄️ Freeze : on reste sur la page vue, avec ses propres données (qui continuent d'arriver) */
+function miroirGeler(){
+  var et=MIROIR.etat||miroirEtatLocal();
+  MIROIR.actif=false; clearTimeout(MIROIR.ping); document.body.classList.remove('en-miroir');
+  var b=document.getElementById('miroirbarre'); if(b) b.remove();
+  MIROIR.gel=true; $('#modale').innerHTML='';
+  if(et.vue) vue=et.vue;
+  render();
+  if(et.table&&typeof ouvrirTable==='function') ouvrirTable(et.table);
+  miroirGelBadge();
+  toast('\u2744\uFE0F Page bloquée : elle reste ici et se met à jour avec les scores','ok');
+}
+function miroirDegeler(){ MIROIR.gel=false; miroirGelBadge(); }
+function miroirBarre(info){
+  var b=document.getElementById('miroirbarre');
+  if(!b){ b=document.createElement('div'); b.id='miroirbarre'; document.body.appendChild(b); }
+  b.innerHTML='<span class="mb-pt"></span><b>\u{1F4E1} En direct de l’autre appareil</b>'+(info?'<small>'+esc(info)+'</small>':'')
+    +'<button data-direct-geler="1">\u2744\uFE0F Freeze</button><button data-direct-stop="1">\u2715</button>';
+}
+function miroirGelBadge(){
+  var b=document.getElementById('gelbadge');
+  if(!MIROIR.gel){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.id='gelbadge'; document.body.appendChild(b); }
+  b.innerHTML='<b>\u2744\uFE0F Freeze</b><small>page bloquée, scores en direct</small>'
+    +'<button data-direct-voir="1">\u{1F4E1} Direct</button><button data-direct-degeler="1">Libérer</button>';
+}
+function boutonDirect(){
+  return '<button class="btn-table btn-direct" data-direct-menu="1">\u{1F4E1} Direct <span>'
+    +(SYNC.code?'écran en temps réel':'relier téléphone et PC')+'</span></button>';
+}
+function menuDirect(){
+  var lie=!!SYNC.code;
+  modaleFruit('<h2>\u{1F4E1} Direct</h2>'
+    +(lie?'<p class="aide">Cet appareil peut afficher l’écran de l’autre appareil relié (code <b>'+SYNC.code+'</b>), à l’identique et en temps réel : onglets, roue, tirages, saisie des points, mode table…</p>'
+      +'<button class="btn p xl" style="width:100%;margin:12px 0 8px" data-direct-voir="1">\u{1F4FA} Voir l’écran de l’autre appareil</button>'
+      +'<button class="btn" style="width:100%" data-direct-geler-ici="1">\u2744\uFE0F Freeze sur cette page</button>'
+      +'<p class="aide" style="font-size:12.5px;margin-top:8px">Freeze : cet écran reste sur la page actuelle (par exemple le mode table) même si l’autre appareil va ailleurs. Les scores continuent d’arriver.</p>'
+     :'<p class="aide">Relie d’abord le téléphone et le PC avec un code (Réglages → Téléphone ↔ PC).</p>'
+      +'<button class="btn p xl" style="width:100%;margin-top:12px" data-direct-reglages="1">Aller aux réglages</button>'));
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-direct-menu],[data-direct-voir],[data-direct-stop],[data-direct-geler],[data-direct-geler-ici],[data-direct-degeler],[data-direct-reglages]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if(b.hasAttribute('data-direct-menu')) menuDirect();
+  else if(b.hasAttribute('data-direct-voir')) miroirDemarrer();
+  else if(b.hasAttribute('data-direct-stop')) miroirArreter();
+  else if(b.hasAttribute('data-direct-geler')) miroirGeler();
+  else if(b.hasAttribute('data-direct-geler-ici')){ fermerModale(); MIROIR.etat=miroirEtatLocal(); miroirGeler(); }
+  else if(b.hasAttribute('data-direct-degeler')) miroirDegeler();
+  else if(b.hasAttribute('data-direct-reglages')){ fermerModale(); vue='reglages'; render(); }
+},true);
+/* pendant le direct, rien ne se clique dans la page copiée */
+['click','input','keydown','pointerdown'].forEach(function(t){
+  document.addEventListener(t,function(e){
+    if(!MIROIR.actif) return;
+    if(e.target.closest&&e.target.closest('#miroirbarre')) return;
+    if(t==='keydown'&&e.key==='Escape'){ miroirArreter(); }
+    e.stopPropagation(); e.preventDefault();
+  },true);
+});
+setTimeout(function(){ syncDemarrer(); miroirSurveiller(); },0);

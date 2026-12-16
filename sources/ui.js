@@ -719,7 +719,7 @@ function ecranPartie(live){
       +'<div class="compteur">'+manche+'<span>manche'+(manche>1?'s':'')+'</span></div></div>',
       'serre')
     +'<div class="duo-outils"><button class="btn-table" data-table="champ">\u{1F4FA} Mode table '
-    +'<span>pose le téléphone au milieu</span></button>'
+    +'<span>pose le téléphone au milieu</span></button>'+boutonDirect()
     +(fichiers?'<button class="btn-photo" data-ph-ajout="'+jr.id+'">'
       +(photoEnvoi?'<span class="ph-roue"></span>':'\u{1F4F8}')+' <span>Photo</span></button>':'')
     +'</div>'
@@ -1304,6 +1304,7 @@ function garderEcranAllume(oui){
   }catch(e){}
 }
 function dessinerTable(){
+  if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
   if(!c){ quitterTable(); return; }
   var p=c.p, lim=c.lim, t=cumuls(p), actifs=encoreEnJeu(p,lim);
@@ -5747,7 +5748,7 @@ function ecranFolkPartie(F){
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
       +revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
-    +(fini?'':'<button class="btn-table" data-table="folk" style="width:100%;margin:0 0 12px">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>')
+    +(fini?'':'<div class="duo-outils" style="margin:0 0 12px"><button class="btn-table" data-table="folk">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>'+boutonDirect()+'</div>')
     +(fini?'':blocFruitsPartie(p))
     +(fini?'':blocRoueDirect(p))
     +(fini?blocFruitsFin(p):'')
@@ -7765,6 +7766,7 @@ var NAV_TEINTE={menu:'#3BF3FF',folklore:'#FF3BD1',libre:'#5BE37A',classement:'#F
                 journees:'#2DF5C3',stats:'#9B5CFF',profils:'#FF5C8A',
                 guide:'#FF8A3B',reglages:'#8AF0FF'};
 function render(){
+  if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   setTimeout(syncApresRender,0);
   var corps={menu:vueMenu,partie:vuePartie,folklore:vueFolklore,libre:vueLibre,
              classement:vueClassement,journees:vueJournees,stats:vueStats,
@@ -7781,6 +7783,7 @@ function render(){
         ?'<button class="pastille-live" data-vue="menu">‹ Menu</button>'
         :(live&&!live.p.fait&&vue!=='menu'
           ?'<button class="pastille-live" data-vue="menu">● En cours</button>':''))
+      +((typeof SYNC!=='undefined'&&SYNC.code)?'<button class="pastille-live" data-direct-menu="1">\u{1F4E1} Direct</button>':'')
       +puceNuage()+boutonTiroir()+'</div>'
     +'</header>'+corps;
   $('#nav').innerHTML=ONGLETS.map(function(v){
