@@ -99,6 +99,7 @@ function ecranLibrePartie(p){
     }).join('')+'</div>'
     +'<button class="btn p lb-go" data-lb-valider="1">✅ Valider la manche</button>'
     +'<div class="lb-acts">'+(p.manches.length?'<button class="btn lien" data-lb-annuler="1">↩︎ Annuler la dernière manche</button>':'')
+    +'<button class="btn lien" data-retirer-joueur="libre">\u{1F464} Retirer un joueur</button>'
     +'<button class="btn lien rouge" data-lb-abandon="1">'+(libreAbandon&&Date.now()-libreAbandon<4000?'Touche encore pour abandonner':'Abandonner la partie')+'</button></div>');
   if(p.manches.length) h+=bloc('<div class="ci-t">Les manches</div>'+tableManchesLibre(p));
   return h;
@@ -273,6 +274,7 @@ function brancherLibre(){
     else retour('valide');
     sauver(); render(); window.scrollTo(0,0);
   }; });
+  brancherRetirer();
   $$('[data-lb-annuler]').forEach(function(b){ b.onclick=function(){ var p=libreEtat().partie; if(p){ annulerDerniereManche(p,libreLim(p)); sauver(); retour('clic'); render(); } }; });
   $$('[data-lb-abandon]').forEach(function(b){ b.onclick=function(){
     if(libreAbandon&&Date.now()-libreAbandon<4000){ libreEtat().partie=null; libreAbandon=0; sauver(); toast('Partie libre abandonnée.'); render(); return; }

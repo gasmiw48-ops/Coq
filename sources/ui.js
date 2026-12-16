@@ -751,7 +751,8 @@ function ecranPartie(live){
           +(p.manches.length>1?'s':'')+'.</p>'
           +'<div class="duo"><button class="btn" data-conf-non="1">Non</button>'
           +'<button class="btn rouge" data-conf-abandon="1">Oui, abandonner</button></div></div>'
-        : '<button class="btn lien danger" data-abandon="1">Abandonner la partie</button>'):'')
+        : '<button class="btn lien" data-retirer-joueur="champ">\u{1F464} Retirer un joueur</button>'
+          +'<button class="btn lien danger" data-abandon="1">Abandonner la partie</button>'):'')
     +'<div class="barre-action">'
       +(fini
         ? '<button class="btn p xl" data-valider-partie="1">Enregistrer au championnat</button>'
@@ -5606,7 +5607,8 @@ function ecranRoue(F){
     var r=regleDe(cle);
     var neuve=(k===choisies.length-1&&roue&&roue.gagnante!==null);
     return '<div class="fcarte'+(neuve?' neuve':'')+'" style="--c:'+r.c+'">'
-      +(tourne?'':'<button class="fc-x" data-suppr-regle="'+cle+'" aria-label="Retirer ce pouvoir">\u2715</button>')
+      +(tourne?'':'<button class="fc-x" data-suppr-regle="'+cle+'" aria-label="Retirer ce pouvoir">\u2715</button>'
+        +'<button class="fc-re" data-relance-regle="'+cle+'" aria-label="Relancer seulement ce pouvoir">\u21BB</button>')
       +'<div class="fcton">'+TONS[r.ton]+'</div>'
       +'<div class="fcemo">'+r.emo+'</div>'
       +'<div class="fcnom">'+esc(r.nom)+'</div>'
@@ -5672,7 +5674,8 @@ function ecranRoue(F){
     +(manches.length?'<div class="folk-res">'+manches.map(function(cle){
         var r=regleDe(cle);
         return '<div class="fcarte manche" style="--c:'+r.c+'">'
-          +(tourne?'':'<button class="fc-x" data-suppr-regle="'+cle+'" aria-label="Retirer ce pouvoir">\u2715</button>')
+          +(tourne?'':'<button class="fc-x" data-suppr-regle="'+cle+'" aria-label="Retirer ce pouvoir">\u2715</button>'
+        +'<button class="fc-re" data-relance-regle="'+cle+'" aria-label="Relancer seulement ce pouvoir">\u21BB</button>')
           +'<div class="fcton">Pouvoir de manche</div>'
           +'<div class="fcemo">'+r.emo+'</div><div class="fcnom">'+esc(r.nom)+'</div>'
           +'<p class="fcregle">'+esc(r.regle)+'</p><p class="fceffet">'+esc(r.effet)+'</p></div>';
@@ -5748,7 +5751,8 @@ function ecranFolkPartie(F){
       ? '<div class="conf"><div class="conft">Quitter la partie ?</div>'
         +'<div class="duo"><button class="btn" data-conf-non="1">Non</button>'
         +'<button class="btn rouge" data-folkquit="1">Oui</button></div></div>'
-      : '<button class="btn lien danger" data-folkfin="1">'
+      : (fini?'':'<button class="btn lien" data-retirer-joueur="folk">\u{1F464} Retirer un joueur</button>')
+        +'<button class="btn lien danger" data-folkfin="1">'
         +(fini?'Clore la partie':'Abandonner la partie')+'</button>')
     +'<div class="barre-action">'
       +(fini?'<button class="btn p xl" data-folkquit="1">Retour à la roue</button>'
@@ -6124,7 +6128,11 @@ function ouvrirRevoirPouvoir(){
   };
   dessiner(null,false);
 }
+function brancherRetirer(){
+  $$('[data-retirer-joueur]').forEach(function(b){ b.onclick=function(){ retour('clic'); ouvrirRetirerJoueur(b.getAttribute('data-retirer-joueur')); }; });
+}
 function brancherTirs(){
+  brancherRetirer();
   var bfp=$('[data-fruits-pioche]'); if(bfp) bfp.onclick=function(){ retour('clic'); piocheFruits(0); };
   $$('[data-fruit-perso]').forEach(function(b){ b.onclick=function(){ retour('clic'); fruitPerso(b.getAttribute('data-fruit-perso')); }; });
   $$('[data-tir-cache]').forEach(function(b){ b.onclick=function(){ lancerPouvoirCache(b.getAttribute('data-tir-cache')); }; });
@@ -7245,6 +7253,19 @@ function brancherPouvoirManche(){
     var F=folkloreEtat(); F.chaosForce=!F.chaosForce;
     if(F.chaosForce&&roue&&roue.choisies) roue.choisies=roue.choisies.filter(function(c){ return c!=='chaos'; });
     sauver(); retour('clic'); toast(F.chaosForce?'\u{1F3B2} Chaos total activé pour la partie':'Chaos total désactivé'); render(); }; });
+  $$('[data-relance-regle]').forEach(function(x){ x.onclick=function(){
+    if(!roue||roue.tourne||pmAnim) return; var c=x.getAttribute('data-relance-regle'), r=regleDe(c);
+    var estManche=(roue.manches||[]).indexOf(c)>=0;
+    roue.choisies=(roue.choisies||[]).filter(function(y){ return y!==c; });
+    roue.manches=(roue.manches||[]).filter(function(y){ return y!==c; });
+    roue.gagnante=null; retour('clic');
+    if(estManche){
+      relanceExclueM=c; delete fenFermee['pm'+roue.manches.length]; render();
+      setTimeout(function(){ var b=$('[data-pm-lancer]'); if(b) b.click(); },250);
+    } else {
+      relanceExclue=c; render(); setTimeout(tournerRoue,150);
+    }
+    toast('\u21BB '+r.emo+' '+r.nom+' part, '+(estManche?'la machine':'la roue')+' en tire un autre'); }; });
   $$('[data-suppr-regle]').forEach(function(x){ x.onclick=function(){
     if(!roue||roue.tourne) return; var c=x.getAttribute('data-suppr-regle');
     roue.choisies=(roue.choisies||[]).filter(function(y){ return y!==c; });
@@ -7254,6 +7275,7 @@ function brancherPouvoirManche(){
   b.onclick=function(){
     if(pmAnim||!roue) return;
     var liste=pouvoirsManchePossibles((roue.choisies||[]).concat(roue.manches||[])); if(!liste.length) return;
+    if(relanceExclueM){ var l2=liste.filter(function(c){ return c!==relanceExclueM; }); if(l2.length) liste=l2; relanceExclueM=null; }
     var g=tirerPouvoir(liste), jeton=roue.jeton;
     pmAnim=true; b.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
@@ -7266,6 +7288,38 @@ function brancherPouvoirManche(){
 }
 
 /* ---------- la rotation ---------- */
+/* relancer un seul pouvoir : il part, la roue (ou la machine) en tire un autre
+   à sa place, sans toucher aux autres */
+var relanceExclue=null, relanceExclueM=null;
+/* ---------- retirer un joueur en pleine partie (championnat, folklore, libre) ---------- */
+function partieDuMode(mode){
+  if(mode==='champ'){ var l=partieLive(); return l?{p:l.p,lim:D.limite}:null; }
+  if(mode==='folk'){ var F=folkloreEtat(); return F.partie?{p:F.partie,lim:D.limite}:null; }
+  if(mode==='libre'){ var L=libreEtat(); return L.partie?{p:L.partie,lim:libreLim(L.partie)}:null; }
+  return null;
+}
+function ouvrirRetirerJoueur(mode){
+  var c=partieDuMode(mode); if(!c) return;
+  var p=c.p, arme=null;
+  var dessiner=function(){
+    var peu=p.joueurs.length<=2;
+    modaleFruit('<h2>Retirer un joueur</h2><p class="aide" style="margin-bottom:12px">'
+      +(peu?'Il faut au moins 2 joueurs dans une partie.':'Il quitte la partie : ses points sont effacés de toutes les manches, les autres gardent les leurs.')+'</p>'
+      +'<div class="rj-liste">'+p.joueurs.map(function(id){ var j=joueur(D,id)||{nom:'?',couleur:'#999'};
+        return '<div class="rj" style="--c:'+j.couleur+'">'+av(j,34)+'<span>'+esc(j.nom)+'</span>'
+          +(peu?'':'<button class="btn'+(arme===id?' rouge':'')+'" data-rj="'+id+'">'+(arme===id?'Confirmer':'Retirer')+'</button>')+'</div>'; }).join('')+'</div>');
+    $$('[data-rj]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-rj');
+      if(arme!==id){ arme=id; retour('clic'); dessiner(); return; }
+      var nom=(joueur(D,id)||{}).nom||'?';
+      if(retirerJoueurPartie(p,id,c.lim)){
+        sauver(); fermerModale(); render(); retour('badge');
+        toast('\u{1F464} '+nom+' a quitté la partie'+(p.fait?' · partie terminée':''),'ok');
+      }
+    }; });
+  };
+  dessiner();
+}
 function tournerRoue(){
   if(roue&&roue.tourne) return;
   if(roue&&roue.choisies&&roue.choisies.length>=nbPartie()) return;
@@ -7273,7 +7327,9 @@ function tournerRoue(){
   var n=ROUE.length, pas=360/n;
   var dispo=ROUE.map(function(r,i){ return i; }).filter(function(i){
     if(ROUE[i].cle==='chaos'&&chaosForce(folkloreEtat())) return false;
+    if(relanceExclue&&ROUE[i].cle===relanceExclue) return false;
     return compatible(ROUE[i].cle,(roue&&roue.choisies)?roue.choisies:[]); });
+  relanceExclue=null;
   if(!dispo.length) return;
   var gagnante=auHasardPondere(dispo,function(i){ return poidsPouvoir(ROUE[i].cle); });
   var base=roue?roue.angle:0;
@@ -7829,6 +7885,7 @@ function brancher(){
     D.enCours=null; confirmer=null; sauver(); render();
     toast('Partie abandonnée');
   };
+  brancherRetirer();
   var bab=$('[data-abandon]');
   if(bab) bab.onclick=function(){ confirmer='abandon'; retour('clic'); render(); };
   var bv=$('[data-valider-partie]');
