@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/eveil", "schedule": "17 7 * * *" }
+  ]
+}
