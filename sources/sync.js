@@ -136,6 +136,8 @@ function reglagesSyncHTML(){
     +'<p class="aide">Cet appareil est relié. Ce qui est noté ici s’affiche sur les autres appareils reliés en quelques secondes, et inversement.</p>'
     +'<div class="sync-code">'+SYNC.code+'</div>'
     +'<p class="aide" style="text-align:center"><b>Sur l’autre appareil, ne crée pas de nouveau code</b> : Réglages → Téléphone ↔ PC → tape ce code → Rejoindre.</p>'
+    +'<div class="switch" style="margin-top:12px"><span>\u{1F50A} Le son de l’app sort d’ici<br><span style="font-size:12.5px;color:var(--dim2)">annonces, trash talk vocal et bruitages joués sur cet appareil, même quand on touche l’autre</span></span>'
+    +'<button class="tog '+(HP.moi?'on':'')+'" data-sync-hp="1"><i></i></button></div>'
     +'<button class="btn p" style="width:100%;margin-top:12px" data-direct-voir="1">\u{1F4E1} Voir l’écran de l’autre appareil en direct</button>'
     +'<div class="switch" style="margin-top:12px"><span>Changer d’onglet avec l’autre appareil<br><span style="font-size:12.5px;color:var(--dim2)">sans le direct complet : juste l’onglet</span></span>'
     +'<button class="tog '+(syncSuivre()?'on':'')+'" data-sync-suivre="1"><i></i></button></div>'
@@ -153,8 +155,9 @@ function reglagesSyncHTML(){
     +'<div class="sync-etat" id="syncetat">'+syncEtatTexte()+'</div>');
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer],[data-sync-suivre]');
+  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer],[data-sync-suivre],[data-sync-hp]');
   if(!b) return;
+  if(b.hasAttribute('data-sync-hp')){ hpBasculer(); return; }
   if(b.hasAttribute('data-sync-suivre')){ syncLs('coq:sync:suivre',syncSuivre()?'0':'1'); render(); return; }
   if(b.hasAttribute('data-sync-creer')) syncCreer();
   else if(b.hasAttribute('data-sync-rejoindre')){ var i=document.getElementById('synccode'); syncRejoindre(i?i.value:''); }
@@ -189,7 +192,29 @@ document.addEventListener('input',function(e){
   clearTimeout(syncSaisieMin);
   syncSaisieMin=setTimeout(function(){ var s=syncSaisieActuelle(); syncDiffuser({saisie:s.valeurs,coq:s.coq,vue:vue}); },120);
 });
+/* ---------- le son sort d'un seul appareil (le PC, par exemple) ----------
+   L'appareil « haut-parleur » se signale toutes les 5 s ; les autres lui envoient
+   alors leurs sons et leurs annonces au lieu de les jouer eux-mêmes. */
+var HP={moi:syncLs('coq:sync:hp')==='1',autre:0,min:null};
+function sonAilleurs(){ return !!(SYNC.code&&!HP.moi&&Date.now()-HP.autre<15000); }
+function hpSignaler(){
+  clearTimeout(HP.min); if(!HP.moi||!SYNC.code) return;
+  syncDiffuser({hp:true}); HP.min=setTimeout(hpSignaler,5000);
+}
+function hpBasculer(){
+  HP.moi=!HP.moi; syncLs('coq:sync:hp',HP.moi?'1':'0');
+  if(HP.moi){
+    try{ reveillerAudio(); }catch(e){}
+    try{ var u=new SpeechSynthesisUtterance('Le son sort d’ici'); u.lang='fr-FR'; window.speechSynthesis.speak(u); }catch(e){}
+    hpSignaler(); toast('\u{1F50A} Le son de l’app sort de cet appareil','ok');
+  } else { syncDiffuser({hp:false}); toast('Le son revient sur chaque appareil'); }
+  render();
+}
+setTimeout(function(){ if(HP.moi) setTimeout(hpSignaler,1500); },0);
 function syncLiveRecu(p){
+  if(p.hp===true) HP.autre=Date.now(); else if(p.hp===false) HP.autre=0;
+  if(HP.moi&&p.son) jouerSon(p.son);
+  if(HP.moi&&p.dire) dire(p.dire);
   if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; render(); }
   if(p.saisie){
     syncLive={valeurs:p.saisie,coq:p.coq,t:Date.now()};
@@ -315,6 +340,7 @@ function menuDirect(){
     +(lie?'<p class="aide">Cet appareil peut afficher l’écran de l’autre appareil relié (code <b>'+SYNC.code+'</b>), à l’identique et en temps réel : onglets, roue, tirages, saisie des points, mode table…</p>'
       +'<button class="btn p xl" style="width:100%;margin:12px 0 8px" data-direct-voir="1">\u{1F4FA} Voir l’écran de l’autre appareil</button>'
       +'<button class="btn" style="width:100%" data-direct-geler-ici="1">\u2744\uFE0F Freeze sur cette page</button>'
+      +'<button class="btn" style="width:100%;margin-top:8px" data-sync-hp="1">\u{1F50A} '+(HP.moi?'Le son sort d’ici · couper':'Faire sortir le son d’ici')+'</button>'
       +'<p class="aide" style="font-size:12.5px;margin-top:8px">Freeze : cet écran reste sur la page actuelle (par exemple le mode table) même si l’autre appareil va ailleurs. Les scores continuent d’arriver.</p>'
      :'<p class="aide">Relie d’abord le téléphone et le PC avec un code (Réglages → Téléphone ↔ PC).</p>'
       +'<button class="btn p xl" style="width:100%;margin-top:12px" data-direct-reglages="1">Aller aux réglages</button>'));

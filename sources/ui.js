@@ -222,6 +222,7 @@ var SONS={
 };
 
 function jouerSon(nom){
+  if(typeof sonAilleurs==='function'&&sonAilleurs()){ syncDiffuser({son:nom}); return; }
   if(!sonOk) return;
   reveillerAudio();
   if(!audio||!SONS[nom]) return;
@@ -2845,6 +2846,7 @@ function voixFr(){
 try{ if(window.speechSynthesis&&window.speechSynthesis.addEventListener)
   window.speechSynthesis.addEventListener('voiceschanged',function(){ if(document.querySelector('.sv-voix')) render(); }); }catch(e){}
 function dire(texte){
+  if(typeof sonAilleurs==='function'&&sonAilleurs()){ syncDiffuser({dire:texte}); toast('\u{1F50A} Annonce envoyée à l’autre appareil'); return; }
   var ch=choixVoix();
   if(voix&&ch.indexOf('n:')!==0){
     var nom=ch.indexOf('c:')===0?ch.slice(2):'rounded';
