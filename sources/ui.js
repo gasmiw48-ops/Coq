@@ -1304,6 +1304,53 @@ function garderEcranAllume(oui){
     }
   }catch(e){}
 }
+/* ---------- mode table : tout ce qui compte pour la manche, lisible de loin ----------
+   rôles de table, pouvoirs de partie et de manche avec leur règle, joueurs
+   désignés par la machine, fruits du démon dévoilés. */
+function tableTirsVisibles(p){
+  if(!p.regles||typeof tirsDe!=='function') return [];
+  var t=tirsDe(p)||{}, l=[];
+  Object.keys(t).forEach(function(k){
+    var T=TIRS[k]; if(!T||T.cache||T.secret||t[k]==null||k==='roue'||k==='pouvoir'||k==='effets') return;
+    if(k==='cible'||k==='madaraRes') return;
+    var v; try{ v=nomTir(k,t[k]); }catch(e){ return; }
+    l.push({k:k,emo:T.emo,titre:T.titre,v:v,id:T.carte===true?null:t[k]});
+  });
+  return l;
+}
+function tableBadges(p,id){
+  var b=[];
+  if(p.roles) ROLES.forEach(function(r){ if(p.roles[r.cle]===id) b.push(r.emoji); });
+  tableTirsVisibles(p).forEach(function(x){ if(x.id===id) b.push(x.emo); });
+  (p.fruits||[]).forEach(function(f){ if(f.revele&&f.qui===id){ var fr=fruitDe(f.cle); if(fr) b.push(fr.emo); } });
+  return b.length?'<div class="tb-bd">'+b.join(' ')+'</div>':'';
+}
+function tableInfos(p,c){
+  if(p.fait) return '';
+  var h='';
+  if(p.roles){
+    var rs=ROLES.filter(function(r){ return p.roles[r.cle]; }).map(function(r){ var j=c.jf(p.roles[r.cle])||{nom:'?',couleur:'#999'};
+      return '<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
+    if(rs.length) h+='<div class="tbi-roles">'+rs.join('')+'</div>';
+  }
+  if(p.regles&&p.regles.length){
+    var R=(typeof reglesManche==='function'?reglesManche(p):p.regles).slice();
+    pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
+    var cartes=R.map(function(cle){ var r=regleDe(cle); if(!r) return '';
+      return '<div class="tbi-p'+(r.cat==='manche'?' m':'')+'" style="--c:'+r.c+'"><div class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></div><div class="tbi-c">'+esc(r.court)+'</div>'
+        +'<div class="tbi-rg">'+esc(r.regle)+'</div></div>'; }).join('');
+    if(cartes) h+='<div class="tbi-pv">'+cartes+'</div>';
+  }
+  var tv=tableTirsVisibles(p);
+  if(tv.length) h+='<div class="tbi-tirs">'+tv.map(function(x){
+    var j=x.id?c.jf(x.id):null;
+    return '<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; }).join('')+'</div>';
+  var fr=(p.fruits||[]).filter(function(f){ return f.revele; });
+  if(fr.length) h+='<div class="tbi-tirs">'+fr.map(function(f){ var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'};
+    return F?'<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>':''; }).join('')+'</div>';
+  return h?'<div class="tbi">'+h+'</div>':'';
+}
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -1322,7 +1369,7 @@ function dessinerTable(){
     var gagne=p.fait&&p.premier===id;
     return '<div class="tb-j'+(hors?' hors':'')+(gagne?' gagne':'')
       +(!hors&&!p.fait&&k===0?' tb-lead':'')+'" style="--c:'+j.couleur+'">'
-      +'<div class="tb-n">'+(gagne?'\u{1F451} ':'')+esc(j.nom)+'</div>'
+      +'<div class="tb-n">'+(gagne?'\u{1F451} ':'')+esc(j.nom)+'</div>'+tableBadges(p,id)
       +'<div class="tb-s">'+t[id]+'</div>'
       +'<div class="tb-g"><i style="width:'+pct+'%;background:'+(hors?'var(--rouge)':teinte)+'"></i></div>'
       +(hors||gagne?'':margeHTML(t[id],lim,false,false,'tb:'+(p.id||'folk')+':'+id,true))
@@ -1336,6 +1383,7 @@ function dessinerTable(){
     +'<div class="tb-m">'+(p.fait?'Partie terminée':'Manche '+((p.manches||[]).length+1))+'</div></div>'
     +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div>'
     +blocCommentaire(commentaire(p,lim,c.jf))
+    +tableInfos(p,c)
     +'<div class="tb-grille n'+p.joueurs.length+'">'+tuiles+'</div>'
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
       +'Noter la manche '+((p.manches||[]).length+1)+'</button>')

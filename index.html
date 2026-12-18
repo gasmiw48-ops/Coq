@@ -3090,6 +3090,34 @@ body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georg
 /* la touche raccourci n'a pas de sens sur téléphone */
 @media not all and (min-width:1024px){ .raccourci{display:none} }
 
+
+/* mode table : pouvoirs, rôles et joueurs désignés */
+.tbi{display:flex;flex-direction:column;gap:8px}
+.tbi-roles,.tbi-tirs{display:flex;flex-wrap:wrap;gap:6px}
+.tbi-r,.tbi-t{padding:6px 11px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.07);border:1px solid color-mix(in srgb,var(--c,#fff) 45%,transparent)}
+.tbi-r b,.tbi-t b{color:var(--c,#FFD23F)}
+.tbi-pv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tbi-p{padding:9px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,rgba(11,6,28,.85));border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.tbi-pt{display:flex;align-items:center;gap:8px;font-size:15px}
+.tbi-pt b{flex:1;min-width:0;color:var(--c)}
+.tbi-e{font-size:22px}
+.tbi-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tbi-c{font-size:13px;font-weight:700;margin-top:3px}
+.tbi-rg{display:none;font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.35}
+.tb-bd{font-size:18px;margin-top:2px;letter-spacing:2px}
+@media (min-width:1024px){
+  .tbi-pv{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .tbi-p{padding:14px 16px}
+  .tbi-pt{font-size:20px}.tbi-e{font-size:30px}.tbi-c{font-size:15px}
+  .tbi-rg{display:block;font-size:14.5px}
+  .tbi-r,.tbi-t{font-size:16px;padding:8px 14px}
+  .tb-bd{font-size:26px}
+}
+
+@media (max-width:600px){ .tb-grille{grid-template-columns:repeat(2,minmax(0,1fr))} .tb-grille.n2{grid-template-columns:minmax(0,1fr)} }
+.tb-j{min-width:0}
+@media (max-width:600px){ .tb .mg.g{font-size:12px;padding:6px 8px} .tb .mg.g b{font-size:18px} }
+@media (min-width:1024px){ .tb-grille{grid-template-columns:repeat(auto-fit,minmax(0,1fr))} }
 </style>
 </head>
 <body>
@@ -5528,6 +5556,53 @@ function garderEcranAllume(oui){
     }
   }catch(e){}
 }
+/* ---------- mode table : tout ce qui compte pour la manche, lisible de loin ----------
+   rôles de table, pouvoirs de partie et de manche avec leur règle, joueurs
+   désignés par la machine, fruits du démon dévoilés. */
+function tableTirsVisibles(p){
+  if(!p.regles||typeof tirsDe!=='function') return [];
+  var t=tirsDe(p)||{}, l=[];
+  Object.keys(t).forEach(function(k){
+    var T=TIRS[k]; if(!T||T.cache||T.secret||t[k]==null||k==='roue'||k==='pouvoir'||k==='effets') return;
+    if(k==='cible'||k==='madaraRes') return;
+    var v; try{ v=nomTir(k,t[k]); }catch(e){ return; }
+    l.push({k:k,emo:T.emo,titre:T.titre,v:v,id:T.carte===true?null:t[k]});
+  });
+  return l;
+}
+function tableBadges(p,id){
+  var b=[];
+  if(p.roles) ROLES.forEach(function(r){ if(p.roles[r.cle]===id) b.push(r.emoji); });
+  tableTirsVisibles(p).forEach(function(x){ if(x.id===id) b.push(x.emo); });
+  (p.fruits||[]).forEach(function(f){ if(f.revele&&f.qui===id){ var fr=fruitDe(f.cle); if(fr) b.push(fr.emo); } });
+  return b.length?'<div class="tb-bd">'+b.join(' ')+'</div>':'';
+}
+function tableInfos(p,c){
+  if(p.fait) return '';
+  var h='';
+  if(p.roles){
+    var rs=ROLES.filter(function(r){ return p.roles[r.cle]; }).map(function(r){ var j=c.jf(p.roles[r.cle])||{nom:'?',couleur:'#999'};
+      return '<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
+    if(rs.length) h+='<div class="tbi-roles">'+rs.join('')+'</div>';
+  }
+  if(p.regles&&p.regles.length){
+    var R=(typeof reglesManche==='function'?reglesManche(p):p.regles).slice();
+    pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
+    var cartes=R.map(function(cle){ var r=regleDe(cle); if(!r) return '';
+      return '<div class="tbi-p'+(r.cat==='manche'?' m':'')+'" style="--c:'+r.c+'"><div class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></div><div class="tbi-c">'+esc(r.court)+'</div>'
+        +'<div class="tbi-rg">'+esc(r.regle)+'</div></div>'; }).join('');
+    if(cartes) h+='<div class="tbi-pv">'+cartes+'</div>';
+  }
+  var tv=tableTirsVisibles(p);
+  if(tv.length) h+='<div class="tbi-tirs">'+tv.map(function(x){
+    var j=x.id?c.jf(x.id):null;
+    return '<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; }).join('')+'</div>';
+  var fr=(p.fruits||[]).filter(function(f){ return f.revele; });
+  if(fr.length) h+='<div class="tbi-tirs">'+fr.map(function(f){ var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'};
+    return F?'<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>':''; }).join('')+'</div>';
+  return h?'<div class="tbi">'+h+'</div>':'';
+}
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -5546,7 +5621,7 @@ function dessinerTable(){
     var gagne=p.fait&&p.premier===id;
     return '<div class="tb-j'+(hors?' hors':'')+(gagne?' gagne':'')
       +(!hors&&!p.fait&&k===0?' tb-lead':'')+'" style="--c:'+j.couleur+'">'
-      +'<div class="tb-n">'+(gagne?'\u{1F451} ':'')+esc(j.nom)+'</div>'
+      +'<div class="tb-n">'+(gagne?'\u{1F451} ':'')+esc(j.nom)+'</div>'+tableBadges(p,id)
       +'<div class="tb-s">'+t[id]+'</div>'
       +'<div class="tb-g"><i style="width:'+pct+'%;background:'+(hors?'var(--rouge)':teinte)+'"></i></div>'
       +(hors||gagne?'':margeHTML(t[id],lim,false,false,'tb:'+(p.id||'folk')+':'+id,true))
@@ -5560,6 +5635,7 @@ function dessinerTable(){
     +'<div class="tb-m">'+(p.fait?'Partie terminée':'Manche '+((p.manches||[]).length+1))+'</div></div>'
     +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div>'
     +blocCommentaire(commentaire(p,lim,c.jf))
+    +tableInfos(p,c)
     +'<div class="tb-grille n'+p.joueurs.length+'">'+tuiles+'</div>'
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
       +'Noter la manche '+((p.manches||[]).length+1)+'</button>')
