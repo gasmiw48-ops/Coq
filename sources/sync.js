@@ -120,7 +120,7 @@ function syncRejoindre(code){
     var r=l&&l[0];
     if(!r){ syncEtat('off'); toast('Code inconnu. Vérifie-le sur l’autre appareil.'); return; }
     SYNC.code=code; SYNC.version=Number(r.version); syncLs('coq:sync:code',code); syncLs('coq:sync:v',String(SYNC.version));
-    if(r.donnees&&r.donnees.joueurs) syncAppliquer(r.donnees);
+    var vide=!r.donnees||!r.donnees.joueurs||!r.donnees.joueurs.length, plein=D&&D.joueurs&&D.joueurs.length; if(vide&&plein){ syncPousser(); toast('Le code était vide : cet appareil y a envoyé ses joueurs et ses parties','ok'); } else if(!vide) syncAppliquer(r.donnees);
     syncEtat('ok'); syncEcouter(); syncSonder(); render();
     toast('\u{1F4E1} Appareils reliés : tout ce qui est noté s’affiche partout','ok');
   },function(e){ syncEtat('erreur',e); toast(dansClaude()?'Dans Claude, la synchro est bloquée : ouvre le site.':'Pas de connexion, réessaie.'); });
