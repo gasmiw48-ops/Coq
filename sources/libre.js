@@ -80,6 +80,8 @@ function ecranLibrePartie(p){
     +'<h2>Manche '+(p.manches.length+1)+'</h2></div>'
     +'<div class="lb-lim-t">éliminé à <b>'+lim+'</b></div></div>';
   h+='<div class="duo-outils" style="margin:0 0 12px"><button class="btn-table" data-table="libre">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>'+boutonDirect()+'</div>';
+  h+=boutonVoix('lb');
+  h+=blocCommentaire(commentaire(p,lim,function(id){ return joueur(D,id); }));
   /* le tableau des scores */
   h+='<div class="lb-tab">'+ordre.map(function(id,k){
     var j=joueur(D,id)||{nom:'?',couleur:'#999'}, out=actifs.indexOf(id)<0, pc=Math.max(0,Math.min(100,t[id]/lim*100));
@@ -92,6 +94,7 @@ function ecranLibrePartie(p){
   /* la saisie de la manche */
   h+=bloc('<div class="ci-t">Points de la manche '+(p.manches.length+1)+'</div>'
     +'<p class="aide" style="margin:-2px 0 10px">Le gagnant de la manche met 0. Touche \u{1F413} pour celui qui a coqué.</p>'
+    +blocDicteeLibre()
     +'<div class="lb-saisie">'+actifs.map(function(id){
       var j=joueur(D,id)||{nom:'?',couleur:'#999'}, v=libreSaisie[id];
       return '<div class="lb-s" style="--jc:'+j.couleur+'">'+av(j,28)+'<span class="lb-n">'+esc(j.nom)+'</span>'
@@ -104,6 +107,38 @@ function ecranLibrePartie(p){
     +'<button class="btn lien rouge" data-lb-abandon="1">'+(libreAbandon&&Date.now()-libreAbandon<4000?'Touche encore pour abandonner':'Abandonner la partie')+'</button></div>');
   if(p.manches.length) h+=bloc('<div class="ci-t">Les manches</div>'+tableManchesLibre(p));
   return h;
+}
+/* ---------- la dictée en partie libre : « Wass 12, Ryme 0, coq Tom » ---------- */
+var libreVoix='', libreVoixInfo='';
+function blocDicteeLibre(){
+  return '<div class="vx"><div class="vx-h"><span>\u{1F399}️ Dicter la manche</span>'
+    +(dictee?'<button class="vx-mic" id="vxmic" data-vx-mic="1" aria-label="Parler">\u{1F3A4}</button>':'')+'</div>'
+    +'<input id="mvoix" data-lb-voix="1" autocomplete="off" placeholder="Wass 12, Ryme 0, coq Tom" value="'+esc(libreVoix)+'">'
+    +'<div class="vx-a" id="vxinfo">'+(libreVoixInfo||(dictee?'Touche le micro et parle, ou écris.'
+      :'Sur iPhone, touche le micro du clavier et parle : les scores se remplissent.'))+'</div></div>';
+}
+function appliquerDicteeLibre(texte){
+  var L=libreEtat(), p=L.partie; if(!p||p.fait) return;
+  libreVoix=texte;
+  var actifs=encoreEnJeu(p,libreLim(p));
+  var js=actifs.map(function(id){ var j=joueur(D,id)||{nom:'?'}; return {id:id,nom:j.nom,surnoms:j.surnoms||[]}; });
+  var r=lireDictee(texte,js), n=0;
+  Object.keys(r.scores).forEach(function(id){
+    if(actifs.indexOf(id)<0) return;
+    libreSaisie[id]=String(r.scores[id]); n++;
+    var inp=$('[data-lb-pts="'+id+'"]'); if(inp) inp.value=r.scores[id];
+  });
+  if(r.coq&&actifs.indexOf(r.coq)>=0){
+    libreCoq=r.coq;
+    $$('[data-lb-coq]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-lb-coq')===r.coq); });
+  }
+  var manque=actifs.filter(function(id){ return libreSaisie[id]===undefined||libreSaisie[id]===''; });
+  libreVoixInfo=n?('✓ '+n+' score'+(n>1?'s':'')+' compris'+(r.coq?' · coq de '+esc((joueur(D,r.coq)||{}).nom||'?'):'')
+      +(manque.length?' · il manque '+manque.map(function(id){ return esc((joueur(D,id)||{}).nom||'?'); }).join(', '):''))
+    :(texte.trim()?'Je n’ai reconnu aucun prénom suivi d’un score.':'');
+  var info=$('#vxinfo'); if(info) info.innerHTML=libreVoixInfo;
+  /* le direct et la synchro voient les points comme s'ils étaient tapés */
+  var i0=$('[data-lb-pts]'); if(i0) try{ i0.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
 }
 function tableManchesLibre(p){
   var ids=p.joueurs;
@@ -241,6 +276,8 @@ function ficheLibreHTML(p){
 
 /* ---------- les gestes ---------- */
 function brancherLibre(){
+  brancherDicteeFeuille();
+  $$('[data-voix]').forEach(function(b){ b.onclick=function(){ annoncerScores(b.getAttribute('data-voix')); }; });
   if(vue!=='libre') return;
   $$('[data-lb-lim]').forEach(function(b){ b.onclick=function(){ libreLimite=Number(b.getAttribute('data-lb-lim')); retour('clic'); render(); }; });
   $$('[data-lb-suite]').forEach(function(b){ b.onclick=function(){
@@ -268,12 +305,16 @@ function brancherLibre(){
       if(v===null||isNaN(v)) err='Il manque des points.'; else { sc[id]=v; if(v===0) zeros++; } });
     if(err){ toast(err+' Mets 0 pour le gagnant de la manche.'); return; }
     if(!zeros&&!libreCoq){ toast('Personne à 0 ? Le gagnant de la manche marque 0.'); }
+    if(dictee&&dictee.active()) dictee.stop().catch(function(){});
+    var avantEl=(p.elimines||[]).slice();
     ajouterManche(p,sc,libreCoq,libreLim(p));
-    libreSaisie={}; libreCoq=null;
+    libreSaisie={}; libreCoq=null; libreVoix=''; libreVoixInfo='';
+    var sortisL=(p.elimines||[]).filter(function(id){ return avantEl.indexOf(id)<0; });
     if(p.fait){ p.fin=p.fin||Date.now(); if(!L.historique.some(function(x){ return x.id===p.id; })) L.historique.push(JSON.parse(JSON.stringify(p)));
       retour('victoire'); toast('\u{1F3C6} '+(joueur(D,p.premier)||{nom:'?'}).nom+' gagne la partie libre !','ok'); }
     else retour('valide');
     sauver(); render(); window.scrollTo(0,0);
+    if(!p.fait) montrerTrash(p,libreLim(p),function(id){ return (joueur(D,id)||{nom:'?'}).nom; },sortisL,function(id){ return (joueur(D,id)||{}).couleur; });
   }; });
   brancherRetirer();
   $$('[data-lb-annuler]').forEach(function(b){ b.onclick=function(){ var p=libreEtat().partie; if(p){ annulerDerniereManche(p,libreLim(p)); sauver(); retour('clic'); render(); } }; });

@@ -2459,7 +2459,7 @@ function brancherDicteeFeuille(){
   if(z){
     var minuteur=null;
     z.oninput=function(){ clearTimeout(minuteur); var v=z.value;
-      minuteur=setTimeout(function(){ appliquerDictee(v); },350); };
+      minuteur=setTimeout(function(){ if(z.hasAttribute('data-lb-voix')) appliquerDicteeLibre(v); else appliquerDictee(v); },350); };
   }
   var mic=document.getElementById('vxmic');
   if(mic&&dictee){
@@ -2475,6 +2475,27 @@ function brancherDicteeFeuille(){
     };
   }
 }
+/* micro du navigateur (Chrome, Edge, Safari) : même interface que la dictée de Claude */
+function dicteeWeb(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return null;
+  var rec=null, actif=false, fin=[], part=[], etat=[];
+  var dire=function(l,x){ l.forEach(function(f){ try{ f(x); }catch(e){} }); };
+  return {
+    active:function(){ return actif; },
+    start:function(){ return new Promise(function(ok,ko){
+      try{
+        rec=new SR(); rec.lang='fr-FR'; rec.interimResults=true; rec.continuous=true;
+        rec.onresult=function(e){ for(var i=e.resultIndex;i<e.results.length;i++){ var r=e.results[i], t=r[0].transcript;
+          if(r.isFinal) dire(fin,{text:' '+t.trim()}); else dire(part,{text:t}); } };
+        rec.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed') ko({code:'not_granted'}); };
+        rec.onend=function(){ actif=false; dire(etat,{state:'idle'}); };
+        rec.start(); actif=true; dire(etat,{state:'listening'}); ok();
+      }catch(e){ ko(e); } }); },
+    stop:function(){ try{ if(rec) rec.stop(); }catch(e){} actif=false; return Promise.resolve(); },
+    onFinal:function(f){ fin.push(f); }, onPartial:function(f){ part.push(f); }, onState:function(f){ etat.push(f); }
+  };
+}
+setTimeout(function(){ if(!dictee&&!dansClaude()){ var w=dicteeWeb(); if(w){ initDictee(w); if(typeof render==='function') render(); } } },1200);
 function initDictee(d){
   dictee=d;
   if(!d||dicteeBranchee) return;
@@ -2483,7 +2504,7 @@ function initDictee(d){
     var z=document.getElementById('mvoix'); if(!z) return;
     var v=(z.value+e.text);
     if(!z.value) v=v.replace(/^\s+/,'');
-    z.value=v; appliquerDictee(v);
+    z.value=v; if(z.hasAttribute('data-lb-voix')) appliquerDicteeLibre(v); else appliquerDictee(v);
   });
   d.onPartial(function(e){
     var info=$('#vxinfo'); if(info&&e.text) info.textContent='… '+e.text;
@@ -2838,9 +2859,9 @@ function dire(texte){
   parlerNavigateur(texte);
 }
 function annoncerScores(ctx){
-  var p=ctx==='fk'?folkloreEtat().partie:((partieLive()||{}).p); if(!p) return;
+  var p=ctx==='fk'?folkloreEtat().partie:(ctx==='lb'?libreEtat().partie:((partieLive()||{}).p)); if(!p) return;
   if(voixParle){ couperVoix(); return; }
-  var nomF=function(id){ return joueur(D,id).nom; }, lim=p.limite||D.limite;
+  var nomF=function(id){ return joueur(D,id).nom; }, lim=ctx==='lb'?libreLim(p):(p.limite||D.limite);
   var lignes=voixTrashOn()?lignesTrash(p,lim,nomF):[texteScores(p,lim,nomF)];
   dire(lignes.join(' '));
 }
