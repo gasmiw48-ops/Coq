@@ -6015,7 +6015,8 @@ function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.rou
 function reglesManche(p){
   if(!chaosEnJeu(p)) return p.regles;
   var t=tirsDe(p);
-  return ['chaos'].concat(t.roue||[]).concat(p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; }));
+  /* le pouvoir de manche de départ part : seul celui tiré pour cette manche compte */
+  return ['chaos'].concat(t.roue||[]).concat(t.pouvoir?[t.pouvoir]:[]);
 }
 function roueDepart(p){ return p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat!=='manche'&&c!=='chaos'; }); }
 function nbRoueChaos(p){ return Math.max(1,roueDepart(p).length); }
