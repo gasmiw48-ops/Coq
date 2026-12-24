@@ -7369,6 +7369,11 @@ function brancherPouvoirManche(){
       if(!roue||roue.jeton!==jeton) return;
       roue.manches=(roue.manches||[]).concat([g]); retour('roueFin'); render();
       var r=regleDe(g); toast(r.emo+'  '+r.nom,'ok');
+      /* la machine enchaîne aussi jusqu'au nombre de pouvoirs de manche choisi */
+      if(roue.manches.length<nbManche()) setTimeout(function(){
+        if(!roue||roue.jeton!==jeton||pmAnim) return;
+        delete fenFermee['pm'+roue.manches.length]; render();
+        setTimeout(function(){ var b=$('[data-pm-lancer]'); if(b&&!pmAnim) b.click(); },250); },1000);
     },rangeePouvoir);
   };
 }
@@ -7464,6 +7469,12 @@ function tournerRoue(){
     retour('roueFin');
     render();
     toast(ROUE[gagnante].emo+'  '+ROUE[gagnante].nom,'ok');
+    /* un seul clic suffit : la roue enchaîne jusqu'au nombre de pouvoirs choisi */
+    if(roue.choisies.length<nbPartie()) setTimeout(function(){
+      if(roue&&roue.jeton===jeton&&!roue.tourne&&roue.choisies.length<nbPartie()) tournerRoue(); },1100);
+    else if((roue.manches||[]).length<nbManche()) setTimeout(function(){
+      if(!roue||roue.jeton!==jeton||roue.tourne||pmAnim) return;
+      var b=$('[data-pm-lancer]'); if(b) b.click(); },1300);
   },4000);
 }
 
