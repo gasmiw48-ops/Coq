@@ -2518,7 +2518,7 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 /* roue lancée en pleine partie */
 .btn-chaos.rd{width:100%;margin:12px 0 4px;background:rgba(59,198,255,.08);border:1px solid rgba(59,198,255,.45)}
 .btn-chaos.rd .rd-go{font-size:28px;color:var(--dim)}
-/* fruits du démon */
+/* fruits défendus */
 .btn-chaos.fruit{background:rgba(155,92,255,.08);border:1px solid rgba(155,92,255,.5)}
 .btn-chaos.fruit.on{background:linear-gradient(90deg,rgba(155,92,255,.28),rgba(255,59,209,.16));box-shadow:0 0 16px rgba(155,92,255,.35)}
 .btn-chaos.fruit .rd-go{font-size:28px;color:var(--dim)}
@@ -5951,7 +5951,7 @@ function garderEcranAllume(oui){
 }
 /* ---------- mode table : tout ce qui compte pour la manche, lisible de loin ----------
    rôles de table, pouvoirs de partie et de manche avec leur règle, joueurs
-   désignés par la machine, fruits du démon dévoilés. */
+   désignés par la machine, fruits défendus dévoilés. */
 function tableTirsVisibles(p){
   if(!p.regles||typeof tirsDe!=='function') return [];
   var t=tirsDe(p)||{}, l=[];
@@ -10182,12 +10182,12 @@ function boutonMachine(F,tourne){
     +(on?'Activée : la machine tire aussi des pouvoirs de manche':'Désactivée : seulement les pouvoirs de la roue')+'</small></span>'
     +'<span class="bc-s"><i></i></span></button>';
 }
-/* ---------- les fruits du démon : une fenêtre à part ---------- */
+/* ---------- les fruits défendus : une fenêtre à part ---------- */
 var fruitsOuvert=false, fruitChoisi=null;
 function boutonFruits(F){
   var on=!!F.fruitsOn;
   return '<button class="btn-chaos fruit'+(on?' on':'')+'" data-fruits-ouvrir="1">'
-    +'<span class="bc-e">\u{1F348}</span><span class="bc-t"><b>Fruits du démon</b><small>'
+    +'<span class="bc-e">\u{1F348}</span><span class="bc-t"><b>Fruits défendus</b><small>'
     +(on?'Activés · '+FRUITS.length+' fruits':'Désactivés · touche pour voir les '+FRUITS.length+' fruits')+'</small></span>'
     +'<span class="rd-go">\u203A</span></button>'
     +(fruitsOuvert&&!fenFermee.fruits?fenetreFruits(F):'');
@@ -10249,12 +10249,12 @@ function carteFruitHTML(f){
 }
 function blocFruitsPartie(p){
   if(!p.fruitsOn) return '';
-  if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+  if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits défendus</div>'
     +'<h2 style="margin:2px 0 6px">La pioche des fruits</h2>'
     +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : deux cachent un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
     +'<button class="btn p xl" data-fruits-pioche="1">\u{1F0CF} Commencer la pioche</button>','tirage');
   var rev=(p.fruits||[]).filter(function(f){ return f.revele; });
-  return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits du démon</div>'
+  return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits défendus</div>'
     +'<div class="aide">'+(rev.length?'':'Personne ne s’est encore dévoilé.')+'</div></div></div>'
     +rev.map(function(f){ var fr=fruitDe(f.cle), j=joueur(D,f.qui);
       return '<div class="fr-rev" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,34)+'<span><b>'+esc(j?j.nom:'?')+'</b> · '+esc(fr.nom)+'</span>'
@@ -10289,7 +10289,7 @@ function piocheFruits(i){
   $('[data-fp-moi]').onclick=function(){
     retour('clic');
     modaleFruit('<h2 style="text-align:center">'+esc(j.nom)+', choisis une carte</h2>'
-      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit du démon.</p>'
+      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit défendu.</p>'
       +'<div class="fp-cartes">'+[0,1,2,3].map(function(k){ return '<button class="fp-c" data-fp-c="'+k+'"><span>\u{1F348}</span></button>'; }).join('')+'</div>',' ');
     $$('[data-fp-c]').forEach(function(b){ b.onclick=function(){
       var q=folkloreEtat().partie; if(!q) return;
@@ -10301,7 +10301,7 @@ function piocheFruits(i){
       }
       b.classList.add('retourne'); retour(f?'badge':'clic');
       setTimeout(function(){
-        modaleFruit(f?'<div class="eyebrow" style="text-align:center">\u{1F348} Tu as mangé un fruit du démon !</div>'+carteFruitHTML(f)
+        modaleFruit(f?'<div class="eyebrow" style="text-align:center">\u{1F348} Tu as mangé un fruit défendu !</div>'+carteFruitHTML(f)
             +'<p class="aide" style="text-align:center">Garde le secret. Tu pourras le revoir et l’utiliser pendant la partie.</p>'
           :'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Rien pour toi</div>'
             +'<p class="pr-texte">Cette carte était vide. Fais comme si de rien n’était.</p></div>',
@@ -10321,7 +10321,7 @@ function fruitPerso(mode){
     var id=b.getAttribute('data-fq'), f=fruitDeJoueur(p,id), j=joueur(D,id);
     var montrer=function(){
       var fr=f?fruitDe(f.cle):null, reste=fr?fr.util-(f.util||0):0;
-      modaleFruit(f?carteFruitHTML(f):'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Pas de fruit</div><p class="pr-texte">Tu n’as pas de fruit du démon cette partie.</p></div>',
+      modaleFruit(f?carteFruitHTML(f):'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Pas de fruit</div><p class="pr-texte">Tu n’as pas de fruit défendu cette partie.</p></div>',
         (f&&mode==='utiliser'&&reste>0?'<button class="btn" data-fermer="1">Pas maintenant</button><button class="btn p" data-fq-go="1">\u26A1 Utiliser ('+reste+')</button>'
           :'<button class="btn" data-fermer="1">Je cache</button>'));
       var go=$('[data-fq-go]'); if(go) go.onclick=function(){ utiliserFruit(p,f); };
@@ -10334,7 +10334,7 @@ function fruitPerso(mode){
 function utiliserFruit(p,f){
   var fr=fruitDe(f.cle); f.util=(f.util||0)+1; f.revele=true;
   var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')';
-  /* Kaze Kaze : la machine retire le pouvoir de manche */
+  /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
     if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue') delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
@@ -10362,7 +10362,7 @@ function fenetreFruits(F){
       +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
       +statsFruitHTML(F,fr);
   } else {
-    contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+    contenu='<div class="eyebrow">\u{1F348} Fruits défendus</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
       +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
@@ -11917,7 +11917,7 @@ function ficheFolk(p){
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
   if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
-  /* fruits du démon : qui l'avait, combien de fois utilisé */
+  /* fruits défendus : qui l'avait, combien de fois utilisé */
   if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
   if(p.roles){ f.roles={}; Object.keys(p.roles).forEach(function(k){ f.roles[k]=nomDe(p.roles[k]); }); }
   if(rolesM(p)){ f.rolesParManche=p.rolesM.map(function(rr){ var o={};
@@ -12047,7 +12047,7 @@ function brancherPouvoirManche(){
     if(!t3pret()) charger3D().then(function(ok){ if(ok&&fruitsOuvert) render(); }); }; });
   $$('[data-fruits-on]').forEach(function(x){ x.onclick=function(){
     var F=folkloreEtat(); F.fruitsOn=!F.fruitsOn; sauver(); retour('clic');
-    toast(F.fruitsOn?'\u{1F348} Fruits du démon activés':'Fruits du démon désactivés'); render(); }; });
+    toast(F.fruitsOn?'\u{1F348} Fruits défendus activés':'Fruits défendus désactivés'); render(); }; });
   $$('[data-fruit-voir]').forEach(function(x){ x.onclick=function(){ fruitChoisi=x.getAttribute('data-fruit-voir'); retour('clic'); render(); }; });
   $$('[data-fruit-retour]').forEach(function(x){ x.onclick=function(){ fruitChoisi=null; retour('clic'); render(); }; });
   if(fenFermee.fruits&&fruitsOuvert){ fruitsOuvert=false; fruitChoisi=null; }
@@ -16879,61 +16879,61 @@ if(/[?&]local=1/.test(location.search)) window.__coqPos=function(quoi){
    en ouvre un. Sans WebGL : l'emoji du fruit.
    ============================================================ */
 var FRUITS=[
-  {cle:'mera', emo:'\u{1F525}', nom:'Mera Mera', util:2, pouvoir:'Brûle une carte d’un adversaire : il la jette sans la regarder et en pioche une autre.',
+  {cle:'mera', emo:'\u{1F525}', nom:'Piment ardent', util:2, pouvoir:'Brûle une carte d’un adversaire : il la jette sans la regarder et en pioche une autre.',
    d:{forme:'goutte', motif:'flammes', c1:'#FF6A1A', c2:'#FFD23F', tige:'braise', lueur:'#FF4D00'}},
-  {cle:'hie', emo:'\u{1F9CA}', nom:'Hie Hie', util:2, pouvoir:'Gèle un joueur : il passe son prochain tour.',
+  {cle:'hie', emo:'\u{1F9CA}', nom:'Mangue givrée', util:2, pouvoir:'Gèle un joueur : il passe son prochain tour.',
    d:{forme:'cristal', motif:'givre', c1:'#BFEFFF', c2:'#FFFFFF', tige:'glacon', lueur:'#7FD8FF', verre:true}},
-  {cle:'goro', emo:'⚡', nom:'Goro Goro', util:1, pouvoir:'Foudroie : tous les adversaires piochent une carte de pénalité.',
+  {cle:'goro', emo:'⚡', nom:'Grenade éclair', util:1, pouvoir:'Foudroie : tous les adversaires piochent une carte de pénalité.',
    d:{forme:'rond', motif:'eclairs', c1:'#2B3A8C', c2:'#FFE45C', tige:'antenne', lueur:'#FFE45C', anneau:'#FFE45C'}},
-  {cle:'yami', emo:'\u{1F311}', nom:'Yami Yami', util:3, pouvoir:'Aspire la défausse : tu prends la carte du dessus et l’échanges avec une des tiennes.',
+  {cle:'yami', emo:'\u{1F311}', nom:'Mûre noire', util:3, pouvoir:'Aspire la défausse : tu prends la carte du dessus et l’échanges avec une des tiennes.',
    d:{forme:'rond', motif:'nebuleuse', c1:'#14081F', c2:'#7B2CFF', tige:'ronce', lueur:'#5A1AB8'}},
-  {cle:'pika', emo:'\u{1F4A1}', nom:'Pika Pika', util:1, pouvoir:'Éclair : tu regardes toutes tes cartes pendant 3 secondes.',
+  {cle:'pika', emo:'\u{1F4A1}', nom:'Citron flash', util:1, pouvoir:'Éclair : tu regardes toutes tes cartes pendant 3 secondes.',
    d:{forme:'etoile', motif:'rayons', c1:'#FFF3A8', c2:'#FFFFFF', tige:'feuille', lueur:'#FFF07A'}},
-  {cle:'mane', emo:'\u{1FA9E}', nom:'Mane Mane', util:2, pouvoir:'Copie : tu reproduis le dernier pouvoir de figure joué.',
+  {cle:'mane', emo:'\u{1FA9E}', nom:'Kiwi miroir', util:2, pouvoir:'Copie : tu reproduis le dernier pouvoir de figure joué.',
    d:{forme:'oeuf', motif:'miroir', c1:'#D8DEE9', c2:'#8FA3BF', tige:'cristal', metal:true}},
-  {cle:'jiki', emo:'\u{1F9F2}', nom:'Jiki Jiki', util:2, pouvoir:'Attire : tu prends une carte d’un adversaire au hasard et lui donnes une des tiennes.',
+  {cle:'jiki', emo:'\u{1F9F2}', nom:'Prune aimant', util:2, pouvoir:'Attire : tu prends une carte d’un adversaire au hasard et lui donnes une des tiennes.',
    d:{forme:'rond', motif:'bandes', c1:'#C8202E', c2:'#2D3A4A', tige:'boulon', metal:true}},
-  {cle:'suke', emo:'\u{1FAE5}', nom:'Suke Suke', util:2, pouvoir:'Invisible : personne ne peut te viser ni te coller jusqu’à ton prochain tour.',
+  {cle:'suke', emo:'\u{1FAE5}', nom:'Litchi fantôme', util:2, pouvoir:'Invisible : personne ne peut te viser ni te coller jusqu’à ton prochain tour.',
    d:{forme:'poire', motif:'bulles', c1:'#E8F7FF', c2:'#A8D8F0', tige:'feuille', verre:true}},
-  {cle:'ope', emo:'\u{1F504}', nom:'Ope Ope', util:2, pouvoir:'Room : tu échanges deux cartes de n’importe qui, et tu peux regarder les deux.',
+  {cle:'ope', emo:'\u{1F504}', nom:'Melon chirurgien', util:2, pouvoir:'Bistouri : tu échanges deux cartes de n’importe qui, et tu peux regarder les deux.',
    d:{forme:'coeur', motif:'quadrillage', c1:'#E0405A', c2:'#7FE3FF', tige:'feuille', lueur:'#47C8FF'}},
-  {cle:'gura', emo:'\u{1F300}', nom:'Gura Gura', util:1, pouvoir:'Séisme : chaque joueur passe une carte au hasard à son voisin de gauche.',
+  {cle:'gura', emo:'\u{1F300}', nom:'Coco séisme', util:1, pouvoir:'Séisme : chaque joueur passe une carte au hasard à son voisin de gauche.',
    d:{forme:'rond', motif:'fissures', c1:'#F2EEE2', c2:'#3A3A3A', tige:'branche'}},
-  {cle:'kenbun', emo:'\u{1F441}️', nom:'Kenbun', util:3, pouvoir:'Prémonition : tu regardes la carte du dessus de la pioche et tu la laisses ou la mets sous le paquet.',
+  {cle:'kenbun', emo:'\u{1F441}️', nom:'Datte voyante', util:3, pouvoir:'Prémonition : tu regardes la carte du dessus de la pioche et tu la laisses ou la mets sous le paquet.',
    d:{forme:'oeuf', motif:'yeux', c1:'#2E1A47', c2:'#FFD23F', tige:'feuille', lueur:'#FFB000'}},
-  {cle:'toki', emo:'\u{1F570}️', nom:'Toki Toki', util:1, pouvoir:'Retour en arrière : tu annules le dernier pouvoir joué contre toi.',
+  {cle:'toki', emo:'\u{1F570}️', nom:'Cerise sablier', util:1, pouvoir:'Retour en arrière : tu annules le dernier pouvoir joué contre toi.',
    d:{forme:'rond', motif:'cadrans', c1:'#F4E3B5', c2:'#7A5A20', tige:'aiguille', metal:true, anneau:'#C8A14A'}},
-  {cle:'hebi', emo:'\u{1F40D}', nom:'Hebi Hebi', util:1, pouvoir:'Venin : la carte que tu désignes chez un adversaire vaut +10 au décompte.',
+  {cle:'hebi', emo:'\u{1F40D}', nom:'Figue vipère', util:1, pouvoir:'Venin : la carte que tu désignes chez un adversaire vaut +10 au décompte.',
    d:{forme:'poire', motif:'ecailles', c1:'#1E7A3A', c2:'#B8F060', tige:'crochet'}},
-  {cle:'ame', emo:'\u{1F36C}', nom:'Ame Ame', util:2, pouvoir:'Collage gratuit : ton prochain collage raté ne coûte rien.',
+  {cle:'ame', emo:'\u{1F36C}', nom:'Raisin bonbon', util:2, pouvoir:'Collage gratuit : ton prochain collage raté ne coûte rien.',
    d:{forme:'citrouille', motif:'sucre', c1:'#FF8FC8', c2:'#FFFFFF', tige:'sucette'}},
-  {cle:'fusen', emo:'\u{1F388}', nom:'Fusen Fusen', util:1, pouvoir:'Gonfle : le prochain coq raté d’un adversaire lui coûte le double.',
+  {cle:'fusen', emo:'\u{1F388}', nom:'Pastèque ballon', util:1, pouvoir:'Gonfle : le prochain coq raté d’un adversaire lui coûte le double.',
    d:{forme:'ballon', motif:'pois', c1:'#FF4A6E', c2:'#FFE1E8', tige:'ficelle', brillant:true}},
-  {cle:'moku', emo:'\u{1F4A8}', nom:'Moku Moku', util:2, pouvoir:'Fumée : un adversaire mélange ses cartes face cachée.',
+  {cle:'moku', emo:'\u{1F4A8}', nom:'Olive fumée', util:2, pouvoir:'Fumée : un adversaire mélange ses cartes face cachée.',
    d:{forme:'nuage', motif:'volutes', c1:'#C9CED6', c2:'#8C94A3', tige:'aucune'}},
-  {cle:'memo', emo:'\u{1F9E0}', nom:'Memo Memo', util:2, pouvoir:'Vol de mémoire : un adversaire te dit la valeur d’une carte qu’il connaît.',
+  {cle:'memo', emo:'\u{1F9E0}', nom:'Abricot mémoire', util:2, pouvoir:'Vol de mémoire : un adversaire te dit la valeur d’une carte qu’il connaît.',
    d:{forme:'citrouille', motif:'circuits', c1:'#FFB3C7', c2:'#C2185B', tige:'feuille', lueur:'#FF6FA0'}},
-  {cle:'ishi', emo:'\u{1FAA8}', nom:'Ishi Ishi', util:3, pouvoir:'Pétrification : une carte devient intouchable (ni échange ni collage) toute la manche.',
+  {cle:'ishi', emo:'\u{1FAA8}', nom:'Amande de pierre', util:3, pouvoir:'Pétrification : une carte devient intouchable (ni échange ni collage) toute la manche.',
    d:{forme:'cristal', motif:'roche', c1:'#7D7468', c2:'#B7AE9F', tige:'mousse', mat:true}},
-  {cle:'tori', emo:'\u{1F985}', nom:'Tori Tori', util:1, pouvoir:'Envol : tu peux coquer au milieu du tour d’un autre joueur.',
+  {cle:'tori', emo:'\u{1F985}', nom:'Pêche du coq', util:1, pouvoir:'Envol : tu peux coquer au milieu du tour d’un autre joueur.',
    d:{forme:'goutte', motif:'plumes', c1:'#2E6FD8', c2:'#9FE3FF', tige:'plume', lueur:'#3FA8FF'}},
-  {cle:'ryu', emo:'\u{1F409}', nom:'Ryu Ryu', util:1, pouvoir:'Rugissement : à la fin de la manche, tu enlèves 10 points à ton score.',
+  {cle:'ryu', emo:'\u{1F409}', nom:'Pitaya dragon', util:1, pouvoir:'Rugissement : à la fin de la manche, tu enlèves 10 points à ton score.',
    d:{forme:'piques', motif:'ecailles', c1:'#0F8A6A', c2:'#FFD23F', tige:'corne'}},
-  {cle:'mitsu', emo:'\u{1F36F}', nom:'Mitsu Mitsu', util:2, pouvoir:'Miel : tu donnes une de tes cartes à un adversaire, qui ne peut pas refuser.',
+  {cle:'mitsu', emo:'\u{1F36F}', nom:'Coing miel', util:2, pouvoir:'Miel : tu donnes une de tes cartes à un adversaire, qui ne peut pas refuser.',
    d:{forme:'citrouille', motif:'alveoles', c1:'#F5A623', c2:'#FFE08A', tige:'feuille', brillant:true}},
-  {cle:'nami', emo:'\u{1F30A}', nom:'Nami Nami', util:1, pouvoir:'Raz-de-marée : tu jettes deux cartes d’un coup et tu n’en pioches qu’une.',
+  {cle:'nami', emo:'\u{1F30A}', nom:'Orange tsunami', util:1, pouvoir:'Raz-de-marée : tu jettes deux cartes d’un coup et tu n’en pioches qu’une.',
    d:{forme:'goutte', motif:'vagues', c1:'#0A5CA8', c2:'#7FE7FF', tige:'aucune', verre:true}},
-  {cle:'kage', emo:'\u{1F3AD}', nom:'Kage Kage', util:2, pouvoir:'Ombre : tu prends le pouvoir de la figure de ton choix (valet, dame ou roi noir) sans jouer de carte.',
+  {cle:'kage', emo:'\u{1F3AD}', nom:'Myrtille ombre', util:2, pouvoir:'Ombre : tu prends le pouvoir de la figure de ton choix (valet, dame ou roi noir) sans jouer de carte.',
    d:{forme:'oeuf', motif:'losanges', c1:'#1A1A24', c2:'#B03030', tige:'ronce'}},
-  {cle:'doku', emo:'\u{1F9EA}', nom:'Doku Doku', util:1, pouvoir:'Poison : un adversaire ne peut plus coller jusqu’à la fin de la manche.',
+  {cle:'doku', emo:'\u{1F9EA}', nom:'Kaki poison', util:1, pouvoir:'Poison : un adversaire ne peut plus coller jusqu’à la fin de la manche.',
    d:{forme:'poire', motif:'veines', c1:'#5A1E7A', c2:'#7CFF4D', tige:'goutte', lueur:'#5CFF2A'}},
-  {cle:'kaze', emo:'\u{1F343}', nom:'Kaze Kaze', util:1, pouvoir:'Vent : n’importe quand dans la partie, tu fais retirer le pouvoir de manche à la machine. Le nouveau remplace l’ancien tout de suite.',
+  {cle:'kaze', emo:'\u{1F343}', nom:'Clémentine mistral', util:1, pouvoir:'Vent : n’importe quand dans la partie, tu fais retirer le pouvoir de manche à la machine. Le nouveau remplace l’ancien tout de suite.',
    d:{forme:'rond', motif:'courants', c1:'#DFF8EC', c2:'#3CB88A', tige:'feuilles'}},
-  {cle:'bari', emo:'\u{1F6E1}️', nom:'Bari Bari', util:3, pouvoir:'Barrière : tu bloques un pouvoir lancé contre toi.',
+  {cle:'bari', emo:'\u{1F6E1}️', nom:'Châtaigne bouclier', util:3, pouvoir:'Barrière : tu bloques un pouvoir lancé contre toi.',
    d:{forme:'rond', motif:'hexagones', c1:'#5CE1FF', c2:'#E8FBFF', tige:'cristal', verre:true, lueur:'#5CE1FF'}},
-  {cle:'yomi', emo:'\u{1F480}', nom:'Yomi Yomi', util:1, pouvoir:'Seconde vie : éliminé, tu reviens à 80 points (une fois).',
+  {cle:'yomi', emo:'\u{1F480}', nom:'Pomme phénix', util:1, pouvoir:'Seconde vie : éliminé, tu reviens à 80 points (une fois).',
    d:{forme:'oeuf', motif:'os', c1:'#ECE6D6', c2:'#2A2A2A', tige:'branche', lueur:'#9BFFDA'}},
-  {cle:'haki', emo:'\u{1F451}', nom:'Haki des rois', util:1, pouvoir:'Domination : tous les autres te montrent une carte de leur choix.',
+  {cle:'haki', emo:'\u{1F451}', nom:'Figue sultane', util:1, pouvoir:'Domination : tous les autres te montrent une carte de leur choix.',
    d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}}
 ];
 function fruitDe(cle){ for(var i=0;i<FRUITS.length;i++) if(FRUITS[i].cle===cle) return FRUITS[i]; return null; }

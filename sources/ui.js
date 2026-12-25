@@ -1315,7 +1315,7 @@ function garderEcranAllume(oui){
 }
 /* ---------- mode table : tout ce qui compte pour la manche, lisible de loin ----------
    rôles de table, pouvoirs de partie et de manche avec leur règle, joueurs
-   désignés par la machine, fruits du démon dévoilés. */
+   désignés par la machine, fruits défendus dévoilés. */
 function tableTirsVisibles(p){
   if(!p.regles||typeof tirsDe!=='function') return [];
   var t=tirsDe(p)||{}, l=[];
@@ -5546,12 +5546,12 @@ function boutonMachine(F,tourne){
     +(on?'Activée : la machine tire aussi des pouvoirs de manche':'Désactivée : seulement les pouvoirs de la roue')+'</small></span>'
     +'<span class="bc-s"><i></i></span></button>';
 }
-/* ---------- les fruits du démon : une fenêtre à part ---------- */
+/* ---------- les fruits défendus : une fenêtre à part ---------- */
 var fruitsOuvert=false, fruitChoisi=null;
 function boutonFruits(F){
   var on=!!F.fruitsOn;
   return '<button class="btn-chaos fruit'+(on?' on':'')+'" data-fruits-ouvrir="1">'
-    +'<span class="bc-e">\u{1F348}</span><span class="bc-t"><b>Fruits du démon</b><small>'
+    +'<span class="bc-e">\u{1F348}</span><span class="bc-t"><b>Fruits défendus</b><small>'
     +(on?'Activés · '+FRUITS.length+' fruits':'Désactivés · touche pour voir les '+FRUITS.length+' fruits')+'</small></span>'
     +'<span class="rd-go">\u203A</span></button>'
     +(fruitsOuvert&&!fenFermee.fruits?fenetreFruits(F):'');
@@ -5613,12 +5613,12 @@ function carteFruitHTML(f){
 }
 function blocFruitsPartie(p){
   if(!p.fruitsOn) return '';
-  if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+  if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits défendus</div>'
     +'<h2 style="margin:2px 0 6px">La pioche des fruits</h2>'
     +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : deux cachent un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
     +'<button class="btn p xl" data-fruits-pioche="1">\u{1F0CF} Commencer la pioche</button>','tirage');
   var rev=(p.fruits||[]).filter(function(f){ return f.revele; });
-  return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits du démon</div>'
+  return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits défendus</div>'
     +'<div class="aide">'+(rev.length?'':'Personne ne s’est encore dévoilé.')+'</div></div></div>'
     +rev.map(function(f){ var fr=fruitDe(f.cle), j=joueur(D,f.qui);
       return '<div class="fr-rev" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,34)+'<span><b>'+esc(j?j.nom:'?')+'</b> · '+esc(fr.nom)+'</span>'
@@ -5653,7 +5653,7 @@ function piocheFruits(i){
   $('[data-fp-moi]').onclick=function(){
     retour('clic');
     modaleFruit('<h2 style="text-align:center">'+esc(j.nom)+', choisis une carte</h2>'
-      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit du démon.</p>'
+      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit défendu.</p>'
       +'<div class="fp-cartes">'+[0,1,2,3].map(function(k){ return '<button class="fp-c" data-fp-c="'+k+'"><span>\u{1F348}</span></button>'; }).join('')+'</div>',' ');
     $$('[data-fp-c]').forEach(function(b){ b.onclick=function(){
       var q=folkloreEtat().partie; if(!q) return;
@@ -5665,7 +5665,7 @@ function piocheFruits(i){
       }
       b.classList.add('retourne'); retour(f?'badge':'clic');
       setTimeout(function(){
-        modaleFruit(f?'<div class="eyebrow" style="text-align:center">\u{1F348} Tu as mangé un fruit du démon !</div>'+carteFruitHTML(f)
+        modaleFruit(f?'<div class="eyebrow" style="text-align:center">\u{1F348} Tu as mangé un fruit défendu !</div>'+carteFruitHTML(f)
             +'<p class="aide" style="text-align:center">Garde le secret. Tu pourras le revoir et l’utiliser pendant la partie.</p>'
           :'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Rien pour toi</div>'
             +'<p class="pr-texte">Cette carte était vide. Fais comme si de rien n’était.</p></div>',
@@ -5685,7 +5685,7 @@ function fruitPerso(mode){
     var id=b.getAttribute('data-fq'), f=fruitDeJoueur(p,id), j=joueur(D,id);
     var montrer=function(){
       var fr=f?fruitDe(f.cle):null, reste=fr?fr.util-(f.util||0):0;
-      modaleFruit(f?carteFruitHTML(f):'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Pas de fruit</div><p class="pr-texte">Tu n’as pas de fruit du démon cette partie.</p></div>',
+      modaleFruit(f?carteFruitHTML(f):'<div class="pr masque" style="padding:14px 0"><div class="pr-cadenas">\u{1F342}</div><div class="pr-nom">Pas de fruit</div><p class="pr-texte">Tu n’as pas de fruit défendu cette partie.</p></div>',
         (f&&mode==='utiliser'&&reste>0?'<button class="btn" data-fermer="1">Pas maintenant</button><button class="btn p" data-fq-go="1">\u26A1 Utiliser ('+reste+')</button>'
           :'<button class="btn" data-fermer="1">Je cache</button>'));
       var go=$('[data-fq-go]'); if(go) go.onclick=function(){ utiliserFruit(p,f); };
@@ -5698,7 +5698,7 @@ function fruitPerso(mode){
 function utiliserFruit(p,f){
   var fr=fruitDe(f.cle); f.util=(f.util||0)+1; f.revele=true;
   var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')';
-  /* Kaze Kaze : la machine retire le pouvoir de manche */
+  /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
     if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue') delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
@@ -5726,7 +5726,7 @@ function fenetreFruits(F){
       +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
       +statsFruitHTML(F,fr);
   } else {
-    contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
+    contenu='<div class="eyebrow">\u{1F348} Fruits défendus</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
       +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
@@ -7281,7 +7281,7 @@ function ficheFolk(p){
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
   if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
-  /* fruits du démon : qui l'avait, combien de fois utilisé */
+  /* fruits défendus : qui l'avait, combien de fois utilisé */
   if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
   if(p.roles){ f.roles={}; Object.keys(p.roles).forEach(function(k){ f.roles[k]=nomDe(p.roles[k]); }); }
   if(rolesM(p)){ f.rolesParManche=p.rolesM.map(function(rr){ var o={};
@@ -7411,7 +7411,7 @@ function brancherPouvoirManche(){
     if(!t3pret()) charger3D().then(function(ok){ if(ok&&fruitsOuvert) render(); }); }; });
   $$('[data-fruits-on]').forEach(function(x){ x.onclick=function(){
     var F=folkloreEtat(); F.fruitsOn=!F.fruitsOn; sauver(); retour('clic');
-    toast(F.fruitsOn?'\u{1F348} Fruits du démon activés':'Fruits du démon désactivés'); render(); }; });
+    toast(F.fruitsOn?'\u{1F348} Fruits défendus activés':'Fruits défendus désactivés'); render(); }; });
   $$('[data-fruit-voir]').forEach(function(x){ x.onclick=function(){ fruitChoisi=x.getAttribute('data-fruit-voir'); retour('clic'); render(); }; });
   $$('[data-fruit-retour]').forEach(function(x){ x.onclick=function(){ fruitChoisi=null; retour('clic'); render(); }; });
   if(fenFermee.fruits&&fruitsOuvert){ fruitsOuvert=false; fruitChoisi=null; }
