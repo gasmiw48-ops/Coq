@@ -2084,31 +2084,3 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 #gelbadge small{color:#B9C6EA;font-size:11px}
 #gelbadge button{border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;cursor:pointer}
 
-
-/* mode table : pouvoirs, rôles et joueurs désignés */
-.tbi{display:flex;flex-direction:column;gap:8px}
-.tbi-roles,.tbi-tirs{display:flex;flex-wrap:wrap;gap:6px}
-.tbi-r,.tbi-t{padding:6px 11px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.07);border:1px solid color-mix(in srgb,var(--c,#fff) 45%,transparent)}
-.tbi-r b,.tbi-t b{color:var(--c,#FFD23F)}
-.tbi-pv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.tbi-p{padding:9px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,rgba(11,6,28,.85));border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.tbi-pt{display:flex;align-items:center;gap:8px;font-size:15px}
-.tbi-pt b{flex:1;min-width:0;color:var(--c)}
-.tbi-e{font-size:22px}
-.tbi-k{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.tbi-c{font-size:13px;font-weight:700;margin-top:3px}
-.tbi-rg{display:none;font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.35}
-.tb-bd{font-size:18px;margin-top:2px;letter-spacing:2px}
-@media (min-width:1024px){
-  .tbi-pv{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-  .tbi-p{padding:14px 16px}
-  .tbi-pt{font-size:20px}.tbi-e{font-size:30px}.tbi-c{font-size:15px}
-  .tbi-rg{display:block;font-size:14.5px}
-  .tbi-r,.tbi-t{font-size:16px;padding:8px 14px}
-  .tb-bd{font-size:26px}
-}
-
-@media (max-width:600px){ .tb-grille{grid-template-columns:repeat(2,minmax(0,1fr))} .tb-grille.n2{grid-template-columns:minmax(0,1fr)} }
-.tb-j{min-width:0}
-@media (max-width:600px){ .tb .mg.g{font-size:12px;padding:6px 8px} .tb .mg.g b{font-size:18px} }
-@media (min-width:1024px){ .tb-grille{grid-template-columns:repeat(auto-fit,minmax(0,1fr))} }
