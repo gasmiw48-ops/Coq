@@ -406,6 +406,21 @@ function tb3PasJauge(sc,c,dt,T){
     if(!L&&c.braise>0){ c.fumeT-=dt; if(c.fumeT<=0){ c.fumeT=.16+(1-c.braise)*.4; tb3Fume(sc,{x:g.x+(Math.random()-.5)*.5,y:g.y+TB3_S+.15,z:g.z+(Math.random()-.5)*.4,vx:.12,vy:.75,vz:0,s0:.25,s1:1.25,vie:2.3,a:.34*c.braise+.05,c0:[.2,.13,.12],c1:[.09,.09,.13],add:0}); } } }
 }
 
+/* ---------- LE PROJECTEUR : il éclaire le joueur dont c'est le tour ---------- */
+function tb3Projecteur(sc){
+  var m=sc.spot=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{k:{value:0},c:{value:new THREE.Color('#FFE2A8')}},
+    vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 u;uniform float k;uniform vec3 c;void main(){float x=abs(u.x-.5)*2.,y=u.y,w=mix(.98,.2,y);float a=smoothstep(w,w*.35,x)*smoothstep(0.,.08,y)*smoothstep(1.,.55,y);a+=.55*smoothstep(w*.5,0.,x)*smoothstep(1.,.5,y)*smoothstep(0.,.2,y);gl_FragColor=vec4(c*a*k*.5,1.);}'}));
+  m.visible=false; m.frustumCulled=false; m.renderOrder=1; sc.monde.add(m); sc.spotK=0;
+}
+function tb3PasProjecteur(sc,dt,T){
+  var m=sc.spot, c=sc.tour&&sc.cols[sc.tour]; if(c&&c.mort) c=null; sc.spotK+=((c?1:0)-sc.spotK)*Math.min(1,dt*(sc.lent?20:5));
+  Object.keys(sc.cols).forEach(function(k){ var o=sc.cols[k]; o.tour=(o.tour||0)+((o===c?1:0)-(o.tour||0))*Math.min(1,dt*6); });
+  m.visible=sc.spotK>.01; if(!m.visible) return; if(c) sc.actif=Math.max(sc.actif,sc.temps+1);
+  var h=TB3_S+sc.hp+(sc.rangs>1?1.05:3.4), l=3.5; if(c){ var p=c.G.position, e=sc.spotK<.06||sc.lent?1:Math.min(1,dt*7); m.position.x+=(p.x-m.position.x)*e; m.position.y+=(p.y+h/2-.1-m.position.y)*e; m.position.z+=(p.z-.15-m.position.z)*e; m.material.uniforms.c.value.set('#FFE2A8').lerp((sc.tmpS||(sc.tmpS=new THREE.Color())).set(c.j.c),.35); }
+  m.scale.set(l,h,1); m.rotation.y=sc.yaw*.8; m.material.uniforms.k.value=sc.spotK*(sc.lent?1:.9+.1*Math.sin(T*3.2));
+}
+
 /* ---------- LES DÉBRIS, LA FUMÉE ET LE FEU (partagés par toute la scène) ---------- */
 function tb3Particules(sc){
   var q=sc.qual, n=sc.nEclats=[26,40,64,90][q], m=sc.nGouttes=[50,80,130,190][q], f=sc.nFume=[26,36,54,72][q], K=sc.kP={};
@@ -500,7 +515,7 @@ function tb3Creer(boite){
   sc.scene.add(sc.cle); sc.scene.add(sc.cle.target);
   sc.contre=new THREE.DirectionalLight(tb3pal().sol,0); sc.contre.position.set(3,2.4,-10); sc.scene.add(sc.contre);
   tb3Geometries(sc);
-  tb3Particules(sc);
+  tb3Particules(sc); tb3Projecteur(sc);
   sc.coq=tb3Coq(); sc.coq.visible=false; sc.coqE={vol:0,de:null,t:1,id:null,chant:0,y:0}; sc.monde.add(sc.coq);
   /* le rendu : reflet, image, halo, composition */
   sc.post=tb3Post(sc);
@@ -700,7 +715,7 @@ function tb3Pas(sc,dt){
   var ele=-.095+Math.pow(sc.aube,1.15)*.2, az=.16, ds=sc.uCiel.dS.value.set(Math.sin(az)*Math.cos(ele),Math.sin(ele),-Math.cos(az)*Math.cos(ele));
   sc.uCiel.t.value=sc.uMer.t.value=T; sc.uCiel.a.value=sc.uMer.a.value=Math.pow(sc.aube,1.35); sc.contre.position.copy(ds).multiplyScalar(12).setY(3); sc.contre.intensity=.25+sc.aube*2.8;
   Object.keys(sc.cols).forEach(function(k){ tb3PasColonne(sc,sc.cols[k],dt,T); });
-  tb3PasCoq(sc,dt,T); tb3PasParticules(sc,dt);
+  tb3PasCoq(sc,dt,T); tb3PasParticules(sc,dt); tb3PasProjecteur(sc,dt,T);
   /* bulles */
   if(sc.bulles&&sc.bulles.length) sc.bulles=sc.bulles.filter(function(s){ var u=s.userData; u.t+=dt; var k=u.t/2, p=u.c.G.position; if(k>=1){ sc.scene.remove(s); s.material.map.dispose(); s.material.dispose(); return false; }
     s.position.set(p.x,p.y+u.y+tb3Doux(Math.min(1,k*1.6))*.45,p.z+.85); var e=tb3Doux(Math.min(1,u.t*5)); if(!u.s) u.s=s.scale.clone(); s.scale.set(u.s.x*e,u.s.y*e,1); s.material.opacity=1-tb3Doux((k-.7)/.3); return true; });
@@ -719,7 +734,7 @@ function tb3PasColonne(sc,c,dt,T){
   /* éliminé : la colonne penche et s'éteint */
   var g=c.mort?1:0; c.gris+=(g-c.gris)*Math.min(1,dt*2.2); G.rotation.z=c.gris*(c.r0>3?.045:-.045); G.children[0].position.y=0;
   c.recV+=(-c.rec*60-c.recV*5.5)*dt; c.rec+=c.recV*dt; G.rotation.z+=c.rec*.16;
-  c.matL.emissiveIntensity=.8*(1-c.gris*.93)+c.pulse*.5+c.crise*1.5; c.matP.color.set(tb3pal().pied).lerp(sc.noir||(sc.noir=new THREE.Color('#11131C')),c.gris*.75);
+  c.matL.emissiveIntensity=.8*(1-c.gris*.93)+c.pulse*.5+c.crise*1.5+(c.tour||0)*(1.1+.5*Math.sin(T*4)); c.matP.color.set(tb3pal().pied).lerp(sc.noir||(sc.noir=new THREE.Color('#11131C')),c.gris*.75);
   /* la couleur du score suit le danger */
   var r=Math.max(0,c.aff/c.lim), C=sc.tmpC||(sc.tmpC=new THREE.Color()), E=sc.tmpE||(sc.tmpE=new THREE.Color());
   if(j.g){ C.set('#FFC94A'); E.set('#FF9D2E'); } else if(r<.6){ C.set('#FFF6E4'); E.set('#FFE9C4'); } else if(r<.85){ C.set('#FFC766'); E.set('#FF9A2E'); } else { C.set('#FF7058'); E.set('#FF2E1A'); }
@@ -728,7 +743,7 @@ function tb3PasColonne(sc,c,dt,T){
   c.pulse=Math.max(0,c.pulse-dt*.75); var dang=!c.mort&&r>=.85?.35+.35*Math.sin(T*5):0;
   c.matC.emissiveIntensity=.14+c.pulse*.5+dang*.7+(c.crise>0?.8+.8*Math.sin(T*28):0); c.matA.emissiveIntensity=.55+(r>=.85?1.1+Math.sin(T*6)*.9:r>=.6?.5:0);
   c.choc*=Math.pow(.0005,dt); c.chiffres.scale.setScalar((c.echC||.8)*(1+c.pulse*.05+c.choc*.5));
-  var prem=sc.coqE.id===c.id; c.halo.material.opacity+=(((j.g?.5:prem?.17:0)+c.pulse*.28)*(1-c.gris)-c.halo.material.opacity)*Math.min(1,dt*4);
+  var prem=sc.coqE.id===c.id; c.halo.material.opacity+=(((j.g?.5:prem?.17:0)+c.pulse*.28+(c.tour||0)*.34)*(1-c.gris)-c.halo.material.opacity)*Math.min(1,dt*4);
 }
 function tb3PasCoq(sc,dt,T){
   var q=sc.coq, E=sc.coqE; if(!q.visible||!E.id||!sc.cols[E.id]) return; var c=sc.cols[E.id], p=c.G.position;
