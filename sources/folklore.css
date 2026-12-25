@@ -142,7 +142,7 @@
 /* roue lancée en pleine partie */
 .btn-chaos.rd{width:100%;margin:12px 0 4px;background:rgba(59,198,255,.08);border:1px solid rgba(59,198,255,.45)}
 .btn-chaos.rd .rd-go{font-size:28px;color:var(--dim)}
-/* fruits du démon */
+/* fruits défendus */
 .btn-chaos.fruit{background:rgba(155,92,255,.08);border:1px solid rgba(155,92,255,.5)}
 .btn-chaos.fruit.on{background:linear-gradient(90deg,rgba(155,92,255,.28),rgba(255,59,209,.16));box-shadow:0 0 16px rgba(155,92,255,.35)}
 .btn-chaos.fruit .rd-go{font-size:28px;color:var(--dim)}
