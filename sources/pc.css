@@ -51,10 +51,11 @@
   .folk:has(> .roue-boite){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;align-items:start}
   .folk:has(> .roue-boite) > *{grid-column:2}
   .folk:has(> .roue-boite) > .folk-tete{grid-column:1/-1}
-  .folk:has(> .roue-boite) > .roue-boite{grid-column:1;grid-row:2 / span 12;width:min(100%,470px);position:sticky;top:20px;justify-self:center;margin-top:10px}
+  .folk:has(> .roue-boite) > .roue-boite{grid-column:1;grid-row:2 / span 12;width:min(100%,470px);position:relative;justify-self:center;margin-top:10px}
   .folk:has(> .roue-boite) > .btn-tourner{grid-column:1;grid-row:14;justify-self:center;margin-top:22px}
   .folk:has(> .roue-boite) .btn-chaos{width:100%;margin:0 0 12px}
-  .folk:has(> .roue-boite) .folk-res{grid-column:1/-1}
+  .folk:has(> .roue-boite) .folk-res{grid-column:1/-1;grid-row:15;margin-top:18px}
+  .folk:has(> .roue-boite) > .folk-res ~ *{grid-column:1/-1}
   .folk-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 
   /* ---------- parties : joueurs à droite, tirages et outils à gauche ---------- */
