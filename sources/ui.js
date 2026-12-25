@@ -737,7 +737,7 @@ function ecranPartie(live){
       +(photoEnvoi?'<span class="ph-roue"></span>':'\u{1F4F8}')+' <span>Photo</span></button>':'')
     +'</div>'
     +boutonVoix('ch')
-    +(fini?ecranVictoire(p):'')
+    +(fini?ecranVictoire(p)+blocXpPartie(p):'')
     +blocCommentaire(commentaire(p,lim,function(id){ return joueur(D,id); }))
     +(p.roles?'<div class="roles-b">'+ROLES.map(function(r){
         if(!p.roles[r.cle]) return '';
@@ -5941,7 +5941,7 @@ function ecranFolkPartie(F){
       +'</div><div class="coupe">\u{1F3AA}</div>'
       +'<div class="vgagnant">'+esc(joueur(D,p.premier).nom)+'</div>'
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
-      +revelerSecrets(p):'')
+      +blocXpPartie(p)+revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
     +(fini?'':'<div class="duo-outils" style="margin:0 0 12px"><button class="btn-table" data-table="folk">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>'+boutonDirect()+'</div>')
     +(fini?'':blocFruitsPartie(p))
@@ -6624,7 +6624,7 @@ function paranoPlus(id,v){
   var der=rolesM(p)&&p.rolesM[p.manches.length-1];
   if(der){ der.paranoPris=der.paranoPris||{};
     if(v>0) der.paranoPris[id]=true; else delete der.paranoPris[id]; }
-  if(p.fait){ var F=folkloreEtat(); F.historique.push(ficheFolk(p)); }
+  if(p.fait) rangerFicheFolk(folkloreEtat(),p);
   sauver(); retour(v>0?'badge':'clic'); render();
   toast(v>0?'\u{1F635}\u200D\u{1F4AB} +10 pour '+joueur(D,id).nom:'+10 retiré');
 }
@@ -6720,7 +6720,7 @@ function dessinerFolkManche(){
     var apresF=encoreEnJeu(F.partie,D.limite);
     var sortisF=avantF.filter(function(id){ return apresF.indexOf(id)<0; });
     if(F.partie.fait){
-      F.historique.push(ficheFolk(F.partie));
+      rangerFicheFolk(F,F.partie);
     }
     sauver(); fermerModale(); render(); retour('choix');
     if(F.partie.fait) toast(joueur(D,F.partie.premier).nom+' survit au folklore !','ok');
@@ -7323,6 +7323,9 @@ function revelerSecrets(p){
    Les anciennes fiches (date, règles, gagnant, manches) restent lisibles.
    ============================================================ */
 var folkHist=false;
+/* une partie n'a qu'une fiche, même si on annule la dernière manche et qu'on la renote */
+function rangerFicheFolk(F,p){ var f=ficheFolk(p); oterFicheFolk(F,p); F.historique.push(f); }
+function oterFicheFolk(F,p){ var k=p.debut||p.id; if(k) F.historique=F.historique.filter(function(h){ return h.pid!==k; }); }
 function ficheFolk(p){
   var t=cumuls(p);
   var ordre=[p.premier].concat(p.elimines.slice().reverse());
@@ -7332,6 +7335,11 @@ function ficheFolk(p){
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
   if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
+  f.pid=p.debut||p.id;
+  /* par joueur : manches gagnées et coqs, pour l'XP et les stats tous modes */
+  f.det={}; p.joueurs.forEach(function(id){ var d={n:0,pts:0,mg:0,ct:0,cr:0};
+    p.manches.forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null) return; v=Number(v); d.n++; d.pts+=v; if(v<=0) d.mg++; if(m.coq===id){ d.ct++; if(v<=0) d.cr++; } });
+    f.det[id]=d; });
   /* fruits défendus : qui l'avait, combien de fois utilisé */
   if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
   if(p.roles){ f.roles={}; Object.keys(p.roles).forEach(function(k){ f.roles[k]=nomDe(p.roles[k]); }); }
@@ -7701,7 +7709,7 @@ function brancherFolklore(){
   if(ba) ba.onclick=function(){ confirmer='folkannul'; retour('clic'); render(); };
   var bca=$('[data-folkannul]');
   if(bca) bca.onclick=function(){
-    var F=folkloreEtat();
+    var F=folkloreEtat(); if(F.partie.fait) oterFicheFolk(F,F.partie);
     annulerDerniereManche(F.partie,D.limite);
     if(F.partie.tirs) F.partie.tirs.length=Math.min(F.partie.tirs.length,F.partie.manches.length+1);
     if(F.partie.rolesM) F.partie.rolesM.length=Math.min(F.partie.rolesM.length,F.partie.manches.length+1);
@@ -7880,7 +7888,7 @@ function vueProfils(){
       +'‹ Tous les profils</button>'
       +(aJoue(statsQui)
         ? blocNiveau(statsQui)+blocUniversel(statsQui)+fichePerso(statsQui,true)
-        : profilVierge(statsQui));
+        : statsUniverselles(statsQui).j ? profilSansChampionnat(statsQui) : profilVierge(statsQui));
   }
   return trombinoscope()+murDesBadges();
 }
@@ -7898,7 +7906,7 @@ function trombinoscope(){
   var cartes=cl.map(function(s){
     var bg=badgesDe(D,s.id);
     var pct=Math.round(bg.gagnes.length/BADGES.length*100);
-    var joue=s.j>0;
+    var joue=s.j>0, u=joue?null:statsUniverselles(s.id);
     return '<button class="pf-c" data-stq="'+s.id+'" style="--o:'+s.couleur+'">'
       +'<div class="pf-halo"></div>'
       +'<div class="pf-av">'+av(s,54)
@@ -7910,6 +7918,7 @@ function trombinoscope(){
          +s.j+' partie'+(s.j>1?'s':'')+'</div>'
          +'<div class="pf-forme">'+s.forme.map(function(x){
             return '<i class="'+x+'"></i>'; }).join('')+'</div>'
+        :u.j?'<div class="pf-pts">'+u.j+' partie'+(u.j>1?'s':'')+'</div><div class="pf-bil"><b>'+u.v+'</b> victoire'+(u.v>1?'s':'')+' en folklore et partie libre</div>'
         :'<div class="pf-pts fade">pas encore joué</div>'
          +'<div class="pf-bil">sa fiche attend sa première partie</div>')
       +'<div class="pf-bdg"><span class="pfb-j" style="width:'+pct+'%"></span></div>'
@@ -7922,6 +7931,15 @@ function trombinoscope(){
     +'<div class="pf-grille">'+cartes+'</div>');
 }
 
+/* il joue en folklore ou en partie libre, mais pas encore au championnat : son niveau et son XP comptent déjà */
+function profilSansChampionnat(id){
+  var j=joueur(D,id), nv=niveauDe(xpDe(id).xp);
+  return '<div class="st-tete" style="--o:'+j.couleur+'"><div class="st-halo"></div>'+av(j,62)
+    +'<div class="st-nom">'+esc(j.nom)+'</div><div class="st-rang">'+nv.emoji+' '+esc(nv.titre)+'</div></div>'
+    +blocNiveau(id)+blocUniversel(id)
+    +bloc('<p class="aide">Pas encore de partie de championnat cette saison : son classement, ses séries et ses moyennes se rempliront après la première.</p>')
+    +murJoueur(id);
+}
 /* un joueur inscrit mais qui n'a pas encore joué */
 function profilVierge(id){
   var j=joueur(D,id);

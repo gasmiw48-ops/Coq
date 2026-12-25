@@ -2141,6 +2141,10 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 .nv-tete b{display:block;font-family:var(--disp);font-size:19px}.nv-tete small{color:var(--dim);font-size:13px}
 .nv-barre{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
 .nv-barre i{display:block;height:100%;background:var(--c);border-radius:10px}
+.xpp{display:flex;flex-direction:column;gap:12px}.xpp-l{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline}
+.xpp-l>b{color:var(--c);font-size:16px}.xpp-l .xpp-x{color:var(--aube,#F5B841);font-family:var(--disp);font-size:20px}
+.xpp-b{grid-column:1/-1;height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}.xpp-b i{display:block;height:100%;background:var(--c);border-radius:8px}
+.xpp-l small{color:var(--dim);font-size:13px}.xpp-l .xpp-v{text-align:right;white-space:nowrap}
 .succes-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,6,16,.78)}
 .succes-in{width:min(420px,100%);padding:22px;border-radius:20px;background:var(--bg2,#1C2544);border:1px solid var(--line);text-align:center;animation:succes .5s cubic-bezier(.2,.8,.3,1.2)}
 .succes-t{font-family:var(--disp);font-size:24px;font-weight:800;margin-bottom:12px}

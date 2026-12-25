@@ -2157,6 +2157,10 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 .nv-tete b{display:block;font-family:var(--disp);font-size:19px}.nv-tete small{color:var(--dim);font-size:13px}
 .nv-barre{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
 .nv-barre i{display:block;height:100%;background:var(--c);border-radius:10px}
+.xpp{display:flex;flex-direction:column;gap:12px}.xpp-l{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline}
+.xpp-l>b{color:var(--c);font-size:16px}.xpp-l .xpp-x{color:var(--aube,#F5B841);font-family:var(--disp);font-size:20px}
+.xpp-b{grid-column:1/-1;height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}.xpp-b i{display:block;height:100%;background:var(--c);border-radius:8px}
+.xpp-l small{color:var(--dim);font-size:13px}.xpp-l .xpp-v{text-align:right;white-space:nowrap}
 .succes-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,6,16,.78)}
 .succes-in{width:min(420px,100%);padding:22px;border-radius:20px;background:var(--bg2,#1C2544);border:1px solid var(--line);text-align:center;animation:succes .5s cubic-bezier(.2,.8,.3,1.2)}
 .succes-t{font-family:var(--disp);font-size:24px;font-weight:800;margin-bottom:12px}
@@ -5585,7 +5589,7 @@ function ecranPartie(live){
       +(photoEnvoi?'<span class="ph-roue"></span>':'\u{1F4F8}')+' <span>Photo</span></button>':'')
     +'</div>'
     +boutonVoix('ch')
-    +(fini?ecranVictoire(p):'')
+    +(fini?ecranVictoire(p)+blocXpPartie(p):'')
     +blocCommentaire(commentaire(p,lim,function(id){ return joueur(D,id); }))
     +(p.roles?'<div class="roles-b">'+ROLES.map(function(r){
         if(!p.roles[r.cle]) return '';
@@ -10789,7 +10793,7 @@ function ecranFolkPartie(F){
       +'</div><div class="coupe">\u{1F3AA}</div>'
       +'<div class="vgagnant">'+esc(joueur(D,p.premier).nom)+'</div>'
       +'<div class="vsous">survit au folklore avec '+t[p.premier]+' points</div></div>'
-      +revelerSecrets(p):'')
+      +blocXpPartie(p)+revelerSecrets(p):'')
     +(fini?'':blocTiragesPartie(p))
     +(fini?'':'<div class="duo-outils" style="margin:0 0 12px"><button class="btn-table" data-table="folk">\u{1F4FA} Mode table <span>pose le téléphone au milieu</span></button>'+boutonDirect()+'</div>')
     +(fini?'':blocFruitsPartie(p))
@@ -11472,7 +11476,7 @@ function paranoPlus(id,v){
   var der=rolesM(p)&&p.rolesM[p.manches.length-1];
   if(der){ der.paranoPris=der.paranoPris||{};
     if(v>0) der.paranoPris[id]=true; else delete der.paranoPris[id]; }
-  if(p.fait){ var F=folkloreEtat(); F.historique.push(ficheFolk(p)); }
+  if(p.fait) rangerFicheFolk(folkloreEtat(),p);
   sauver(); retour(v>0?'badge':'clic'); render();
   toast(v>0?'\u{1F635}\u200D\u{1F4AB} +10 pour '+joueur(D,id).nom:'+10 retiré');
 }
@@ -11568,7 +11572,7 @@ function dessinerFolkManche(){
     var apresF=encoreEnJeu(F.partie,D.limite);
     var sortisF=avantF.filter(function(id){ return apresF.indexOf(id)<0; });
     if(F.partie.fait){
-      F.historique.push(ficheFolk(F.partie));
+      rangerFicheFolk(F,F.partie);
     }
     sauver(); fermerModale(); render(); retour('choix');
     if(F.partie.fait) toast(joueur(D,F.partie.premier).nom+' survit au folklore !','ok');
@@ -12171,6 +12175,9 @@ function revelerSecrets(p){
    Les anciennes fiches (date, règles, gagnant, manches) restent lisibles.
    ============================================================ */
 var folkHist=false;
+/* une partie n'a qu'une fiche, même si on annule la dernière manche et qu'on la renote */
+function rangerFicheFolk(F,p){ var f=ficheFolk(p); oterFicheFolk(F,p); F.historique.push(f); }
+function oterFicheFolk(F,p){ var k=p.debut||p.id; if(k) F.historique=F.historique.filter(function(h){ return h.pid!==k; }); }
 function ficheFolk(p){
   var t=cumuls(p);
   var ordre=[p.premier].concat(p.elimines.slice().reverse());
@@ -12180,6 +12187,11 @@ function ficheFolk(p){
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
   if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
+  f.pid=p.debut||p.id;
+  /* par joueur : manches gagnées et coqs, pour l'XP et les stats tous modes */
+  f.det={}; p.joueurs.forEach(function(id){ var d={n:0,pts:0,mg:0,ct:0,cr:0};
+    p.manches.forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null) return; v=Number(v); d.n++; d.pts+=v; if(v<=0) d.mg++; if(m.coq===id){ d.ct++; if(v<=0) d.cr++; } });
+    f.det[id]=d; });
   /* fruits défendus : qui l'avait, combien de fois utilisé */
   if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
   if(p.roles){ f.roles={}; Object.keys(p.roles).forEach(function(k){ f.roles[k]=nomDe(p.roles[k]); }); }
@@ -12549,7 +12561,7 @@ function brancherFolklore(){
   if(ba) ba.onclick=function(){ confirmer='folkannul'; retour('clic'); render(); };
   var bca=$('[data-folkannul]');
   if(bca) bca.onclick=function(){
-    var F=folkloreEtat();
+    var F=folkloreEtat(); if(F.partie.fait) oterFicheFolk(F,F.partie);
     annulerDerniereManche(F.partie,D.limite);
     if(F.partie.tirs) F.partie.tirs.length=Math.min(F.partie.tirs.length,F.partie.manches.length+1);
     if(F.partie.rolesM) F.partie.rolesM.length=Math.min(F.partie.rolesM.length,F.partie.manches.length+1);
@@ -12728,7 +12740,7 @@ function vueProfils(){
       +'‹ Tous les profils</button>'
       +(aJoue(statsQui)
         ? blocNiveau(statsQui)+blocUniversel(statsQui)+fichePerso(statsQui,true)
-        : profilVierge(statsQui));
+        : statsUniverselles(statsQui).j ? profilSansChampionnat(statsQui) : profilVierge(statsQui));
   }
   return trombinoscope()+murDesBadges();
 }
@@ -12746,7 +12758,7 @@ function trombinoscope(){
   var cartes=cl.map(function(s){
     var bg=badgesDe(D,s.id);
     var pct=Math.round(bg.gagnes.length/BADGES.length*100);
-    var joue=s.j>0;
+    var joue=s.j>0, u=joue?null:statsUniverselles(s.id);
     return '<button class="pf-c" data-stq="'+s.id+'" style="--o:'+s.couleur+'">'
       +'<div class="pf-halo"></div>'
       +'<div class="pf-av">'+av(s,54)
@@ -12758,6 +12770,7 @@ function trombinoscope(){
          +s.j+' partie'+(s.j>1?'s':'')+'</div>'
          +'<div class="pf-forme">'+s.forme.map(function(x){
             return '<i class="'+x+'"></i>'; }).join('')+'</div>'
+        :u.j?'<div class="pf-pts">'+u.j+' partie'+(u.j>1?'s':'')+'</div><div class="pf-bil"><b>'+u.v+'</b> victoire'+(u.v>1?'s':'')+' en folklore et partie libre</div>'
         :'<div class="pf-pts fade">pas encore joué</div>'
          +'<div class="pf-bil">sa fiche attend sa première partie</div>')
       +'<div class="pf-bdg"><span class="pfb-j" style="width:'+pct+'%"></span></div>'
@@ -12770,6 +12783,15 @@ function trombinoscope(){
     +'<div class="pf-grille">'+cartes+'</div>');
 }
 
+/* il joue en folklore ou en partie libre, mais pas encore au championnat : son niveau et son XP comptent déjà */
+function profilSansChampionnat(id){
+  var j=joueur(D,id), nv=niveauDe(xpDe(id).xp);
+  return '<div class="st-tete" style="--o:'+j.couleur+'"><div class="st-halo"></div>'+av(j,62)
+    +'<div class="st-nom">'+esc(j.nom)+'</div><div class="st-rang">'+nv.emoji+' '+esc(nv.titre)+'</div></div>'
+    +blocNiveau(id)+blocUniversel(id)
+    +bloc('<p class="aide">Pas encore de partie de championnat cette saison : son classement, ses séries et ses moyennes se rempliront après la première.</p>')
+    +murJoueur(id);
+}
 /* un joueur inscrit mais qui n'a pas encore joué */
 function profilVierge(id){
   var j=joueur(D,id);
@@ -13696,6 +13718,7 @@ function ecranLibreFin(p){
       var j=joueur(D,id)||{nom:'?',couleur:'#999'};
       return '<div class="lb-l" style="--jc:'+j.couleur+'"><span class="lb-rg">'+(k+1)+'</span>'+av(j,28)+'<span class="lb-n">'+esc(j.nom)+'</span><b class="lb-t">'+t[id]+'</b></div>';
     }).join(''))
+    +blocXpPartie(p)
     +bloc('<div class="ci-t">Les manches</div>'+tableManchesLibre(p))
     +'<button class="btn p lb-go" data-lb-nouvelle="1">\u{1F501} Nouvelle partie libre</button>'
     +'<button class="btn lien" data-lb-voirclass="1" style="display:block;margin:10px auto">Voir le classement des parties libres</button>';
@@ -15861,24 +15884,26 @@ document.addEventListener('click',function(e){
 /* ---------- SUCCÈS ET NIVEAUX ---------- */
 var NIVEAUX=[[1,'Poussin','\u{1F423}'],[3,'Coquelet','\u{1F425}'],[6,'Coq de basse-cour','\u{1F414}'],
   [10,'Coq de combat','\u{1F413}'],[15,'Coq d’acier','\u{1F6E1}\uFE0F'],[20,'Coq d’or','\u{1F3C6}'],[30,'Roi du poulailler','\u{1F451}']];
+/* le même barème partout : championnat, partie libre et folklore */
+var XP={partie:10,victoire:30,second:10,manche:2,coq:5,badge:40};
 function xpDe(id){
-  var xp=0, det={parties:0,victoires:0,coqs:0,manches:0,badges:0};
-  partiesJouees(D).forEach(function(p){
-    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
-    xp+=10; det.parties++; if(rg[id]===1){ xp+=30; det.victoires++; } else if(rg[id]===2) xp+=10;
-    (p.manches||[]).forEach(function(m){ if(Number((m.scores||{})[id])===0){ xp+=2; det.manches++; } if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
-  });
-  try{ (libreEtat().historique||[]).forEach(function(p){
-    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
-    xp+=6; det.parties++; if(rg[id]===1){ xp+=20; det.victoires++; } else if(rg[id]===2) xp+=6;
-    (p.manches||[]).forEach(function(m){ if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
-  }); }catch(e){}
-  try{ (folkloreEtat().historique||[]).forEach(function(f){
-    var ids=(f.classement||[]).map(function(c){ return c.id; }); var i=ids.indexOf(id); if(i<0) return;
-    xp+=6; det.parties++; if(i===0){ xp+=20; det.victoires++; }
-  }); }catch(e){}
-  try{ var nb=badgesDe(D,id).gagnes.length; xp+=nb*40; det.badges=nb; }catch(e){}
-  return {xp:xp,det:det};
+  var s=statsUniverselles(id), nb=0; try{ nb=badgesDe(D,id).gagnes.length; }catch(e){}
+  var pod=s.champ.pod+s.libre.pod+s.folk.pod;
+  return {xp:s.j*XP.partie+s.v*XP.victoire+Math.max(0,pod-s.v)*XP.second+s.mg*XP.manche+s.coqR*XP.coq+nb*XP.badge,det:s};
+}
+/* ce que chacun gagne avec une partie finie */
+function xpPartie(p){
+  var rg=rangsGeneriques(p);
+  return p.joueurs.map(function(id){ var mg=0, cr=0;
+    (p.manches||[]).forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null||Number(v)>0) return; mg++; if(m.coq===id) cr++; });
+    return {id:id,rang:rg[id]||p.joueurs.length,mg:mg,cr:cr,xp:XP.partie+(rg[id]===1?XP.victoire:rg[id]===2?XP.second:0)+mg*XP.manche+cr*XP.coq}; }).sort(function(a,b){ return a.rang-b.rang; });
+}
+function blocXpPartie(p){
+  var l=[]; try{ l=xpPartie(p); }catch(e){ return ''; }
+  return bloc('<h2 style="margin-bottom:8px">XP gagnée</h2><div class="xpp">'+l.map(function(x){
+    var j=joueur(D,x.id); if(!j) return ''; var nv=niveauDe(xpDe(x.id).xp);
+    var det=['partie '+XP.partie,x.rang===1?'victoire '+XP.victoire:x.rang===2?'2e '+XP.second:'',x.mg?x.mg+' manche'+(x.mg>1?'s':'')+' '+x.mg*XP.manche:'',x.cr?x.cr+' coq'+(x.cr>1?'s':'')+' '+x.cr*XP.coq:''].filter(Boolean).join(', ');
+    return '<div class="xpp-l" style="--c:'+j.couleur+'"><b>'+esc(j.nom)+'</b><b class="xpp-x">+'+x.xp+' XP</b><span class="xpp-b"><i style="width:'+nv.pct+'%"></i></span><small>'+det+'</small><small class="xpp-v">'+nv.emoji+' Niv. '+nv.n+'</small></div>'; }).join('')+'</div>');
 }
 function niveauDe(xp){
   var n=1, besoin=50, reste=xp;
@@ -15896,7 +15921,7 @@ function blocNiveau(id){
   return bloc('<div class="nv-tete"><span class="nv-e">'+nv.emoji+'</span><span><b>Niveau '+nv.n+' · '+esc(nv.titre)+'</b>'
     +'<small>'+x.xp+' XP au total'+(suivant?' · «\u00A0'+suivant[1]+'\u00A0» au niveau '+suivant[0]:'')+'</small></span></div>'
     +'<div class="nv-barre" style="--c:'+j.couleur+'"><i style="width:'+nv.pct+'%"></i></div>'
-    +'<p class="aide" style="margin-top:6px">Encore '+(nv.besoin-nv.reste)+' XP pour le niveau '+(nv.n+1)+'. On gagne de l’XP en jouant (10), en gagnant (30), en coquant (5), en gagnant une manche (2) et avec chaque badge (40).</p>');
+    +'<p class="aide" style="margin-top:6px">Encore '+(nv.besoin-nv.reste)+' XP pour le niveau '+(nv.n+1)+'. On gagne de l’XP dans tous les modes : partie jouée (10), victoire (30), 2e place (10), coq réussi (5), manche gagnée (2) et badge (40).</p>');
 }
 /* annonces : nouveau badge ou nouveau niveau, une fois la partie notée */
 var succesMinuteur=null;
@@ -16099,21 +16124,31 @@ function tousLesChamps(){
   return l;
 }
 /* les stats d'un profil, tous championnats et tous modes confondus */
+/* un prénom = un joueur : son identifiant a pu changer d'une soirée à l'autre, on rattache tout par le prénom */
+function memesIds(id,champs){
+  var noms={}, cle=function(n){ return String(n||'').toLowerCase().trim(); }, voir=function(x){ if(x&&x.id&&x.nom) noms[x.id]=cle(x.nom); };
+  champs.forEach(function(d){ ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){ (f.classement||[]).forEach(voir); }); (d.profils||[]).forEach(voir); });
+  registre().forEach(voir); champs.forEach(function(d){ (d.joueurs||[]).forEach(voir); });
+  var nom=noms[id]; if(!nom||D.joueurs.filter(function(j){ return cle(j.nom)===nom; }).length>1) return [id];
+  return Object.keys(noms).filter(function(k){ return noms[k]===nom; });
+}
 function statsUniverselles(id){
   var s={champ:{j:0,v:0,pod:0},libre:{j:0,v:0,pod:0},folk:{j:0,v:0,pod:0},manches:0,mg:0,coqT:0,coqR:0,points:0,champs:0};
-  tousLesChamps().forEach(function(d){
+  var champs=tousLesChamps(), ids=memesIds(id,champs), lui=function(l){ return l.filter(function(x){ return ids.indexOf(x)>=0; })[0]; };
+  champs.forEach(function(d){
     var vu=false;
     var compte=function(mode,p){
-      if(p.joueurs.indexOf(id)<0) return; vu=true; var rg=rangsGeneriques(p), m=s[mode];
-      m.j++; if(rg[id]===1) m.v++; if(rg[id]<=2) m.pod++;
-      (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[id]); if(isNaN(sc)) return;
-        s.manches++; s.points+=sc; if(sc===0) s.mg++; if(mc.coq===id){ s.coqT++; if(sc===0) s.coqR++; } });
+      var i=lui(p.joueurs); if(!i) return; vu=true; var rg=rangsGeneriques(p), m=s[mode];
+      m.j++; if(rg[i]===1) m.v++; if(rg[i]<=2) m.pod++;
+      (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[i]); if(isNaN(sc)) return;
+        s.manches++; s.points+=sc; if(sc<=0) s.mg++; if(mc.coq===i){ s.coqT++; if(sc<=0) s.coqR++; } });
     };
     partiesJouees(d).forEach(function(p){ compte('champ',p); });
     ((d.libre&&d.libre.historique)||[]).forEach(function(p){ if(p.fait) compte('libre',p); });
     ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){
-      var ids=(f.classement||[]).map(function(c){ return c.id; }), i=ids.indexOf(id); if(i<0) return; vu=true;
+      var l=(f.classement||[]).map(function(c){ return c.id; }), q=lui(l), i=l.indexOf(q); if(!q) return; vu=true;
       s.folk.j++; if(i===0) s.folk.v++; if(i<=1) s.folk.pod++;
+      var dt=f.det&&f.det[q]; if(dt){ s.manches+=dt.n; s.points+=dt.pts; s.mg+=dt.mg; s.coqT+=dt.ct; s.coqR+=dt.cr; }
     });
     if(vu) s.champs++;
   });
@@ -16130,12 +16165,6 @@ function blocUniversel(id){
     +ligne('Championnat',s.champ)+ligne('Partie libre',s.libre)+ligne('Folklore',s.folk)+'</tbody></table>'
     +(s.manches?'<p class="aide" style="margin-top:8px">'+s.manches+' manches notées, '+s.mg+' gagnées, '+(s.points/s.manches).toFixed(1).replace('.',',')+' points en moyenne par manche.</p>':''));
 }
-/* l'XP aussi compte tous les modes de tous les championnats */
-xpDe=function(id){
-  var s=statsUniverselles(id), nb=0; try{ nb=badgesDe(D,id).gagnes.length; }catch(e){}
-  var xp=s.champ.j*10+s.champ.v*30+(s.champ.pod-s.champ.v)*10+s.libre.j*6+s.libre.v*20+s.folk.j*6+s.folk.v*20+s.mg*2+s.coqR*5+nb*40;
-  return {xp:xp,det:s};
-};
 
 /* ============================================================
    REMISE À ZÉRO DEMANDÉE PAR WASS (25 décembre 2026)
@@ -17909,14 +17938,15 @@ function tb3Donnees(c,p,lim,t,actifs,ch,ordre){
       R.forEach(function(k){ var r=regleDe(k); if(r) pv.push({k:k,e:r.emo,n:r.nom,s:r.court,c:r.c}); });
     }
   }catch(e){}
+  var gain={}; if(p.fait) try{ xpPartie(p).forEach(function(x){ gain[x.id]=x.xp; }); }catch(e){}
   return {id:(modeTable?modeTable.source:'')+'|'+(p.id||p.debut||'')+'|'+c.titre+'|'+p.joueurs.length,
     lim:lim,man:(p.manches||[]).length+1,fait:!!p.fait,pv:pv,
-    coq:der&&der.coq?{id:der.coq,ok:Number(der.scores[der.coq])===0}:null,
+    coq:der&&der.coq?{id:der.coq,ok:Number(der.scores[der.coq])<=0}:null,
     js:ordre.map(function(id){ var j=c.jf(id)||{nom:'?',couleur:'#999'};
       var hors=actifs.indexOf(id)<0&&!(p.fait&&p.premier===id);
       var bd=''; try{ bd=tableBadges(p,id).replace(/<[^>]*>/g,''); }catch(e){}
       return {id:id,n:j.nom,c:j.couleur,t:Number(t[id])||0,h:hors?1:0,g:(p.fait&&p.premier===id)?1:0,
-        p:ch[id]!==undefined?pctTexte(ch[id]):'',b:bd,
+        p:ch[id]!==undefined?pctTexte(ch[id]):'',b:bd,x:gain[id]||0,
         m:(p.manches||[]).map(function(m){ var v=m.scores[id]; return v===undefined?null:Number(v); }).slice(-14)}; })};
 }
 
@@ -18568,6 +18598,8 @@ function tb3Ranger(sc,tout){ sc.cartes=sc.cartes.filter(function(g){ if(!tout&&!
 function tb3Victoire(sc){
   var g=sc.data&&sc.data.js.filter(function(j){ return j.g; })[0]; if(!g||sc.gagnant===g.id) return;
   sc.gagnant=g.id; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
+  /* l'XP gagnée s'envole de chaque colonne */
+  sc.data.js.forEach(function(j,i){ if(j.x) tb3A(sc,2.2+i*1.3,function(){ var c=sc.cols[j.id]; if(c&&sc.gagnant===g.id) tb3Envol(sc,c,'+'+j.x+' XP',j.g?'#FFD36B':'#7FE3C6',1.15); }); });
 }
 function tb3Confettis(sc,oui){
   if(!oui){ if(sc.conf){ sc.monde.remove(sc.conf); sc.conf.geometry.dispose(); sc.conf.material.dispose(); sc.conf=null; } return; }

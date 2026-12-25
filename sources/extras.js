@@ -114,24 +114,26 @@ document.addEventListener('click',function(e){
 /* ---------- SUCCÈS ET NIVEAUX ---------- */
 var NIVEAUX=[[1,'Poussin','\u{1F423}'],[3,'Coquelet','\u{1F425}'],[6,'Coq de basse-cour','\u{1F414}'],
   [10,'Coq de combat','\u{1F413}'],[15,'Coq d’acier','\u{1F6E1}\uFE0F'],[20,'Coq d’or','\u{1F3C6}'],[30,'Roi du poulailler','\u{1F451}']];
+/* le même barème partout : championnat, partie libre et folklore */
+var XP={partie:10,victoire:30,second:10,manche:2,coq:5,badge:40};
 function xpDe(id){
-  var xp=0, det={parties:0,victoires:0,coqs:0,manches:0,badges:0};
-  partiesJouees(D).forEach(function(p){
-    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
-    xp+=10; det.parties++; if(rg[id]===1){ xp+=30; det.victoires++; } else if(rg[id]===2) xp+=10;
-    (p.manches||[]).forEach(function(m){ if(Number((m.scores||{})[id])===0){ xp+=2; det.manches++; } if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
-  });
-  try{ (libreEtat().historique||[]).forEach(function(p){
-    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
-    xp+=6; det.parties++; if(rg[id]===1){ xp+=20; det.victoires++; } else if(rg[id]===2) xp+=6;
-    (p.manches||[]).forEach(function(m){ if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
-  }); }catch(e){}
-  try{ (folkloreEtat().historique||[]).forEach(function(f){
-    var ids=(f.classement||[]).map(function(c){ return c.id; }); var i=ids.indexOf(id); if(i<0) return;
-    xp+=6; det.parties++; if(i===0){ xp+=20; det.victoires++; }
-  }); }catch(e){}
-  try{ var nb=badgesDe(D,id).gagnes.length; xp+=nb*40; det.badges=nb; }catch(e){}
-  return {xp:xp,det:det};
+  var s=statsUniverselles(id), nb=0; try{ nb=badgesDe(D,id).gagnes.length; }catch(e){}
+  var pod=s.champ.pod+s.libre.pod+s.folk.pod;
+  return {xp:s.j*XP.partie+s.v*XP.victoire+Math.max(0,pod-s.v)*XP.second+s.mg*XP.manche+s.coqR*XP.coq+nb*XP.badge,det:s};
+}
+/* ce que chacun gagne avec une partie finie */
+function xpPartie(p){
+  var rg=rangsGeneriques(p);
+  return p.joueurs.map(function(id){ var mg=0, cr=0;
+    (p.manches||[]).forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null||Number(v)>0) return; mg++; if(m.coq===id) cr++; });
+    return {id:id,rang:rg[id]||p.joueurs.length,mg:mg,cr:cr,xp:XP.partie+(rg[id]===1?XP.victoire:rg[id]===2?XP.second:0)+mg*XP.manche+cr*XP.coq}; }).sort(function(a,b){ return a.rang-b.rang; });
+}
+function blocXpPartie(p){
+  var l=[]; try{ l=xpPartie(p); }catch(e){ return ''; }
+  return bloc('<h2 style="margin-bottom:8px">XP gagnée</h2><div class="xpp">'+l.map(function(x){
+    var j=joueur(D,x.id); if(!j) return ''; var nv=niveauDe(xpDe(x.id).xp);
+    var det=['partie '+XP.partie,x.rang===1?'victoire '+XP.victoire:x.rang===2?'2e '+XP.second:'',x.mg?x.mg+' manche'+(x.mg>1?'s':'')+' '+x.mg*XP.manche:'',x.cr?x.cr+' coq'+(x.cr>1?'s':'')+' '+x.cr*XP.coq:''].filter(Boolean).join(', ');
+    return '<div class="xpp-l" style="--c:'+j.couleur+'"><b>'+esc(j.nom)+'</b><b class="xpp-x">+'+x.xp+' XP</b><span class="xpp-b"><i style="width:'+nv.pct+'%"></i></span><small>'+det+'</small><small class="xpp-v">'+nv.emoji+' Niv. '+nv.n+'</small></div>'; }).join('')+'</div>');
 }
 function niveauDe(xp){
   var n=1, besoin=50, reste=xp;
@@ -149,7 +151,7 @@ function blocNiveau(id){
   return bloc('<div class="nv-tete"><span class="nv-e">'+nv.emoji+'</span><span><b>Niveau '+nv.n+' · '+esc(nv.titre)+'</b>'
     +'<small>'+x.xp+' XP au total'+(suivant?' · «\u00A0'+suivant[1]+'\u00A0» au niveau '+suivant[0]:'')+'</small></span></div>'
     +'<div class="nv-barre" style="--c:'+j.couleur+'"><i style="width:'+nv.pct+'%"></i></div>'
-    +'<p class="aide" style="margin-top:6px">Encore '+(nv.besoin-nv.reste)+' XP pour le niveau '+(nv.n+1)+'. On gagne de l’XP en jouant (10), en gagnant (30), en coquant (5), en gagnant une manche (2) et avec chaque badge (40).</p>');
+    +'<p class="aide" style="margin-top:6px">Encore '+(nv.besoin-nv.reste)+' XP pour le niveau '+(nv.n+1)+'. On gagne de l’XP dans tous les modes : partie jouée (10), victoire (30), 2e place (10), coq réussi (5), manche gagnée (2) et badge (40).</p>');
 }
 /* annonces : nouveau badge ou nouveau niveau, une fois la partie notée */
 var succesMinuteur=null;
@@ -352,21 +354,31 @@ function tousLesChamps(){
   return l;
 }
 /* les stats d'un profil, tous championnats et tous modes confondus */
+/* un prénom = un joueur : son identifiant a pu changer d'une soirée à l'autre, on rattache tout par le prénom */
+function memesIds(id,champs){
+  var noms={}, cle=function(n){ return String(n||'').toLowerCase().trim(); }, voir=function(x){ if(x&&x.id&&x.nom) noms[x.id]=cle(x.nom); };
+  champs.forEach(function(d){ ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){ (f.classement||[]).forEach(voir); }); (d.profils||[]).forEach(voir); });
+  registre().forEach(voir); champs.forEach(function(d){ (d.joueurs||[]).forEach(voir); });
+  var nom=noms[id]; if(!nom||D.joueurs.filter(function(j){ return cle(j.nom)===nom; }).length>1) return [id];
+  return Object.keys(noms).filter(function(k){ return noms[k]===nom; });
+}
 function statsUniverselles(id){
   var s={champ:{j:0,v:0,pod:0},libre:{j:0,v:0,pod:0},folk:{j:0,v:0,pod:0},manches:0,mg:0,coqT:0,coqR:0,points:0,champs:0};
-  tousLesChamps().forEach(function(d){
+  var champs=tousLesChamps(), ids=memesIds(id,champs), lui=function(l){ return l.filter(function(x){ return ids.indexOf(x)>=0; })[0]; };
+  champs.forEach(function(d){
     var vu=false;
     var compte=function(mode,p){
-      if(p.joueurs.indexOf(id)<0) return; vu=true; var rg=rangsGeneriques(p), m=s[mode];
-      m.j++; if(rg[id]===1) m.v++; if(rg[id]<=2) m.pod++;
-      (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[id]); if(isNaN(sc)) return;
-        s.manches++; s.points+=sc; if(sc===0) s.mg++; if(mc.coq===id){ s.coqT++; if(sc===0) s.coqR++; } });
+      var i=lui(p.joueurs); if(!i) return; vu=true; var rg=rangsGeneriques(p), m=s[mode];
+      m.j++; if(rg[i]===1) m.v++; if(rg[i]<=2) m.pod++;
+      (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[i]); if(isNaN(sc)) return;
+        s.manches++; s.points+=sc; if(sc<=0) s.mg++; if(mc.coq===i){ s.coqT++; if(sc<=0) s.coqR++; } });
     };
     partiesJouees(d).forEach(function(p){ compte('champ',p); });
     ((d.libre&&d.libre.historique)||[]).forEach(function(p){ if(p.fait) compte('libre',p); });
     ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){
-      var ids=(f.classement||[]).map(function(c){ return c.id; }), i=ids.indexOf(id); if(i<0) return; vu=true;
+      var l=(f.classement||[]).map(function(c){ return c.id; }), q=lui(l), i=l.indexOf(q); if(!q) return; vu=true;
       s.folk.j++; if(i===0) s.folk.v++; if(i<=1) s.folk.pod++;
+      var dt=f.det&&f.det[q]; if(dt){ s.manches+=dt.n; s.points+=dt.pts; s.mg+=dt.mg; s.coqT+=dt.ct; s.coqR+=dt.cr; }
     });
     if(vu) s.champs++;
   });
@@ -383,12 +395,6 @@ function blocUniversel(id){
     +ligne('Championnat',s.champ)+ligne('Partie libre',s.libre)+ligne('Folklore',s.folk)+'</tbody></table>'
     +(s.manches?'<p class="aide" style="margin-top:8px">'+s.manches+' manches notées, '+s.mg+' gagnées, '+(s.points/s.manches).toFixed(1).replace('.',',')+' points en moyenne par manche.</p>':''));
 }
-/* l'XP aussi compte tous les modes de tous les championnats */
-xpDe=function(id){
-  var s=statsUniverselles(id), nb=0; try{ nb=badgesDe(D,id).gagnes.length; }catch(e){}
-  var xp=s.champ.j*10+s.champ.v*30+(s.champ.pod-s.champ.v)*10+s.libre.j*6+s.libre.v*20+s.folk.j*6+s.folk.v*20+s.mg*2+s.coqR*5+nb*40;
-  return {xp:xp,det:s};
-};
 
 /* ============================================================
    REMISE À ZÉRO DEMANDÉE PAR WASS (25 décembre 2026)

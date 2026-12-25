@@ -166,6 +166,7 @@ function ecranLibreFin(p){
       var j=joueur(D,id)||{nom:'?',couleur:'#999'};
       return '<div class="lb-l" style="--jc:'+j.couleur+'"><span class="lb-rg">'+(k+1)+'</span>'+av(j,28)+'<span class="lb-n">'+esc(j.nom)+'</span><b class="lb-t">'+t[id]+'</b></div>';
     }).join(''))
+    +blocXpPartie(p)
     +bloc('<div class="ci-t">Les manches</div>'+tableManchesLibre(p))
     +'<button class="btn p lb-go" data-lb-nouvelle="1">\u{1F501} Nouvelle partie libre</button>'
     +'<button class="btn lien" data-lb-voirclass="1" style="display:block;margin:10px auto">Voir le classement des parties libres</button>';

@@ -34,14 +34,15 @@ function tb3Donnees(c,p,lim,t,actifs,ch,ordre){
       R.forEach(function(k){ var r=regleDe(k); if(r) pv.push({k:k,e:r.emo,n:r.nom,s:r.court,c:r.c}); });
     }
   }catch(e){}
+  var gain={}; if(p.fait) try{ xpPartie(p).forEach(function(x){ gain[x.id]=x.xp; }); }catch(e){}
   return {id:(modeTable?modeTable.source:'')+'|'+(p.id||p.debut||'')+'|'+c.titre+'|'+p.joueurs.length,
     lim:lim,man:(p.manches||[]).length+1,fait:!!p.fait,pv:pv,
-    coq:der&&der.coq?{id:der.coq,ok:Number(der.scores[der.coq])===0}:null,
+    coq:der&&der.coq?{id:der.coq,ok:Number(der.scores[der.coq])<=0}:null,
     js:ordre.map(function(id){ var j=c.jf(id)||{nom:'?',couleur:'#999'};
       var hors=actifs.indexOf(id)<0&&!(p.fait&&p.premier===id);
       var bd=''; try{ bd=tableBadges(p,id).replace(/<[^>]*>/g,''); }catch(e){}
       return {id:id,n:j.nom,c:j.couleur,t:Number(t[id])||0,h:hors?1:0,g:(p.fait&&p.premier===id)?1:0,
-        p:ch[id]!==undefined?pctTexte(ch[id]):'',b:bd,
+        p:ch[id]!==undefined?pctTexte(ch[id]):'',b:bd,x:gain[id]||0,
         m:(p.manches||[]).map(function(m){ var v=m.scores[id]; return v===undefined?null:Number(v); }).slice(-14)}; })};
 }
 
@@ -693,6 +694,8 @@ function tb3Ranger(sc,tout){ sc.cartes=sc.cartes.filter(function(g){ if(!tout&&!
 function tb3Victoire(sc){
   var g=sc.data&&sc.data.js.filter(function(j){ return j.g; })[0]; if(!g||sc.gagnant===g.id) return;
   sc.gagnant=g.id; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
+  /* l'XP gagnée s'envole de chaque colonne */
+  sc.data.js.forEach(function(j,i){ if(j.x) tb3A(sc,2.2+i*1.3,function(){ var c=sc.cols[j.id]; if(c&&sc.gagnant===g.id) tb3Envol(sc,c,'+'+j.x+' XP',j.g?'#FFD36B':'#7FE3C6',1.15); }); });
 }
 function tb3Confettis(sc,oui){
   if(!oui){ if(sc.conf){ sc.monde.remove(sc.conf); sc.conf.geometry.dispose(); sc.conf.material.dispose(); sc.conf=null; } return; }
