@@ -221,6 +221,8 @@ var SONS={
                           souffle(0.2,0.06); },
   badge:      function(){ [784,988,1319].forEach(function(f,i){
                             note(f,0.22,'sine',0.11,i*0.09); }); },
+  arbTic:     function(){ note(1180,0.08,'square',0.07); },
+  arbFin:     function(){ [0,.2,.4].forEach(function(d){ note(880,0.14,'square',0.11,d); }); note(220,0.7,'sawtooth',0.13,.62); note(165,0.7,'square',0.07,.62); },
   erreur:     function(){ note(190,0.16,'square',0.09);
                           note(150,0.2,'square',0.08,0.1); }
 };
@@ -1397,7 +1399,7 @@ function montrerRegleTable(cle){
   if(tb&&tbRegle) tb.insertAdjacentHTML('beforeend',tableRegleHTML());
 }
 if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-tb-regle]'); if(b){ retour('clic'); montrerRegleTable(b.getAttribute('data-tb-regle')); } });
+  var b=e.target.closest&&e.target.closest('[data-tb-regle]'); if(b){ if(e.detail>0&&b.blur) b.blur(); retour('clic'); montrerRegleTable(b.getAttribute('data-tb-regle')); } });
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -8498,6 +8500,7 @@ document.addEventListener('keydown',function(e){
   var toutes=document.querySelectorAll('body>.fen-tir,body>.succes-ov,body>.cer-ov'), libre=toutes[toutes.length-1]||null;
   if(e.key==='Escape'){
     if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    if(document.getElementById('arb-carte')){ e.preventDefault(); arbFermerCarte(); return; }
     if(document.getElementById('tblire')){ e.preventDefault(); montrerRegleTable(null); return; }
     var tr=document.getElementById('tiroir'); if(tr&&tr.className==='ouvert'){ e.preventDefault(); fermerTiroir(); return; }
     var fx=libre&&libre.querySelector('.fen-x,[data-succes-ok],[data-cer-fermer]'); if(fx){ e.preventDefault(); fx.click(); return; }
@@ -8507,6 +8510,8 @@ document.addEventListener('keydown',function(e){
   if(tape||libre) return;
   if(e.key===' '||e.key==='Enter'){
     if(document.querySelector('#modale .ov')||(cible&&cible.tagName==='BUTTON')) return;
+    /* mode table : Espace relance le chrono de l'arbitre, rien ne tourne derrière */
+    if(document.getElementById('tb')){ if(e.key===' '&&document.getElementById('arb-tb')){ e.preventDefault(); arbDemarrer(); } return; }
     clic('[data-chaos-roue]:not([disabled])')||clic('[data-rd-tourner]')||clic('[data-tourner]')
       ||clic('[data-tir-lancer]')||clic('[data-tir-pouvoir]')||clic('[data-pm-lancer]');
     return;

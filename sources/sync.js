@@ -243,6 +243,8 @@ function syncLiveRecu(p){
   if(p.hp===true) HP.autre=Date.now(); else if(p.hp===false) HP.autre=0;
   if(HP.moi&&p.son) jouerSon(p.son);
   if(HP.moi&&p.dire) dire(p.dire);
+  if(p.arb&&typeof arbRecu==='function') arbRecu(p.arb);
+  if(p.saisie&&typeof arbArreter==='function') arbArreter(false);
   if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; render(); }
   if(p.saisie){
     syncLive={valeurs:p.saisie,coq:p.coq,t:Date.now()};
@@ -391,8 +393,9 @@ document.addEventListener('click',function(e){
 ['click','input','keydown','pointerdown'].forEach(function(t){
   document.addEventListener(t,function(e){
     if(!MIROIR.actif) return;
-    if(e.target.closest&&e.target.closest('#miroirbarre')) return;
+    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte')) return;
     if(t==='keydown'&&e.key==='Escape'){ miroirArreter(); }
+    if(t==='keydown'&&e.key===' '&&document.getElementById('arb-tb')) arbDemarrer();
     e.stopPropagation(); e.preventDefault();
   },true);
 });

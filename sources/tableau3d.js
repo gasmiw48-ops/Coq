@@ -555,11 +555,13 @@ function tb3Cadrer(sc){
   tb3Tailles(sc);
   var tb=document.getElementById('tb'), R=sc.canvas.getBoundingClientRect(), L={x:0,y:0,w:R.width,h:R.height};
   if(tb){
-    var haut=0, bas=R.height, dr=R.width;
+    var haut=0, bas=R.height, dr=R.width, ga=0;
     tb.querySelectorAll('[data-tb3-haut]').forEach(function(e){ var q=e.getBoundingClientRect(); if(q.height) haut=Math.max(haut,q.bottom-R.top); });
     tb.querySelectorAll('[data-tb3-bas]').forEach(function(e){ var q=e.getBoundingClientRect(); if(q.height) bas=Math.min(bas,q.top-R.top); });
     var cote=tb.querySelector('[data-tb3-cote]'); if(cote){ var q=cote.getBoundingClientRect(); if(q.width){ if(q.left-R.left>R.width*.5) dr=q.left-R.left; else haut=Math.max(haut,q.bottom-R.top); } }
-    L={x:0,y:haut,w:dr,h:Math.max(120,bas-haut)};
+    /* l'arbitre est à gauche : la scène se met à côté (écran large) ou au-dessus (téléphone debout) */
+    var at=document.getElementById('arb-tb'); if(at){ q=at.getBoundingClientRect(); if(q.width){ if(R.width>R.height) ga=q.right-R.left+6; else bas=Math.min(bas,q.top-R.top); } }
+    L={x:ga,y:haut,w:Math.max(160,dr-ga),h:Math.max(120,bas-haut)};
   }
   sc.libre=L;
   var n=Math.max(1,sc.ordre.length), r=tb3Rangees(n,L.w,L.h);

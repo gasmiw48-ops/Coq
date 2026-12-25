@@ -80,7 +80,7 @@
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
   .tb.tb3.ok3d .tb-bas .com{flex:0 1 auto;max-width:58%}
   .tb.tb3.ok3d .tb-noter{width:auto;min-width:280px;margin-left:auto}
-  #tb3fiche{bottom:112px;left:26px}
+  #tb3fiche{bottom:112px;left:auto;right:26px}
 }
 @media (min-width:1280px) and (min-height:521px){ .tb.tb3.ok3d .tbi-pv{grid-template-columns:repeat(var(--n),minmax(0,1fr))} }
 /* trois pouvoirs ou moins : il y a la place d'écrire la règle entière */
@@ -107,5 +107,5 @@
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between}
   .tb.tb3.ok3d .tb-bas .com{padding:6px 12px;flex:0 1 auto;max-width:60%}
   .tb.tb3.ok3d .tb-noter{width:auto;margin-left:auto;padding:10px 20px;font-size:16px;min-height:44px}
-  #tb3fiche{bottom:64px}
+  #tb3fiche{bottom:64px;left:auto;right:max(14px,env(safe-area-inset-right))}
 }

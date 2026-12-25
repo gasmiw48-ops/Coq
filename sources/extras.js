@@ -502,8 +502,10 @@ document.addEventListener('click',function(ev){
 /* ============================================================
    10. MODE ARBITRE : chrono par tour + litiges
    ============================================================ */
-var ARB={t:null,reste:0,total:20,pause:false};
+var ARB={t:null,marche:false,pause:false,fini:false,fin:0,reste:0,total:0,vu:null,maitre:false};
+var ARB_S=[10,15,20,30,45,60];
 function arbSecondes(){ try{ return Number(localStorage.getItem('coq:chrono-s'))||20; }catch(e){ return 20; } }
+function arbReste(){ if(!ARB.marche) return ARB.fini?0:arbSecondes()*1000; return ARB.pause?ARB.reste:Math.max(0,ARB.fin-Date.now()); }
 var LITIGES=[
   ['\u{1F91D}','Deux joueurs collent en même temps','Le collage est validé.'],
   ['\u{1F440}','Quelqu’un a regardé une carte en trop','Une carte de pénalité.'],
@@ -524,37 +526,114 @@ function fenetreArbitre(){
   var s=arbSecondes(), pv=pouvoirsEnJeu();
   return '<div class="fen-tir" id="arb-fen"><div class="fen-in arb"><button class="fen-x" data-arb-fermer="1">\u2715</button>'
     +'<h2 style="margin:0 0 10px">\u2696\uFE0F Arbitre</h2>'
-    +'<div class="arb-chrono"><div class="arb-rond" id="arb-rond"><b id="arb-n">'+s+'</b><small>secondes</small></div>'
+    +'<div class="arb-chrono"><div class="arb-rond" id="arb-rond" data-arb-rond="1"><b id="arb-n" data-arb-n="1">'+s+'</b><small data-arb-l="1">secondes</small></div>'
       +'<div class="arb-b"><button class="btn p xl" data-arb-go="1">\u25B6 Tour suivant</button><button class="btn" data-arb-stop="1">\u23F8 Pause</button></div>'
-      +'<div class="arb-s">'+[10,15,20,30,45].map(function(v){ return '<button class="pa-b'+(v===s?' on':'')+'" data-arb-s="'+v+'">'+v+' s</button>'; }).join('')+'</div></div>'
+      +'<div class="arb-s">'+ARB_S.map(function(v){ return '<button class="pa-b'+(v===s?' on':'')+'" data-arb-s="'+v+'">'+v+' s</button>'; }).join('')+'</div></div>'
     +'<h3 class="rv-st">Un litige ?</h3><div class="arb-l">'+LITIGES.map(function(l,i){ return '<details class="arb-d"><summary><span>'+l[0]+'</span>'+esc(l[1])+'</summary><p>'+esc(l[2])+'</p></details>'; }).join('')+'</div>'
     +(pv.length?'<h3 class="rv-st">Pouvoirs en jeu</h3>'+pv.map(function(r){ return '<details class="arb-d" style="--c:'+r.c+'"><summary><span>'+r.emo+'</span>'+esc(r.nom)+'</summary><p>'+esc(r.regle)+'</p></details>'; }).join(''):'')
     +'</div></div>';
 }
+/* un seul appareil sonne : le haut-parleur s'il y en a un, sinon celui qui a lancé le chrono */
+function arbSonne(){ try{ if(typeof HP!=='undefined'&&HP.moi) return true; if(typeof sonAilleurs==='function'&&sonAilleurs()) return false; }catch(e){} return ARB.maitre; }
+function arbDiffuser(){ try{ if(typeof syncDiffuser==='function') syncDiffuser({arb:{e:ARB.marche?(ARB.pause?'pause':'marche'):'stop',r:Math.round(arbReste()),t:arbSecondes()}}); }catch(e){} }
+/* le chrono de l'autre appareil : même temps restant ici */
+function arbRecu(a){
+  if(!a) return; ARB.maitre=false; ARB.fini=false; ARB.vu=null; try{ if(a.t) localStorage.setItem('coq:chrono-s',String(a.t)); }catch(e){}
+  ARB.total=a.t||arbSecondes(); ARB.marche=a.e!=='stop'; ARB.pause=a.e==='pause'; ARB.reste=a.r||0; ARB.fin=Date.now()+(a.r||0); arbHorloge(); arbAfficher();
+}
+function arbHorloge(){ clearInterval(ARB.t); ARB.t=ARB.marche&&!ARB.pause?setInterval(arbTick,200):null; }
 function arbTick(){
-  if(ARB.pause) return;
-  ARB.reste--; var n=document.getElementById('arb-n'), rd=document.getElementById('arb-rond');
-  if(n) n.textContent=Math.max(0,ARB.reste);
-  if(rd) rd.style.setProperty('--p',Math.max(0,ARB.reste/ARB.total*100)+'%');
-  if(ARB.reste>0&&ARB.reste<=3){ try{ jouerSon('clic'); }catch(e){} }
-  if(ARB.reste<=0){ clearInterval(ARB.t); ARB.t=null; try{ jouerSon('erreur'); vibrer('erreur'); }catch(e){} if(rd) rd.classList.add('fini'); }
+  if(!ARB.marche||ARB.pause) return;
+  var ms=arbReste(), n=Math.ceil(ms/1000-.02);
+  if(ms<=0){
+    ARB.marche=false; ARB.fini=true; arbHorloge();
+    if(arbSonne()) try{ jouerSon('arbFin'); vibrer('erreur'); }catch(e){}
+    if(document.getElementById('arb-tb')){ var v=document.createElement('div'); v.className='arb-eclair'; document.body.appendChild(v); setTimeout(function(){ v.remove(); },1500); }
+  } else if(n!==ARB.vu){ ARB.vu=n; if(n<=3&&arbSonne()) try{ jouerSon('arbTic'); }catch(e){} }
+  arbAfficher();
 }
 function arbDemarrer(){
-  clearInterval(ARB.t); ARB.total=arbSecondes(); ARB.reste=ARB.total; ARB.pause=false;
-  var rd=document.getElementById('arb-rond'), n=document.getElementById('arb-n');
-  if(rd){ rd.classList.remove('fini'); rd.style.setProperty('--p','100%'); } if(n) n.textContent=ARB.reste;
-  try{ jouerSon('choix'); }catch(e){}
-  ARB.t=setInterval(arbTick,1000);
+  ARB.total=arbSecondes(); ARB.fin=Date.now()+ARB.total*1000; ARB.marche=true; ARB.pause=false; ARB.fini=false; ARB.vu=null; ARB.maitre=true;
+  if(arbSonne()) try{ jouerSon('choix'); }catch(e){}
+  arbHorloge(); arbAfficher(); arbDiffuser();
 }
+function arbPause(){
+  if(!ARB.marche) return;
+  if(ARB.pause){ ARB.fin=Date.now()+ARB.reste; ARB.pause=false; ARB.maitre=true; } else { ARB.reste=arbReste(); ARB.pause=true; }
+  arbHorloge(); arbAfficher(); arbDiffuser();
+}
+function arbArreter(dire){ if(!ARB.marche&&!ARB.fini) return; ARB.marche=ARB.pause=ARB.fini=false; arbHorloge(); arbAfficher(); if(dire) arbDiffuser(); }
+/* tous les chronos à l'écran (fenêtre et panneau du mode table) disent la même chose */
+function arbAfficher(){
+  var ms=arbReste(), n=Math.max(0,Math.ceil(ms/1000-.02)), tot=arbSecondes(), base=ARB.marche&&ARB.total?ARB.total:tot, urg=ARB.marche&&!ARB.pause&&n<=5;
+  document.querySelectorAll('[data-arb-n]').forEach(function(x){ if(x.textContent!==String(n)) x.textContent=n; });
+  document.querySelectorAll('[data-arb-rond]').forEach(function(x){ x.style.setProperty('--p',(ARB.fini?100:Math.max(0,Math.min(100,ms/base/10)))+'%'); x.classList.toggle('fini',ARB.fini); x.classList.toggle('urg',urg); x.classList.toggle('pause',ARB.pause&&ARB.marche); });
+  document.querySelectorAll('[data-arb-l]').forEach(function(x){ var t=ARB.fini?'temps écoulé':ARB.marche&&ARB.pause?'en pause':'secondes'; if(x.textContent!==t) x.textContent=t; });
+  document.querySelectorAll('[data-arb-stop]').forEach(function(x){ var t=ARB.marche&&ARB.pause?'\u25B6 Reprendre':'\u23F8 Pause'; if(x.textContent!==t) x.textContent=t; x.disabled=!ARB.marche; });
+  document.querySelectorAll('[data-arb-total]').forEach(function(x){ x.textContent=tot+' s'; });
+  document.querySelectorAll('[data-arb-s]').forEach(function(x){ x.classList.toggle('on',Number(x.getAttribute('data-arb-s'))===tot); });
+}
+function arbRegler(n){ try{ localStorage.setItem('coq:chrono-s',String(n)); }catch(e){} ARB.marche=ARB.pause=ARB.fini=false; arbHorloge(); arbAfficher(); arbDiffuser(); }
+function arbFermerFenetre(){ var y=document.getElementById('arb-fen'); if(y) y.remove(); if(!document.getElementById('arb-tb')&&!(typeof SYNC!=='undefined'&&SYNC.code)) arbArreter(false); }
+function arbOuvrirFenetre(){ var x=document.getElementById('arb-fen'); if(x) x.remove(); var d=document.createElement('div'); d.innerHTML=fenetreArbitre(); x=d.firstChild; if(document.getElementById('tb')) x.classList.add('sur-table'); document.body.appendChild(x); arbAfficher(); }
+/* la décision d'un litige, en grand, lisible par toute la table */
+function arbLitige(i){ arbFermerCarte(); var l=LITIGES[i]; if(!l) return; var b=document.createElement('button'); b.id='arb-carte'; b.className='tb-lire arb-carte'; b.innerHTML='<span class="tl-e">'+l[0]+'</span><b>'+esc(l[1])+'</b><span class="tl-r">'+esc(l[2])+'</span><small>Touche pour fermer</small>'; document.body.appendChild(b); }
+function arbFermerCarte(){ var x=document.getElementById('arb-carte'); if(x) x.remove(); }
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest&&ev.target.closest('[data-arb-ouvrir],[data-arb-fermer],[data-arb-go],[data-arb-stop],[data-arb-s]'); if(!t) return;
-  if(t.hasAttribute('data-arb-ouvrir')){ var x=document.getElementById('arb-fen'); if(x) x.remove(); var d=document.createElement('div'); d.innerHTML=fenetreArbitre(); document.body.appendChild(d.firstChild); return; }
-  if(t.hasAttribute('data-arb-fermer')){ clearInterval(ARB.t); ARB.t=null; var y=document.getElementById('arb-fen'); if(y) y.remove(); return; }
+  var t=ev.target.closest&&ev.target.closest('[data-arb-ouvrir],[data-arb-fermer],[data-arb-go],[data-arb-stop],[data-arb-s],[data-arb-pas],[data-arb-plier],[data-arb-litige],#arb-carte'); if(!t) return;
+  if(ev.detail>0&&t.blur) t.blur();   /* à la souris, on rend la main au clavier : Espace = tour suivant */
+  if(t.id==='arb-carte'){ arbFermerCarte(); return; }
+  if(t.hasAttribute('data-arb-litige')){ try{ retour('clic'); }catch(e){} arbLitige(Number(t.getAttribute('data-arb-litige'))); return; }
+  if(t.hasAttribute('data-arb-ouvrir')){ arbOuvrirFenetre(); return; }
+  if(t.hasAttribute('data-arb-fermer')){ arbFermerFenetre(); return; }
   if(t.hasAttribute('data-arb-go')){ arbDemarrer(); return; }
-  if(t.hasAttribute('data-arb-stop')){ ARB.pause=!ARB.pause; t.textContent=ARB.pause?'\u25B6 Reprendre':'\u23F8 Pause'; return; }
-  if(t.hasAttribute('data-arb-s')){ try{ localStorage.setItem('coq:chrono-s',t.getAttribute('data-arb-s')); }catch(e){} clearInterval(ARB.t); ARB.t=null;
-    var z=document.getElementById('arb-fen'); if(z) z.remove(); var d2=document.createElement('div'); d2.innerHTML=fenetreArbitre(); document.body.appendChild(d2.firstChild); return; }
+  if(t.hasAttribute('data-arb-stop')){ arbPause(); return; }
+  if(t.hasAttribute('data-arb-s')){ arbRegler(Number(t.getAttribute('data-arb-s'))); return; }
+  if(t.hasAttribute('data-arb-pas')){ var k=ARB_S.indexOf(arbSecondes()); if(k<0) k=2; arbRegler(ARB_S[Math.max(0,Math.min(ARB_S.length-1,k+Number(t.getAttribute('data-arb-pas'))))]); return; }
+  if(t.hasAttribute('data-arb-plier')){ try{ localStorage.setItem('coq:arb-table',arbDeplie()?'0':'1'); }catch(e){} arbTableMaj(); }
 });
+/* ---------- l'arbitre dans le mode table, à gauche ----------
+   Il vit hors de la page de la table : le chrono peut tourner sans la redessiner ni
+   renvoyer l'écran en « Direct » à chaque seconde. Grand écran : panneau complet ;
+   téléphone : un chrono rond et la balance. */
+function arbDeplie(){ try{ return localStorage.getItem('coq:arb-table')!=='0'; }catch(e){ return true; } }
+function panneauArbitre(){
+  return '<aside class="arb-tb" id="arb-tb" aria-label="Arbitre">'
+    +'<div class="at-h"><b>\u2696\uFE0F Arbitre</b><button data-arb-plier="1" aria-label="Réduire l’arbitre">\u2013</button></div>'
+    +'<button class="arb-rond at-rond" data-arb-rond="1" data-arb-go="1" aria-label="Tour suivant : relancer le chrono"><b data-arb-n="1"></b><small data-arb-l="1">secondes</small></button>'
+    +'<button class="btn p at-go" data-arb-go="1">\u25B6 Tour suivant</button>'
+    +'<div class="at-r"><button class="btn" data-arb-stop="1">\u23F8 Pause</button><div class="at-s"><button data-arb-pas="-1" aria-label="Moins de temps">\u2212</button><b data-arb-total="1"></b><button data-arb-pas="1" aria-label="Plus de temps">+</button></div></div>'
+    +'<button class="btn at-lit" data-arb-ouvrir="1">Un litige ?</button>'
+    +'<div class="at-l"><h4>Un litige ?</h4><div>'+LITIGES.map(function(l,i){ return '<button data-arb-litige="'+i+'"><span>'+l[0]+'</span>'+esc(l[1])+'</button>'; }).join('')+'</div></div>'
+    +'<button class="at-mini" data-arb-ouvrir="1" aria-label="Arbitre : litiges et réglages">\u2696\uFE0F</button>'
+    +'<button class="at-mini at-depl" data-arb-plier="1" aria-label="Agrandir l’arbitre">\u2696\uFE0F</button></aside>';
+}
+function arbTableMaj(){
+  var tb=document.querySelector('#modale #tb'), voir=!!(tb&&tb.querySelector('.tb-noter')), el=document.getElementById('arb-tb');
+  if(ARB.marche&&document.querySelector('#modale [data-pts]')) arbArreter(true);   /* on note la manche : plus de tour en cours */
+  if(!voir){ if(el){ el.remove(); arbFermerCarte(); arbMarges(0,0,0); if(!(typeof SYNC!=='undefined'&&SYNC.code)&&!document.getElementById('arb-fen')) arbArreter(false); } return; }
+  if(!el){ var d=document.createElement('div'); d.innerHTML=panneauArbitre(); el=d.firstChild; document.body.appendChild(el); }
+  arbAfficher(); arbPlacer();
+}
+function arbMarges(g,c,b){ var S=document.body.style; [['--arb-g',g],['--arb-c',c],['--arb-b',b]].forEach(function(x){ if(x[1]) S.setProperty(x[0],x[1]+'px'); else S.removeProperty(x[0]); }); }
+/* sa place : sous les pouvoirs et au-dessus du commentaire ; la scène 3D se recadre à côté */
+function arbPlacer(){
+  var el=document.getElementById('arb-tb'), tb=document.getElementById('tb'); if(!el||!tb) return;
+  var W=window.innerWidth, H=window.innerHeight, large=W>H, trois=tb.classList.contains('ok3d'), haut=0, y=function(q,bas){ var x=tb.querySelector(q), r=x&&x.getBoundingClientRect(); return r&&r.height?(bas?r.bottom:r.top):null; };
+  if(trois) ['.tb-h','.tbi-pv','.tb-cote'].forEach(function(q){ haut=Math.max(haut,y(q,true)||0); }); else haut=(y('.tb-grille')||0)-6;
+  var noter=Math.min(H-4,y('.tb-noter')||H-80),   /* la vue 2D défile : il flotte en bas tant que le bouton n'est pas là */
+     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=330&&arbDeplie();
+  el.className='arb-tb'+(plein?'':' mini')+(large?'':' debout')+(W>=900&&H>520&&large&&h>=330?' peut':'')+(plein&&h<540?' court':'');
+  var court=plein&&h<540; el.style.top=plein?Math.round(haut+12)+'px':'auto'; el.style.bottom=court?'auto':Math.round(H-bas+(large?12:10))+'px'; el.style.setProperty('--h',Math.round(h)+'px');
+  var w=el.offsetWidth; arbMarges(large&&!trois?w+14:0,large?0:w+10,!large&&!trois?el.offsetHeight+14:0);
+  if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini){ T3_TB.cadreSale=true; T3_TB.actif=Math.max(T3_TB.actif,T3_TB.temps+1.5); }
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  setTimeout(function(){ var m=document.getElementById('modale'); if(m&&typeof MutationObserver!=='undefined') new MutationObserver(arbTableMaj).observe(m,{childList:true}); arbTableMaj(); },0);
+  if(typeof window!=='undefined'&&window.addEventListener) window.addEventListener('resize',function(){ if(document.getElementById('arb-tb')) arbPlacer(); });
+  document.addEventListener('scroll',function(e){ if(e.target&&e.target.id==='tb'&&document.getElementById('arb-tb')) arbPlacer(); },true);
+  document.addEventListener('input',function(e){ if(ARB.marche&&e.target.matches&&e.target.matches('[data-pts],[data-lb-pts]')) arbArreter(true); });
+}
 /* le bouton ⚖️ vit à côté de « Mode table » et « Direct », dès qu'une partie est à l'écran */
 function boutonArbitre(){ return '<button class="btn-table btn-arb" data-arb-ouvrir="1" aria-label="Arbitre : chrono par tour et litiges">\u2696\uFE0F Arbitre</button>'; }
 
