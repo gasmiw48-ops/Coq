@@ -32,7 +32,9 @@ function syncNoteur(){ return syncRole()==='note'; }
 function syncPlanifier(){
   if(typeof SYNC==='undefined'||!SYNC.code||!D) return;
   clearTimeout(SYNC.minuteur);
-  if(!syncNoteur()){ SYNC.minuteur=setTimeout(syncRevenir,400); return; }
+  /* on touche à quelque chose ici : cet appareil prend la main tout seul */
+  if(!syncNoteur()){ syncLs('coq:sync:role','note'); syncDiffuser({noteur:SYNC.app});
+    toast('\u270D\uFE0F Cet appareil note maintenant · l’autre passe en affichage','ok'); }
   SYNC.minuteur=setTimeout(syncPousser,600);
 }
 var syncAvertiLe=0;

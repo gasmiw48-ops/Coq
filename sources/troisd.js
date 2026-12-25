@@ -8,13 +8,18 @@ var CAFE={bois:'#5A3419',boisClair:'#8E5A2E',majorelle:'#2B4BA6',menthe:'#2F8F7A
   safran:'#F0B33A',laiton:'#C9A04E',creme:'#F4E6C8',nuit:'#140C08',vert:'#1E5446'};
 var T3={etat:'rien',promesse:null,tex:{},scenes:[]};
 var THEMES_APP=[
+  {cle:'aube',nom:'Aube',txt:'La nuit qui se lève : on joue jusqu’au chant du coq'},
   {cle:'cafe',nom:'Café maghrébin',txt:'Bois, laiton, zellige et thé à la menthe'},
   {cle:'casino',nom:'Casino luxe',txt:'Tapis vert, acajou, or et jetons'},
   {cle:'neon',nom:'Néon arcade',txt:'Le style d’origine : nuit, néons rose et cyan'}];
-function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(cafe|casino|neon)$/.test(t||'')?t:'cafe'; }
+/* nouveau look : on passe une fois tout le monde sur « Aube » (les anciens thèmes restent au choix) */
+try{ if(!localStorage.getItem('coq:theme-v2')){ localStorage.setItem('coq:theme-v2','1'); localStorage.setItem('coq:theme','aube'); } }catch(e){}
+function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(aube|cafe|casino|neon)$/.test(t||'')?t:'aube'; }
 try{ document.body.setAttribute('data-theme',themeApp()); }catch(e){}
 /* les couleurs de chaque thème pour la 3D */
 var T3P={
+  aube:{fond:'#0E1326',hemi:['#FFE2B0','#151C35'],dir:'#FFF0D8',ponct:'#F5B841',rim:'#F5B841',
+    roue:['#E8483A','#F5B841','#2B7F70','#3D4E8C','#C9603E','#7C9BF2'],ampoule:'#FFD98A'},
   cafe:{fond:'#1A0F09',hemi:['#FFDDB0','#2A140A'],dir:'#FFE6C2',ponct:'#FFAA55',rim:'#C9A04E',
     roue:['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'],ampoule:'#FFB347'},
   casino:{fond:'#06140D',hemi:['#FFF1D0','#04110A'],dir:'#FFF4DC',ponct:'#FFE2A0',rim:'#D4AF37',
@@ -320,7 +325,7 @@ function t3taille(sc,w,h){
 var T3_SPLASH=null;
 function monterSplash3D(){
   var sp=document.getElementById('splash');
-  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||themeApp()==='neon') return;
+  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||(themeApp()==='neon'||themeApp()==='aube')) return;
   if(themeApp()==='casino') return monterSplashCasino(sp);
   var canvas=document.createElement('canvas'); canvas.className='sp3d';
   sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
@@ -509,7 +514,7 @@ function apresRender3D(){
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;
   var l=document.createElement('link'); l.id='polices-cafe'; l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&family=Lilita+One&family=Nunito:wght@700;800;900&display=swap';
+  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&family=Lilita+One&family=Nunito:wght@700;800;900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap';
   document.head.appendChild(l);
 }
 function demarrer3D(){

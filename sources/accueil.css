@@ -181,3 +181,4 @@
 .sp-sec button+button{border-color:rgba(255,210,63,.8);
   box-shadow:0 0 18px rgba(255,210,63,.35),inset 0 0 12px rgba(255,210,63,.18)}
 .sp-sec button:active{transform:scale(.96)}
+.jouer,.enligne-btn,.sp-sec button{text-transform:uppercase}

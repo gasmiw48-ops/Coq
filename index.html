@@ -2312,6 +2312,7 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 .sp-sec button+button{border-color:rgba(255,210,63,.8);
   box-shadow:0 0 18px rgba(255,210,63,.35),inset 0 0 12px rgba(255,210,63,.18)}
 .sp-sec button:active{transform:scale(.96)}
+.jouer,.enligne-btn,.sp-sec button{text-transform:uppercase}
 
 /* ============================================================
    LA ROUE DU FOLKLORE — fête foraine, couleurs partout
@@ -3165,6 +3166,224 @@ body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georg
 .tb-j{min-width:0}
 @media (max-width:600px){ .tb .mg.g{font-size:12px;padding:6px 8px} .tb .mg.g b{font-size:18px} }
 @media (min-width:1024px){ .tb-grille{grid-template-columns:repeat(auto-fit,minmax(0,1fr))} }
+/* ============================================================
+   THÈME « AUBE » — on joue jusqu'au chant du coq
+   La nuit en haut de l'écran, l'aube qui se lève derrière la barre
+   du bas. Une crête rouge pour les actions, l'or du lever du jour
+   pour le premier, la plume verte pour ce qui est validé.
+   Titres : Bricolage Grotesque serré · texte : Atkinson Hyperlegible
+   (lisible posé sur la table, à un mètre).
+   ============================================================ */
+body[data-theme="aube"]{
+  --nuit:#0E1326; --bg:#151C35; --bg2:#1C2544;
+  --carte:#1A2240; --carte2:#222C4E;
+  --craie:#F3EEE4;
+  --crete:#E8483A; --crete-f:#A82D22;
+  --aube:#F5B841; --plume:#39B89F; --ciel:#7C9BF2; --rose:#E86AA0;
+  --neon-c:var(--plume); --neon-m:var(--crete); --neon-v:var(--ciel); --neon-o:var(--aube);
+  --surf:rgba(243,238,228,.05); --surf2:rgba(243,238,228,.09);
+  --line:rgba(243,238,228,.12); --line2:rgba(245,184,65,.45);
+  --txt:var(--craie); --dim:#BCC1D3; --dim2:#8F96AE;
+  --or:var(--aube); --vert:var(--plume); --rouge:var(--crete); --bleu:var(--ciel); --violet:#9C86E8;
+  --disp:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;
+  --ui:'Atkinson Hyperlegible',-apple-system,'Segoe UI',system-ui,sans-serif;
+  --lueur-c:none; --lueur-m:none; --lueur-o:none;
+  --a1:var(--aube); --a2:var(--crete); --a3:var(--plume);
+  --r-panneau:16px; --r-bouton:14px;
+  background:
+    radial-gradient(70% 22% at 50% 104%,rgba(245,184,65,.55),transparent 70%),
+    linear-gradient(180deg,#0E1326 0%,#151C35 52%,#231F3D 76%,#4A2838 90%,#8C3A36 100%);
+  background-attachment:fixed;
+  font-family:var(--ui);letter-spacing:0;color:var(--txt)}
+body[data-theme="aube"]::before{display:none}
+
+/* le décor de fond : seulement la ligne d'horizon, très discrète */
+body[data-theme="aube"] #decor>*{display:none!important}
+body[data-theme="aube"] #decor{background:none}
+body[data-theme="aube"] #decor::after{content:"";position:absolute;left:0;right:0;bottom:var(--nav);height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,184,65,.55) 30%,rgba(232,72,58,.55) 70%,transparent)}
+
+/* ---------- titres ---------- */
+body[data-theme="aube"] h1,
+body[data-theme="aube"] .tete h1{font-family:var(--disp);font-weight:800;font-stretch:78%;font-variation-settings:"wdth" 78,"opsz" 48;
+  font-size:clamp(32px,8.4vw,40px);line-height:.98;letter-spacing:-.01em;
+  background:none;color:var(--craie);-webkit-text-fill-color:currentColor;text-shadow:none;filter:none;animation:none}
+body[data-theme="aube"] h2{font-family:var(--disp);font-weight:700;font-variation-settings:"wdth" 88,"opsz" 24;font-size:19px;letter-spacing:-.005em}
+body[data-theme="aube"] .eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;color:var(--aube);text-shadow:none}
+body[data-theme="aube"] .aide{color:var(--dim2);font-size:13.5px;line-height:1.5}
+body[data-theme="aube"] .compteur{font-family:var(--disp);font-weight:800;color:var(--aube);text-shadow:none;font-variant-numeric:tabular-nums}
+body[data-theme="aube"] .compteur span{text-transform:none;letter-spacing:0;font-size:12px}
+
+/* ---------- panneaux ---------- */
+body[data-theme="aube"] .bloc{background:var(--carte);border:1px solid var(--line);border-radius:var(--r-panneau);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 24px -18px rgba(0,0,0,.6)}
+body[data-theme="aube"] .feuille,
+body[data-theme="aube"] .toast{background:var(--bg2);border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+body[data-theme="aube"] .toast.ok{border-color:var(--plume);color:var(--craie)}
+body[data-theme="aube"] .toast.ko{border-color:var(--crete);color:var(--craie)}
+
+/* ---------- boutons ---------- */
+body[data-theme="aube"] .btn{background:var(--surf2);border:1px solid var(--line);border-radius:var(--r-bouton);font-weight:700;box-shadow:none}
+body[data-theme="aube"] .btn.p,
+body[data-theme="aube"] .btn-tourner{background:var(--crete)!important;color:#FFF7EE!important;border:none!important;
+  text-shadow:none!important;animation:none!important;letter-spacing:0;
+  box-shadow:0 3px 0 var(--crete-f)!important}
+body[data-theme="aube"] .btn.p:active,body[data-theme="aube"] .btn-tourner:active{transform:translateY(2px);box-shadow:0 1px 0 var(--crete-f)!important}
+body[data-theme="aube"] .btn.p:disabled{background:#4A4F66!important;box-shadow:none!important;filter:none}
+body[data-theme="aube"] .btn.xl,
+body[data-theme="aube"] .btn-tourner{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85;text-transform:none;letter-spacing:0;font-size:19px;border-radius:var(--r-bouton)}
+body[data-theme="aube"] .btn.lien{background:none;border:none;color:var(--dim)}
+body[data-theme="aube"] .barre-action{background:linear-gradient(180deg,rgba(14,19,38,0),rgba(14,19,38,.92) 40%)}
+body[data-theme="aube"] button:focus-visible,body[data-theme="aube"] input:focus-visible,body[data-theme="aube"] select:focus-visible{outline:2px solid var(--aube);outline-offset:2px}
+
+/* interrupteurs */
+body[data-theme="aube"] .btn-chaos{background:var(--carte)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .btn-chaos.on{border-color:var(--aube)!important}
+body[data-theme="aube"] .btn-chaos .bc-s{background:#3A4262!important;box-shadow:none!important}
+body[data-theme="aube"] .btn-chaos.on .bc-s{background:var(--plume)!important}
+body[data-theme="aube"] .tog{background:#3A4262;box-shadow:none;border-color:transparent}
+body[data-theme="aube"] .tog.on{background:var(--plume)}
+
+/* champs */
+body[data-theme="aube"] .champ input,body[data-theme="aube"] input[type=text],body[data-theme="aube"] input[type=number],body[data-theme="aube"] input:not([type]){background:var(--nuit);border:1px solid var(--line);border-radius:12px}
+body[data-theme="aube"] .champ input:focus{border-color:var(--aube);box-shadow:none}
+
+/* jetons de joueurs */
+body[data-theme="aube"] .jeton{background:var(--nuit);border-color:var(--line);box-shadow:none}
+
+/* ---------- barre du bas ---------- */
+body[data-theme="aube"] #nav{background:rgba(14,19,38,.96);border-top:1px solid var(--line);box-shadow:none;backdrop-filter:blur(10px)}
+body[data-theme="aube"] #nav .onglet{--o:var(--dim)!important;color:var(--dim)}
+body[data-theme="aube"] #nav .onglet.on{--o:var(--aube)!important;color:var(--aube);background:rgba(245,184,65,.12);border-color:transparent;box-shadow:none}
+body[data-theme="aube"] #nav .onglet.on svg{filter:none}
+body[data-theme="aube"] #nav .onglet.on span{font-size:13px;font-weight:700}
+
+/* ---------- menu ---------- */
+body[data-theme="aube"] .mn-logo{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 75,"opsz" 96;color:var(--craie);text-shadow:none;letter-spacing:-.02em}
+body[data-theme="aube"] .mn-logo em{color:var(--crete);text-shadow:none}
+body[data-theme="aube"] .mn-by{text-transform:none;letter-spacing:0;color:var(--dim2);font-size:13px}
+body[data-theme="aube"] .mn-by b{color:var(--aube)}
+body[data-theme="aube"] .mn-roue svg{filter:none!important}
+body[data-theme="aube"] .mn-roue svg path:nth-of-type(4n+1){fill:#E8483A!important}
+body[data-theme="aube"] .mn-roue svg path:nth-of-type(4n+2){fill:#F5B841!important}
+body[data-theme="aube"] .mn-roue svg path:nth-of-type(4n+3){fill:#2B7F70!important}
+body[data-theme="aube"] .mn-roue svg path:nth-of-type(4n+4){fill:#3D4E8C!important}
+body[data-theme="aube"] .mn-roue-t{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;text-shadow:none}
+body[data-theme="aube"] .mn-roue-t em{color:var(--aube);text-shadow:none}
+body[data-theme="aube"] .mn-tuile{background:var(--carte)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .mn-tuile b,body[data-theme="aube"] .mn-tuile strong{color:var(--craie)!important;text-shadow:none!important;font-family:var(--disp);font-variation-settings:"wdth" 88}
+body[data-theme="aube"] .mn-pt{background:var(--carte)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--craie)!important}
+body[data-theme="aube"] .mn-reprise{background:var(--carte2)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-left:4px solid var(--c,var(--crete))!important;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .mn-reprise.finie{--c:var(--aube)}
+body[data-theme="aube"] .mn-reprise.folk{--c:var(--rose)}
+body[data-theme="aube"] .mnr-pt{text-transform:none;letter-spacing:0;font-size:13px;color:var(--c,var(--crete))!important;text-shadow:none}
+body[data-theme="aube"] .mnr-t{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85;font-size:21px}
+body[data-theme="aube"] .mnr-b{background:var(--crete);color:#FFF7EE;border:none;box-shadow:none;border-radius:10px}
+body[data-theme="aube"] .mn-rappel{background:var(--carte);border:1px dashed rgba(245,184,65,.5);box-shadow:none}
+body[data-theme="aube"] .mn-rappel b,body[data-theme="aube"] .mn-rappel i{color:var(--aube)}
+
+/* ---------- classement ---------- */
+body[data-theme="aube"] .rang-l{border-color:var(--line)}
+body[data-theme="aube"] .rg{font-family:var(--disp);font-weight:800;color:var(--dim2);text-shadow:none}
+body[data-theme="aube"] .rg.or{color:var(--aube)}
+body[data-theme="aube"] .rg.ar{color:#D9DCE6}
+body[data-theme="aube"] .rg.br{color:#D69663}
+body[data-theme="aube"] .pastille-live{color:var(--plume);background:rgba(57,184,159,.12);border-color:rgba(57,184,159,.5);box-shadow:none}
+
+/* ---------- menu latéral, tiroir ---------- */
+body[data-theme="aube"] .ti-p{background:var(--nuit);border-color:var(--line)}
+body[data-theme="aube"] .ti-logo{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 78}
+body[data-theme="aube"] .ti-logo em{color:var(--crete);text-shadow:none}
+body[data-theme="aube"] .burger{background:var(--carte);border:1px solid var(--line);box-shadow:none}
+
+/* ---------- folklore : étapes ---------- */
+body[data-theme="aube"] .fetapes{background:var(--carte);border-color:var(--line)}
+body[data-theme="aube"] .fet.ici .fet-n{background:var(--crete);border-color:var(--crete);box-shadow:none}
+body[data-theme="aube"] .fet.fait .fet-n{background:rgba(57,184,159,.18);border-color:var(--plume);color:var(--plume)}
+
+/* ---------- écran d'accueil : le lever du jour ---------- */
+body[data-theme="aube"] #splash{background:linear-gradient(180deg,#0E1326 0%,#151C35 46%,#2C2442 70%,#7A3436 88%,#D8643E 100%)}
+body[data-theme="aube"] #splash .arene>*{display:none}
+body[data-theme="aube"] #splash .arene::before{content:"";position:absolute;left:50%;bottom:-34vmin;width:86vmin;height:86vmin;border-radius:50%;
+  transform:translateX(-50%);background:radial-gradient(circle,#FFD98A 0 38%,#F5B841 52%,rgba(245,184,65,0) 71%);
+  animation:aube-leve 1.6s cubic-bezier(.2,.7,.2,1) both}
+body[data-theme="aube"] #splash .arene::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff7 50%,transparent 51%),
+  radial-gradient(1.4px 1.4px at 38% 30%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 86% 34%,#fff5 50%,transparent 51%),
+  radial-gradient(1.2px 1.2px at 22% 44%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 58% 8%,#fff8 50%,transparent 51%)}
+@keyframes aube-leve{from{transform:translateX(-50%) translateY(30vmin);opacity:.3}to{transform:translateX(-50%) translateY(0);opacity:1}}
+body[data-theme="aube"] #splash .emblem{font-size:58px;filter:none;animation:none;margin-bottom:6px}
+body[data-theme="aube"] #splash .t-haut{gap:0;margin:0}
+body[data-theme="aube"] #splash .t-haut span{font-family:var(--disp);font-weight:700;font-variation-settings:"wdth" 90;font-size:22px;color:var(--dim)!important;text-shadow:none!important;animation:none!important;letter-spacing:0}
+body[data-theme="aube"] #splash .t-bas{font-family:var(--disp)!important;font-weight:800;font-variation-settings:"wdth" 72,"opsz" 96;font-size:clamp(84px,27vw,150px);line-height:.84;letter-spacing:-.03em;
+  background:none!important;color:var(--craie)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;filter:none!important;animation:none!important}
+body[data-theme="aube"] #splash .t-bas em{color:var(--crete);font-style:normal}
+body[data-theme="aube"] #splash .by{background:none!important;box-shadow:none!important;border:none;color:var(--dim)!important;text-transform:none;letter-spacing:0;font-size:15px;margin-top:6px;animation:none}
+body[data-theme="aube"] #splash .by b{color:var(--aube)}
+body[data-theme="aube"] #splash .jouer{background:var(--crete)!important;color:#FFF7EE!important;border:none!important;border-radius:16px;
+  font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85;font-size:24px;letter-spacing:0;text-shadow:none!important;
+  box-shadow:0 4px 0 var(--crete-f)!important;animation:none!important}
+body[data-theme="aube"] #splash .enligne-btn{background:rgba(14,19,38,.7);color:var(--craie);border:1px solid rgba(243,238,228,.25);border-radius:14px;box-shadow:none;
+  text-transform:none;letter-spacing:0;font-weight:700;animation:none}
+body[data-theme="aube"] #splash .sp-sec button{background:rgba(14,19,38,.55)!important;border:1px solid rgba(243,238,228,.2)!important;color:var(--craie)!important;border-radius:12px;
+  box-shadow:none!important;text-transform:none;letter-spacing:0}
+body[data-theme="aube"] #splash .insere{display:none}
+body[data-theme="aube"] #splash .etat{color:#2A1A1A;font-weight:700;text-shadow:none}
+body[data-theme="aube"] #splash .etat b{color:#2A1A1A}
+body[data-theme="aube"] #splash .reprise{color:#2A1A1A}
+@media (prefers-reduced-motion:reduce){ body[data-theme="aube"] #splash .arene::before{animation:none} }
+
+/* ---------- version PC ---------- */
+@media (min-width:1024px){
+  body[data-theme="aube"] #nav{background:var(--nuit);border-right:1px solid var(--line);border-top:none}
+  body[data-theme="aube"] #nav .onglet.on{background:rgba(245,184,65,.12);border:1px solid rgba(245,184,65,.35)}
+  body[data-theme="aube"] #decor::after{bottom:0}
+}
+
+/* aperçu du thème dans les réglages */
+.th i.aube{background:linear-gradient(180deg,#0E1326 0%,#231F3D 55%,#8C3A36 82%,#F5B841 100%)}
+
+/* ---------- partie ---------- */
+body[data-theme="aube"] .mnt-t{color:var(--craie);font-family:var(--disp);font-weight:700;font-variation-settings:"wdth" 88;font-size:17px}
+body[data-theme="aube"] .mnt-e{filter:none}
+body[data-theme="aube"] .jcarte{background:var(--carte);border:1px solid var(--line);border-left:4px solid var(--c);box-shadow:none;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .jnom .n{font-weight:700;font-size:17px}
+body[data-theme="aube"] .jtotal{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;text-shadow:none;font-variant-numeric:tabular-nums}
+body[data-theme="aube"] .jauge{background:var(--nuit);border-color:transparent}
+body[data-theme="aube"] .jauge span{box-shadow:none;filter:none}
+body[data-theme="aube"] .btn-table{color:var(--craie);background:var(--surf2);border:1px solid var(--line);border-radius:var(--r-bouton)}
+body[data-theme="aube"] .btn-voix{background:var(--surf2);border:1px solid var(--line);border-radius:var(--r-bouton);font-family:var(--ui)}
+body[data-theme="aube"] .btn-voix.parle{border-color:var(--aube)}
+
+/* ---------- folklore ---------- */
+body[data-theme="aube"] .folk-titre{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 76,"opsz" 72;font-size:clamp(34px,10vw,52px);
+  color:var(--craie);text-shadow:none;text-transform:lowercase;line-height:.9}
+body[data-theme="aube"] .folk-titre::first-letter{text-transform:uppercase}
+body[data-theme="aube"] .folk-titre em{color:var(--aube);text-shadow:none}
+body[data-theme="aube"] .folk-sous{letter-spacing:0;color:var(--dim)}
+
+/* ---------- menu : retouches ---------- */
+body[data-theme="aube"] .mnw-halo{display:none}
+body[data-theme="aube"] .mnw-svg{box-shadow:0 0 0 3px var(--craie)}
+body[data-theme="aube"] .mnw-svg path{stroke:var(--nuit);stroke-width:1}
+body[data-theme="aube"] .mnw-centre{background:var(--nuit);border-color:var(--craie)}
+body[data-theme="aube"] .mnw-fleche{border-top-color:var(--aube);filter:none}
+body[data-theme="aube"] .mn-roue-t{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;text-transform:lowercase;
+  background:none;color:var(--craie);-webkit-text-fill-color:currentColor;text-shadow:none;font-size:clamp(24px,7vw,30px)}
+body[data-theme="aube"] .mn-roue-t::first-letter{text-transform:uppercase}
+body[data-theme="aube"] .mn-roue-t em{-webkit-text-fill-color:currentColor;background:none}
+body[data-theme="aube"] .mn-tournoi{background:var(--carte)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r-panneau)!important}
+body[data-theme="aube"] .mntn-t b{color:var(--craie);font-family:var(--disp);font-weight:700;font-variation-settings:"wdth" 88;font-size:18px}
+body[data-theme="aube"] .mntn-g{color:var(--crete)}
+body[data-theme="aube"] .btn-accueil{color:var(--dim);background:transparent;border-color:var(--line);animation:none}
+body[data-theme="aube"] .btn-tourner{opacity:1;width:min(80vw,320px)}
+body[data-theme="aube"] .btn-tourner.roule{opacity:.9}
+body[data-theme="aube"] #splash .jouer,body[data-theme="aube"] #splash .enligne-btn,body[data-theme="aube"] #splash .sp-sec button{text-transform:none}
+body[data-theme="aube"] #splash .jouer::after,body[data-theme="aube"] #splash .jouer::before{display:none}
+body[data-theme="aube"] .ci-t{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:var(--dim);text-shadow:none}
+body[data-theme="aube"] .lb-hero{background:var(--carte);border:1px solid var(--line);box-shadow:none}
+body[data-theme="aube"] .lb-hero b,body[data-theme="aube"] .lb-tete h2{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85}
+
 </style>
 </head>
 <body>
@@ -9888,7 +10107,7 @@ function blocFruitsPartie(p){
   if(!p.fruitsOn) return '';
   if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits du démon</div>'
     +'<h2 style="margin:2px 0 6px">La pioche des fruits</h2>'
-    +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : une seule cache un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
+    +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : deux cachent un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
     +'<button class="btn p xl" data-fruits-pioche="1">\u{1F0CF} Commencer la pioche</button>','tirage');
   var rev=(p.fruits||[]).filter(function(f){ return f.revele; });
   return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits du démon</div>'
@@ -9926,11 +10145,11 @@ function piocheFruits(i){
   $('[data-fp-moi]').onclick=function(){
     retour('clic');
     modaleFruit('<h2 style="text-align:center">'+esc(j.nom)+', choisis une carte</h2>'
-      +'<p class="aide" style="text-align:center">Une seule des quatre cache un fruit du démon.</p>'
+      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit du démon.</p>'
       +'<div class="fp-cartes">'+[0,1,2,3].map(function(k){ return '<button class="fp-c" data-fp-c="'+k+'"><span>\u{1F348}</span></button>'; }).join('')+'</div>',' ');
     $$('[data-fp-c]').forEach(function(b){ b.onclick=function(){
       var q=folkloreEtat().partie; if(!q) return;
-      var gagne=Math.random()<0.25, f=null;
+      var gagne=Math.random()<0.5, f=null;
       if(gagne){
         var pris=(q.fruits||[]).map(function(x){ return x.cle; });
         var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; });
@@ -10002,7 +10221,7 @@ function fenetreFruits(F){
     contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
-      +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : une seule cache un fruit</small></span><span class="bc-s"><i></i></span></button>'
+      +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
       +'<div class="fruits-grille">'+FRUITS.map(function(f){
         var img=FRUIT_IMG[f.cle];
         return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
@@ -12579,10 +12798,10 @@ function ecranAccueil(){
       +'<div class="t-bas">DU <em>COQ</em></div>'
       +'<div class="by">By <b>Wass</b></div><br>'
       +'<button class="jouer" id="bjouer">'
-      +(live&&!live.p.fait?'REPRENDRE':'JOUER')+'</button>'
-      +'<button class="enligne-btn" id="benligne">\u{1F310} JOUER EN LIGNE</button>'
-      +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F PARAMÈTRES</button>'
-      +'<button id="bprofil">\u{1F464} PROFILS</button></div>'
+      +(live&&!live.p.fait?'Reprendre':'Jouer')+'</button>'
+      +'<button class="enligne-btn" id="benligne">\u{1F310} Jouer en ligne</button>'
+      +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F Paramètres</button>'
+      +'<button id="bprofil">\u{1F464} Profils</button></div>'
       +'<div class="insere">\u2605 TOC TOC TOC \u2605</div>'
       +etat
     +'</div>';
@@ -14728,7 +14947,9 @@ function syncNoteur(){ return syncRole()==='note'; }
 function syncPlanifier(){
   if(typeof SYNC==='undefined'||!SYNC.code||!D) return;
   clearTimeout(SYNC.minuteur);
-  if(!syncNoteur()){ SYNC.minuteur=setTimeout(syncRevenir,400); return; }
+  /* on touche à quelque chose ici : cet appareil prend la main tout seul */
+  if(!syncNoteur()){ syncLs('coq:sync:role','note'); syncDiffuser({noteur:SYNC.app});
+    toast('\u270D\uFE0F Cet appareil note maintenant · l’autre passe en affichage','ok'); }
   SYNC.minuteur=setTimeout(syncPousser,600);
 }
 var syncAvertiLe=0;
@@ -15100,13 +15321,18 @@ var CAFE={bois:'#5A3419',boisClair:'#8E5A2E',majorelle:'#2B4BA6',menthe:'#2F8F7A
   safran:'#F0B33A',laiton:'#C9A04E',creme:'#F4E6C8',nuit:'#140C08',vert:'#1E5446'};
 var T3={etat:'rien',promesse:null,tex:{},scenes:[]};
 var THEMES_APP=[
+  {cle:'aube',nom:'Aube',txt:'La nuit qui se lève : on joue jusqu’au chant du coq'},
   {cle:'cafe',nom:'Café maghrébin',txt:'Bois, laiton, zellige et thé à la menthe'},
   {cle:'casino',nom:'Casino luxe',txt:'Tapis vert, acajou, or et jetons'},
   {cle:'neon',nom:'Néon arcade',txt:'Le style d’origine : nuit, néons rose et cyan'}];
-function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(cafe|casino|neon)$/.test(t||'')?t:'cafe'; }
+/* nouveau look : on passe une fois tout le monde sur « Aube » (les anciens thèmes restent au choix) */
+try{ if(!localStorage.getItem('coq:theme-v2')){ localStorage.setItem('coq:theme-v2','1'); localStorage.setItem('coq:theme','aube'); } }catch(e){}
+function themeApp(){ var t=null; try{ t=localStorage.getItem('coq:theme'); }catch(e){} return /^(aube|cafe|casino|neon)$/.test(t||'')?t:'aube'; }
 try{ document.body.setAttribute('data-theme',themeApp()); }catch(e){}
 /* les couleurs de chaque thème pour la 3D */
 var T3P={
+  aube:{fond:'#0E1326',hemi:['#FFE2B0','#151C35'],dir:'#FFF0D8',ponct:'#F5B841',rim:'#F5B841',
+    roue:['#E8483A','#F5B841','#2B7F70','#3D4E8C','#C9603E','#7C9BF2'],ampoule:'#FFD98A'},
   cafe:{fond:'#1A0F09',hemi:['#FFDDB0','#2A140A'],dir:'#FFE6C2',ponct:'#FFAA55',rim:'#C9A04E',
     roue:['#2B4BA6','#C2523A','#2F8F7A','#E9A23B','#7B3F8C','#D47A3A','#1E5446','#B8452E','#3F7FB5','#9C6B2F'],ampoule:'#FFB347'},
   casino:{fond:'#06140D',hemi:['#FFF1D0','#04110A'],dir:'#FFF4DC',ponct:'#FFE2A0',rim:'#D4AF37',
@@ -15412,7 +15638,7 @@ function t3taille(sc,w,h){
 var T3_SPLASH=null;
 function monterSplash3D(){
   var sp=document.getElementById('splash');
-  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||themeApp()==='neon') return;
+  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||(themeApp()==='neon'||themeApp()==='aube')) return;
   if(themeApp()==='casino') return monterSplashCasino(sp);
   var canvas=document.createElement('canvas'); canvas.className='sp3d';
   sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
@@ -15601,7 +15827,7 @@ function apresRender3D(){
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;
   var l=document.createElement('link'); l.id='polices-cafe'; l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&family=Lilita+One&family=Nunito:wght@700;800;900&display=swap';
+  l.href='https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;700&family=Lalezar&family=Cinzel:wght@600;800&family=Lilita+One&family=Nunito:wght@700;800;900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap';
   document.head.appendChild(l);
 }
 function demarrer3D(){

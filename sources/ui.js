@@ -5589,7 +5589,7 @@ function blocFruitsPartie(p){
   if(!p.fruitsOn) return '';
   if(!p.fruitsFait) return bloc('<div class="eyebrow">\u{1F348} Fruits du démon</div>'
     +'<h2 style="margin:2px 0 6px">La pioche des fruits</h2>'
-    +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : une seule cache un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
+    +'<p class="aide" style="text-align:center;margin:0 0 12px">Chacun à son tour choisit une carte parmi 4 : deux cachent un fruit. On peut en avoir un, ou rien. Personne ne voit ce que les autres ont pioché.</p>'
     +'<button class="btn p xl" data-fruits-pioche="1">\u{1F0CF} Commencer la pioche</button>','tirage');
   var rev=(p.fruits||[]).filter(function(f){ return f.revele; });
   return bloc('<div class="ligne-haut"><div><div class="eyebrow">\u{1F348} Fruits du démon</div>'
@@ -5627,11 +5627,11 @@ function piocheFruits(i){
   $('[data-fp-moi]').onclick=function(){
     retour('clic');
     modaleFruit('<h2 style="text-align:center">'+esc(j.nom)+', choisis une carte</h2>'
-      +'<p class="aide" style="text-align:center">Une seule des quatre cache un fruit du démon.</p>'
+      +'<p class="aide" style="text-align:center">Deux des quatre cachent un fruit du démon.</p>'
       +'<div class="fp-cartes">'+[0,1,2,3].map(function(k){ return '<button class="fp-c" data-fp-c="'+k+'"><span>\u{1F348}</span></button>'; }).join('')+'</div>',' ');
     $$('[data-fp-c]').forEach(function(b){ b.onclick=function(){
       var q=folkloreEtat().partie; if(!q) return;
-      var gagne=Math.random()<0.25, f=null;
+      var gagne=Math.random()<0.5, f=null;
       if(gagne){
         var pris=(q.fruits||[]).map(function(x){ return x.cle; });
         var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; });
@@ -5703,7 +5703,7 @@ function fenetreFruits(F){
     contenu='<div class="eyebrow">\u{1F348} Fruits du démon</div>'
       +'<h2 style="margin:2px 0 8px">Un fruit, un pouvoir unique</h2>'
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
-      +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : une seule cache un fruit</small></span><span class="bc-s"><i></i></span></button>'
+      +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
       +'<div class="fruits-grille">'+FRUITS.map(function(f){
         var img=FRUIT_IMG[f.cle];
         return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
@@ -8280,10 +8280,10 @@ function ecranAccueil(){
       +'<div class="t-bas">DU <em>COQ</em></div>'
       +'<div class="by">By <b>Wass</b></div><br>'
       +'<button class="jouer" id="bjouer">'
-      +(live&&!live.p.fait?'REPRENDRE':'JOUER')+'</button>'
-      +'<button class="enligne-btn" id="benligne">\u{1F310} JOUER EN LIGNE</button>'
-      +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F PARAMÈTRES</button>'
-      +'<button id="bprofil">\u{1F464} PROFILS</button></div>'
+      +(live&&!live.p.fait?'Reprendre':'Jouer')+'</button>'
+      +'<button class="enligne-btn" id="benligne">\u{1F310} Jouer en ligne</button>'
+      +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F Paramètres</button>'
+      +'<button id="bprofil">\u{1F464} Profils</button></div>'
       +'<div class="insere">\u2605 TOC TOC TOC \u2605</div>'
       +etat
     +'</div>';
