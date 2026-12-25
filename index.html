@@ -2128,6 +2128,12 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 .bkp-c span{display:flex;flex-direction:column}.bkp-c small{color:var(--dim);font-size:12px}
 .bkp-ok{display:flex;gap:6px}
 .bkp-saisie{display:flex;gap:6px;margin-top:8px}.bkp-saisie input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--txt);font:inherit;text-transform:uppercase}
+/* en-tête étroit : le bouton Accueil passe en icône pour laisser la place au menu */
+@media (max-width:430px){
+  .tete-d{gap:6px}
+  .tete-d .btn-accueil{font-size:0;padding:8px 11px}
+  .tete-d .btn-accueil::before{content:"\2302";font-size:17px;line-height:1}
+}
 
 /* ============================================================
    ÉCRAN DE DÉMARRAGE — la borne d'arcade
@@ -3383,6 +3389,63 @@ body[data-theme="aube"] #splash .jouer::after,body[data-theme="aube"] #splash .j
 body[data-theme="aube"] .ci-t{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:var(--dim);text-shadow:none}
 body[data-theme="aube"] .lb-hero{background:var(--carte);border:1px solid var(--line);box-shadow:none}
 body[data-theme="aube"] .lb-hero b,body[data-theme="aube"] .lb-tete h2{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85}
+
+/* ---------- fenêtres de tirage, machine à sous ---------- */
+body[data-theme="aube"] .fen-tir{background:rgba(9,12,26,.86)}
+body[data-theme="aube"] .fen-in{background:var(--bg2);border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(0,0,0,.8);border-radius:20px}
+body[data-theme="aube"] .fen-x{background:var(--surf2);border-color:var(--line)}
+body[data-theme="aube"] .slot{background:var(--nuit);border:1px solid var(--line);box-shadow:none;border-radius:18px}
+body[data-theme="aube"] .sl-ampoules i{background:var(--aube);box-shadow:none}
+body[data-theme="aube"] .sl-fen{background:#0A0E1E}
+body[data-theme="aube"] .sl-fen::before{background:linear-gradient(180deg,#0A0E1E,rgba(10,14,30,0))}
+body[data-theme="aube"] .sl-fen::after{background:linear-gradient(0deg,#0A0E1E,rgba(10,14,30,0))}
+body[data-theme="aube"] .sl-r{font-family:var(--disp);font-weight:700;font-variation-settings:"wdth" 85}
+body[data-theme="aube"] .sl-r>span:last-child{text-shadow:none}
+body[data-theme="aube"] .sl-viseur{border-color:var(--aube);box-shadow:none}
+body[data-theme="aube"] .sl-viseur::before{border-left-color:var(--aube)}
+body[data-theme="aube"] .sl-viseur::after{border-right-color:var(--aube)}
+
+/* ---------- stats, profils, guide, badges ---------- */
+body[data-theme="aube"] .st-tuile{background:var(--carte);border:1px solid var(--line);border-top:3px solid var(--o);box-shadow:none;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .stu-v{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;text-shadow:none;color:var(--craie)}
+body[data-theme="aube"] .stu-e{opacity:.8}
+body[data-theme="aube"] .pf-c{background:var(--carte);border:1px solid var(--line);border-top:3px solid var(--o);box-shadow:none;border-radius:var(--r-panneau)}
+body[data-theme="aube"] .pf-halo{display:none}
+body[data-theme="aube"] .pf-n{font-weight:800;font-variation-settings:"wdth" 85;text-shadow:none}
+body[data-theme="aube"] .pf-forme i.V{box-shadow:none}
+body[data-theme="aube"] .gd-tuile{background:var(--carte);border:1px solid var(--line);border-left:3px solid var(--c);box-shadow:none}
+body[data-theme="aube"] .gd-hero h2{font-weight:800;font-variation-settings:"wdth" 82}
+body[data-theme="aube"] .bdg{background:var(--carte);border-color:var(--line);box-shadow:none}
+body[data-theme="aube"] .gd-sec{background:var(--carte);border-color:var(--line);box-shadow:none}
+body[data-theme="aube"] .btn-tourner{text-transform:lowercase}
+body[data-theme="aube"] .btn-tourner::first-letter{text-transform:uppercase}
+body[data-theme="aube"] .slot.fini .sl-viseur{border-color:var(--aube);box-shadow:none}
+body[data-theme="aube"] .t3{background:var(--carte);border-color:var(--line)}
+body[data-theme="aube"] .t3-t{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85}
+body[data-theme="aube"] .rr{background:var(--carte);border:1px solid var(--line);border-left:3px solid var(--c);box-shadow:none}
+body[data-theme="aube"] .rrt{text-transform:none;letter-spacing:0;font-size:13px;color:var(--dim);text-shadow:none}
+body[data-theme="aube"] .ro-rev{background:var(--bg2)!important;border:2px solid var(--c,var(--plume))!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--c,var(--plume)) 14%,transparent)!important;border-radius:20px}
+body[data-theme="aube"] .ro-rn{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;text-shadow:none!important;font-size:30px}
+body[data-theme="aube"] .fen-in .bloc{background:none;border:none;box-shadow:none;padding:0;margin:0}
+
+/* ---------- mode table : lisible de l'autre bout de la table ---------- */
+body[data-theme="aube"] .tb{background:
+    radial-gradient(70% 26% at 50% 106%,rgba(245,184,65,.45),transparent 70%),
+    linear-gradient(180deg,#0E1326 0%,#151C35 60%,#2A2340 85%,#5A2C38 100%)}
+body[data-theme="aube"] .tb-e{text-transform:none;letter-spacing:0;font-size:14px;color:var(--aube)}
+body[data-theme="aube"] .tb-m{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 80;font-size:34px}
+body[data-theme="aube"] .tb-q{background:var(--surf2);border:1px solid var(--line)}
+body[data-theme="aube"] .tb-j{background:var(--carte);border:1px solid var(--line);border-top:5px solid var(--c);box-shadow:none;border-radius:18px}
+body[data-theme="aube"] .tb-j.tb-lead{box-shadow:0 0 0 2px var(--c)}
+body[data-theme="aube"] .tb-j.gagne{box-shadow:0 0 0 3px var(--aube)}
+body[data-theme="aube"] .tb-n{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 85;font-size:20px}
+body[data-theme="aube"] .tb-s{font-family:var(--disp);font-weight:800;font-variation-settings:"wdth" 72,"opsz" 96;text-shadow:none;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  font-size:clamp(58px,19vw,128px);line-height:.92}
+body[data-theme="aube"] .tb-g{background:var(--nuit)}
+body[data-theme="aube"] .ch-b i{box-shadow:none}
+body[data-theme="aube"] .tbi-p{background:var(--carte);border:1px solid var(--line);border-left:4px solid var(--c)}
+body[data-theme="aube"] .tbi-r,body[data-theme="aube"] .tbi-t{background:var(--carte);border-color:var(--line)}
+body[data-theme="aube"] .tbi-k{text-transform:none;letter-spacing:0;font-size:12px}
 
 </style>
 </head>
