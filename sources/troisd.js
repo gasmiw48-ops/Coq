@@ -510,6 +510,7 @@ function apresRender3D(){
   if(!t3pret()) return;
   if(document.getElementById('roueboite')) monterRoue3D();
   if(document.getElementById('fruitvue')) monterFruit3D();
+  if(document.getElementById('tb3d')) monterTB3();
 }
 function policesCafe(){
   if(document.getElementById('polices-cafe')) return;

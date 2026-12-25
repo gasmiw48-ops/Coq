@@ -424,3 +424,193 @@ function remiseAZero(){
     setTimeout(function(){ try{ toast('Nouvelle saison : toutes les parties ont été remises à zéro. Les profils sont gardés.','ok'); }catch(e){} },1800);
   }catch(e){}
 }
+
+/* ============================================================
+   11. POUVOIRS MAISON : Wass crée ses propres pouvoirs
+   (rangés dans D.perso, donc synchronisés et sauvegardés)
+   ============================================================ */
+var PERSO={ouvert:false,edit:null};
+function majPouvoirsPerso(){
+  try{
+    [REGLES,ROUE,MANCHE].forEach(function(arr){ for(var i=arr.length-1;i>=0;i--) if(arr[i].perso) arr.splice(i,1); });
+    Object.keys(TIRS).forEach(function(k){ if(TIRS[k]&&TIRS[k].perso) delete TIRS[k]; });
+    ((D&&D.perso)||[]).forEach(function(p){
+      if(!p.actif) return;
+      var r={cle:p.cle,emo:p.emo||'\u2728',nom:p.nom,c:p.c||'#F5B841',ton:'regle',court:p.court||p.nom,regle:p.regle||'',effet:'Pouvoir maison.',perso:true};
+      if(p.cat==='manche') r.cat='manche';
+      REGLES.push(r); (r.cat==='manche'?MANCHE:ROUE).push(r);
+      if(p.desig) TIRS[p.cle]={emo:r.emo,titre:p.nom,qui:'le désigné',phrase:'est désigné : '+(p.court||p.nom),perso:true,chaque:r.cat!=='manche'};
+    });
+  }catch(e){}
+}
+function boutonPerso(){
+  var n=((D&&D.perso)||[]).filter(function(p){ return p.actif; }).length;
+  return '<button class="btn-chaos perso" data-perso-ouvrir="1"><span class="bc-e">\u270F\uFE0F</span><span class="bc-t"><b>Mes pouvoirs</b><small>'
+    +(n?n+' pouvoir'+(n>1?'s':'')+' maison dans la roue et la machine':'Crée tes propres pouvoirs')+'</small></span><span class="rd-go">\u203A</span></button>';
+}
+var COULEURS_PERSO=['#E8483A','#F5B841','#39B89F','#7C9BF2','#E86AA0','#9C86E8','#FF8A3B'];
+function fenetrePerso(){
+  var l=(D.perso||[]), e=PERSO.edit;
+  var liste=l.length?l.map(function(p,i){
+    return '<div class="ps-l" style="--c:'+(p.c||'#F5B841')+'"><span class="ps-e">'+esc(p.emo||'\u2728')+'</span><span class="ps-t"><b>'+esc(p.nom)+'</b><small>'+(p.cat==='manche'?'Machine (une manche)':'Roue (toute la partie)')+(p.desig?' · désigne un joueur':'')+'</small><span>'+esc(p.regle||'')+'</span></span>'
+      +'<span class="ps-a"><button class="tog'+(p.actif?' on':'')+'" data-perso-tog="'+i+'" aria-label="Activer"><i></i></button><button class="btn lien" data-perso-mod="'+i+'">Modifier</button><button class="btn lien" data-perso-sup="'+i+'">Supprimer</button></span></div>'; }).join('')
+    :'<p class="aide">Aucun pouvoir maison pour l’instant.</p>';
+  var f=e?'<div class="ps-form"><h3>'+(e.i>=0?'Modifier le pouvoir':'Nouveau pouvoir')+'</h3>'
+      +'<div class="ps-ligne"><input id="ps-emo" maxlength="4" value="'+esc(e.emo||'')+'" placeholder="\u{1F525}" class="ps-emo"><input id="ps-nom" maxlength="28" value="'+esc(e.nom||'')+'" placeholder="Nom du pouvoir"></div>'
+      +'<input id="ps-court" maxlength="40" value="'+esc(e.court||'')+'" placeholder="En quelques mots (s’affiche dans le bandeau)">'
+      +'<textarea id="ps-regle" maxlength="320" rows="3" placeholder="La règle complète, comme tu l’expliquerais à la table">'+esc(e.regle||'')+'</textarea>'
+      +'<div class="ps-choix"><button class="sr-b'+(e.cat!=='manche'?' on oui':'')+'" data-perso-cat="partie">\u{1F3A1} Roue · toute la partie</button><button class="sr-b'+(e.cat==='manche'?' on oui':'')+'" data-perso-cat="manche">\u{1F3B0} Machine · une manche</button></div>'
+      +'<label class="ps-coche"><input type="checkbox" id="ps-desig"'+(e.desig?' checked':'')+'> Tirer un joueur au sort avant chaque manche</label>'
+      +'<div class="ps-cols">'+COULEURS_PERSO.map(function(c){ return '<button class="ps-col'+(e.c===c?' on':'')+'" data-perso-col="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'
+      +'<div class="duo-outils"><button class="btn" data-perso-annuler="1">Annuler</button><button class="btn p" data-perso-garder="1">Enregistrer</button></div></div>'
+    :'<button class="btn p xl" data-perso-nouveau="1" style="width:100%">+ Créer un pouvoir</button>';
+  return '<div class="fen-tir" id="perso-fen"><div class="fen-in"><button class="fen-x" data-perso-fermer="1">\u2715</button>'
+    +'<h2 style="margin:0 0 4px">Mes pouvoirs</h2><p class="aide" style="margin-bottom:12px">Tes pouvoirs rejoignent la roue ou la machine comme les autres. Coupe l’interrupteur pour les retirer sans les effacer.</p>'
+    +f+'<div class="ps-liste">'+liste+'</div></div></div>';
+}
+function ouvrirPerso(){ var x=document.getElementById('perso-fen'); if(x) x.remove(); var d=document.createElement('div'); d.innerHTML=fenetrePerso(); document.body.appendChild(d.firstChild); }
+function lirePersoForm(){
+  var e=PERSO.edit; if(!e) return;
+  var g=function(id){ var x=document.getElementById(id); return x?x.value:''; };
+  e.emo=g('ps-emo'); e.nom=g('ps-nom'); e.court=g('ps-court'); e.regle=g('ps-regle');
+  var dz=document.getElementById('ps-desig'); if(dz) e.desig=dz.checked;
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-perso-ouvrir],[data-perso-fermer],[data-perso-nouveau],[data-perso-annuler],[data-perso-garder],[data-perso-cat],[data-perso-col],[data-perso-tog],[data-perso-mod],[data-perso-sup]'); if(!t) return;
+  if(!D.perso) D.perso=[];
+  if(t.hasAttribute('data-perso-ouvrir')){ PERSO.edit=null; ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-fermer')){ var x=document.getElementById('perso-fen'); if(x) x.remove(); render(); return; }
+  if(t.hasAttribute('data-perso-nouveau')){ PERSO.edit={i:-1,cat:'partie',c:COULEURS_PERSO[D.perso.length%COULEURS_PERSO.length]}; ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-annuler')){ PERSO.edit=null; ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-cat')){ lirePersoForm(); PERSO.edit.cat=t.getAttribute('data-perso-cat'); ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-col')){ lirePersoForm(); PERSO.edit.c=t.getAttribute('data-perso-col'); ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-garder')){
+    lirePersoForm(); var e=PERSO.edit;
+    if(!e.nom||!e.nom.trim()){ toast('Donne un nom au pouvoir'); return; }
+    if(!e.regle||!e.regle.trim()){ toast('Écris la règle du pouvoir'); return; }
+    var p={cle:e.cle||('p'+uid().slice(0,8)),cat:e.cat==='manche'?'manche':'partie',emo:(e.emo||'\u2728').trim(),nom:e.nom.trim(),court:(e.court||'').trim()||e.nom.trim(),regle:e.regle.trim(),desig:!!e.desig,c:e.c||'#F5B841',actif:e.i>=0?D.perso[e.i].actif:true};
+    if(e.i>=0) D.perso[e.i]=p; else D.perso.push(p);
+    PERSO.edit=null; majPouvoirsPerso(); sauver(); ouvrirPerso(); toast('« '+p.nom+' » est dans '+(p.cat==='manche'?'la machine':'la roue'),'ok'); return; }
+  var i=Number(t.getAttribute('data-perso-tog')||t.getAttribute('data-perso-mod')||t.getAttribute('data-perso-sup'));
+  if(t.hasAttribute('data-perso-tog')){ D.perso[i].actif=!D.perso[i].actif; majPouvoirsPerso(); sauver(); ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-mod')){ var q=D.perso[i]; PERSO.edit={i:i,cle:q.cle,cat:q.cat,emo:q.emo,nom:q.nom,court:q.court,regle:q.regle,desig:q.desig,c:q.c}; ouvrirPerso(); return; }
+  if(t.hasAttribute('data-perso-sup')){
+    if(t.getAttribute('data-confirme')!=='1'){ t.setAttribute('data-confirme','1'); t.textContent='Confirmer ?'; return; }
+    D.perso.splice(i,1); majPouvoirsPerso(); sauver(); ouvrirPerso(); return; }
+});
+
+/* ============================================================
+   10. MODE ARBITRE : chrono par tour + litiges
+   ============================================================ */
+var ARB={t:null,reste:0,total:20,pause:false};
+function arbSecondes(){ try{ return Number(localStorage.getItem('coq:chrono-s'))||20; }catch(e){ return 20; } }
+var LITIGES=[
+  ['\u{1F91D}','Deux joueurs collent en même temps','Le collage est validé.'],
+  ['\u{1F440}','Quelqu’un a regardé une carte en trop','Une carte de pénalité.'],
+  ['\u{1F5E3}\uFE0F','Il a crié « coq » au lieu de toquer','Ça ne compte pas : seul le toc sur la table vaut un coq.'],
+  ['\u23F1\uFE0F','Collage d’une figure après la pioche du suivant','Refusé : une figure ou un joker se collent seulement tant que le joueur suivant n’a pas pioché.'],
+  ['\u2B50','Étoile collée sur une étoile','Interdit : jamais une étoile sur une étoile.'],
+  ['\u{1F6AB}','Collage juste après une étoile collée','Refusé : plus de collage jusqu’à la prochaine carte jetée.'],
+  ['\u{1F6E1}\uFE0F','On vise celui qui a coqué','Interdit : il est intouchable, on peut seulement coller une carte de sa main.'],
+  ['\u274C','Collage raté','Il reprend sa carte et pioche une carte de pénalité.'],
+  ['\u{1F4AD}','Il a revu une carte qu’il connaissait déjà','Interdit : une carte de pénalité.'],
+  ['\u{1F5F3}\uFE0F','Cas non prévu','Vote à main levée de la table. Celui qui note tranche en cas d’égalité.']
+];
+function pouvoirsEnJeu(){
+  try{ var F=folkloreEtat(); if(F.partie&&!F.partie.fait) return reglesManche(F.partie).map(function(c){ return REGLES.filter(function(r){ return r.cle===c; })[0]; }).filter(Boolean); }catch(e){}
+  return [];
+}
+function fenetreArbitre(){
+  var s=arbSecondes(), pv=pouvoirsEnJeu();
+  return '<div class="fen-tir" id="arb-fen"><div class="fen-in arb"><button class="fen-x" data-arb-fermer="1">\u2715</button>'
+    +'<h2 style="margin:0 0 10px">\u2696\uFE0F Arbitre</h2>'
+    +'<div class="arb-chrono"><div class="arb-rond" id="arb-rond"><b id="arb-n">'+s+'</b><small>secondes</small></div>'
+      +'<div class="arb-b"><button class="btn p xl" data-arb-go="1">\u25B6 Tour suivant</button><button class="btn" data-arb-stop="1">\u23F8 Pause</button></div>'
+      +'<div class="arb-s">'+[10,15,20,30,45].map(function(v){ return '<button class="pa-b'+(v===s?' on':'')+'" data-arb-s="'+v+'">'+v+' s</button>'; }).join('')+'</div></div>'
+    +'<h3 class="rv-st">Un litige ?</h3><div class="arb-l">'+LITIGES.map(function(l,i){ return '<details class="arb-d"><summary><span>'+l[0]+'</span>'+esc(l[1])+'</summary><p>'+esc(l[2])+'</p></details>'; }).join('')+'</div>'
+    +(pv.length?'<h3 class="rv-st">Pouvoirs en jeu</h3>'+pv.map(function(r){ return '<details class="arb-d" style="--c:'+r.c+'"><summary><span>'+r.emo+'</span>'+esc(r.nom)+'</summary><p>'+esc(r.regle)+'</p></details>'; }).join(''):'')
+    +'</div></div>';
+}
+function arbTick(){
+  if(ARB.pause) return;
+  ARB.reste--; var n=document.getElementById('arb-n'), rd=document.getElementById('arb-rond');
+  if(n) n.textContent=Math.max(0,ARB.reste);
+  if(rd) rd.style.setProperty('--p',Math.max(0,ARB.reste/ARB.total*100)+'%');
+  if(ARB.reste>0&&ARB.reste<=3){ try{ jouerSon('clic'); }catch(e){} }
+  if(ARB.reste<=0){ clearInterval(ARB.t); ARB.t=null; try{ jouerSon('erreur'); vibrer('erreur'); }catch(e){} if(rd) rd.classList.add('fini'); }
+}
+function arbDemarrer(){
+  clearInterval(ARB.t); ARB.total=arbSecondes(); ARB.reste=ARB.total; ARB.pause=false;
+  var rd=document.getElementById('arb-rond'), n=document.getElementById('arb-n');
+  if(rd){ rd.classList.remove('fini'); rd.style.setProperty('--p','100%'); } if(n) n.textContent=ARB.reste;
+  try{ jouerSon('choix'); }catch(e){}
+  ARB.t=setInterval(arbTick,1000);
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-arb-ouvrir],[data-arb-fermer],[data-arb-go],[data-arb-stop],[data-arb-s]'); if(!t) return;
+  if(t.hasAttribute('data-arb-ouvrir')){ var x=document.getElementById('arb-fen'); if(x) x.remove(); var d=document.createElement('div'); d.innerHTML=fenetreArbitre(); document.body.appendChild(d.firstChild); return; }
+  if(t.hasAttribute('data-arb-fermer')){ clearInterval(ARB.t); ARB.t=null; var y=document.getElementById('arb-fen'); if(y) y.remove(); return; }
+  if(t.hasAttribute('data-arb-go')){ arbDemarrer(); return; }
+  if(t.hasAttribute('data-arb-stop')){ ARB.pause=!ARB.pause; t.textContent=ARB.pause?'\u25B6 Reprendre':'\u23F8 Pause'; return; }
+  if(t.hasAttribute('data-arb-s')){ try{ localStorage.setItem('coq:chrono-s',t.getAttribute('data-arb-s')); }catch(e){} clearInterval(ARB.t); ARB.t=null;
+    var z=document.getElementById('arb-fen'); if(z) z.remove(); var d2=document.createElement('div'); d2.innerHTML=fenetreArbitre(); document.body.appendChild(d2.firstChild); return; }
+});
+/* le bouton ⚖️ vit à côté de « Mode table » et « Direct », dès qu'une partie est à l'écran */
+function boutonArbitre(){ return '<button class="btn-table btn-arb" data-arb-ouvrir="1" aria-label="Arbitre : chrono par tour et litiges">\u2696\uFE0F Arbitre</button>'; }
+
+/* ============================================================
+   9. LA SAISON : date de fin, compte à rebours, cérémonie, saison suivante
+   ============================================================ */
+var SAISON={edit:false};
+function saisonDe(d){ if(!d.saison) d.saison={num:1,fin:null}; return d.saison; }
+function joursAvant(iso){ var f=new Date(iso+'T23:59:59'), n=Date.now(); return Math.ceil((f.getTime()-n)/86400000); }
+function saisonBanniere(){
+  var s=saisonDe(D), fini=s.fin&&joursAvant(s.fin)<0;
+  if(SAISON.edit) return bloc('<div class="sa-edit"><b>Fin de la saison '+s.num+'</b><input type="date" id="sa-fin" value="'+(s.fin||'')+'"><div class="duo-outils"><button class="btn" data-sa-annuler="1">Annuler</button><button class="btn p" data-sa-garder="1">Enregistrer</button></div></div>');
+  if(!s.fin) return '<button class="sa-b" data-sa-edit="1"><span>\u{1F3C6}</span><span><b>Saison '+s.num+'</b><small>Fixe une date de fin pour lancer le compte à rebours</small></span><i>\u203A</i></button>';
+  if(fini) return '<button class="sa-b fini" data-sa-ceremonie="1"><span>\u{1F389}</span><span><b>La saison '+s.num+' est terminée</b><small>Touche pour la cérémonie de clôture</small></span><i>\u203A</i></button>';
+  var j=joursAvant(s.fin), d=new Date(s.fin+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  return '<div class="sa-b"><span>\u{1F3C6}</span><span><b>Saison '+s.num+' · '+(j===0?'dernier jour !':'J−'+j)+'</b><small>Fin le '+d+'</small></span><button class="btn lien" data-sa-edit="1">Changer</button><button class="btn lien" data-sa-ceremonie="1">Clôturer</button></div>';
+}
+function palmaresSaisons(){
+  var l=[]; try{ l=JSON.parse(localStorage.getItem('coq:saisons')||'[]'); }catch(e){}
+  if(D.saisonsPassees) D.saisonsPassees.forEach(function(x){ if(!l.some(function(y){ return y.id===x.id; })) l.push(x); });
+  if(!l.length) return '';
+  return bloc('<h2 style="margin-bottom:8px">Palmarès des saisons</h2>'+l.map(function(x){ return '<div class="sa-p"><b>'+esc(x.nom)+'</b><span>\u{1F947} '+esc(x.champion)+(x.second?' · \u{1F948} '+esc(x.second):'')+(x.troisieme?' · \u{1F949} '+esc(x.troisieme):'')+'</span></div>'; }).join(''));
+}
+function ceremonie(){
+  var s=saisonDe(D), l=classement(D).filter(function(x){ return x.j>0; });
+  var ti=[]; try{ ti=titres(D); }catch(e){}
+  var el=document.getElementById('cer-ov'); if(el) el.remove();
+  el=document.createElement('div'); el.id='cer-ov'; el.className='cer-ov';
+  var marche=function(x,r,cls){ return x?'<div class="cer-m '+cls+'" style="--c:'+x.couleur+'"><div class="cer-n">'+esc(x.nom)+'</div><div class="cer-pts">'+x.pts+' pts</div><div class="cer-sol">'+r+'</div></div>':'<div class="cer-m '+cls+' vide"></div>'; };
+  el.innerHTML='<div class="cer-in"><div class="cer-t">Fin de la saison '+s.num+'</div><div class="cer-s">'+(l.length?partiesJouees(D).length+' parties · '+D.journees.length+' journées':'Aucune partie jouée')+'</div>'
+    +'<div class="cer-podium">'+marche(l[1],'2','p2')+marche(l[0],'1','p1')+marche(l[2],'3','p3')+'</div>'
+    +(l[0]?'<div class="cer-champ">\u{1F451} '+esc(l[0].nom)+' est champion du Coq</div>':'')
+    +(ti.length?'<div class="cer-titres">'+ti.slice(0,6).map(function(x){ var j=joueur(D,x.qui); return '<div class="cer-ti"><span>'+x.emoji+'</span><b>'+esc(x.nom)+'</b><small>'+esc(j?j.nom:'')+' · '+esc(x.detail||'')+'</small></div>'; }).join('')+'</div>':'')
+    +'<div class="duo-outils"><button class="btn" data-cer-fermer="1">Fermer</button><button class="btn p" data-cer-suite="1">Lancer la saison '+(s.num+1)+'</button></div></div>';
+  document.body.appendChild(el);
+  try{ jouerSon('victoire'); vibrer('victoire'); }catch(e){}
+  try{ if(l[0]) setTimeout(function(){ dire('Fin de la saison '+s.num+'. '+(l[2]?'Troisième, '+l[2].nom+'. ':'')+(l[1]?'Deuxième, '+l[1].nom+'. ':'')+'Et le champion du Coq est… '+l[0].nom+' !'); },900); }catch(e){}
+}
+function saisonSuivante(){
+  var s=saisonDe(D), l=classement(D).filter(function(x){ return x.j>0; });
+  var rec={id:D.id,nom:(D.nom&&!/^Saison \d+$/.test(D.nom)?D.nom+' · ':'')+'Saison '+s.num,champion:l[0]?l[0].nom:'—',second:l[1]?l[1].nom:'',troisieme:l[2]?l[2].nom:'',fin:Date.now()};
+  var hist=[]; try{ hist=JSON.parse(localStorage.getItem('coq:saisons')||'[]'); }catch(e){}
+  if(!hist.some(function(x){ return x.id===rec.id; })) hist.push(rec);
+  try{ localStorage.setItem('coq:saisons',JSON.stringify(hist)); }catch(e){}
+  var num=s.num+1, perso=(D.perso||[]).slice();
+  creerChamp('Saison '+num,true);
+  D.saison={num:num,fin:null}; D.saisonsPassees=hist; D.perso=perso; majPouvoirsPerso(); sauver(); vue='classement'; render();
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-sa-edit],[data-sa-annuler],[data-sa-garder],[data-sa-ceremonie],[data-cer-fermer],[data-cer-suite]'); if(!t) return;
+  if(t.hasAttribute('data-sa-edit')){ SAISON.edit=true; render(); return; }
+  if(t.hasAttribute('data-sa-annuler')){ SAISON.edit=false; render(); return; }
+  if(t.hasAttribute('data-sa-garder')){ var v=(document.getElementById('sa-fin')||{}).value; saisonDe(D).fin=v||null; SAISON.edit=false; sauver(); render(); return; }
+  if(t.hasAttribute('data-sa-ceremonie')){ ceremonie(); return; }
+  if(t.hasAttribute('data-cer-fermer')){ var x=document.getElementById('cer-ov'); if(x) x.remove(); return; }
+  if(t.hasAttribute('data-cer-suite')){
+    if(t.getAttribute('data-confirme')!=='1'){ t.setAttribute('data-confirme','1'); t.textContent='Sûr ? La saison est archivée'; return; }
+    var y=document.getElementById('cer-ov'); if(y) y.remove(); saisonSuivante(); return; }
+});

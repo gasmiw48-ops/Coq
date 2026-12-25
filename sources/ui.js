@@ -47,6 +47,7 @@ function corpsSansDate(){
 }
 function sauver(){
   try{ if(typeof profilsApresSauver==='function') profilsApresSauver(); }catch(e){}
+  try{ if(typeof majPouvoirsPerso==='function') majPouvoirsPerso(); }catch(e){}
   if(!D.id) D.id=uid();
   var corps;
   try{ corps=corpsSansDate(); }catch(e){ return; }
@@ -1299,6 +1300,7 @@ function ouvrirTable(source){
 }
 function quitterTable(){
   modeTable=null;
+  if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini) tb3Detruire(T3_TB);
   garderEcranAllume(false);
   try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
   $('#modale').innerHTML='';
@@ -1387,16 +1389,22 @@ function dessinerTable(){
           :(ch[id]!==undefined?pctTexte(ch[id])+' % de chances':(lim-t[id])+' pts de marge')))
       +'</div></div>';
   }).join('');
-  $('#modale').innerHTML='<div class="tb" id="tb">'
-    +'<div class="tb-h"><div><div class="tb-e">'+esc(c.titre)+'</div>'
+  /* en 3D, la scène lit data-scene ; la grille reste là pour le repli et les lecteurs d'écran */
+  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
+  $('#modale').innerHTML='<div class="tb'+(en3d?' tb3':'')+(pret?' ok3d':'')+'" id="tb">'
+    +(en3d?'<div id="tb3d" data-scene="'+esc(JSON.stringify(tb3Donnees(c,p,lim,t,actifs,ch,ordre)))+'"></div>':'')
+    +'<div class="tb-h" data-tb3-haut="1"><div><div class="tb-e">'+esc(c.titre)+'</div>'
     +'<div class="tb-m">'+(p.fait?'Partie terminée':'Manche '+((p.manches||[]).length+1))+'</div></div>'
-    +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div>'
-    +blocCommentaire(commentaire(p,lim,c.jf))
-    +tableInfos(p,c)
+    +'<div class="tb-act">'+(typeof tb3Voulu==='function'&&T3.etat!=='non'?'<button class="tb-q tb-vue" data-tb3-mode="1" aria-label="'+(en3d?'Passer en vue simple':'Passer en 3D')+'">'+(en3d?'2D':'3D')+'</button>':'')
+    +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div></div>'
+    +(en3d?'':blocCommentaire(commentaire(p,lim,c.jf)))
+    +(infos?(en3d?'<div class="tb-cote" data-tb3-cote="1">'+infos+'</div>':infos):'')
     +'<div class="tb-grille n'+p.joueurs.length+'">'+tuiles+'</div>'
+    +'<div class="tb-bas" data-tb3-bas="1">'+(en3d?blocCommentaire(commentaire(p,lim,c.jf)):'')
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
-      +'Noter la manche '+((p.manches||[]).length+1)+'</button>')
+      +'Noter la manche '+((p.manches||[]).length+1)+'</button>')+'</div>'
     +'</div>';
+  if(en3d) try{ monterTB3(); }catch(e){}
   $('[data-tb-quitter]').onclick=quitterTable;
   animerMarges();
   var bn=$('[data-tb-noter]');
@@ -2321,8 +2329,8 @@ function ecranTableTournoi(t,x){
   return bloc('<div class="ligne-haut"><div><div class="eyebrow">'+esc(t.nom)+'</div>'
       +'<h2>'+titre+'</h2></div>'
       +'<div class="compteur">'+tb.manches.length+'<span>manche'+(tb.manches.length>1?'s':'')+'</span></div></div>','serre')
-    +(tb.fait?'':'<button class="btn-table" data-table="tournoi">\u{1F4FA} Mode table '
-      +'<span>pose le téléphone au milieu</span></button>')
+    +(tb.fait?'':'<div class="duo-outils"><button class="btn-table" data-table="tournoi">\u{1F4FA} Mode table '
+      +'<span>pose le téléphone au milieu</span></button>'+boutonArbitre()+'</div>')
     +(tb.fait?'<div class="tn-fin"><div class="tnf-e">'+(x.tour.finale?'\u{1F3C6}':'✅')+'</div>'
       +'<div class="tnf-t">'+esc(jf(tb.premier).nom)+(x.tour.finale?' remporte la finale':' remporte la table')+'</div>'
       +(!x.tour.finale?'<div class="tnf-s">Qualifié'+(q.length>1?'s':'')+' : '
@@ -3015,7 +3023,7 @@ function vueClassement(){
     }).join('')+'</div>'):'';
   var cr=partiesJouees(D).length?prochainCreneau(D):null;
   var suite=cr?'<button class="mn-reprise" data-menu="partie" style="margin-bottom:12px"><span class="mnr-pt">\u25B6 '+(cr.neuve?'Nouvelle soirée':'À suivre')+'</span><span class="mnr-t">Journée '+cr.journee.num+' · partie '+cr.partie.num+'</span><span class="mnr-s">'+(cr.partie.manches&&cr.partie.manches.length?'Partie en cours, manche '+(cr.partie.manches.length+1):'Prêts pour la suite ?')+'</span><span class="mnr-b">Lancer</span></button>':'';
-  return suite+hautHTML
+  return saisonBanniere()+suite+hautHTML
     +bloc('<div class="rangs">'+lignes+'</div>','serre')
     +'<p class="aide" style="text-align:center;margin:-4px 0 14px">Victoire '+D.bareme.victoire
       +' pts · finaliste '+D.bareme.finale+' pt · égalité départagée aux points encaissés</p>'
@@ -3023,7 +3031,8 @@ function vueClassement(){
     +(partiesJouees(D).length>=2?'<button class="btn-bilan" data-bilan="1"><span>\u{1F3AC}</span>'
       +'<div><b>Le bilan de la saison</b><small>La saison racontée en story</small></div><i>›</i></button>':'')
     +(partiesJouees(D).length?'<button class="btn p xl" data-partager="1">'
-      +'Partager le classement</button>':'');
+      +'Partager le classement</button>':'')
+    +palmaresSaisons();
 }
 
 /* fiche détaillée d'un joueur */
@@ -5028,7 +5037,7 @@ function guideDirect(){
   return '<div class="gd-regles" style="margin-top:0">'
       +'<div>\u{1F4FA} <span><b>Mode table</b> : un bouton sur l’écran de partie. Les scores '
         +'s’affichent en très grand, le téléphone posé au milieu, et l’écran ne se met pas en veille. '
-        +'Tourne-le en paysage pour encore plus de place.</span></div>'
+        +'Tourne-le en paysage pour encore plus de place. En 3D, chaque joueur a sa jauge : elle monte avec ses points, bout quand ça devient chaud, et explose quand il est éliminé. Le coq se perche sur le premier et le jour se lève au fil de la partie. Fais glisser pour tourner autour, touche un joueur pour ses stats, et le bouton 2D/3D change de vue.</span></div>'
       +'<div>\u{1F399}️ <span><b>Le commentateur</b> : après chaque manche, une phrase sur le '
         +'moment fort. Une élimination, un coq parfait, une grosse claque, un joueur en zone rouge…</span></div>'
       +'<div>\u{1F4C8} <span><b>Les chances de victoire</b> : l’app rejoue la fin de la partie '
@@ -5363,8 +5372,8 @@ var REGLES=[
    effet:'L’ambiance avant la victoire.'},
   /* --- 25 décembre : pouvoirs validés par Wass --- */
   {cle:'vieuxport', emo:'\u2693', nom:'Le Vieux-Port', c:'#3FB8E8', ton:'regle',
-   court:'Fouiller la défausse', fache:['echange'],
-   regle:'Une fois par manche, à ton tour, au lieu de piocher, tu peux fouiller la défausse et prendre la carte de ton choix.',
+   court:'Un pêcheur fouille la défausse', fache:['echange'],
+   regle:'Avant chaque manche, la machine désigne le pêcheur : une fois dans la manche, à son tour, au lieu de piocher, il peut fouiller la défausse et prendre la carte de son choix.',
    effet:'Rien ne se perd au port.'},
   {cle:'roisgreve', emo:'\u{1FAA7}', nom:'Rois en grève', c:'#8A9BB0', ton:'interdit',
    court:'Les rois n’ont plus de pouvoir', fache:['roi2'],
@@ -5701,7 +5710,7 @@ function utiliserFruit(p,f){
   /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
-    if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue') delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
+    if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue'&&!(TIRS[k]&&TIRS[k].chaque)) delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
     else {
       var vieux=p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; });
       if(vieux.length){
@@ -5827,7 +5836,7 @@ function ecranRoue(F){
     +roueSVG(roue?roue.angle:0,(roue&&!tourne)?roue.gagnante:null)
     +'<button class="btn-tourner'+(tourne?' roule':'')+'" data-tourner="1"'
       +((tourne||plein)?' disabled':'')+'>'+libelle+'</button>'
-    +boutonMachine(F,tourne)+boutonChaos(F,tourne)+boutonFruits(F)
+    +boutonMachine(F,tourne)+boutonChaos(F,tourne)+boutonFruits(F)+boutonPerso()
     +((!pret&&!tourne)?reglagesNombre():'')
     +(choisies.length?'':'<p class="folk-note">'+ROUE.length+' pouvoirs sur la roue · '+MANCHE.length+' pouvoirs de manche · '
       +'rien de tout ça ne compte au championnat</p>')
@@ -5973,6 +5982,8 @@ var TIRS={
   sequestre:{emo:'\u{1F512}',titre:'Le séquestré',qui:'le séquestré',phrase:'est séquestré : ni coller ni être collé'},
   mainsac:{emo:'\u{1F45C}',titre:'Main dans le sac',qui:'celui qui a la main dans le sac',phrase:'joue avec une carte retournée'},
   pigeon:{emo:'\u{1F426}',titre:'Le pigeon',qui:'le pigeon',phrase:'est le pigeon : pénalités doublées, −10 s’il gagne'},
+  /* pouvoirs de roue qui désignent quand même quelqu'un avant chaque manche */
+  vieuxport:{emo:'\u2693',titre:'Le pêcheur',qui:'le pêcheur du Vieux-Port',phrase:'est le pêcheur : il peut fouiller la défausse une fois',chaque:true},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };
@@ -6024,6 +6035,8 @@ function tirsActifs(p){
   if(p.aveugles&&!p.tirs){ p.tirs=p.aveugles.map(function(id){ return id?{aveugle1:id}:{}; }); delete p.aveugles; }
   var ks=[];
   pouvoirsManche(p).forEach(function(c){ if(TIRS[c]&&!TIRS[c].suite){ ks.push(c); if(TIRS[c].paire) ks.push(TIRS[c].paire); } });
+  /* pouvoirs de partie qui désignent un joueur à chaque manche (Vieux-Port, pouvoirs maison) */
+  reglesManche(p).forEach(function(c){ if(TIRS[c]&&TIRS[c].chaque&&ks.indexOf(c)<0) ks.push(c); });
   /* pouvoirs de partie tirés une seule fois (Madara) */
   reglesManche(p).forEach(function(c){ if(TIRS[c]&&TIRS[c].unique&&!tirUnique(p,c,true)) ks.push(c); });
   return ks;
@@ -6327,7 +6340,7 @@ function brancherTirs(){
   $$('[data-rd-fin]').forEach(function(b){ b.onclick=function(){ rdOuvert=false; rdRes=null; retour('clic'); render(); }; });
   $$('[data-rd-annule]').forEach(function(b){ b.onclick=function(){
     var q=folkloreEtat().partie, g=rdRes; if(!q||!g) return;
-    var t=(q.tirs||[])[q.manches.length];
+    var t=(q.tirs||[])[q.manches.length]; if(t&&TIRS[g]&&TIRS[g].chaque) delete t[g];
     if(t&&t.roue&&t.roue.indexOf(g)>=0&&chaosEnJeu(q)) t.roue=t.roue.filter(function(c){ return c!==g; });
     else { var i=q.regles.lastIndexOf(g); if(i>=0) q.regles.splice(i,1); }
     q.ajouts=(q.ajouts||[]).filter(function(a,i,l){ return !(i===l.length-1&&a.cle===g); });
@@ -8383,6 +8396,7 @@ function demarrer(){
   instantane(false);
   majIndex();
   try{ remiseAZero(); }catch(e){}
+  try{ majPouvoirsPerso(); }catch(e){}
   setTimeout(initNuage,0);
   setTimeout(initExtras,0);
   var recu=lireLienEntrant();
@@ -8444,12 +8458,16 @@ document.addEventListener('keydown',function(e){
   var cible=e.target, tape=cible&&(cible.tagName==='INPUT'||cible.tagName==='TEXTAREA'||cible.tagName==='SELECT'||cible.isContentEditable);
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   var clic=function(sel){ var b=document.querySelector(sel); if(b&&!b.disabled&&b.offsetParent!==null){ e.preventDefault(); b.click(); return true; } return false; };
+  /* fenêtres posées par-dessus toute l'app : mes pouvoirs, arbitre, succès, cérémonie */
+  var toutes=document.querySelectorAll('body>.fen-tir,body>.succes-ov,body>.cer-ov'), libre=toutes[toutes.length-1]||null;
   if(e.key==='Escape'){
     if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    var tr=document.getElementById('tiroir'); if(tr&&tr.className==='ouvert'){ e.preventDefault(); fermerTiroir(); return; }
+    var fx=libre&&libre.querySelector('.fen-x,[data-succes-ok],[data-cer-fermer]'); if(fx){ e.preventDefault(); fx.click(); return; }
     if(clic('.fen-tir [data-fen-fermer]')) return;
     return;
   }
-  if(tape) return;
+  if(tape||libre) return;
   if(e.key===' '||e.key==='Enter'){
     if(document.querySelector('#modale .ov')||(cible&&cible.tagName==='BUTTON')) return;
     clic('[data-chaos-roue]:not([disabled])')||clic('[data-rd-tourner]')||clic('[data-tourner]')

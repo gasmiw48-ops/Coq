@@ -253,6 +253,8 @@ function syncLiveRecu(p){
 function dessinerLive(){
   var el=document.getElementById('synclive');
   var ids=syncLive?Object.keys(syncLive.valeurs):[];
+  /* mode table 3D : les points en cours de saisie flottent au-dessus des colonnes, pas besoin de l'encadré */
+  if(typeof tb3Saisie==='function'&&tb3Saisie(syncLive?syncLive.valeurs:null)){ if(el) el.remove(); return; }
   if(!syncLive||!ids.length){ if(el) el.remove(); return; }
   ids.forEach(function(id){ document.querySelectorAll('[data-pts="'+id+'"],[data-lb-pts="'+id+'"]').forEach(function(i){
     if(i!==document.activeElement) i.value=syncLive.valeurs[id]; }); });
@@ -360,7 +362,7 @@ function miroirGelBadge(){
 }
 function boutonDirect(){
   return '<button class="btn-table btn-direct" data-direct-menu="1">\u{1F4E1} Direct <span>'
-    +(SYNC.code?'écran en temps réel':'relier téléphone et PC')+'</span></button>';
+    +(SYNC.code?'écran en temps réel':'relier téléphone et PC')+'</span></button>'+boutonArbitre();
 }
 function menuDirect(){
   var lie=!!SYNC.code;
