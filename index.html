@@ -3590,42 +3590,76 @@ body[data-theme="aube"] .tbi-k{text-transform:none;letter-spacing:0;font-size:12
 .tb3-fm i{flex:1;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--c);opacity:.85;position:relative;display:block}
 .tb3-fm i.z{background:#39B89F;opacity:1}
 .tb3-fm em{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:12px;color:#BCC1D3}
-/* téléphone et tablette : les pouvoirs glissent sous le titre */
+/* les pouvoirs : une carte par pouvoir, la règle entière quand on la touche */
+.tb.tb3.ok3d .tbi-p{text-align:left;color:#F3EEE4;cursor:pointer}
+.tb.tb3.ok3d .tbi-p:focus-visible,.tb.tb3.ok3d .tbi-r:focus-visible{outline:3px solid #F5B841;outline-offset:2px}
+.tb.tb3.ok3d .tbi-c,.tb.tb3.ok3d .tbi-rg{display:block}
+.tb.tb3.ok3d .tbi-qui{display:flex;gap:6px}
+.tbi-qn{font-weight:800;white-space:nowrap}.tbi-qn i{font-style:normal}
+.tb-lire{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6!important;width:min(760px,calc(100% - 32px));max-height:80%;overflow:auto;padding:26px 28px;border-radius:24px;text-align:center;
+  background:rgba(14,20,44,.97);border:1px solid rgba(243,238,228,.2);border-top:7px solid var(--c);color:#F3EEE4;box-shadow:0 24px 70px rgba(3,6,18,.65);cursor:pointer}
+.tb-lire .tl-e{display:block;font-size:56px;line-height:1.1}
+.tb-lire b{display:block;font-family:var(--disp);font-size:clamp(28px,3vw,46px);line-height:1.1;color:var(--c);margin:4px 0 12px}
+.tb-lire .tl-r{display:block;font-size:clamp(18px,1.7vw,28px);line-height:1.4}
+.tb-lire small{display:block;margin-top:16px;color:#BCC1D3;font-size:15px}
+/* téléphone et tablette debout : les pouvoirs glissent sous le titre */
 @media (max-width:899px){
   .tb.tb3.ok3d .tb-cote{overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none;flex:none}
   .tb.tb3.ok3d .tb-cote::-webkit-scrollbar{display:none}
   .tb.tb3.ok3d .tbi{flex-direction:row;gap:6px;width:max-content}
-  .tb.tb3.ok3d .tbi-roles,.tb.tb3.ok3d .tbi-tirs,.tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px}
-  .tb.tb3.ok3d .tbi-pv{order:-1}
-  .tb.tb3.ok3d .tbi-p{padding:7px 12px;border-radius:14px;width:max-content;max-width:230px}
-  .tb.tb3.ok3d .tbi-pt{font-size:14px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:17px}
-  .tb.tb3.ok3d .tbi-k,.tb.tb3.ok3d .tbi-rg{display:none}
-  .tb.tb3.ok3d .tbi-c{font-size:12px;font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb.tb3.ok3d .tbi-qui{align-items:center}
+  .tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px;order:-1}
+  .tb.tb3.ok3d .tbi-p{padding:7px 12px;border-radius:14px;width:max-content;max-width:270px}
+  .tb.tb3.ok3d .tbi-pt{font-size:15px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:18px}
+  .tb.tb3.ok3d .tbi-pt b{flex:0 1 auto;white-space:nowrap}
+  .tb.tb3.ok3d .tbi-rg{display:none}
+  .tb.tb3.ok3d .tbi-c{font-size:13px;font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{white-space:nowrap;display:flex;align-items:center;gap:5px}
 }
-/* grand écran : pouvoirs et règles dans une colonne à droite */
-@media (min-width:900px){
-  .tb.tb3.ok3d{padding:22px 26px}
-  .tb.tb3.ok3d .tb-q,.tb.tb3.ok3d .com,.tb.tb3.ok3d .tbi-p,.tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .tb.tb3.ok3d .tb-cote{position:absolute!important;right:22px;top:88px;bottom:112px;width:min(340px,27vw);overflow-y:auto;scrollbar-width:thin}
-  .tb.tb3.ok3d .tbi-pv{display:flex;flex-direction:column;gap:10px}
-  .tb.tb3.ok3d .tbi-p{padding:12px 14px}.tb.tb3.ok3d .tbi-pt{font-size:18px}.tb.tb3.ok3d .tbi-e{font-size:26px}
-  .tb.tb3.ok3d .tbi-c{font-size:14.5px}.tb.tb3.ok3d .tbi-rg{font-size:13.5px}
-  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:14.5px;padding:6px 12px}
+/* grand écran : les pouvoirs en grand, sur toute la largeur, sous le titre */
+@media (min-width:900px) and (min-height:521px){
+  .tb.tb3.ok3d{padding:20px 26px 22px}
   .tb.tb3.ok3d .tb-m{font-size:44px}.tb.tb3.ok3d .tb-e{font-size:17px}
+  .tb.tb3.ok3d .tb-q,.tb.tb3.ok3d .com,.tb.tb3.ok3d .tbi-p,.tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .tb.tb3.ok3d .tb-cote{flex:none;pointer-events:none}
+  .tb.tb3.ok3d .tbi{display:block}
+  .tb.tb3.ok3d .tbi-qui{position:absolute;right:116px;bottom:calc(100% + 18px);max-width:calc(100% - 430px);flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:clamp(15px,1.05vw,24px);line-height:1.2;padding:8px 14px;white-space:nowrap}
+  .tb.tb3.ok3d .tbi-pv{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:12px}
+  .tb.tb3.ok3d .tbi-p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:14px;row-gap:3px;padding:12px 16px;border-radius:18px;background:rgba(14,20,44,.9);border-left-width:7px}
+  .tb.tb3.ok3d .tbi-pt{display:contents}
+  .tb.tb3.ok3d .tbi-e{grid-row:1/span 3;align-self:center;font-size:clamp(32px,2.7vw,60px);line-height:1}
+  .tb.tb3.ok3d .tbi-pt b{grid-column:2;font-family:var(--disp);font-size:clamp(20px,1.55vw,36px);line-height:1.08}
+  .tb.tb3.ok3d .tbi-qn{grid-column:2;font-size:clamp(18px,1.35vw,31px);line-height:1.12;white-space:normal}
+  .tb.tb3.ok3d .tbi-c{grid-column:2;margin:0;font-size:clamp(16px,1.2vw,28px);font-weight:600;line-height:1.2}
+  .tb.tb3.ok3d .tbi-rg{display:none;grid-column:1/-1;margin-top:6px;font-size:clamp(15px,1vw,23px);line-height:1.34;color:#D3D7E6}
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
   .tb.tb3.ok3d .tb-bas .com{flex:0 1 auto;max-width:58%}
   .tb.tb3.ok3d .tb-noter{width:auto;min-width:280px;margin-left:auto}
   #tb3fiche{bottom:112px;left:26px}
 }
+@media (min-width:1280px) and (min-height:521px){ .tb.tb3.ok3d .tbi-pv{grid-template-columns:repeat(var(--n),minmax(0,1fr))} }
+/* trois pouvoirs ou moins : il y a la place d'écrire la règle entière */
+@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block} }
+/* les barres « Freeze » et « En direct » ne cachent plus le titre ni les pouvoirs */
+#gelbadge b,#gelbadge button,#miroirbarre button{white-space:nowrap}
+@media (min-width:900px),(max-height:520px){
+  body:has(.tb.ok3d) #gelbadge,body:has(.tb.ok3d) #miroirbarre{top:auto;bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+  body:has(#gelbadge) .tb.tb3.ok3d .tb-bas .com,body:has(#miroirbarre) .tb.tb3.ok3d .tb-bas .com{max-width:calc(50% - 230px)}
+}
+@media (max-width:1199px){ body:has(.tb.ok3d) #gelbadge small,body:has(.tb.ok3d) #miroirbarre small{display:none} }
+@media (max-width:899px) and (min-height:521px){ body:has(#gelbadge) .tb,body:has(#miroirbarre) .tb{padding-top:calc(66px + env(safe-area-inset-top))} }
+@media (min-width:900px){ body:has(#gelbadge) .tb:not(.ok3d),body:has(#miroirbarre) .tb:not(.ok3d){padding-top:66px} }
 @media (prefers-reduced-motion:reduce){.tb3-c.neuf,#tb3fiche{animation:none}}
 /* téléphone couché : tout tient sur une ligne en bas */
 @media (max-height:520px) and (orientation:landscape){
   .tb.tb3.ok3d{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:4px}
   .tb.tb3.ok3d .tb-h{align-items:flex-start}
   .tb.tb3.ok3d .tb-m{font-size:24px}.tb.tb3.ok3d .tb-e{font-size:12px}
-  .tb.tb3.ok3d .tb-cote{position:absolute!important;left:150px;right:120px;top:calc(8px + env(safe-area-inset-top));bottom:auto;width:auto;margin:0;padding:0;overflow-x:auto}
-  .tb.tb3.ok3d .tbi{flex-direction:row;width:max-content}.tb.tb3.ok3d .tbi-rg,.tb.tb3.ok3d .tbi-k{display:none}
+  .tb.tb3.ok3d .tb-cote{position:absolute!important;left:150px;right:120px;top:calc(8px + env(safe-area-inset-top));bottom:auto;width:auto;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+  .tb.tb3.ok3d .tbi{flex-direction:row;width:max-content;gap:6px}.tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px;order:-1}.tb.tb3.ok3d .tbi-qui{align-items:center}
+  .tb.tb3.ok3d .tbi-p{padding:6px 12px;width:max-content;max-width:270px}.tb.tb3.ok3d .tbi-pt{font-size:15px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:18px}.tb.tb3.ok3d .tbi-c{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb.tb3.ok3d .tbi-rg{display:none}
+  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{white-space:nowrap}
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between}
   .tb.tb3.ok3d .tb-bas .com{padding:6px 12px;flex:0 1 auto;max-width:60%}
   .tb.tb3.ok3d .tb-noter{width:auto;margin-left:auto;padding:10px 20px;font-size:16px;min-height:44px}
@@ -6128,6 +6162,42 @@ function tableInfos(p,c){
     return F?'<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>':''; }).join('')+'</div>';
   return h?'<div class="tbi">'+h+'</div>':'';
 }
+/* en 3D : une grande bande en haut. Une carte par pouvoir (le joueur désigné est écrit
+   dessus), les rôles à côté du titre, et la règle entière quand on touche une carte. */
+function tableInfos3D(p,c){
+  if(p.fait) return '';
+  var qui='', cartes=[], tv=tableTirsVisibles(p), t=p.regles?(tirsDe(p)||{}):{}, vus={};
+  var nom=function(j,v){ return '<i style="color:'+(j?j.couleur:'#FFD23F')+'">'+esc(j?j.nom:v)+'</i>'; };
+  if(p.roles) ROLES.forEach(function(r){ var id=p.roles[r.cle]; if(!id) return; var j=c.jf(id)||{nom:'?',couleur:'#999'};
+    qui+='<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
+  if(p.regles&&p.regles.length){
+    var R=reglesManche(p).slice(); pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
+    R.forEach(function(cle){ var r=regleDe(cle); if(!r) return;
+      if(cle==='chaos'){ qui+='<button class="tbi-r" data-tb-regle="chaos" style="--c:'+r.c+'">'+r.emo+' <b>Chaos total</b></button>'; return; }
+      var des=tv.filter(function(x){ return cleTir(x.k)===cle; }).map(function(x){ vus[x.k]=1;
+        var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
+      cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+'" data-tb-regle="'+cle+'" style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+esc(r.regle)+'</span></button>'); });
+  }
+  tv.forEach(function(x){ if(vus[x.k]) return; var j=x.id?c.jf(x.id):null; qui+='<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; });
+  (p.fruits||[]).forEach(function(f){ if(!f.revele) return; var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'}; if(F) qui+='<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>'; });
+  var n=cartes.length, large=n<=6?n:Math.min(6,Math.ceil(n/2)), moyen=n<=4?n:Math.min(4,Math.ceil(n/2));
+  return (qui||n)?'<div class="tbi">'+(qui?'<div class="tbi-qui">'+qui+'</div>':'')
+    +(n?'<div class="tbi-pv'+(n<=3?' peu':'')+'" style="--n:'+large+';--m:'+moyen+'">'+cartes.join('')+'</div>':'')+'</div>':'';
+}
+/* la règle entière d'un pouvoir, en grand, par-dessus la table */
+var tbRegle=null;
+function tableRegleHTML(){
+  var r=tbRegle&&regleDe(tbRegle); if(!r) return '';
+  return '<button class="tb-lire" id="tblire" data-tb-regle="" style="--c:'+r.c+'"><span class="tl-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b><span class="tl-r">'+esc(r.regle)+'</span>'
+    +'<small>'+(r.cat==='manche'?'Pouvoir de la manche':'Pouvoir de la partie')+' · touche pour fermer</small></button>';
+}
+function montrerRegleTable(cle){
+  tbRegle=cle&&cle!==tbRegle?cle:null; var x=document.getElementById('tblire'), tb=document.getElementById('tb'); if(x) x.remove();
+  if(tb&&tbRegle) tb.insertAdjacentHTML('beforeend',tableRegleHTML());
+}
+if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tb-regle]'); if(b){ retour('clic'); montrerRegleTable(b.getAttribute('data-tb-regle')); } });
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -6156,7 +6226,7 @@ function dessinerTable(){
       +'</div></div>';
   }).join('');
   /* en 3D, la scène lit data-scene ; la grille reste là pour le repli et les lecteurs d'écran */
-  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
+  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=en3d?tableInfos3D(p,c):tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
   $('#modale').innerHTML='<div class="tb'+(en3d?' tb3':'')+(pret?' ok3d':'')+'" id="tb">'
     +(en3d?'<div id="tb3d" data-scene="'+esc(JSON.stringify(tb3Donnees(c,p,lim,t,actifs,ch,ordre)))+'"></div>':'')
     +'<div class="tb-h" data-tb3-haut="1"><div><div class="tb-e">'+esc(c.titre)+'</div>'
@@ -6169,7 +6239,7 @@ function dessinerTable(){
     +'<div class="tb-bas" data-tb3-bas="1">'+(en3d?blocCommentaire(commentaire(p,lim,c.jf)):'')
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
       +'Noter la manche '+((p.manches||[]).length+1)+'</button>')+'</div>'
-    +'</div>';
+    +(en3d?tableRegleHTML():'')+'</div>';
   if(en3d) try{ monterTB3(); }catch(e){}
   $('[data-tb-quitter]').onclick=quitterTable;
   animerMarges();
@@ -13228,6 +13298,7 @@ document.addEventListener('keydown',function(e){
   var toutes=document.querySelectorAll('body>.fen-tir,body>.succes-ov,body>.cer-ov'), libre=toutes[toutes.length-1]||null;
   if(e.key==='Escape'){
     if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    if(document.getElementById('tblire')){ e.preventDefault(); montrerRegleTable(null); return; }
     var tr=document.getElementById('tiroir'); if(tr&&tr.className==='ouvert'){ e.preventDefault(); fermerTiroir(); return; }
     var fx=libre&&libre.querySelector('.fen-x,[data-succes-ok],[data-cer-fermer]'); if(fx){ e.preventDefault(); fx.click(); return; }
     if(clic('.fen-tir [data-fen-fermer]')) return;
@@ -18130,7 +18201,7 @@ function tb3Creer(boite){
   /* quand la vraie police arrive, on retaille les chiffres avec elle */
   try{ Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"','0123456789'),document.fonts.load('700 40px "Atkinson Hyperlegible"')]).then(function(){
     if(sc.fini) return; Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; });
-    Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], n=c.affiche; c.affiche=null; tb3Nombre(c,n); tb3Face(c); }); }); }catch(e){}
+    Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], n=c.affiche; c.affiche=null; tb3Nombre(c,n); tb3Face(c); }); sc.cadreSale=true; }); }catch(e){}
   tb3Boucle(sc);
   return sc;
 }
@@ -18230,7 +18301,8 @@ function tb3Maj(sc,data){
   ch.forEach(function(x){
     var c=sc.cols[x.j.id], j=x.j, neuve=c.neuve; c.neuve=false; c.promis=j.t;
     if(neuve&&j.h){ c.aff=c.vise=j.t; c.tc=c.duree; tb3Statut(sc,c,true); return; }
-    tb3A(sc,t,function(){ var d=tb3Vers(sc,c,j.t,L); c.pulse=1; if(!neuve&&d>0) tb3Son('monte');
+    tb3A(sc,t,function(){ if(!neuve&&c.vise===c.promis){ tb3Statut(sc,c); return; }   /* un passage plus récent s'en est déjà chargé */
+      var d=tb3Vers(sc,c,c.promis,L); c.pulse=1; if(!neuve&&d>0) tb3Son('monte');
       if(!neuve&&!L){ var b=d>0?'+'+d:(d<0?'\u2212'+(-d):'0'); tb3Envol(sc,c,b,d>0?(d>=20?'#FF7A66':'#FFE3B0'):'#7FE3C6',1); }
       tb3A(sc,c.duree,function(){ tb3Statut(sc,c); }); });
     t+=neuf?.12:(L?0:.42);
@@ -18312,6 +18384,8 @@ function tb3Pas(sc,dt){
   sc.temps+=dt; var T=sc.temps, L=sc.lent;
   if(sc.cadreSale){ sc.cadreSale=false; tb3Cadrer(sc); }
   var f=sc.file.filter(function(e){ return e.t<=T; }); if(f.length){ sc.file=sc.file.filter(function(e){ return e.t>T; }); f.sort(function(a,b){ return a.t-b.t; }).forEach(function(e){ try{ e.f(); }catch(x){} }); }
+  /* filet de sécurité : quand plus rien n'est en attente, le chiffre affiché est toujours celui de la partie */
+  if(!sc.file.length) Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.vise!==c.j.t){ c.promis=c.j.t; tb3Vers(sc,c,c.j.t,L); tb3A(sc,c.duree,function(){ tb3Statut(sc,c); }); } });
   sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(L?9:.7));
   var ele=-.095+Math.pow(sc.aube,1.15)*.2, az=.16, ds=sc.uCiel.dS.value.set(Math.sin(az)*Math.cos(ele),Math.sin(ele),-Math.cos(az)*Math.cos(ele));
   sc.uCiel.t.value=sc.uMer.t.value=T; sc.uCiel.a.value=sc.uMer.a.value=Math.pow(sc.aube,1.35); sc.contre.position.copy(ds).multiplyScalar(12).setY(3); sc.contre.intensity=.25+sc.aube*2.8;
@@ -18510,6 +18584,8 @@ window.__TB3__={
   pas:function(s,f){ var n=Math.round(s*f); for(var i=0;i<n;i++) tb3Pas(T3_TB,1/f); },
   rendre:function(){ tb3Rendre(T3_TB); },
   refaire:function(){ dessinerTable(); },
+  partie:function(){ return modeTable.source==='folk'?folkloreEtat().partie:libreEtat().partie; },
+  freeze:function(v){ MIROIR.gel=!!v; miroirGelBadge(); },
   scene:function(){ return T3_TB; },
   touche:function(id){ T3_TB.focus=id; tb3FicheMaj(T3_TB); },
   essai:function(){ var j=D.joueurs.map(function(x){ return x.id; }), L=libreEtat(); L.partie={id:'essai',joueurs:j,limite:100,manches:[],elimines:[],scores:{},live:true,fait:false,premier:null}; window.__TB3__.p=L.partie; ouvrirTable('libre'); },

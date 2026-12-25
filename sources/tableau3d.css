@@ -34,42 +34,76 @@
 .tb3-fm i{flex:1;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--c);opacity:.85;position:relative;display:block}
 .tb3-fm i.z{background:#39B89F;opacity:1}
 .tb3-fm em{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-style:normal;font-size:12px;color:#BCC1D3}
-/* téléphone et tablette : les pouvoirs glissent sous le titre */
+/* les pouvoirs : une carte par pouvoir, la règle entière quand on la touche */
+.tb.tb3.ok3d .tbi-p{text-align:left;color:#F3EEE4;cursor:pointer}
+.tb.tb3.ok3d .tbi-p:focus-visible,.tb.tb3.ok3d .tbi-r:focus-visible{outline:3px solid #F5B841;outline-offset:2px}
+.tb.tb3.ok3d .tbi-c,.tb.tb3.ok3d .tbi-rg{display:block}
+.tb.tb3.ok3d .tbi-qui{display:flex;gap:6px}
+.tbi-qn{font-weight:800;white-space:nowrap}.tbi-qn i{font-style:normal}
+.tb-lire{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6!important;width:min(760px,calc(100% - 32px));max-height:80%;overflow:auto;padding:26px 28px;border-radius:24px;text-align:center;
+  background:rgba(14,20,44,.97);border:1px solid rgba(243,238,228,.2);border-top:7px solid var(--c);color:#F3EEE4;box-shadow:0 24px 70px rgba(3,6,18,.65);cursor:pointer}
+.tb-lire .tl-e{display:block;font-size:56px;line-height:1.1}
+.tb-lire b{display:block;font-family:var(--disp);font-size:clamp(28px,3vw,46px);line-height:1.1;color:var(--c);margin:4px 0 12px}
+.tb-lire .tl-r{display:block;font-size:clamp(18px,1.7vw,28px);line-height:1.4}
+.tb-lire small{display:block;margin-top:16px;color:#BCC1D3;font-size:15px}
+/* téléphone et tablette debout : les pouvoirs glissent sous le titre */
 @media (max-width:899px){
   .tb.tb3.ok3d .tb-cote{overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none;flex:none}
   .tb.tb3.ok3d .tb-cote::-webkit-scrollbar{display:none}
   .tb.tb3.ok3d .tbi{flex-direction:row;gap:6px;width:max-content}
-  .tb.tb3.ok3d .tbi-roles,.tb.tb3.ok3d .tbi-tirs,.tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px}
-  .tb.tb3.ok3d .tbi-pv{order:-1}
-  .tb.tb3.ok3d .tbi-p{padding:7px 12px;border-radius:14px;width:max-content;max-width:230px}
-  .tb.tb3.ok3d .tbi-pt{font-size:14px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:17px}
-  .tb.tb3.ok3d .tbi-k,.tb.tb3.ok3d .tbi-rg{display:none}
-  .tb.tb3.ok3d .tbi-c{font-size:12px;font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb.tb3.ok3d .tbi-qui{align-items:center}
+  .tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px;order:-1}
+  .tb.tb3.ok3d .tbi-p{padding:7px 12px;border-radius:14px;width:max-content;max-width:270px}
+  .tb.tb3.ok3d .tbi-pt{font-size:15px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:18px}
+  .tb.tb3.ok3d .tbi-pt b{flex:0 1 auto;white-space:nowrap}
+  .tb.tb3.ok3d .tbi-rg{display:none}
+  .tb.tb3.ok3d .tbi-c{font-size:13px;font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{white-space:nowrap;display:flex;align-items:center;gap:5px}
 }
-/* grand écran : pouvoirs et règles dans une colonne à droite */
-@media (min-width:900px){
-  .tb.tb3.ok3d{padding:22px 26px}
-  .tb.tb3.ok3d .tb-q,.tb.tb3.ok3d .com,.tb.tb3.ok3d .tbi-p,.tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .tb.tb3.ok3d .tb-cote{position:absolute!important;right:22px;top:88px;bottom:112px;width:min(340px,27vw);overflow-y:auto;scrollbar-width:thin}
-  .tb.tb3.ok3d .tbi-pv{display:flex;flex-direction:column;gap:10px}
-  .tb.tb3.ok3d .tbi-p{padding:12px 14px}.tb.tb3.ok3d .tbi-pt{font-size:18px}.tb.tb3.ok3d .tbi-e{font-size:26px}
-  .tb.tb3.ok3d .tbi-c{font-size:14.5px}.tb.tb3.ok3d .tbi-rg{font-size:13.5px}
-  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:14.5px;padding:6px 12px}
+/* grand écran : les pouvoirs en grand, sur toute la largeur, sous le titre */
+@media (min-width:900px) and (min-height:521px){
+  .tb.tb3.ok3d{padding:20px 26px 22px}
   .tb.tb3.ok3d .tb-m{font-size:44px}.tb.tb3.ok3d .tb-e{font-size:17px}
+  .tb.tb3.ok3d .tb-q,.tb.tb3.ok3d .com,.tb.tb3.ok3d .tbi-p,.tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .tb.tb3.ok3d .tb-cote{flex:none;pointer-events:none}
+  .tb.tb3.ok3d .tbi{display:block}
+  .tb.tb3.ok3d .tbi-qui{position:absolute;right:116px;bottom:calc(100% + 18px);max-width:calc(100% - 430px);flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:clamp(15px,1.05vw,24px);line-height:1.2;padding:8px 14px;white-space:nowrap}
+  .tb.tb3.ok3d .tbi-pv{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:12px}
+  .tb.tb3.ok3d .tbi-p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:14px;row-gap:3px;padding:12px 16px;border-radius:18px;background:rgba(14,20,44,.9);border-left-width:7px}
+  .tb.tb3.ok3d .tbi-pt{display:contents}
+  .tb.tb3.ok3d .tbi-e{grid-row:1/span 3;align-self:center;font-size:clamp(32px,2.7vw,60px);line-height:1}
+  .tb.tb3.ok3d .tbi-pt b{grid-column:2;font-family:var(--disp);font-size:clamp(20px,1.55vw,36px);line-height:1.08}
+  .tb.tb3.ok3d .tbi-qn{grid-column:2;font-size:clamp(18px,1.35vw,31px);line-height:1.12;white-space:normal}
+  .tb.tb3.ok3d .tbi-c{grid-column:2;margin:0;font-size:clamp(16px,1.2vw,28px);font-weight:600;line-height:1.2}
+  .tb.tb3.ok3d .tbi-rg{display:none;grid-column:1/-1;margin-top:6px;font-size:clamp(15px,1vw,23px);line-height:1.34;color:#D3D7E6}
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
   .tb.tb3.ok3d .tb-bas .com{flex:0 1 auto;max-width:58%}
   .tb.tb3.ok3d .tb-noter{width:auto;min-width:280px;margin-left:auto}
   #tb3fiche{bottom:112px;left:26px}
 }
+@media (min-width:1280px) and (min-height:521px){ .tb.tb3.ok3d .tbi-pv{grid-template-columns:repeat(var(--n),minmax(0,1fr))} }
+/* trois pouvoirs ou moins : il y a la place d'écrire la règle entière */
+@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block} }
+/* les barres « Freeze » et « En direct » ne cachent plus le titre ni les pouvoirs */
+#gelbadge b,#gelbadge button,#miroirbarre button{white-space:nowrap}
+@media (min-width:900px),(max-height:520px){
+  body:has(.tb.ok3d) #gelbadge,body:has(.tb.ok3d) #miroirbarre{top:auto;bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+  body:has(#gelbadge) .tb.tb3.ok3d .tb-bas .com,body:has(#miroirbarre) .tb.tb3.ok3d .tb-bas .com{max-width:calc(50% - 230px)}
+}
+@media (max-width:1199px){ body:has(.tb.ok3d) #gelbadge small,body:has(.tb.ok3d) #miroirbarre small{display:none} }
+@media (max-width:899px) and (min-height:521px){ body:has(#gelbadge) .tb,body:has(#miroirbarre) .tb{padding-top:calc(66px + env(safe-area-inset-top))} }
+@media (min-width:900px){ body:has(#gelbadge) .tb:not(.ok3d),body:has(#miroirbarre) .tb:not(.ok3d){padding-top:66px} }
 @media (prefers-reduced-motion:reduce){.tb3-c.neuf,#tb3fiche{animation:none}}
 /* téléphone couché : tout tient sur une ligne en bas */
 @media (max-height:520px) and (orientation:landscape){
   .tb.tb3.ok3d{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:4px}
   .tb.tb3.ok3d .tb-h{align-items:flex-start}
   .tb.tb3.ok3d .tb-m{font-size:24px}.tb.tb3.ok3d .tb-e{font-size:12px}
-  .tb.tb3.ok3d .tb-cote{position:absolute!important;left:150px;right:120px;top:calc(8px + env(safe-area-inset-top));bottom:auto;width:auto;margin:0;padding:0;overflow-x:auto}
-  .tb.tb3.ok3d .tbi{flex-direction:row;width:max-content}.tb.tb3.ok3d .tbi-rg,.tb.tb3.ok3d .tbi-k{display:none}
+  .tb.tb3.ok3d .tb-cote{position:absolute!important;left:150px;right:120px;top:calc(8px + env(safe-area-inset-top));bottom:auto;width:auto;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+  .tb.tb3.ok3d .tbi{flex-direction:row;width:max-content;gap:6px}.tb.tb3.ok3d .tbi-pv{display:flex;flex-wrap:nowrap;gap:6px;order:-1}.tb.tb3.ok3d .tbi-qui{align-items:center}
+  .tb.tb3.ok3d .tbi-p{padding:6px 12px;width:max-content;max-width:270px}.tb.tb3.ok3d .tbi-pt{font-size:15px;gap:6px}.tb.tb3.ok3d .tbi-e{font-size:18px}.tb.tb3.ok3d .tbi-c{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb.tb3.ok3d .tbi-rg{display:none}
+  .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{white-space:nowrap}
   .tb.tb3.ok3d .tb-bas{flex-direction:row;align-items:center;justify-content:space-between}
   .tb.tb3.ok3d .tb-bas .com{padding:6px 12px;flex:0 1 auto;max-width:60%}
   .tb.tb3.ok3d .tb-noter{width:auto;margin-left:auto;padding:10px 20px;font-size:16px;min-height:44px}

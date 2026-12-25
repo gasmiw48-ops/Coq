@@ -1362,6 +1362,42 @@ function tableInfos(p,c){
     return F?'<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>':''; }).join('')+'</div>';
   return h?'<div class="tbi">'+h+'</div>':'';
 }
+/* en 3D : une grande bande en haut. Une carte par pouvoir (le joueur désigné est écrit
+   dessus), les rôles à côté du titre, et la règle entière quand on touche une carte. */
+function tableInfos3D(p,c){
+  if(p.fait) return '';
+  var qui='', cartes=[], tv=tableTirsVisibles(p), t=p.regles?(tirsDe(p)||{}):{}, vus={};
+  var nom=function(j,v){ return '<i style="color:'+(j?j.couleur:'#FFD23F')+'">'+esc(j?j.nom:v)+'</i>'; };
+  if(p.roles) ROLES.forEach(function(r){ var id=p.roles[r.cle]; if(!id) return; var j=c.jf(id)||{nom:'?',couleur:'#999'};
+    qui+='<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
+  if(p.regles&&p.regles.length){
+    var R=reglesManche(p).slice(); pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
+    R.forEach(function(cle){ var r=regleDe(cle); if(!r) return;
+      if(cle==='chaos'){ qui+='<button class="tbi-r" data-tb-regle="chaos" style="--c:'+r.c+'">'+r.emo+' <b>Chaos total</b></button>'; return; }
+      var des=tv.filter(function(x){ return cleTir(x.k)===cle; }).map(function(x){ vus[x.k]=1;
+        var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
+      cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+'" data-tb-regle="'+cle+'" style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+esc(r.regle)+'</span></button>'); });
+  }
+  tv.forEach(function(x){ if(vus[x.k]) return; var j=x.id?c.jf(x.id):null; qui+='<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; });
+  (p.fruits||[]).forEach(function(f){ if(!f.revele) return; var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'}; if(F) qui+='<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>'; });
+  var n=cartes.length, large=n<=6?n:Math.min(6,Math.ceil(n/2)), moyen=n<=4?n:Math.min(4,Math.ceil(n/2));
+  return (qui||n)?'<div class="tbi">'+(qui?'<div class="tbi-qui">'+qui+'</div>':'')
+    +(n?'<div class="tbi-pv'+(n<=3?' peu':'')+'" style="--n:'+large+';--m:'+moyen+'">'+cartes.join('')+'</div>':'')+'</div>':'';
+}
+/* la règle entière d'un pouvoir, en grand, par-dessus la table */
+var tbRegle=null;
+function tableRegleHTML(){
+  var r=tbRegle&&regleDe(tbRegle); if(!r) return '';
+  return '<button class="tb-lire" id="tblire" data-tb-regle="" style="--c:'+r.c+'"><span class="tl-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b><span class="tl-r">'+esc(r.regle)+'</span>'
+    +'<small>'+(r.cat==='manche'?'Pouvoir de la manche':'Pouvoir de la partie')+' · touche pour fermer</small></button>';
+}
+function montrerRegleTable(cle){
+  tbRegle=cle&&cle!==tbRegle?cle:null; var x=document.getElementById('tblire'), tb=document.getElementById('tb'); if(x) x.remove();
+  if(tb&&tbRegle) tb.insertAdjacentHTML('beforeend',tableRegleHTML());
+}
+if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tb-regle]'); if(b){ retour('clic'); montrerRegleTable(b.getAttribute('data-tb-regle')); } });
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -1390,7 +1426,7 @@ function dessinerTable(){
       +'</div></div>';
   }).join('');
   /* en 3D, la scène lit data-scene ; la grille reste là pour le repli et les lecteurs d'écran */
-  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
+  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=en3d?tableInfos3D(p,c):tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
   $('#modale').innerHTML='<div class="tb'+(en3d?' tb3':'')+(pret?' ok3d':'')+'" id="tb">'
     +(en3d?'<div id="tb3d" data-scene="'+esc(JSON.stringify(tb3Donnees(c,p,lim,t,actifs,ch,ordre)))+'"></div>':'')
     +'<div class="tb-h" data-tb3-haut="1"><div><div class="tb-e">'+esc(c.titre)+'</div>'
@@ -1403,7 +1439,7 @@ function dessinerTable(){
     +'<div class="tb-bas" data-tb3-bas="1">'+(en3d?blocCommentaire(commentaire(p,lim,c.jf)):'')
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
       +'Noter la manche '+((p.manches||[]).length+1)+'</button>')+'</div>'
-    +'</div>';
+    +(en3d?tableRegleHTML():'')+'</div>';
   if(en3d) try{ monterTB3(); }catch(e){}
   $('[data-tb-quitter]').onclick=quitterTable;
   animerMarges();
@@ -8462,6 +8498,7 @@ document.addEventListener('keydown',function(e){
   var toutes=document.querySelectorAll('body>.fen-tir,body>.succes-ov,body>.cer-ov'), libre=toutes[toutes.length-1]||null;
   if(e.key==='Escape'){
     if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
+    if(document.getElementById('tblire')){ e.preventDefault(); montrerRegleTable(null); return; }
     var tr=document.getElementById('tiroir'); if(tr&&tr.className==='ouvert'){ e.preventDefault(); fermerTiroir(); return; }
     var fx=libre&&libre.querySelector('.fen-x,[data-succes-ok],[data-cer-fermer]'); if(fx){ e.preventDefault(); fx.click(); return; }
     if(clic('.fen-tir [data-fen-fermer]')) return;
