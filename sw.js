@@ -1,0 +1,23 @@
+/* Le Coq : fonctionne hors ligne. La page passe d'abord par le réseau (toujours la
+   dernière version), et la copie gardée sert quand il n'y a pas de réseau. */
+const CACHE = 'coq-v1';
+const FICHIERS = ['/', '/index.html', '/vendor/three.min.js', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  if (e.request.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('.html')) {
+    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put('/index.html', c)); return r; })
+      .catch(() => caches.match('/index.html')));
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(rep => {
+    if (rep.ok) { const c = rep.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); }
+    return rep;
+  })));
+});

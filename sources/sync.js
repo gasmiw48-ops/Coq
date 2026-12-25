@@ -25,10 +25,33 @@ function syncEtatTexte(){
   return '';
 }
 /* on envoie après chaque sauvegarde (regroupé) */
+/* un seul appareil note : les autres affichent. Une modification faite sur un écran
+   d'affichage est annulée (on reprend les données de celui qui note). */
+function syncRole(){ return syncLs('coq:sync:role')||'note'; }
+function syncNoteur(){ return syncRole()==='note'; }
 function syncPlanifier(){
   if(typeof SYNC==='undefined'||!SYNC.code||!D) return;
   clearTimeout(SYNC.minuteur);
+  /* on touche à quelque chose ici : cet appareil prend la main tout seul */
+  if(!syncNoteur()){ syncLs('coq:sync:role','note'); syncDiffuser({noteur:SYNC.app});
+    toast('\u270D\uFE0F Cet appareil note maintenant · l’autre passe en affichage','ok'); }
   SYNC.minuteur=setTimeout(syncPousser,600);
+}
+var syncAvertiLe=0;
+function syncRevenir(){
+  if(Date.now()-syncAvertiLe>8000){ syncAvertiLe=Date.now();
+    toast('\u{1F4FA} Cet écran est en affichage : touche « \u270D\uFE0F Noter ici » pour noter depuis cet appareil'); }
+  var code=SYNC.code; if(!code) return;
+  syncRpc('coq_sync_lire',{p_code:code}).then(function(l){ var r=l&&l[0]; if(!r||!r.donnees||!r.donnees.joueurs) return;
+    SYNC.version=Number(r.version); syncLs('coq:sync:v',String(SYNC.version)); syncAppliquer(r.donnees,true); });
+}
+function syncPrendreLaMain(){
+  syncLs('coq:sync:role','note'); syncDiffuser({noteur:SYNC.app});
+  /* on repart des dernières données avant de noter */
+  syncRpc('coq_sync_lire',{p_code:SYNC.code}).then(function(l){ var r=l&&l[0];
+    if(r){ SYNC.version=Number(r.version); syncLs('coq:sync:v',String(SYNC.version)); if(r.donnees&&r.donnees.joueurs&&r.appareil!==SYNC.app) syncAppliquer(r.donnees,true); }
+    render(); },function(){ render(); });
+  toast('\u270D\uFE0F C’est cet appareil qui note maintenant · l’autre passe en affichage','ok');
 }
 function syncPousser(){
   if(!SYNC.code) return Promise.resolve();
@@ -56,14 +79,14 @@ function syncTirer(){
     syncAppliquer(r.donnees); return true;
   });
 }
-function syncAppliquer(d){
+function syncAppliquer(d,silence){
   if(D&&d.id&&D.id&&d.id!==D.id){ try{ rangerChamp(D); }catch(e){} }
   /* les photos ne voyagent pas : on garde celles de cet appareil */
   if(D&&D.journees) d.journees.forEach(function(j){ var a=null; D.journees.forEach(function(x){ if(x.id===j.id) a=x; }); if(a&&a.photos&&a.photos.length) j.photos=a.photos; });
   D=d; ecrireLocal(); syncLive=null;
   var tape=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(!$('#ov')&&!tape) render(); else nuage.attente=true;
-  toast('\u{1F4E1} Mis à jour depuis l’autre appareil','ok');
+  if(!silence) toast('\u{1F4E1} Mis à jour depuis l’autre appareil','ok');
 }
 function syncSonder(){
   clearTimeout(SYNC.sonde);
@@ -106,7 +129,7 @@ function syncNouveauCode(){
 }
 /* créer : cet appareil envoie ses données sous un nouveau code */
 function syncCreer(){
-  syncInit(); SYNC.code=syncNouveauCode(); SYNC.version=0; syncLs('coq:sync:code',SYNC.code); syncLs('coq:sync:v','0');
+  syncInit(); SYNC.code=syncNouveauCode(); SYNC.version=0; syncLs('coq:sync:code',SYNC.code); syncLs('coq:sync:v','0'); syncLs('coq:sync:role','note');
   syncPousser().then(function(){ syncEcouter(); syncSonder(); render(); });
   render();
 }
@@ -119,8 +142,8 @@ function syncRejoindre(code){
   syncRpc('coq_sync_lire',{p_code:code}).then(function(l){
     var r=l&&l[0];
     if(!r){ syncEtat('off'); toast('Code inconnu. Vérifie-le sur l’autre appareil.'); return; }
-    SYNC.code=code; SYNC.version=Number(r.version); syncLs('coq:sync:code',code); syncLs('coq:sync:v',String(SYNC.version));
-    var vide=!r.donnees||!r.donnees.joueurs||!r.donnees.joueurs.length, plein=D&&D.joueurs&&D.joueurs.length; if(vide&&plein){ syncPousser(); toast('Le code était vide : cet appareil y a envoyé ses joueurs et ses parties','ok'); } else if(!vide) syncAppliquer(r.donnees);
+    SYNC.code=code; SYNC.version=Number(r.version); syncLs('coq:sync:code',code); syncLs('coq:sync:v',String(SYNC.version)); syncLs('coq:sync:role','affiche');
+    var vide=!r.donnees||!r.donnees.joueurs||!r.donnees.joueurs.length, plein=D&&D.joueurs&&D.joueurs.length; if(vide&&plein){ syncLs('coq:sync:role','note'); syncPousser(); toast('Le code était vide : cet appareil y a envoyé ses joueurs et ses parties','ok'); } else if(!vide) syncAppliquer(r.donnees);
     syncEtat('ok'); syncEcouter(); syncSonder(); render();
     toast('\u{1F4E1} Appareils reliés : tout ce qui est noté s’affiche partout','ok');
   },function(e){ syncEtat('erreur',e); toast(dansClaude()?'Dans Claude, la synchro est bloquée : ouvre le site.':'Pas de connexion, réessaie.'); });
@@ -143,6 +166,8 @@ function reglagesSyncHTML(){
     +'<button class="tog '+(syncSuivre()?'on':'')+'" data-sync-suivre="1"><i></i></button></div>'
     +'<div class="sync-rej" style="margin-top:12px"><input id="synccode" maxlength="6" autocomplete="off" placeholder="Rejoindre un autre code" style="text-transform:uppercase">'
     +'<button class="btn" data-sync-rejoindre="1">Rejoindre</button></div>'
+    +'<div class="sync-role '+(syncNoteur()?'note':'aff')+'">'+(syncNoteur()?'\u270D\uFE0F <b>Cet appareil note les scores</b><small>les autres appareils reliés affichent</small>'
+      :'\u{1F4FA} <b>Cet appareil affiche</b><small>c’est l’autre appareil qui note</small><button class="btn p" data-sync-noter="1">\u270D\uFE0F Noter ici</button>')+'</div>'
     +'<div class="sync-etat" id="syncetat">'+syncEtatTexte()+'</div>'
     +'<div class="duo" style="margin-top:10px"><button class="btn" data-sync-tirer="1">↻ Actualiser</button>'
     +'<button class="btn lien danger" data-sync-quitter="1">Arrêter la synchro</button></div>');
@@ -155,8 +180,9 @@ function reglagesSyncHTML(){
     +'<div class="sync-etat" id="syncetat">'+syncEtatTexte()+'</div>');
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer],[data-sync-suivre],[data-sync-hp]');
+  var b=e.target.closest&&e.target.closest('[data-sync-creer],[data-sync-rejoindre],[data-sync-quitter],[data-sync-tirer],[data-sync-suivre],[data-sync-hp],[data-sync-noter]');
   if(!b) return;
+  if(b.hasAttribute('data-sync-noter')){ syncPrendreLaMain(); return; }
   if(b.hasAttribute('data-sync-hp')){ hpBasculer(); return; }
   if(b.hasAttribute('data-sync-suivre')){ syncLs('coq:sync:suivre',syncSuivre()?'0':'1'); render(); return; }
   if(b.hasAttribute('data-sync-creer')) syncCreer();
@@ -174,6 +200,7 @@ function syncDiffuser(p){
 }
 var syncVueEnvoyee=null, syncVueRecue=null, syncLive=null, syncLiveMin=null;
 function syncApresRender(){
+  if(typeof eveilMaj==='function') try{ eveilMaj(); }catch(e){}
   if(typeof SYNC==='undefined'||!SYNC.code) return;
   if(vue!==syncVueEnvoyee&&vue!==syncVueRecue){ syncVueEnvoyee=vue; syncDiffuser({vue:vue}); }
   syncVueRecue=null;
@@ -212,6 +239,7 @@ function hpBasculer(){
 }
 setTimeout(function(){ if(HP.moi) setTimeout(hpSignaler,1500); },0);
 function syncLiveRecu(p){
+  if(p.noteur&&p.noteur!==SYNC.app&&syncNoteur()){ syncLs('coq:sync:role','affiche'); render(); toast('\u{1F4FA} L’autre appareil note maintenant : cet écran passe en affichage'); }
   if(p.hp===true) HP.autre=Date.now(); else if(p.hp===false) HP.autre=0;
   if(HP.moi&&p.son) jouerSon(p.son);
   if(HP.moi&&p.dire) dire(p.dire);

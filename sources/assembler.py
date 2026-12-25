@@ -5,7 +5,7 @@ def lire(p):
         return f.read()
 
 css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
-       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css'))
+       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css'))
 moteur = lire('/home/claude/moteur.js')
 moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
 ui = lire('/home/claude/ui.js')
@@ -25,6 +25,10 @@ page = u'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icones/favicon.png">
+<meta name="apple-mobile-web-app-title" content="Le Coq">
 <style>
 %s
 </style>
