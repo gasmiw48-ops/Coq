@@ -47,6 +47,7 @@ function corpsSansDate(){
 }
 function sauver(){
   try{ if(typeof profilsApresSauver==='function') profilsApresSauver(); }catch(e){}
+  try{ if(typeof majPouvoirsPerso==='function') majPouvoirsPerso(); }catch(e){}
   if(!D.id) D.id=uid();
   var corps;
   try{ corps=corpsSansDate(); }catch(e){ return; }
@@ -1299,6 +1300,7 @@ function ouvrirTable(source){
 }
 function quitterTable(){
   modeTable=null;
+  if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini) tb3Detruire(T3_TB);
   garderEcranAllume(false);
   try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
   $('#modale').innerHTML='';
@@ -1387,16 +1389,22 @@ function dessinerTable(){
           :(ch[id]!==undefined?pctTexte(ch[id])+' % de chances':(lim-t[id])+' pts de marge')))
       +'</div></div>';
   }).join('');
-  $('#modale').innerHTML='<div class="tb" id="tb">'
-    +'<div class="tb-h"><div><div class="tb-e">'+esc(c.titre)+'</div>'
+  /* en 3D, la scène lit data-scene ; la grille reste là pour le repli et les lecteurs d'écran */
+  var en3d=typeof tb3Voulu==='function'&&tb3Voulu()&&tb3Possible(), infos=tableInfos(p,c), pret=en3d&&T3_TB&&!T3_TB.fini;
+  $('#modale').innerHTML='<div class="tb'+(en3d?' tb3':'')+(pret?' ok3d':'')+'" id="tb">'
+    +(en3d?'<div id="tb3d" data-scene="'+esc(JSON.stringify(tb3Donnees(c,p,lim,t,actifs,ch,ordre)))+'"></div>':'')
+    +'<div class="tb-h" data-tb3-haut="1"><div><div class="tb-e">'+esc(c.titre)+'</div>'
     +'<div class="tb-m">'+(p.fait?'Partie terminée':'Manche '+((p.manches||[]).length+1))+'</div></div>'
-    +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div>'
-    +blocCommentaire(commentaire(p,lim,c.jf))
-    +tableInfos(p,c)
+    +'<div class="tb-act">'+(typeof tb3Voulu==='function'&&T3.etat!=='non'?'<button class="tb-q tb-vue" data-tb3-mode="1" aria-label="'+(en3d?'Passer en vue simple':'Passer en 3D')+'">'+(en3d?'2D':'3D')+'</button>':'')
+    +'<button class="tb-q" data-tb-quitter="1" aria-label="Quitter le mode table">✕</button></div></div>'
+    +(en3d?'':blocCommentaire(commentaire(p,lim,c.jf)))
+    +(infos?(en3d?'<div class="tb-cote" data-tb3-cote="1">'+infos+'</div>':infos):'')
     +'<div class="tb-grille n'+p.joueurs.length+'">'+tuiles+'</div>'
+    +'<div class="tb-bas" data-tb3-bas="1">'+(en3d?blocCommentaire(commentaire(p,lim,c.jf)):'')
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
-      +'Noter la manche '+((p.manches||[]).length+1)+'</button>')
+      +'Noter la manche '+((p.manches||[]).length+1)+'</button>')+'</div>'
     +'</div>';
+  if(en3d) try{ monterTB3(); }catch(e){}
   $('[data-tb-quitter]').onclick=quitterTable;
   animerMarges();
   var bn=$('[data-tb-noter]');
@@ -3015,7 +3023,7 @@ function vueClassement(){
     }).join('')+'</div>'):'';
   var cr=partiesJouees(D).length?prochainCreneau(D):null;
   var suite=cr?'<button class="mn-reprise" data-menu="partie" style="margin-bottom:12px"><span class="mnr-pt">\u25B6 '+(cr.neuve?'Nouvelle soirée':'À suivre')+'</span><span class="mnr-t">Journée '+cr.journee.num+' · partie '+cr.partie.num+'</span><span class="mnr-s">'+(cr.partie.manches&&cr.partie.manches.length?'Partie en cours, manche '+(cr.partie.manches.length+1):'Prêts pour la suite ?')+'</span><span class="mnr-b">Lancer</span></button>':'';
-  return suite+hautHTML
+  return saisonBanniere()+suite+hautHTML
     +bloc('<div class="rangs">'+lignes+'</div>','serre')
     +'<p class="aide" style="text-align:center;margin:-4px 0 14px">Victoire '+D.bareme.victoire
       +' pts · finaliste '+D.bareme.finale+' pt · égalité départagée aux points encaissés</p>'
@@ -3023,7 +3031,8 @@ function vueClassement(){
     +(partiesJouees(D).length>=2?'<button class="btn-bilan" data-bilan="1"><span>\u{1F3AC}</span>'
       +'<div><b>Le bilan de la saison</b><small>La saison racontée en story</small></div><i>›</i></button>':'')
     +(partiesJouees(D).length?'<button class="btn p xl" data-partager="1">'
-      +'Partager le classement</button>':'');
+      +'Partager le classement</button>':'')
+    +palmaresSaisons();
 }
 
 /* fiche détaillée d'un joueur */
@@ -5028,7 +5037,7 @@ function guideDirect(){
   return '<div class="gd-regles" style="margin-top:0">'
       +'<div>\u{1F4FA} <span><b>Mode table</b> : un bouton sur l’écran de partie. Les scores '
         +'s’affichent en très grand, le téléphone posé au milieu, et l’écran ne se met pas en veille. '
-        +'Tourne-le en paysage pour encore plus de place.</span></div>'
+        +'Tourne-le en paysage pour encore plus de place. En 3D, les jetons s’empilent avec les points, le coq se perche sur le premier et le jour se lève quand ça chauffe. Fais glisser pour tourner autour, touche un joueur pour ses stats, et le bouton 2D/3D change de vue.</span></div>'
       +'<div>\u{1F399}️ <span><b>Le commentateur</b> : après chaque manche, une phrase sur le '
         +'moment fort. Une élimination, un coq parfait, une grosse claque, un joueur en zone rouge…</span></div>'
       +'<div>\u{1F4C8} <span><b>Les chances de victoire</b> : l’app rejoue la fin de la partie '
@@ -5827,7 +5836,7 @@ function ecranRoue(F){
     +roueSVG(roue?roue.angle:0,(roue&&!tourne)?roue.gagnante:null)
     +'<button class="btn-tourner'+(tourne?' roule':'')+'" data-tourner="1"'
       +((tourne||plein)?' disabled':'')+'>'+libelle+'</button>'
-    +boutonMachine(F,tourne)+boutonChaos(F,tourne)+boutonFruits(F)
+    +boutonMachine(F,tourne)+boutonChaos(F,tourne)+boutonFruits(F)+boutonPerso()
     +((!pret&&!tourne)?reglagesNombre():'')
     +(choisies.length?'':'<p class="folk-note">'+ROUE.length+' pouvoirs sur la roue · '+MANCHE.length+' pouvoirs de manche · '
       +'rien de tout ça ne compte au championnat</p>')
@@ -8383,6 +8392,7 @@ function demarrer(){
   instantane(false);
   majIndex();
   try{ remiseAZero(); }catch(e){}
+  try{ majPouvoirsPerso(); }catch(e){}
   setTimeout(initNuage,0);
   setTimeout(initExtras,0);
   var recu=lireLienEntrant();
