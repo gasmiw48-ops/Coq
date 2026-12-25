@@ -1,0 +1,17 @@
+{
+  "name": "Le Jeu du Coq by Wass",
+  "short_name": "Le Coq",
+  "description": "Le championnat du Coq : parties, folklore, classement et jeu en ligne.",
+  "lang": "fr",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0420",
+  "theme_color": "#141C42",
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

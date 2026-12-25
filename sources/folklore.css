@@ -193,3 +193,18 @@
 .fr-rev span{flex:1;font-size:14px}
 .fr-rev small{color:var(--dim)}
 .fr-feuille .pied{display:flex;gap:8px;justify-content:center}
+
+body.rapide .roue-svg.lance{transition-duration:1.35s}
+body.rapide .roue-svg.recule{transition-duration:.1s}
+
+/* préparer la partie : les étapes */
+.fetapes{display:flex;align-items:center;gap:4px;margin:4px 0 14px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.fet{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;width:64px;opacity:.45}
+.fet-n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.fet-t{font-size:10.5px;text-align:center;line-height:1.15}
+.fet.ici{opacity:1}.fet.ici .fet-n{background:linear-gradient(135deg,#FF3BD1,#9B5CFF);border-color:#fff;box-shadow:0 0 14px rgba(255,59,209,.5)}
+.fet.fait{opacity:.85}.fet.fait .fet-n{background:rgba(91,227,122,.25);border-color:#5BE37A;color:#5BE37A;font-weight:800}
+.fet-l{flex:1;height:2px;background:rgba(255,255,255,.12);border-radius:2px;margin-bottom:16px}
+@keyframes appel{0%,100%{transform:scale(1)}50%{transform:scale(1.05);box-shadow:0 0 30px rgba(255,210,63,.8)}}
+.appel{animation:appel .65s ease-in-out 3}
+@media (min-width:1024px){ .fetapes{max-width:760px;margin-inline:auto} .fet{width:110px} .fet-t{font-size:12.5px} }

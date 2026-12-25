@@ -2084,3 +2084,31 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 #gelbadge small{color:#B9C6EA;font-size:11px}
 #gelbadge button{border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;cursor:pointer}
 
+
+.sync-role{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:12px;padding:12px 14px;border-radius:16px;font-size:14px}
+.sync-role small{flex-basis:100%;color:var(--dim);font-size:12px}
+.sync-role .btn{margin-top:6px;width:100%}
+.sync-role.note{background:rgba(91,227,122,.1);border:1px solid rgba(91,227,122,.45)}
+.sync-role.aff{background:rgba(59,243,255,.08);border:1px solid rgba(59,243,255,.4)}
+.pastille-live.aff{color:#5BE37A;border-color:rgba(91,227,122,.6)}
+/* menu simplifié : 5 onglets sur téléphone */
+@media not all and (min-width:1024px){ #nav .onglet.second{display:none} }
+.mn-reprise.libre{--c:#5BE37A}
+
+/* courbes de la saison */
+.cs svg{width:100%;height:auto;display:block}
+.cs-g{stroke:rgba(255,255,255,.08);stroke-width:1}
+.cs-y{fill:var(--dim);font-size:12px;text-anchor:end}
+.cs-x{fill:var(--dim);font-size:12px;text-anchor:middle}
+.cs-leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cs-l{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-size:13px;cursor:pointer}
+.cs-l i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.cs-l b{color:var(--c)}
+.cs-l.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+
+.bkp-k{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:.06em;text-align:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.25);cursor:pointer;user-select:all;word-break:break-all}
+.bkp-l{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bkp-c{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.bkp-c span{display:flex;flex-direction:column}.bkp-c small{color:var(--dim);font-size:12px}
+.bkp-ok{display:flex;gap:6px}
+.bkp-saisie{display:flex;gap:6px;margin-top:8px}.bkp-saisie input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:var(--txt);font:inherit;text-transform:uppercase}

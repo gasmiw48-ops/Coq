@@ -58,6 +58,7 @@ function sauver(){
   majIndex();
   nuagePlanifier();
   syncPlanifier();
+  bkpPlanifier();
 }
 /* écrit localement une version reçue, sans changer sa date ni la renvoyer */
 function ecrireLocal(){
@@ -296,6 +297,11 @@ var ROLES=[
 var tirage=null;
 var RANGEE=64;          /* hauteur d'un nom dans la fenêtre, en px */
 var DUREE_TIRAGE=3400;  /* durée du défilement, en ms */
+/* animations rapides : réglage par appareil */
+function rapide(){ try{ return localStorage.getItem('coq:rapide')==='1'; }catch(e){ return false; } }
+function dureeTirage(){ return rapide()?1300:DUREE_TIRAGE; }
+function dureeRoue(){ return rapide()?1600:4000; }
+function delaiRoue(){ return rapide()?120:330; }
 
 /* Qui peut encore être tiré : un joueur déjà désigné dans la journée passe
    son tour, pour que chacun ait un rôle avant qu'on recommence un tour complet. */
@@ -396,7 +402,7 @@ function bandeTirage(liste,gagnant,n){
 
 function animerTirage(liste,gagnant,fini,rendu,opts){
   opts=opts||{};
-  var rg=rendu||rangeeNom, DUREE=opts.duree||DUREE_TIRAGE, mini=!!opts.mini;
+  var rg=rendu||rangeeNom, DUREE=opts.duree?(rapide()?Math.round(opts.duree*0.38):opts.duree):dureeTirage(), mini=!!opts.mini;
   var bande=document.getElementById(opts.id||'bande');
   var slot=bande&&bande.closest?bande.closest('.slot'):null;
   if(!bande){ fini(); return; }
@@ -3002,7 +3008,9 @@ function vueClassement(){
         +'<div class="tq">'+esc(j.nom)+' · '+esc(x.detail)+'</div>'
         +'<div class="td">'+esc(x.quoi)+'</div></div></div>';
     }).join('')+'</div>'):'';
-  return hautHTML
+  var cr=partiesJouees(D).length?prochainCreneau(D):null;
+  var suite=cr?'<button class="mn-reprise" data-menu="partie" style="margin-bottom:12px"><span class="mnr-pt">\u25B6 '+(cr.neuve?'Nouvelle soirée':'À suivre')+'</span><span class="mnr-t">Journée '+cr.journee.num+' · partie '+cr.partie.num+'</span><span class="mnr-s">'+(cr.partie.manches&&cr.partie.manches.length?'Partie en cours, manche '+(cr.partie.manches.length+1):'Prêts pour la suite ?')+'</span><span class="mnr-b">Lancer</span></button>':'';
+  return suite+hautHTML
     +bloc('<div class="rangs">'+lignes+'</div>','serre')
     +'<p class="aide" style="text-align:center;margin:-4px 0 14px">Victoire '+D.bareme.victoire
       +' pts · finaliste '+D.bareme.finale+' pt · égalité départagée aux points encaissés</p>'
@@ -3265,6 +3273,36 @@ function vueStats(){
 }
 
 /* ---------- vue d'ensemble ---------- */
+/* ---------- courbes de la saison : points cumulés journée après journée ---------- */
+var courbeSel=null;
+function courbeSaison(){
+  var J=D.journees.filter(function(jr){ return jr.parties.some(function(p){ return p.fait; }); });
+  if(J.length<2) return bloc('<h2 style="margin-bottom:4px">\u{1F4C8} Courbes de la saison</h2><p class="aide">La courbe des points apparaît dès 2 journées jouées.</p>');
+  var ids=D.joueurs.filter(function(j){ return J.some(function(jr){ return jr.parties.some(function(p){ return p.fait&&p.joueurs.indexOf(j.id)>=0; }); }); }).map(function(j){ return j.id; });
+  var cumul={}, series={}; ids.forEach(function(id){ cumul[id]=0; series[id]=[0]; });
+  J.forEach(function(jr){ jr.parties.forEach(function(p){ if(!p.fait) return; ids.forEach(function(id){ cumul[id]+=pointsPartie(D,p,id); }); });
+    ids.forEach(function(id){ series[id].push(cumul[id]); }); });
+  var n=J.length, max=Math.max(3,Math.max.apply(null,ids.map(function(id){ return cumul[id]; })));
+  var W=400,H=240,g=26,d=10,h=10,b=22, X=function(i){ return g+(W-g-d)*i/n; }, Y=function(v){ return H-b-(H-b-h)*v/max; };
+  var grille='', pas=max>30?10:max>12?5:max>6?2:1;
+  for(var v=0;v<=max;v+=pas) grille+='<line x1="'+g+'" x2="'+(W-d)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="cs-g"/><text x="'+(g-6)+'" y="'+(Y(v)+4)+'" class="cs-y">'+v+'</text>';
+  for(var i=0;i<=n;i++) if(n<=12||i%Math.ceil(n/12)===0) grille+='<text x="'+X(i)+'" y="'+(H-8)+'" class="cs-x">'+(i?'J'+J[i-1].num:'')+'</text>';
+  var ordre=ids.slice().sort(function(a,b2){ return cumul[b2]-cumul[a]; });
+  var lignes=ordre.slice().reverse().map(function(id){
+    var j=joueur(D,id), sel=!courbeSel||courbeSel===id;
+    var pts=series[id].map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+j.couleur+'" stroke-width="'+(courbeSel===id?4:2.6)+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+(sel?1:.15)+'"/>'
+      +'<circle cx="'+X(n)+'" cy="'+Y(cumul[id])+'" r="'+(courbeSel===id?6:4.5)+'" fill="'+j.couleur+'" opacity="'+(sel?1:.15)+'"/>';
+  }).join('');
+  var leg=ordre.map(function(id,k){ var j=joueur(D,id);
+    return '<button class="cs-l'+(courbeSel===id?' on':'')+'" data-courbe="'+id+'" style="--c:'+j.couleur+'"><i></i>'+(k+1)+'. '+esc(j.nom)+' <b>'+cumul[id]+'</b></button>'; }).join('');
+  return bloc('<h2 style="margin-bottom:4px">\u{1F4C8} Courbes de la saison</h2><p class="aide" style="margin-bottom:8px">Points de championnat cumulés après chaque journée. Touche un nom pour suivre sa courbe.</p>'
+    +'<div class="cs"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Points cumulés par journée">'+grille+lignes+'</svg></div><div class="cs-leg">'+leg+'</div>');
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-courbe]'); if(!b) return;
+  var id=b.getAttribute('data-courbe'); courbeSel=courbeSel===id?null:id; render();
+});
 function statsGlobales(){
   var g=globales(D), l=classement(D).filter(function(s){ return s.j>0; });
 
@@ -3338,7 +3376,7 @@ function statsGlobales(){
         +'<span class="pf">'+x.fin+'</span></div>';
     }).join('')):'';
 
-  return tuiles
+  return courbeSaison()+tuiles
     +bloc('<h2 style="margin-bottom:12px">Les records</h2>'+records)
     +courbe
     +bloc('<h2 style="margin-bottom:4px">Moyenne par partie</h2>'
@@ -3691,7 +3729,10 @@ function vueReglages(){
             :'<button class="btn xs danger" data-supj2="'+j.id+'">Retirer</button>')+'</div>';
   }).join('');
   var nbChamps=lireListe().ids.length||1;
-  return reglagesSyncHTML()+bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
+  return reglagesSyncHTML()+reglagesBackupHTML()+reglagesInstallHTML()
+    +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
+      +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
+    +bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
       +'<p class="aide" style="margin-bottom:12px">Ouvert : <b style="color:var(--txt)">'
       +esc(D.nom)+'</b> · '+nbChamps+' championnat'+(nbChamps>1?'s':'')+' en tout.</p>'
       +'<button class="btn p" data-champs="1" style="width:100%">Changer, créer, renommer</button>')
@@ -3914,6 +3955,7 @@ function depuisQuand(t){
 function sauvegardeEnRetard(){
   if(!partiesJouees(D).length) return false;
   if(nuageActif()&&nuage.ecrivain) return false;
+  if(!dansClaude()&&bkpOn()&&bkpQuand()&&(Date.now()-bkpQuand())<3*86400000) return false;
   var t=derniereSauvegarde();
   return !t||(Date.now()-t)>3*86400000;
 }
@@ -5452,11 +5494,20 @@ function roueSVG(angle,gagnante){
 /* ---------- l'onglet ---------- */
 function vueFolklore(){
   var F=folkloreEtat();
-  if(tirage&&tirage.folk&&!tirage.libre) return ecranTirage();
-  if(prepaEnCours()) return ecranPrepa();
-  if(F.partie&&F.partie.joueurs.length) return ecranFolkPartie(F);
+  if(tirage&&tirage.folk&&!tirage.libre) return etapesFolk(3)+ecranTirage();
+  if(prepaEnCours()) return etapesFolk(2)+ecranPrepa();
+  if(F.partie&&F.partie.joueurs.length){
+    var p0=F.partie, debut=!p0.manches.length&&!p0.fait&&!tirsPrets(p0);
+    return (debut?etapesFolk(4):'')+ecranFolkPartie(F);
+  }
   if(folkHist) return ecranFolkHist(F);
-  return ecranRoue(F);
+  return etapesFolk(1)+ecranRoue(F);
+}
+/* préparer une partie folklorique : les étapes, toujours visibles en haut */
+function etapesFolk(n){
+  var E=[['\u{1F3A1}','Pouvoirs'],['\u{1F465}','Joueurs'],['\u{1F3B0}','Tirages'],['\u{1F0CF}','Avant la manche 1']];
+  return '<div class="fetapes">'+E.map(function(e,i){ var k=i+1;
+    return '<div class="fet'+(k<n?' fait':k===n?' ici':'')+'"><span class="fet-n">'+(k<n?'\u2713':e[0])+'</span><span class="fet-t">'+e[1]+'</span></div>'; }).join('<i class="fet-l"></i>')+'</div>';
 }
 
 /* le chaos total peut être activé à la main, sans tomber dessus sur la roue */
@@ -6035,15 +6086,15 @@ function tournerVers(gagnante,fin){
   if(el){ el.setAttribute('class','roue-svg recule'); el.style.transform='rotate('+(base-15)+'deg)'; }
   vibrer('roue');
   if(sonOk){ var tt=340, pp=55;
-    for(var k=0;k<42&&tt<3900;k++){ (function(d){ setTimeout(function(){ jouerSon('roueTick'); },d); })(tt); tt+=pp; pp*=1.085; } }
+    for(var k=0;k<42&&tt<dureeRoue()-100;k++){ (function(d){ setTimeout(function(){ jouerSon('roueTick'); },d); })(tt); tt+=pp; pp*=1.085; } }
   setTimeout(function(){ var e2=document.getElementById('roue');
-    if(e2){ e2.setAttribute('class','roue-svg lance'); e2.style.transform='rotate('+cible+'deg)'; } },330);
+    if(e2){ e2.setAttribute('class','roue-svg lance'); e2.style.transform='rotate('+cible+'deg)'; } },delaiRoue());
   setTimeout(function(){
     var b2=document.getElementById('roueboite'), fl=document.getElementById('roueflash');
     if(b2){ b2.classList.remove('elance'); b2.classList.add('secoue'); }
     if(fl) fl.setAttribute('class','roue-flash eclate');
     retour('roueFin'); fin();
-  },4000);
+  },dureeRoue());
 }
 function tirerRoueChaos(p){
   var avant=roueAvant(p), n=nbRoueChaos(p), pris=[];
@@ -7370,6 +7421,7 @@ function brancherPouvoirManche(){
       roue.manches=(roue.manches||[]).concat([g]); retour('roueFin'); render();
       var r=regleDe(g); toast(r.emo+'  '+r.nom,'ok');
       /* la machine enchaîne aussi jusqu'au nombre de pouvoirs de manche choisi */
+      if(roue.manches.length>=nbManche()) setTimeout(montrerLancement,700);
       if(roue.manches.length<nbManche()) setTimeout(function(){
         if(!roue||roue.jeton!==jeton||pmAnim) return;
         delete fenFermee['pm'+roue.manches.length]; render();
@@ -7445,7 +7497,7 @@ function tournerRoue(){
     /* les ticks suivent le ralenti de la roue : serres au debut, espaces a la fin */
     if(sonOk){
       var t=340, pas=55;
-      for(var k=0;k<42&&t<3900;k++){
+      for(var k=0;k<42&&t<dureeRoue()-100;k++){
         (function(d){ setTimeout(function(){ jouerSon('roueTick'); },d); })(t);
         t+=pas; pas*=1.085;
       }
@@ -7455,7 +7507,7 @@ function tournerRoue(){
       if(!e2) return;
       e2.setAttribute('class','roue-svg lance');
       e2.style.transform='rotate('+cible+'deg)';
-    },330);
+    },delaiRoue());
   }
   setTimeout(function(){
     /* la roue a pu être remise à zéro pendant la rotation */
@@ -7471,11 +7523,12 @@ function tournerRoue(){
     toast(ROUE[gagnante].emo+'  '+ROUE[gagnante].nom,'ok');
     /* un seul clic suffit : la roue enchaîne jusqu'au nombre de pouvoirs choisi */
     if(roue.choisies.length<nbPartie()) setTimeout(function(){
-      if(roue&&roue.jeton===jeton&&!roue.tourne&&roue.choisies.length<nbPartie()) tournerRoue(); },1100);
+      if(roue&&roue.jeton===jeton&&!roue.tourne&&roue.choisies.length<nbPartie()) tournerRoue(); },rapide()?450:1100);
     else if((roue.manches||[]).length<nbManche()) setTimeout(function(){
       if(!roue||roue.jeton!==jeton||roue.tourne||pmAnim) return;
       var b=$('[data-pm-lancer]'); if(b) b.click(); },1300);
-  },4000);
+    else setTimeout(montrerLancement,700);
+  },dureeRoue());
 }
 
 function brancherFolklore(){
@@ -7610,7 +7663,17 @@ function vueMenu(){
       +'<span class="mnr-t">'+esc(joueur(D,live.p.premier).nom)+' l’emporte</span>'
       +'<span class="mnr-s">Journée '+live.jr.num+' · partie '+live.p.num+'</span>'
       +'<span class="mnr-b">Voir le résultat</span></button>';
-  } else if(folkLive){
+  }
+  var LL=libreEtat(), libreLive=LL.partie&&!LL.partie.fait;
+  if(!reprise&&libreLive){
+    var tl=cumuls(LL.partie), ml=LL.partie.joueurs.slice().sort(function(a,b){ return tl[a]-tl[b]; })[0];
+    reprise='<button class="mn-reprise libre" data-menu="libre">'
+      +'<span class="mnr-pt">\u{1F0CF} En cours</span>'
+      +'<span class="mnr-t">Partie libre</span>'
+      +'<span class="mnr-s">Manche '+(LL.partie.manches.length+1)+' · '+esc((joueur(D,ml)||{nom:'?'}).nom)+' mène avec '+tl[ml]+'</span>'
+      +'<span class="mnr-b">Reprendre</span></button>';
+  }
+  if(!reprise&&folkLive){
     reprise='<button class="mn-reprise folk" data-menu="folklore">'
       +'<span class="mnr-pt">\u{1F3AA} En cours</span>'
       +'<span class="mnr-t">Partie folklorique</span>'
@@ -7866,12 +7929,14 @@ function render(){
         ?'<button class="pastille-live" data-vue="menu">‹ Menu</button>'
         :(live&&!live.p.fait&&vue!=='menu'
           ?'<button class="pastille-live" data-vue="menu">● En cours</button>':''))
-      +((typeof SYNC!=='undefined'&&SYNC.code)?'<button class="pastille-live" data-direct-menu="1">\u{1F4E1} Direct</button>':'')
+      +((typeof SYNC!=='undefined'&&SYNC.code)?(syncNoteur()?'':'<button class="pastille-live aff" data-sync-noter="1">\u270D\uFE0F Noter ici</button>')+'<button class="pastille-live" data-direct-menu="1">\u{1F4E1} Direct</button>':'')
       +puceNuage()+boutonTiroir()+'</div>'
     +'</header>'+corps;
   $('#nav').innerHTML=ONGLETS.map(function(v){
     var actif=(vue===v)||(SOUS[vue]===v);
-    return '<button class="onglet'+(actif?' on':'')+'" data-vue="'+v+'" '
+    /* sur téléphone, 5 onglets seulement ; les autres restent dans le menu (et sur PC) */
+    var second=['journees','stats','profils','guide'].indexOf(v)>=0;
+    return '<button class="onglet'+(actif?' on':'')+(second?' second':'')+'" data-vue="'+v+'" '
       +'style="--o:'+NAV_TEINTE[v]+'" aria-label="'+TITRES[v]+'">'
       +ico(v,21)+'<span>'+NAV_COURT[v]+'</span>'
       +(v==='menu'&&live&&!live.p.fait?'<i class="point"></i>':'')
@@ -8356,4 +8421,162 @@ document.addEventListener('keydown',function(e){
   if(/^[1-9]$/.test(e.key)&&!document.querySelector('#modale .ov')){
     var o=document.querySelectorAll('#nav .onglet')[Number(e.key)-1]; if(o){ e.preventDefault(); o.click(); }
   }
+});
+
+/* ---------- écran toujours allumé pendant une partie ----------
+   Pendant une partie en cours (championnat, folklore, libre), en mode table ou
+   en direct, on demande au navigateur de ne pas éteindre l'écran. */
+var EVEIL={verrou:null,voulu:false};
+function partieEnCoursIci(){
+  try{
+    if(typeof modeTable!=='undefined'&&modeTable) return true;
+    if(typeof MIROIR!=='undefined'&&(MIROIR.actif||MIROIR.gel)) return true;
+    if(vue==='partie'&&partieLive()) return true;
+    if(vue==='folklore'&&folkloreEtat().partie&&!folkloreEtat().partie.fait) return true;
+    if(vue==='libre'&&libreEtat().partie&&!libreEtat().partie.fait) return true;
+  }catch(e){}
+  return false;
+}
+function eveilMaj(){
+  var voulu=partieEnCoursIci()&&!document.hidden;
+  EVEIL.voulu=voulu;
+  if(voulu&&!EVEIL.verrou&&navigator.wakeLock&&navigator.wakeLock.request){
+    navigator.wakeLock.request('screen').then(function(v){
+      EVEIL.verrou=v; v.addEventListener('release',function(){ EVEIL.verrou=null; });
+      if(!EVEIL.voulu){ v.release().catch(function(){}); }
+    }).catch(function(){});
+  } else if(!voulu&&EVEIL.verrou){ EVEIL.verrou.release().catch(function(){}); EVEIL.verrou=null; }
+}
+document.addEventListener('visibilitychange',function(){ setTimeout(eveilMaj,200); });
+setInterval(eveilMaj,5000);
+
+/* ---------- app installable (site seulement) ---------- */
+var INSTALL={invite:null};
+if(location.protocol==='https:'&&'serviceWorker' in navigator&&!dansClaude()){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+}
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); INSTALL.invite=e; if(vue==='reglages') render(); });
+function appInstallee(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }
+function reglagesInstallHTML(){
+  if(dansClaude()||appInstallee()) return '';
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return bloc('<h2 style="margin-bottom:6px">\u{1F4F2} Installer l’app</h2>'
+    +'<p class="aide">Le Coq sur l’écran d’accueil : une icône, en plein écran sans la barre du navigateur, et qui s’ouvre même sans réseau.</p>'
+    +(INSTALL.invite?'<button class="btn p" style="width:100%;margin-top:8px" data-installer="1">Installer Le Coq</button>'
+      :ios?'<p class="aide" style="margin-top:8px">Sur iPhone, dans Safari : touche <b>Partager</b> (le carré avec la flèche), puis <b>« Sur l’écran d’accueil »</b>.</p>'
+      :'<p class="aide" style="margin-top:8px">Dans Chrome ou Edge : menu <b>⋮</b> → <b>« Installer l’application »</b> (ou l’icône d’installation dans la barre d’adresse).</p>'));
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-installer]'); if(!b||!INSTALL.invite) return;
+  INSTALL.invite.prompt(); INSTALL.invite.userChoice.then(function(){ INSTALL.invite=null; render(); });
+});
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-rapide]'); if(!b) return;
+  try{ localStorage.setItem('coq:rapide',rapide()?'0':'1'); }catch(x){}
+  document.body.classList.toggle('rapide',rapide()); render();
+  toast(rapide()?'\u26A1 Animations rapides':'Animations normales');
+});
+setTimeout(function(){ document.body.classList.toggle('rapide',rapide()); },0);
+
+function montrerLancement(){
+  var b=document.querySelector('.barre-action [data-folkstart]')||document.querySelector('[data-folkstart]'); if(!b) return;
+  try{ b.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+  b.classList.add('appel'); setTimeout(function(){ b.classList.remove('appel'); },2600);
+}
+
+/* ============================================================
+   SAUVEGARDE AUTO SUR LE SERVEUR
+   Une copie de tout (championnats, folklore, parties libres) part
+   sur le serveur une fois par jour au plus vite après un changement,
+   et on garde les 30 derniers jours. La clé secrète de l'appareil
+   permet de tout retrouver sur un autre téléphone.
+   ============================================================ */
+var BKP={etat:'',liste:null,ouvert:false,conf:null,saisie:false};
+function bkpCle(){
+  var k=null; try{ k=localStorage.getItem('coq:bkp-cle'); }catch(e){}
+  if(!k||k.length<16){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; k='';
+    var r=new Uint8Array(20); (window.crypto||{getRandomValues:function(x){ for(var i=0;i<x.length;i++) x[i]=Math.random()*256; return x; }}).getRandomValues(r);
+    for(var i=0;i<20;i++) k+=a[r[i]%a.length];
+    try{ localStorage.setItem('coq:bkp-cle',k); }catch(e){} }
+  return k;
+}
+function bkpJoli(k){ return k.replace(/(.{5})(?=.)/g,'$1-'); }
+function bkpOn(){ try{ return localStorage.getItem('coq:bkp')!=='0'; }catch(e){ return true; } }
+function bkpCollecte(){
+  var cles={}, joueurs=0, parties=0;
+  try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i);
+    if(!k||k.indexOf('coq')!==0||/^coq:(bkp|son|decor|rapide|trash|sync|hp|eveil|secours|derniere)/.test(k)) continue;
+    cles[k]=localStorage.getItem(k); } }catch(e){}
+  try{ joueurs=D.joueurs.length; parties=partiesJouees(D).length; }catch(e){}
+  return {v:1,quand:Date.now(),cles:cles,joueurs:joueurs,parties:parties};
+}
+var bkpMinuteur=null, bkpDerniere=null;
+function bkpPlanifier(){
+  if(dansClaude()||!bkpOn()||typeof sbFetch!=='function') return;
+  if(!D||!D.joueurs||!D.joueurs.length) return;
+  clearTimeout(bkpMinuteur);
+  bkpMinuteur=setTimeout(bkpEnvoyer,8000);
+}
+function bkpEnvoyer(){
+  var data=bkpCollecte(), brut=JSON.stringify(data.cles);
+  if(brut===bkpDerniere) return Promise.resolve();
+  BKP.etat='envoi';
+  return sbFetch('/rest/v1/rpc/coq_backup_ecrire',{p_cle:bkpCle(),p_donnees:data}).then(function(){
+    bkpDerniere=brut; BKP.etat='ok';
+    try{ localStorage.setItem('coq:bkp-t',String(Date.now())); }catch(e){}
+  }).catch(function(){ BKP.etat='erreur'; });
+}
+function bkpQuand(){ try{ return Number(localStorage.getItem('coq:bkp-t'))||null; }catch(e){ return null; } }
+function reglagesBackupHTML(){
+  if(dansClaude()) return '';
+  var on=bkpOn(), k=bkpCle(), l=BKP.liste;
+  var liste='';
+  if(BKP.ouvert){
+    if(l===null) liste='<p class="aide" style="margin-top:8px">Chargement des copies…</p>';
+    else if(!l.length) liste='<p class="aide" style="margin-top:8px">Aucune copie trouvée sur le serveur pour cette clé.</p>';
+    else liste='<div class="bkp-l">'+l.map(function(c){
+      var d=new Date(c.jour+'T12:00:00');
+      return '<div class="bkp-c"><span><b>'+d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+'</b><small>'
+        +c.joueurs+' joueurs · '+c.parties+' parties</small></span>'
+        +(BKP.conf===c.jour?'<span class="bkp-ok"><button class="btn p" data-bkp-restaurer="'+c.jour+'">Oui, remplacer</button><button class="btn" data-bkp-non="1">Non</button></span>'
+          :'<button class="btn" data-bkp-conf="'+c.jour+'">Restaurer</button>')+'</div>'
+        +(BKP.conf===c.jour?'<p class="aide" style="margin:0 4px 4px">Tout ce qui est sur cet appareil sera remplacé par cette copie (une copie de secours locale est faite avant).</p>':''); }).join('')+'</div>';
+  }
+  return bloc('<h2 style="margin-bottom:6px">\u2601\uFE0F Sauvegarde sur le serveur</h2>'
+    +'<p class="aide">Tout part en sécurité sur le serveur après chaque changement. On garde une copie par jour pendant 30 jours, même si le téléphone est perdu ou vidé.</p>'
+    +'<button class="btn-chaos'+(on?' on':'')+'" data-bkp-on="1" style="margin:8px 0 0;width:100%"><span class="bc-e">\u2601\uFE0F</span><span class="bc-t"><b>Sauvegarde automatique</b><small>'
+    +(on?'Activée · dernière copie '+depuisQuand(bkpQuand()):'Désactivée')+'</small></span><span class="bc-s"><i></i></span></button>'
+    +'<p class="aide" style="margin-top:10px">Ta clé secrète (garde-la, elle permet de tout retrouver sur un autre appareil) :</p>'
+    +'<div class="bkp-k" data-bkp-copier="1">'+bkpJoli(k)+'</div>'
+    +'<div class="duo-outils" style="margin-top:8px"><button class="btn" data-bkp-voir="1">\u{1F4C2} Voir les copies</button><button class="btn" data-bkp-autre="1">\u{1F511} Utiliser une autre clé</button></div>'
+    +(BKP.saisie?'<div class="bkp-saisie"><input id="bkp-in" placeholder="Colle la clé de l’autre appareil" autocomplete="off" autocapitalize="characters"><button class="btn p" data-bkp-valider="1">OK</button></div>':'')
+    +liste);
+}
+function bkpCharger(){
+  BKP.liste=null; BKP.ouvert=true; render();
+  sbFetch('/rest/v1/rpc/coq_backup_liste',{p_cle:bkpCle()}).then(function(l){ BKP.liste=l||[]; render(); })
+    .catch(function(){ BKP.liste=[]; toast('Serveur injoignable'); render(); });
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-bkp-on],[data-bkp-voir],[data-bkp-autre],[data-bkp-copier],[data-bkp-restaurer],[data-bkp-valider],[data-bkp-conf],[data-bkp-non]'); if(!t) return;
+  if(t.hasAttribute('data-bkp-on')){ var on=!bkpOn(); try{ localStorage.setItem('coq:bkp',on?'1':'0'); }catch(x){}
+    if(on) bkpEnvoyer().then(render); render(); return; }
+  if(t.hasAttribute('data-bkp-voir')){ if(BKP.ouvert){ BKP.ouvert=false; render(); } else bkpCharger(); return; }
+  if(t.hasAttribute('data-bkp-copier')){ var k=bkpJoli(bkpCle());
+    try{ navigator.clipboard.writeText(k).then(function(){ toast('Clé copiée'); },function(){}); }catch(x){} return; }
+  if(t.hasAttribute('data-bkp-autre')){ BKP.saisie=!BKP.saisie; render(); var i=document.getElementById('bkp-in'); if(i) i.focus(); return; }
+  if(t.hasAttribute('data-bkp-valider')){
+    var s=String((document.getElementById('bkp-in')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(s.length<16){ toast('Clé trop courte'); return; }
+    try{ localStorage.setItem('coq:bkp-cle',s); }catch(x){} BKP.saisie=false; bkpDerniere=null; bkpCharger(); return; }
+  if(t.hasAttribute('data-bkp-conf')){ BKP.conf=t.getAttribute('data-bkp-conf'); render(); return; }
+  if(t.hasAttribute('data-bkp-non')){ BKP.conf=null; render(); return; }
+  var jour=t.getAttribute('data-bkp-restaurer'); BKP.conf=null;
+  instantane(true);
+  sbFetch('/rest/v1/rpc/coq_backup_lire',{p_cle:bkpCle(),p_jour:jour}).then(function(d){
+    if(!d||!d.cles){ toast('Copie illisible'); return; }
+    try{ Object.keys(d.cles).forEach(function(k){ localStorage.setItem(k,d.cles[k]); }); }catch(x){ toast('Pas assez de place'); return; }
+    toast('Copie restaurée'); setTimeout(function(){ location.reload(); },600);
+  }).catch(function(){ toast('Serveur injoignable'); });
 });
