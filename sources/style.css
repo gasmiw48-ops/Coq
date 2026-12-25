@@ -2186,8 +2186,11 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
 .ps-e{font-size:24px;text-align:center}.ps-t b{display:block}.ps-t small{display:block;color:var(--dim2);font-size:12px}.ps-t span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
 .ps-a{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:flex-end}
 /* arbitre */
-.arb-fab{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(var(--nav,70px) + 86px + env(safe-area-inset-bottom));z-index:60;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--bg2,#1C2544);font-size:22px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);cursor:pointer}
-@media (min-width:1024px){.arb-fab{bottom:96px;left:auto;right:24px}}
+/* trois outils tiennent sur une ligne, quatre se rangent deux par deux */
+.duo-outils{flex-wrap:wrap}
+.duo-outils .btn-table{white-space:nowrap;padding-left:8px;padding-right:8px}
+.duo-outils:has(>.btn-table:nth-child(3)) .btn-table{font-size:14px;gap:5px}
+.duo-outils:has(>.btn-photo)>*{flex:1 1 calc(50% - 4px)}
 .arb-chrono{display:flex;flex-direction:column;align-items:center;gap:10px}
 .arb-rond{--p:100%;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:radial-gradient(closest-side,var(--bg2,#1C2544) 82%,transparent 83% 100%),conic-gradient(var(--aube,#F5B841) var(--p),rgba(255,255,255,.08) 0)}

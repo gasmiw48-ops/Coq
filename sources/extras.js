@@ -439,7 +439,7 @@ function majPouvoirsPerso(){
       var r={cle:p.cle,emo:p.emo||'\u2728',nom:p.nom,c:p.c||'#F5B841',ton:'regle',court:p.court||p.nom,regle:p.regle||'',effet:'Pouvoir maison.',perso:true};
       if(p.cat==='manche') r.cat='manche';
       REGLES.push(r); (r.cat==='manche'?MANCHE:ROUE).push(r);
-      if(r.cat==='manche'&&p.desig) TIRS[p.cle]={emo:r.emo,titre:p.nom,qui:'le désigné',phrase:'est désigné : '+(p.court||p.nom),perso:true};
+      if(p.desig) TIRS[p.cle]={emo:r.emo,titre:p.nom,qui:'le désigné',phrase:'est désigné : '+(p.court||p.nom),perso:true,chaque:r.cat!=='manche'};
     });
   }catch(e){}
 }
@@ -460,7 +460,7 @@ function fenetrePerso(){
       +'<input id="ps-court" maxlength="40" value="'+esc(e.court||'')+'" placeholder="En quelques mots (s’affiche dans le bandeau)">'
       +'<textarea id="ps-regle" maxlength="320" rows="3" placeholder="La règle complète, comme tu l’expliquerais à la table">'+esc(e.regle||'')+'</textarea>'
       +'<div class="ps-choix"><button class="sr-b'+(e.cat!=='manche'?' on oui':'')+'" data-perso-cat="partie">\u{1F3A1} Roue · toute la partie</button><button class="sr-b'+(e.cat==='manche'?' on oui':'')+'" data-perso-cat="manche">\u{1F3B0} Machine · une manche</button></div>'
-      +(e.cat==='manche'?'<label class="ps-coche"><input type="checkbox" id="ps-desig"'+(e.desig?' checked':'')+'> La machine désigne un joueur à chaque manche</label>':'')
+      +'<label class="ps-coche"><input type="checkbox" id="ps-desig"'+(e.desig?' checked':'')+'> Tirer un joueur au sort avant chaque manche</label>'
       +'<div class="ps-cols">'+COULEURS_PERSO.map(function(c){ return '<button class="ps-col'+(e.c===c?' on':'')+'" data-perso-col="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'
       +'<div class="duo-outils"><button class="btn" data-perso-annuler="1">Annuler</button><button class="btn p" data-perso-garder="1">Enregistrer</button></div></div>'
     :'<button class="btn p xl" data-perso-nouveau="1" style="width:100%">+ Créer un pouvoir</button>';
@@ -488,7 +488,7 @@ document.addEventListener('click',function(ev){
     lirePersoForm(); var e=PERSO.edit;
     if(!e.nom||!e.nom.trim()){ toast('Donne un nom au pouvoir'); return; }
     if(!e.regle||!e.regle.trim()){ toast('Écris la règle du pouvoir'); return; }
-    var p={cle:e.cle||('p'+uid().slice(0,8)),cat:e.cat==='manche'?'manche':'partie',emo:(e.emo||'\u2728').trim(),nom:e.nom.trim(),court:(e.court||'').trim()||e.nom.trim(),regle:e.regle.trim(),desig:e.cat==='manche'&&!!e.desig,c:e.c||'#F5B841',actif:e.i>=0?D.perso[e.i].actif:true};
+    var p={cle:e.cle||('p'+uid().slice(0,8)),cat:e.cat==='manche'?'manche':'partie',emo:(e.emo||'\u2728').trim(),nom:e.nom.trim(),court:(e.court||'').trim()||e.nom.trim(),regle:e.regle.trim(),desig:!!e.desig,c:e.c||'#F5B841',actif:e.i>=0?D.perso[e.i].actif:true};
     if(e.i>=0) D.perso[e.i]=p; else D.perso.push(p);
     PERSO.edit=null; majPouvoirsPerso(); sauver(); ouvrirPerso(); toast('« '+p.nom+' » est dans '+(p.cat==='manche'?'la machine':'la roue'),'ok'); return; }
   var i=Number(t.getAttribute('data-perso-tog')||t.getAttribute('data-perso-mod')||t.getAttribute('data-perso-sup'));
@@ -555,12 +555,8 @@ document.addEventListener('click',function(ev){
   if(t.hasAttribute('data-arb-s')){ try{ localStorage.setItem('coq:chrono-s',t.getAttribute('data-arb-s')); }catch(e){} clearInterval(ARB.t); ARB.t=null;
     var z=document.getElementById('arb-fen'); if(z) z.remove(); var d2=document.createElement('div'); d2.innerHTML=fenetreArbitre(); document.body.appendChild(d2.firstChild); return; }
 });
-/* le bouton ⚖️ apparaît dès qu'une partie est à l'écran */
-setInterval(function(){
-  var b=document.getElementById('arb-fab'), voir=!!document.querySelector('#app [data-table]')&&!document.querySelector('.tb');
-  if(voir&&!b){ b=document.createElement('button'); b.id='arb-fab'; b.className='arb-fab'; b.setAttribute('data-arb-ouvrir','1'); b.setAttribute('aria-label','Arbitre'); b.innerHTML='\u2696\uFE0F'; document.body.appendChild(b); }
-  else if(!voir&&b) b.remove();
-},700);
+/* le bouton ⚖️ vit à côté de « Mode table » et « Direct », dès qu'une partie est à l'écran */
+function boutonArbitre(){ return '<button class="btn-table btn-arb" data-arb-ouvrir="1" aria-label="Arbitre : chrono par tour et litiges">\u2696\uFE0F Arbitre</button>'; }
 
 /* ============================================================
    9. LA SAISON : date de fin, compte à rebours, cérémonie, saison suivante

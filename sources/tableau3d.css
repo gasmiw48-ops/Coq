@@ -19,7 +19,8 @@
 .tb.tb3.ok3d .tb-bas{margin-top:auto}
 .tb.tb3.ok3d .tb-e,.tb.tb3.ok3d .tb-m{text-shadow:0 2px 14px rgba(5,8,20,.75)}
 .tb.tb3.ok3d .tb-q{background:rgba(12,17,38,.62);border:1px solid rgba(243,238,228,.24);color:#F3EEE4}
-.tb.tb3.ok3d .com{background:rgba(12,17,38,.78);border:1px solid rgba(243,238,228,.16);box-shadow:none;color:#F3EEE4}
+.tb.tb3.ok3d .com{background:rgba(12,17,38,.78);border:1px solid rgba(243,238,228,.16);box-shadow:none;color:#F3EEE4;transition:opacity .35s}
+.tb.tb3.ok3d.suspense .com{opacity:0}
 .tb.tb3.ok3d .tbi-p,.tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{background:rgba(16,23,48,.82);border:1px solid rgba(243,238,228,.16)}
 .tb.tb3.ok3d .tbi-p{border-left:4px solid var(--c)}
 /* fiche du joueur touché */

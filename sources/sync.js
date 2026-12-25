@@ -362,7 +362,7 @@ function miroirGelBadge(){
 }
 function boutonDirect(){
   return '<button class="btn-table btn-direct" data-direct-menu="1">\u{1F4E1} Direct <span>'
-    +(SYNC.code?'écran en temps réel':'relier téléphone et PC')+'</span></button>';
+    +(SYNC.code?'écran en temps réel':'relier téléphone et PC')+'</span></button>'+boutonArbitre();
 }
 function menuDirect(){
   var lie=!!SYNC.code;
