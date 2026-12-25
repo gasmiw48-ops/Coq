@@ -2134,6 +2134,60 @@ body.en-miroir #app,body.en-miroir #modale,body.en-miroir #nav{cursor:default}
   .tete-d .btn-accueil{font-size:0;padding:8px 11px}
   .tete-d .btn-accueil::before{content:"\2302";font-size:17px;line-height:1}
 }
+/* rivalités */
+.rv-verdict{text-align:center;margin:12px 0 8px}.rv-verdict b{display:block;font-family:var(--disp);font-size:20px}.rv-verdict span{font-size:13px;color:var(--dim)}
+.rv-ls{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.rv-l{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:8px}
+.rv-l span{display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.08)}
+.rv-l span i{display:block;height:100%}
+.rv-l b{text-align:center;font-weight:800}
+.rv-l small{grid-column:1/-1;text-align:center;font-size:12px;color:var(--dim2);margin-top:-4px}
+.rv-forme{display:flex;align-items:center;gap:4px;justify-content:center;margin-top:14px}
+.rv-forme small{color:var(--dim2);font-size:12px;margin-right:6px}
+.rv-forme i{width:14px;height:14px;border-radius:4px;display:block}
+.rv-serie{text-align:center;margin-top:10px;font-weight:700}
+.rv-st{font-size:14px;margin:16px 0 8px;color:var(--dim)}
+.rv-h{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid var(--c);margin-bottom:6px;font-size:14px}
+.rv-h small{display:block;color:var(--dim2);font-size:12px;margin-top:2px}
+.rv-c{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt);font:inherit;margin-bottom:6px;cursor:pointer}
+.rv-c small{margin-left:auto;color:var(--dim2);font-size:12px}
+/* niveaux */
+.nv-chip{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.08);color:var(--dim)}
+.nv-tete{display:flex;align-items:center;gap:12px}.nv-e{font-size:36px}
+.nv-tete b{display:block;font-family:var(--disp);font-size:19px}.nv-tete small{color:var(--dim);font-size:13px}
+.nv-barre{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.nv-barre i{display:block;height:100%;background:var(--c);border-radius:10px}
+.succes-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,6,16,.78)}
+.succes-in{width:min(420px,100%);padding:22px;border-radius:20px;background:var(--bg2,#1C2544);border:1px solid var(--line);text-align:center;animation:succes .5s cubic-bezier(.2,.8,.3,1.2)}
+.succes-t{font-family:var(--disp);font-size:24px;font-weight:800;margin-bottom:12px}
+.succes-l{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border-left:4px solid var(--c);text-align:left;font-weight:700;margin-bottom:8px}
+.succes-in .btn{width:100%;margin-top:8px}
+@keyframes succes{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.succes-in{animation:none}}
+/* soirées */
+.sr-form{display:flex;flex-direction:column;gap:10px}
+.sr-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.sr-form input,.sr-in,.sr-sel{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);font:inherit;width:100%}
+.sr-ligne{display:flex;justify-content:space-between;width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt);font:inherit;margin-bottom:6px;cursor:pointer}
+.sr-tete{display:flex;gap:12px;align-items:center}.sr-e{font-size:38px}
+.sr-tete b{display:block;font-family:var(--disp);font-size:20px;text-transform:capitalize}.sr-tete small{color:var(--dim)}
+.sr-mot{margin-top:10px;color:var(--dim)}
+.sr-code{margin-top:10px;font-size:12px;color:var(--dim2);text-align:right}
+.sr-rep{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.sr-b{padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.sr-b.on.oui{border-color:#39B89F;background:rgba(57,184,159,.18)}.sr-b.on.peut{border-color:#F5B841;background:rgba(245,184,65,.15)}.sr-b.on.non{border-color:#E8483A;background:rgba(232,72,58,.15)}
+.sr-p{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid var(--c);margin-bottom:6px}
+.sr-p small{display:block;color:var(--dim2);font-size:12.5px}
+.sr-p.non{opacity:.55}
+/* profils uniques */
+.pa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
+.pa-t{font-size:12.5px;color:var(--dim2)}
+.pa-b{padding:6px 11px;border-radius:999px;border:1px dashed var(--c);background:transparent;color:var(--txt);font:inherit;font-size:13px;cursor:pointer}
+.un-t{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:10px}
+.un-t b{display:block;font-family:var(--disp);font-size:22px}.un-t small{font-size:11.5px;color:var(--dim2)}
+.un-tab{width:100%;border-collapse:collapse;font-size:13.5px}
+.un-tab th{text-align:left;font-weight:600;color:var(--dim2);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.un-tab td{padding:7px 6px;border-bottom:1px solid var(--line)}
 
 /* ============================================================
    ÉCRAN DE DÉMARRAGE — la borne d'arcade
@@ -3100,10 +3154,11 @@ body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georg
   .folk:has(> .roue-boite){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:40px;align-items:start}
   .folk:has(> .roue-boite) > *{grid-column:2}
   .folk:has(> .roue-boite) > .folk-tete{grid-column:1/-1}
-  .folk:has(> .roue-boite) > .roue-boite{grid-column:1;grid-row:2 / span 12;width:min(100%,470px);position:sticky;top:20px;justify-self:center;margin-top:10px}
+  .folk:has(> .roue-boite) > .roue-boite{grid-column:1;grid-row:2 / span 12;width:min(100%,470px);position:relative;justify-self:center;margin-top:10px}
   .folk:has(> .roue-boite) > .btn-tourner{grid-column:1;grid-row:14;justify-self:center;margin-top:22px}
   .folk:has(> .roue-boite) .btn-chaos{width:100%;margin:0 0 12px}
-  .folk:has(> .roue-boite) .folk-res{grid-column:1/-1}
+  .folk:has(> .roue-boite) .folk-res{grid-column:1/-1;grid-row:15;margin-top:18px}
+  .folk:has(> .roue-boite) > .folk-res ~ *{grid-column:1/-1}
   .folk-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 
   /* ---------- parties : joueurs à droite, tirages et outils à gauche ---------- */
@@ -4627,6 +4682,7 @@ function corpsSansDate(){
   D.maj=m; return c;
 }
 function sauver(){
+  try{ if(typeof profilsApresSauver==='function') profilsApresSauver(); }catch(e){}
   if(!D.id) D.id=uid();
   var corps;
   try{ corps=corpsSansDate(); }catch(e){ return; }
@@ -4640,6 +4696,7 @@ function sauver(){
   nuagePlanifier();
   syncPlanifier();
   bkpPlanifier();
+  verifierSucces();
 }
 /* écrit localement une version reçue, sans changer sa date ni la renvoyer */
 function ecrireLocal(){
@@ -5189,6 +5246,7 @@ function blocQuiJoue(ctx,titre){
       +'<div class="qj-act"><button class="btn lien" data-qj-tous="'+ctx+'">Tout le monde</button>'
       +'<button class="btn lien" data-qj-aucun="'+ctx+'">Personne</button></div>'
       :'<p class="aide">Aucun joueur pour l’instant : ajoute-les ici.</p>')
+    +blocProfilsAbsents(ctx)
     +'<div class="ajout"><input id="nj-'+ctx+'" placeholder="Ajouter un joueur (prénom)" maxlength="14" enterkeyhint="done">'
     +'<button class="btn p" data-qj-ajout="'+ctx+'">➕ Ajouter</button></div>';
 }
@@ -6073,6 +6131,8 @@ function creerChamp(nom,memesJoueurs){
   D.nom=(nom||'').trim()||'Championnat du Coq';
   if(memesJoueurs) D.joueurs=ancien.joueurs.map(function(j){
     return {id:j.id,nom:j.nom,couleur:j.couleur}; });
+  /* profils uniques : un nouveau championnat connaît déjà tout le monde */
+  try{ registre().forEach(function(p){ if(!joueur(D,p.id)) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur}); }); }catch(e){}
   /* on garde les mêmes réglages de jeu */
   D.limite=ancien.limite; D.bonus=ancien.bonus;
   D.bareme={victoire:ancien.bareme.victoire,finale:ancien.bareme.finale};
@@ -8259,31 +8319,7 @@ function graphe(ev,vedette){
 }
 
 
-function vueDuels(){
-  var dispo=classement(D).filter(function(s){ return s.j>0; });
-  if(dispo.length<2) return '';
-  if(!duelA||!dispo.some(function(s){return s.id===duelA;})) duelA=dispo[0].id;
-  if(!duelB||duelB===duelA||!dispo.some(function(s){return s.id===duelB;}))
-    duelB=dispo.filter(function(s){ return s.id!==duelA; })[0].id;
-  var m=duels(D), x=(m[duelA]&&m[duelA][duelB])||{v:0,d:0,j:0};
-  var A=joueur(D,duelA), B=joueur(D,duelB);
-  var tot=x.v+x.d, pa=tot?Math.round(x.v/tot*100):50;
-  var opt=function(sel,cur){ return dispo.map(function(s){
-    return '<option value="'+s.id+'"'+(s.id===cur?' selected':'')+'>'+esc(s.nom)+'</option>';
-  }).join(''); };
-  return bloc('<h2 style="margin-bottom:4px">Face à face</h2>'
-    +'<p class="aide" style="margin-bottom:14px">Qui termine devant l’autre, '
-    +'sur les parties jouées ensemble.</p>'
-    +'<div class="duel-sel">'
-      +'<select data-duel="a">'+opt('a',duelA)+'</select>'
-      +'<span class="vs">vs</span>'
-      +'<select data-duel="b">'+opt('b',duelB)+'</select></div>'
-    +(x.j?'<div class="duel-barre"><span style="width:'+pa+'%;background:'+A.couleur+'"></span>'
-      +'<span style="width:'+(100-pa)+'%;background:'+B.couleur+'"></span></div>'
-      +'<div class="duel-chiffres"><b>'+x.v+'</b>'
-      +'<span>'+x.j+' partie'+(x.j>1?'s':'')+' ensemble</span><b>'+x.d+'</b></div>'
-      :'<p class="aide">Ces deux-là ne se sont pas encore croisés.</p>'));
-}
+/* vueDuels : voir extras.js (rivalités) */
 
 /* ============================================================
    ONGLET : RÉGLAGES
@@ -9960,7 +9996,52 @@ var REGLES=[
   {cle:'dj', cat:'manche', emo:'\u{1F3A7}', nom:'Le DJ', c:'#B44DFF', ton:'regle',
    court:'Il choisit la musique',
    regle:'Avant chaque manche, la machine désigne le DJ : il choisit la musique de la manche, mais il n’a pas le droit de coquer.',
-   effet:'L’ambiance avant la victoire.'}
+   effet:'L’ambiance avant la victoire.'},
+  /* --- 25 décembre : pouvoirs validés par Wass --- */
+  {cle:'vieuxport', emo:'\u2693', nom:'Le Vieux-Port', c:'#3FB8E8', ton:'regle',
+   court:'Fouiller la défausse', fache:['echange'],
+   regle:'Une fois par manche, à ton tour, au lieu de piocher, tu peux fouiller la défausse et prendre la carte de ton choix.',
+   effet:'Rien ne se perd au port.'},
+  {cle:'roisgreve', emo:'\u{1FAA7}', nom:'Rois en grève', c:'#8A9BB0', ton:'interdit',
+   court:'Les rois n’ont plus de pouvoir', fache:['roi2'],
+   regle:'Les rois n’ont plus aucun pouvoir : ni le roi noir ni le joker devenu roi. Ils gardent leur valeur au décompte (roi noir 13, roi rouge 0).',
+   effet:'Le roi noir ne fait plus peur à personne.'},
+  {cle:'etoilefilante', emo:'\u{1F320}', nom:'L’étoile filante', c:'#F5B841', ton:'regle',
+   court:'L’étoile vaut 0',
+   regle:'Les étoiles valent 0 au décompte au lieu de 15. Leur pouvoir ne change pas.',
+   effet:'La pire carte devient la meilleure.'},
+  {cle:'mirage', emo:'\u{1F3DC}\uFE0F', nom:'Le mirage', c:'#E86AA0', ton:'regle',
+   court:'Dame rouge : regarder chez un autre', fache:['damesko','damesplus'],
+   regle:'La dame rouge permet de regarder une carte d’un adversaire au lieu d’une des tiennes (au choix).',
+   effet:'Ce que tu crois voir n’est peut-être pas ce que tu as.'},
+  {cle:'derby', emo:'\u{1F3DF}\uFE0F', nom:'Le derby', c:'#4D7CFF', ton:'chaos',
+   court:'Les 2 premiers prennent double',
+   regle:'Avant chaque manche, les deux joueurs qui ont le moins de points (les deux premiers) sont en derby : s’ils ne gagnent pas la manche, leurs points de la manche comptent double. L’app compte toute seule.',
+   effet:'En haut du classement, le vertige.'},
+  {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
+   court:'Chaque collage s’annonce', fache:['silence'],
+   regle:'Chaque collage doit être annoncé par une phrase (« je colle ton 8, cousin »). Collage sans phrase : +5 points, noté à la main.',
+   effet:'Ça parle beaucoup autour de la table.'},
+  {cle:'cousin', emo:'\u{1F9D4}', nom:'Le cousin du bled', c:'#2B9F7F', ton:'chaos',
+   court:'Une 5e main au centre',
+   regle:'On distribue une main de 4 cartes face cachée au centre : le cousin du bled. Tout le monde peut coller sur ses cartes ou échanger une de ses cartes contre une des siennes à son tour. Il ne marque jamais de points.',
+   effet:'Le cousin ne joue pas, mais il est partout.'},
+  {cle:'avocat', cat:'manche', emo:'\u2696\uFE0F', nom:'L’avocat', c:'#9C86E8', ton:'regle',
+   court:'Il annule un collage',
+   regle:'Avant chaque manche, la machine désigne l’avocat : une fois dans la manche, il peut annuler le collage d’un autre joueur (la carte revient à son propriétaire, sans pénalité).',
+   effet:'Objection, votre honneur.'},
+  {cle:'sequestre', cat:'manche', emo:'\u{1F512}', nom:'Le séquestré', c:'#8A9BB0', ton:'interdit',
+   court:'Ni coller ni être collé',
+   regle:'Avant chaque manche, la machine désigne le séquestré : il ne peut coller aucune carte, et personne ne peut coller les siennes.',
+   effet:'Enfermé dans sa main.'},
+  {cle:'mainsac', cat:'manche', emo:'\u{1F45C}', nom:'Main dans le sac', c:'#E8483A', ton:'interdit',
+   court:'Une carte retournée',
+   regle:'Avant chaque manche, la machine désigne un joueur pris la main dans le sac : il joue la manche avec une de ses cartes retournée, visible de tous (il choisit laquelle après avoir regardé les siennes).',
+   effet:'Tout le monde connaît une de ses cartes.'},
+  {cle:'pigeon', cat:'manche', emo:'\u{1F426}', nom:'Le pigeon', c:'#7C9BF2', ton:'chaos',
+   court:'Pénalités doublées, −10 s’il gagne',
+   regle:'Avant chaque manche, la machine désigne le pigeon : toutes ses pénalités de la manche comptent double (cartes de pénalité, coq raté). S’il gagne quand même la manche, il enlève 10 points. L’app compte le −10 toute seule.',
+   effet:'Tout le monde veut le plumer.'}
 ];
 /* Les règles retirées de la roue restent lisibles dans l'historique
    des parties déjà jouées avec elles. */
@@ -10524,6 +10605,10 @@ var TIRS={
   chanson:{emo:'\u{1F3B6}',titre:'Le chanteur',qui:'le chanteur',phrase:'chante à chaque collage'},
   loup:{emo:'\u{1F43A}',titre:'Le loup solitaire',qui:'le loup solitaire',phrase:'est le loup solitaire : aucun accord, −10 s’il gagne seul'},
   dj:{emo:'\u{1F3A7}',titre:'Le DJ',qui:'le DJ',phrase:'est le DJ : il choisit la musique, pas de coq'},
+  avocat:{emo:'\u2696\uFE0F',titre:'L’avocat',qui:'l’avocat',phrase:'est l’avocat : il annule un collage une fois'},
+  sequestre:{emo:'\u{1F512}',titre:'Le séquestré',qui:'le séquestré',phrase:'est séquestré : ni coller ni être collé'},
+  mainsac:{emo:'\u{1F45C}',titre:'Main dans le sac',qui:'celui qui a la main dans le sac',phrase:'joue avec une carte retournée'},
+  pigeon:{emo:'\u{1F426}',titre:'Le pigeon',qui:'le pigeon',phrase:'est le pigeon : pénalités doublées, −10 s’il gagne'},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };
@@ -11039,6 +11124,11 @@ function effetsManche(p,act){
     if(brut[manche.coq]===0){ ajoute(manche.coq,-5); ef.push('\u{1F413} coq de feu réussi pour '+nom(manche.coq)+' : −5'); }
     else { ajoute(manche.coq,10); ef.push('\u{1F413} coq de feu raté pour '+nom(manche.coq)+' : +10'); }
   }
+  if(en(t.pigeon)&&brut[t.pigeon]===mini){ ajoute(t.pigeon,-10); ef.push('\u{1F426} '+nom(t.pigeon)+' gagne en pigeon : −10'); }
+  if(reglesManche(p).indexOf('derby')>=0&&act.length>2){
+    var avant=cumuls(p), duo=act.slice().sort(function(x,y){ return avant[x]-avant[y]; }).slice(0,2);
+    duo.forEach(function(id){ if(brut[id]!==mini&&brut[id]>0){ ajoute(id,brut[id]); ef.push('\u{1F3DF}\uFE0F derby : '+nom(id)+' prend double (+'+brut[id]+')'); } });
+  }
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
@@ -11166,7 +11256,7 @@ function ouvrirFolkManche(){
 function dessinerFolkManche(){
   var F=folkloreEtat(), p=F.partie;
   var actifs=encoreEnJeu(p,D.limite), t=cumuls(p);
-  var sansCoq=reglesManche(p).indexOf('coqtard')>=0&&p.manches.length<3;
+  var sansCoq=false; /* coq bridé : surveillé à la table, le bouton reste (demande de Wass) */
   var lignes=actifs.map(function(id){
     var j=joueur(D,id), estCoq=manche.coq===id;
     return '<div class="msaisie'+(estCoq?' coq':'')+'" style="--c:'+j.couleur+'">'
@@ -11185,8 +11275,7 @@ function dessinerFolkManche(){
     +'<div class="poignee"></div>'
     +'<h2>Manche '+(p.manches.length+1)+'</h2>'
     +'<div class="frs">'+rappels+'</div>'
-    +(sansCoq?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq interdit jusqu’à '
-      +'la manche 4.</p>':'')
+    +((reglesManche(p).indexOf('coqtard')>=0&&p.manches.length<3)?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq bridé : pas de coq avant la manche 4. À surveiller à la table, le bouton \u{1F413} reste là si besoin.</p>':'')
     +rappelTirs(p)
     +lignes
     +'<div class="err">'+esc(manche.err||'')+'</div>'
@@ -12297,6 +12386,10 @@ function vueMenu(){
       +'<span class="mntn-e">⚔️</span><span class="mntn-t"><b>Tournoi</b>'
       +'<small>'+(tnc?'En cours : '+esc(tnc.nom):'Tables tirées au sort, qualifiés, finale')+'</small></span>'
       +'<span class="mntn-g">'+(tnc?'Reprendre':'Jouer')+' ›</span></button>'
+    +'<button class="mn-tournoi" data-menu="soirees">'
+      +'<span class="mntn-e">\u{1F389}</span><span class="mntn-t"><b>Soirées</b>'
+      +'<small>Organiser la prochaine, qui vient, qui ramène quoi</small></span>'
+      +'<span class="mntn-g">Ouvrir ›</span></button>'
     +'<div class="mn-petites">'
     +'<button class="mn-pt" data-menu="guide" style="--o:var(--neon-m)">'
       +'<span>\u{1F4D6}</span>Comment on joue</button>'
@@ -12371,7 +12464,7 @@ function vueProfils(){
     return '<button class="pr-retour" data-stq="" style="--o:'+j.couleur+'">'
       +'‹ Tous les profils</button>'
       +(aJoue(statsQui)
-        ? fichePerso(statsQui,true)
+        ? blocNiveau(statsQui)+blocUniversel(statsQui)+fichePerso(statsQui,true)
         : profilVierge(statsQui));
   }
   return trombinoscope()+murDesBadges();
@@ -12395,7 +12488,7 @@ function trombinoscope(){
       +'<div class="pf-halo"></div>'
       +'<div class="pf-av">'+av(s,54)
         +(joue?'<span class="pf-rg">'+rang[s.id]+'</span>':'')+'</div>'
-      +'<div class="pf-n">'+esc(s.nom)+'</div>'
+      +'<div class="pf-n">'+esc(s.nom)+'</div>'+niveauChip(s.id)
       +(joue
         ?'<div class="pf-pts">'+s.pts+' pt'+(s.pts>1?'s':'')+'</div>'
          +'<div class="pf-bil"><b>'+s.v+'</b>V · <b>'+s.f+'</b>F · '
@@ -12481,10 +12574,10 @@ function bloc(html,cls){ return '<div class="bloc'+(cls?' '+cls:'')+'">'+html+'<
 
 var TITRES={menu:'Menu',partie:'Partie',folklore:'Folklore',libre:'Partie libre',classement:'Classement',
             journees:'Journées',stats:'Statistiques',profils:'Profils',
-            guide:'Guide',reglages:'Réglages',tournoi:'Tournoi'};
+            guide:'Guide',reglages:'Réglages',tournoi:'Tournoi',soirees:'Soirées'};
 var ONGLETS=['menu','folklore','libre','classement','journees','stats','profils','guide','reglages'];
 /* l'ecran de partie vit sous l'onglet Menu : il n'a pas d'onglet a lui */
-var SOUS={partie:'menu',tournoi:'menu'};
+var SOUS={partie:'menu',tournoi:'menu',soirees:'menu'};
 var NAV_COURT={menu:'Menu',folklore:'Folklore',libre:'Libre',classement:'Classement',
                journees:'Journées',stats:'Stats',profils:'Profils',
                guide:'Guide',reglages:'Réglages'};
@@ -12497,7 +12590,7 @@ function render(){
   setTimeout(syncApresRender,0);
   var corps={menu:vueMenu,partie:vuePartie,folklore:vueFolklore,libre:vueLibre,
              classement:vueClassement,journees:vueJournees,stats:vueStats,
-             profils:vueProfils,guide:vueGuide,reglages:vueReglages,tournoi:vueTournoi}[vue]();
+             profils:vueProfils,guide:vueGuide,reglages:vueReglages,tournoi:vueTournoi,soirees:vueSoirees}[vue]();
   var live=partieLive();
   if(document.body&&document.body.setAttribute) document.body.setAttribute('data-ambiance',vue);
   $('#app').innerHTML=
@@ -12925,6 +13018,7 @@ function demarrer(){
   demanderPersistance();
   instantane(false);
   majIndex();
+  try{ remiseAZero(); }catch(e){}
   setTimeout(initNuage,0);
   setTimeout(initExtras,0);
   var recu=lireLienEntrant();
@@ -15373,6 +15467,433 @@ document.addEventListener('click',function(e){
   },true);
 });
 setTimeout(function(){ syncDemarrer(); miroirSurveiller(); },0);
+
+/* ============================================================
+   EXTRAS : rivalités, succès et niveaux, soirées et invitations
+   (fichier ajouté après sync.js par assembler.py, même closure)
+   ============================================================ */
+
+/* ---------- RIVALITÉS : tout ce qui s'est passé entre deux joueurs ---------- */
+function partiesAvecManches(){
+  var l=[];
+  partiesJouees(D).forEach(function(p){ l.push({mode:'champ',p:p,fin:p.fin||0}); });
+  try{ (libreEtat().historique||[]).forEach(function(p){ if(p.fait) l.push({mode:'libre',p:p,fin:p.fin||0}); }); }catch(e){}
+  return l;
+}
+function rangsGeneriques(p){ try{ return rangsPartie(p); }catch(e){ return {}; } }
+function confrontation(a,b){
+  var r={a:a,b:b,j:0,va:0,vb:0,modes:{champ:[0,0,0],libre:[0,0,0],folk:[0,0,0]},
+    mj:0,ma:0,mb:0,humA:null,humB:null,form:[],serie:{qui:null,n:0},meilleureSerieA:0,meilleureSerieB:0,
+    elimA:0,elimB:0,ecartMax:null};
+  var evts=[];
+  partiesAvecManches().forEach(function(x){
+    var p=x.p; if(p.joueurs.indexOf(a)<0||p.joueurs.indexOf(b)<0) return;
+    var rg=rangsGeneriques(p); if(rg[a]===undefined||rg[b]===undefined) return;
+    var g=rg[a]<rg[b]?'a':rg[a]>rg[b]?'b':null;
+    evts.push({t:x.fin,g:g,mode:x.mode});
+    /* les manches jouées ensemble */
+    (p.manches||[]).forEach(function(m,i){
+      var sa=Number((m.scores||{})[a]), sb=Number((m.scores||{})[b]);
+      if(isNaN(sa)||isNaN(sb)) return;
+      r.mj++; if(sa<sb) r.ma++; else if(sb<sa) r.mb++;
+      var ec=Math.abs(sa-sb);
+      if(sa===0&&sb>0&&(!r.humA||sb>r.humA.pts)) r.humA={pts:sb,manche:i+1,mode:x.mode,t:x.fin};
+      if(sb===0&&sa>0&&(!r.humB||sa>r.humB.pts)) r.humB={pts:sa,manche:i+1,mode:x.mode,t:x.fin};
+    });
+    /* qui est tombé le premier */
+    if(p.elimines&&p.elimines.length){
+      var ia=p.elimines.indexOf(a), ib=p.elimines.indexOf(b);
+      if(ia>=0&&(ib<0||ia<ib)) r.elimA++; else if(ib>=0&&(ia<0||ib<ia)) r.elimB++;
+    }
+  });
+  try{
+    (folkloreEtat().historique||[]).forEach(function(f){
+      var ids=(f.classement||[]).map(function(c){ return c.id; });
+      var ia=ids.indexOf(a), ib=ids.indexOf(b); if(ia<0||ib<0) return;
+      evts.push({t:f.date||0,g:ia<ib?'a':'b',mode:'folk'});
+    });
+  }catch(e){}
+  evts.sort(function(x,y){ return (x.t||0)-(y.t||0); });
+  var sA=0,sB=0;
+  evts.forEach(function(e){
+    r.j++; var md=r.modes[e.mode]; md[2]++;
+    if(e.g==='a'){ r.va++; md[0]++; sA++; sB=0; } else if(e.g==='b'){ r.vb++; md[1]++; sB++; sA=0; } else { sA=0; sB=0; }
+    r.meilleureSerieA=Math.max(r.meilleureSerieA,sA); r.meilleureSerieB=Math.max(r.meilleureSerieB,sB);
+  });
+  r.serie=sA?{qui:a,n:sA}:sB?{qui:b,n:sB}:{qui:null,n:0};
+  r.form=evts.slice(-10).map(function(e){ return e.g; });
+  return r;
+}
+function verdictRivalite(r){
+  var A=joueur(D,r.a), B=joueur(D,r.b);
+  if(r.j<3) return {t:'À peine croisés',s:'Encore '+(3-r.j)+' partie'+(3-r.j>1?'s':'')+' ensemble pour un vrai verdict.'};
+  var tot=r.va+r.vb||1, pa=r.va/tot;
+  if(pa>=0.7) return {t:A.nom+' est la bête noire de '+B.nom,s:B.nom+' termine derrière '+Math.round(pa*100)+' % du temps.'};
+  if(pa<=0.3) return {t:B.nom+' est la bête noire de '+A.nom,s:A.nom+' termine derrière '+Math.round((1-pa)*100)+' % du temps.'};
+  if(pa>=0.56) return {t:'Avantage '+A.nom,s:'Mais rien n’est joué.'};
+  if(pa<=0.44) return {t:'Avantage '+B.nom,s:'Mais rien n’est joué.'};
+  return {t:'Rivalité au couteau',s:'Impossible de les départager.'};
+}
+function rivalitesChaudes(){
+  var ids=D.joueurs.map(function(j){ return j.id; }), l=[];
+  for(var i=0;i<ids.length;i++) for(var k=i+1;k<ids.length;k++){
+    var r=confrontation(ids[i],ids[k]); if(r.j<3) continue;
+    var tot=r.va+r.vb||1, eq=1-Math.abs(0.5-r.va/tot)*2;
+    l.push({r:r,chaleur:r.j*(0.35+eq)});
+  }
+  return l.sort(function(x,y){ return y.chaleur-x.chaleur; }).slice(0,5);
+}
+function vueDuels(){
+  var dispo=D.joueurs.filter(function(j){ return partiesAvecManches().some(function(x){ return x.p.joueurs.indexOf(j.id)>=0; }); });
+  if(dispo.length<2) return '';
+  if(!duelA||!dispo.some(function(s){return s.id===duelA;})) duelA=dispo[0].id;
+  if(!duelB||duelB===duelA||!dispo.some(function(s){return s.id===duelB;})) duelB=dispo.filter(function(s){ return s.id!==duelA; })[0].id;
+  var r=confrontation(duelA,duelB), A=joueur(D,duelA), B=joueur(D,duelB), v=verdictRivalite(r);
+  var opt=function(cur){ return dispo.map(function(s){ return '<option value="'+s.id+'"'+(s.id===cur?' selected':'')+'>'+esc(s.nom)+'</option>'; }).join(''); };
+  var tot=r.va+r.vb, pa=tot?Math.round(r.va/tot*100):50;
+  var ligne=function(lib,x,y,suf){ var t=x+y||1;
+    return '<div class="rv-l"><b style="color:'+A.couleur+'">'+x+'</b><span><i style="width:'+Math.round(x/t*100)+'%;background:'+A.couleur+'"></i><i style="width:'+Math.round(y/t*100)+'%;background:'+B.couleur+'"></i></span><b style="color:'+B.couleur+'">'+y+'</b><small>'+lib+(suf||'')+'</small></div>'; };
+  var hum=function(h,gag,per){ return h?'<div class="rv-h" style="--c:'+gag.couleur+'"><b>'+esc(gag.nom)+'</b> à 0, <b>'+esc(per.nom)+'</b> prend '+h.pts+' points<small>manche '+h.manche+' · '+(h.mode==='libre'?'partie libre':'championnat')+(h.t?' · '+new Date(h.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'')+'</small></div>':''; };
+  var forme=r.form.map(function(g){ return '<i style="background:'+(g==='a'?A.couleur:g==='b'?B.couleur:'#555')+'" title="'+(g==='a'?A.nom:g==='b'?B.nom:'égalité')+'"></i>'; }).join('');
+  var chaudes=rivalitesChaudes().filter(function(x){ return !((x.r.a===duelA&&x.r.b===duelB)||(x.r.a===duelB&&x.r.b===duelA)); }).slice(0,3);
+  return bloc('<h2 style="margin-bottom:4px">Rivalités</h2><p class="aide" style="margin-bottom:12px">Tout ce qui s’est passé entre deux joueurs : championnat, parties libres et folklore.</p>'
+    +'<div class="duel-sel"><select data-duel="a">'+opt(duelA)+'</select><span class="vs">contre</span><select data-duel="b">'+opt(duelB)+'</select></div>'
+    +(r.j?'<div class="rv-verdict"><b>'+esc(v.t)+'</b><span>'+esc(v.s)+'</span></div>'
+      +'<div class="duel-barre"><span style="width:'+pa+'%;background:'+A.couleur+'"></span><span style="width:'+(100-pa)+'%;background:'+B.couleur+'"></span></div>'
+      +'<div class="duel-chiffres"><b>'+r.va+'</b><span>'+r.j+' partie'+(r.j>1?'s':'')+' ensemble</span><b>'+r.vb+'</b></div>'
+      +'<div class="rv-ls">'
+        +(r.modes.champ[2]?ligne('Championnat',r.modes.champ[0],r.modes.champ[1]):'')
+        +(r.modes.libre[2]?ligne('Parties libres',r.modes.libre[0],r.modes.libre[1]):'')
+        +(r.modes.folk[2]?ligne('Folklore',r.modes.folk[0],r.modes.folk[1]):'')
+        +(r.mj?ligne('Manches gagnées face à l’autre',r.ma,r.mb,' · '+r.mj+' ensemble'):'')
+        +((r.elimA||r.elimB)?ligne('Éliminé avant l’autre',r.elimA,r.elimB):'')
+        +ligne('Meilleure série',r.meilleureSerieA,r.meilleureSerieB)
+      +'</div>'
+      +(forme?'<div class="rv-forme"><small>10 dernières</small>'+forme+'</div>':'')
+      +(r.serie.n>=2?'<p class="rv-serie">\u{1F525} '+esc(joueur(D,r.serie.qui).nom)+' reste sur '+r.serie.n+' victoires d’affilée contre '+esc(joueur(D,r.serie.qui===duelA?duelB:duelA).nom)+'.</p>':'')
+      +((r.humA||r.humB)?'<h3 class="rv-st">Plus grosses humiliations</h3>'+hum(r.humA,A,B)+hum(r.humB,B,A):'')
+      :'<p class="aide">Ces deux-là ne se sont pas encore croisés.</p>')
+    +(chaudes.length?'<h3 class="rv-st">Les rivalités les plus chaudes</h3>'+chaudes.map(function(x){ var a=joueur(D,x.r.a), b=joueur(D,x.r.b);
+        return '<button class="rv-c" data-rv="'+x.r.a+'|'+x.r.b+'"><span style="color:'+a.couleur+'">'+esc(a.nom)+'</span> <b>'+x.r.va+' – '+x.r.vb+'</b> <span style="color:'+b.couleur+'">'+esc(b.nom)+'</span><small>'+x.r.j+' parties</small></button>'; }).join(''):''));
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-rv]'); if(!t) return;
+  var p=t.getAttribute('data-rv').split('|'); duelA=p[0]; duelB=p[1]; render();
+});
+
+/* ---------- SUCCÈS ET NIVEAUX ---------- */
+var NIVEAUX=[[1,'Poussin','\u{1F423}'],[3,'Coquelet','\u{1F425}'],[6,'Coq de basse-cour','\u{1F414}'],
+  [10,'Coq de combat','\u{1F413}'],[15,'Coq d’acier','\u{1F6E1}\uFE0F'],[20,'Coq d’or','\u{1F3C6}'],[30,'Roi du poulailler','\u{1F451}']];
+function xpDe(id){
+  var xp=0, det={parties:0,victoires:0,coqs:0,manches:0,badges:0};
+  partiesJouees(D).forEach(function(p){
+    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
+    xp+=10; det.parties++; if(rg[id]===1){ xp+=30; det.victoires++; } else if(rg[id]===2) xp+=10;
+    (p.manches||[]).forEach(function(m){ if(Number((m.scores||{})[id])===0){ xp+=2; det.manches++; } if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
+  });
+  try{ (libreEtat().historique||[]).forEach(function(p){
+    if(p.joueurs.indexOf(id)<0) return; var rg=rangsGeneriques(p);
+    xp+=6; det.parties++; if(rg[id]===1){ xp+=20; det.victoires++; } else if(rg[id]===2) xp+=6;
+    (p.manches||[]).forEach(function(m){ if(m.coq===id&&Number((m.scores||{})[id])===0){ xp+=5; det.coqs++; } });
+  }); }catch(e){}
+  try{ (folkloreEtat().historique||[]).forEach(function(f){
+    var ids=(f.classement||[]).map(function(c){ return c.id; }); var i=ids.indexOf(id); if(i<0) return;
+    xp+=6; det.parties++; if(i===0){ xp+=20; det.victoires++; }
+  }); }catch(e){}
+  try{ var nb=badgesDe(D,id).gagnes.length; xp+=nb*40; det.badges=nb; }catch(e){}
+  return {xp:xp,det:det};
+}
+function niveauDe(xp){
+  var n=1, besoin=50, reste=xp;
+  while(reste>=besoin){ reste-=besoin; n++; besoin=50+n*15; }
+  var titre=NIVEAUX[0]; NIVEAUX.forEach(function(t){ if(n>=t[0]) titre=t; });
+  return {n:n,reste:reste,besoin:besoin,titre:titre[1],emoji:titre[2],pct:Math.round(reste/besoin*100)};
+}
+function niveauChip(id){
+  var nv=niveauDe(xpDe(id).xp);
+  return '<span class="nv-chip" title="'+esc(nv.titre)+'">'+nv.emoji+' Niv. '+nv.n+'</span>';
+}
+function blocNiveau(id){
+  var x=xpDe(id), nv=niveauDe(x.xp), j=joueur(D,id);
+  var suivant=null; NIVEAUX.forEach(function(t){ if(!suivant&&t[0]>nv.n) suivant=t; });
+  return bloc('<div class="nv-tete"><span class="nv-e">'+nv.emoji+'</span><span><b>Niveau '+nv.n+' · '+esc(nv.titre)+'</b>'
+    +'<small>'+x.xp+' XP au total'+(suivant?' · «\u00A0'+suivant[1]+'\u00A0» au niveau '+suivant[0]:'')+'</small></span></div>'
+    +'<div class="nv-barre" style="--c:'+j.couleur+'"><i style="width:'+nv.pct+'%"></i></div>'
+    +'<p class="aide" style="margin-top:6px">Encore '+(nv.besoin-nv.reste)+' XP pour le niveau '+(nv.n+1)+'. On gagne de l’XP en jouant (10), en gagnant (30), en coquant (5), en gagnant une manche (2) et avec chaque badge (40).</p>');
+}
+/* annonces : nouveau badge ou nouveau niveau, une fois la partie notée */
+var succesMinuteur=null;
+function verifierSucces(){
+  clearTimeout(succesMinuteur);
+  succesMinuteur=setTimeout(function(){
+    if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
+    if(typeof syncNoteur==='function'&&typeof syncCode==='function'&&syncCode()&&!syncNoteur()) return;
+    var vu={}; try{ vu=JSON.parse(localStorage.getItem('coq:succes-vu')||'{}'); }catch(e){}
+    var premier=!Object.keys(vu).length, annonces=[];
+    D.joueurs.forEach(function(j){
+      var x=xpDe(j.id), nv=niveauDe(x.xp), bg=[]; try{ bg=badgesDe(D,j.id).gagnes.map(function(b){ return b.cle||b.nom; }); }catch(e){}
+      var avant=vu[j.id];
+      if(avant&&!premier){
+        bg.forEach(function(b){ if((avant.b||[]).indexOf(b)<0){ var bd=BADGES.filter(function(z){ return (z.cle||z.nom)===b; })[0];
+          annonces.push({j:j,t:(bd&&bd.emo?bd.emo:'\u{1F3C5}')+' '+j.nom+' débloque « '+(bd?bd.nom:b)+' »'}); } });
+        if(nv.n>(avant.n||1)) annonces.push({j:j,t:nv.emoji+' '+j.nom+' passe niveau '+nv.n+(niveauDe(0).n!==nv.n&&NIVEAUX.some(function(t){ return t[0]===nv.n; })?' : '+nv.titre+' !':''),niveau:true});
+      }
+      vu[j.id]={n:nv.n,b:bg};
+    });
+    try{ localStorage.setItem('coq:succes-vu',JSON.stringify(vu)); }catch(e){}
+    if(annonces.length) montrerSucces(annonces.slice(0,6));
+  },1200);
+}
+function montrerSucces(l){
+  var el=document.getElementById('succes-ov'); if(el) el.remove();
+  el=document.createElement('div'); el.id='succes-ov'; el.className='succes-ov';
+  el.innerHTML='<div class="succes-in"><div class="succes-t">Succès débloqués</div>'
+    +l.map(function(a){ return '<div class="succes-l" style="--c:'+a.j.couleur+'">'+esc(a.t)+'</div>'; }).join('')
+    +'<button class="btn p" data-succes-ok>Bien joué</button></div>';
+  document.body.appendChild(el);
+  try{ jouerSon('victoire'); }catch(e){}
+  try{ if(typeof dire==='function'&&l.length) dire(l.map(function(a){ return a.t.replace(/^\S+\s/,''); }).join('. ')); }catch(e){}
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('[data-succes-ok]')){ var el=document.getElementById('succes-ov'); if(el) el.remove(); }
+});
+
+/* ---------- SOIRÉES ET INVITATIONS ---------- */
+var SOIREE={liste:null,ouverte:null,donnees:null,charge:false,form:false,moi:null};
+function soireeMoi(){ try{ return localStorage.getItem('coq:soiree-moi')||''; }catch(e){ return ''; } }
+function soireeCodesConnus(){ try{ return JSON.parse(localStorage.getItem('coq:soirees')||'[]'); }catch(e){ return []; } }
+function soireeRetenir(code){ var l=soireeCodesConnus().filter(function(c){ return c!==code; }); l.unshift(code); try{ localStorage.setItem('coq:soirees',JSON.stringify(l.slice(0,12))); }catch(e){} }
+function soireeLien(code){ return location.origin+location.pathname+'?soiree='+code; }
+function soireeCode(){ var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789', s=''; for(var i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function soireeQuand(s){ try{ var d=new Date(s.quand); return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function soireeCharger(code){
+  SOIREE.charge=true;
+  return sbFetch('/rest/v1/rpc/coq_soiree_lire',{p_code:code}).then(function(d){ SOIREE.charge=false;
+    if(d){ SOIREE.ouverte=code; SOIREE.donnees=d; soireeRetenir(code); } else toast('Soirée introuvable'); render(); })
+    .catch(function(){ SOIREE.charge=false; toast('Serveur injoignable'); render(); });
+}
+function vueSoirees(){
+  if(dansClaude()) return bloc('<h2>Soirées</h2><p class="aide">Les invitations passent par le serveur : ouvre le site le-coq-by-wass.vercel.app pour créer une soirée.</p>');
+  if(SOIREE.ouverte&&SOIREE.donnees) return ficheSoiree();
+  var codes=soireeCodesConnus();
+  var form=SOIREE.form?'<div class="sr-form">'
+      +'<label>Quand<input type="datetime-local" id="sr-quand"></label>'
+      +'<label>Où<input id="sr-ou" placeholder="Chez Momo, au café…"></label>'
+      +'<label>Un mot<input id="sr-mot" placeholder="Journée 4 du championnat, ramenez les cartes"></label>'
+      +'<button class="btn p xl" data-sr-creer>Créer la soirée</button></div>'
+    :'<button class="btn p xl" data-sr-nouvelle>\u{1F389} Organiser une soirée</button>';
+  return bloc('<h2 style="margin-bottom:4px">Soirées</h2><p class="aide" style="margin-bottom:12px">Crée la prochaine soirée, envoie le lien dans le groupe : chacun dit s’il vient et ce qu’il ramène.</p>'+form)
+    +(codes.length?bloc('<h2 style="margin-bottom:8px">Tes soirées</h2>'+codes.map(function(c){ return '<button class="sr-ligne" data-sr-ouvrir="'+c+'"><b>'+c+'</b><span>Ouvrir ›</span></button>'; }).join('')):'');
+}
+function ficheSoiree(){
+  var s=SOIREE.donnees, code=SOIREE.ouverte, rep=s.reponses||{}, moi=soireeMoi();
+  var noms=Object.keys(rep), oui=noms.filter(function(n){ return rep[n].statut==='oui'; }),
+      pe=noms.filter(function(n){ return rep[n].statut==='peut'; }), non=noms.filter(function(n){ return rep[n].statut==='non'; });
+  var choix=D.joueurs.map(function(j){ return j.nom; });
+  noms.forEach(function(n){ if(choix.indexOf(n)<0) choix.push(n); });
+  var mr=moi&&rep[moi]||{};
+  var liste=function(l,cls){ return l.map(function(n){ var j=D.joueurs.filter(function(x){ return x.nom===n; })[0];
+    return '<div class="sr-p '+cls+'" style="--c:'+(j?j.couleur:'var(--dim)')+'"><b>'+esc(n)+'</b>'+(rep[n].ramene?'<small>ramène : '+esc(rep[n].ramene)+'</small>':'')+'</div>'; }).join(''); };
+  var passe=new Date(s.quand).getTime()<Date.now()-6*3600000;
+  return '<button class="pr-retour" data-sr-fermer>‹ Toutes les soirées</button>'
+    +bloc('<div class="sr-tete"><span class="sr-e">\u{1F389}</span><div><b>'+esc(soireeQuand(s))+'</b>'+(s.ou?'<small>\u{1F4CD} '+esc(s.ou)+'</small>':'')+'</div></div>'
+      +(s.mot?'<p class="sr-mot">'+esc(s.mot)+'</p>':'')
+      +'<div class="duo-outils" style="margin-top:10px"><button class="btn" data-sr-partager>\u{1F4E8} Envoyer le lien</button><button class="btn" data-sr-ics>\u{1F4C5} Dans mon agenda</button></div>'
+      +'<div class="sr-code">Code '+code+'</div>')
+    +bloc('<h2 style="margin-bottom:8px">Ta réponse</h2>'
+      +'<select id="sr-moi" class="sr-sel"><option value="">Qui es-tu ?</option>'+choix.map(function(n){ return '<option'+(n===moi?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'<option value="__autre">Quelqu’un d’autre…</option></select>'
+      +'<div class="sr-rep">'
+        +['oui','peut','non'].map(function(st){ return '<button class="sr-b'+(mr.statut===st?' on':'')+' '+st+'" data-sr-rep="'+st+'">'+({oui:'\u2705 Je viens',peut:'\u{1F914} Peut-être',non:'\u274C Pas dispo'})[st]+'</button>'; }).join('')
+      +'</div><input id="sr-ram" class="sr-in" placeholder="Je ramène… (chips, boissons, cartes)" value="'+esc(mr.ramene||'')+'">'
+      +'<button class="btn" data-sr-rep="'+(mr.statut||'oui')+'" style="margin-top:8px;width:100%">Enregistrer ce que je ramène</button>')
+    +bloc('<h2 style="margin-bottom:8px">Qui vient · '+oui.length+'</h2>'+(liste(oui,'oui')||'<p class="aide">Personne pour l’instant.</p>')
+      +(pe.length?'<h3 class="rv-st">Peut-être</h3>'+liste(pe,'peut'):'')+(non.length?'<h3 class="rv-st">Pas dispo</h3>'+liste(non,'non'):'')
+      +(oui.length>=2&&!passe?'<button class="btn p xl" data-sr-lancer style="margin-top:12px">\u{1F0CF} On joue : lancer avec les présents</button>':''));
+}
+function soireeRepondre(st){
+  var sel=document.getElementById('sr-moi'), nom=sel?sel.value:'';
+  if(nom==='__autre'){ var x=window.prompt('Ton prénom :',''); if(!x) return; nom=x.trim().slice(0,24); }
+  if(!nom){ toast('Choisis ton nom d’abord'); return; }
+  try{ localStorage.setItem('coq:soiree-moi',nom); }catch(e){}
+  var ram=(document.getElementById('sr-ram')||{}).value||'';
+  sbFetch('/rest/v1/rpc/coq_soiree_repondre',{p_code:SOIREE.ouverte,p_nom:nom,p_statut:st,p_ramene:String(ram).slice(0,80)})
+    .then(function(d){ if(d) SOIREE.donnees=d; toast(st==='oui'?'À tout à l’heure !':'Réponse enregistrée','ok'); render(); })
+    .catch(function(){ toast('Serveur injoignable'); });
+}
+function soireeICS(){
+  var s=SOIREE.donnees, d=new Date(s.quand), f=new Date(d.getTime()+4*3600000);
+  var z=function(t){ return t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''); };
+  var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Le Coq//FR\r\nBEGIN:VEVENT\r\nUID:'+SOIREE.ouverte+'@le-coq\r\nDTSTAMP:'+z(new Date())+'\r\nDTSTART:'+z(d)+'\r\nDTEND:'+z(f)
+    +'\r\nSUMMARY:Soirée du Coq\r\nLOCATION:'+(s.ou||'').replace(/[,;]/g,' ')+'\r\nDESCRIPTION:'+(s.mot||'').replace(/[,;\n]/g,' ')+' '+soireeLien(SOIREE.ouverte)
+    +'\r\nBEGIN:VALARM\r\nTRIGGER:-PT2H\r\nACTION:DISPLAY\r\nDESCRIPTION:Soirée du Coq dans 2 heures\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='soiree-du-coq.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-sr-nouvelle],[data-sr-creer],[data-sr-ouvrir],[data-sr-fermer],[data-sr-partager],[data-sr-ics],[data-sr-rep],[data-sr-lancer]'); if(!t) return;
+  if(t.hasAttribute('data-sr-nouvelle')){ SOIREE.form=true; render(); return; }
+  if(t.hasAttribute('data-sr-creer')){
+    var q=(document.getElementById('sr-quand')||{}).value; if(!q){ toast('Choisis la date et l’heure'); return; }
+    var don={quand:new Date(q).toISOString(),ou:((document.getElementById('sr-ou')||{}).value||'').slice(0,60),mot:((document.getElementById('sr-mot')||{}).value||'').slice(0,140),reponses:{}};
+    var code=soireeCode();
+    sbFetch('/rest/v1/rpc/coq_soiree_creer',{p_code:code,p_donnees:don}).then(function(){ SOIREE.form=false; SOIREE.ouverte=code; SOIREE.donnees=don; soireeRetenir(code); render(); })
+      .catch(function(){ toast('Serveur injoignable'); });
+    return; }
+  if(t.hasAttribute('data-sr-ouvrir')){ soireeCharger(t.getAttribute('data-sr-ouvrir')); return; }
+  if(t.hasAttribute('data-sr-fermer')){ SOIREE.ouverte=null; SOIREE.donnees=null; render(); return; }
+  if(t.hasAttribute('data-sr-partager')){
+    var s=SOIREE.donnees, txt='\u{1F413} Soirée du Coq '+soireeQuand(s)+(s.ou?' · '+s.ou:'')+'\nDis si tu viens : '+soireeLien(SOIREE.ouverte);
+    if(navigator.share) navigator.share({title:'Soirée du Coq',text:txt}).catch(function(){});
+    else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+    return; }
+  if(t.hasAttribute('data-sr-ics')){ soireeICS(); return; }
+  if(t.hasAttribute('data-sr-rep')){ soireeRepondre(t.getAttribute('data-sr-rep')); return; }
+  if(t.hasAttribute('data-sr-lancer')){
+    var rep=SOIREE.donnees.reponses||{}, ids=D.joueurs.filter(function(j){ return rep[j.nom]&&rep[j.nom].statut==='oui'; }).map(function(j){ return j.id; });
+    brouillon=ids.slice(); folkBrouillon=ids.slice(); libreBrouillon=ids.slice();
+    toast(ids.length+' joueurs présents : ils sont cochés pour la partie','ok'); vue='menu'; render(); return; }
+});
+/* lien d'invitation : ?soiree=CODE ouvre directement la soirée */
+setTimeout(function(){
+  var c=null; try{ c=new URLSearchParams(location.search).get('soiree'); }catch(e){}
+  if(!c||dansClaude()) return;
+  c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  var sp=document.getElementById('splash'); if(sp&&sp.parentNode){ var b=document.getElementById('bjouer'); if(b) b.click(); }
+  setTimeout(function(){ vue='soirees'; render(); soireeCharger(c); },400);
+},900);
+
+/* ============================================================
+   PROFILS UNIQUES : un même joueur dans tous les championnats,
+   ses stats additionnées quel que soit le mode
+   ============================================================ */
+
+function registre(){ try{ var l=JSON.parse(localStorage.getItem('coq:profils')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
+function ecrireRegistre(l){ try{ localStorage.setItem('coq:profils',JSON.stringify(l)); }catch(e){} }
+/* fusionne une liste de joueurs dans le registre (par id, puis par prénom) */
+function fusionnerProfils(liste){
+  var r=registre(), change=false;
+  (liste||[]).forEach(function(j){
+    if(!j||!j.id||!j.nom) return;
+    var p=r.filter(function(x){ return x.id===j.id; })[0];
+    if(p){ if(p.nom!==j.nom||p.couleur!==j.couleur){ p.nom=j.nom; p.couleur=j.couleur; change=true; } return; }
+    if(r.some(function(x){ return x.nom.toLowerCase()===j.nom.toLowerCase(); })) return;
+    r.push({id:j.id,nom:j.nom,couleur:j.couleur,cree:Date.now()}); change=true;
+  });
+  if(change) ecrireRegistre(r);
+  return r;
+}
+/* à chaque sauvegarde : les joueurs du championnat ouvert rejoignent le registre,
+   et le registre voyage avec le championnat (synchro, sauvegardes) */
+function profilsApresSauver(){
+  if(!D) return;
+  var r=fusionnerProfils(D.joueurs);
+  if(D.profils) r=fusionnerProfils(D.profils);
+  var s=JSON.stringify(r.map(function(x){ return {id:x.id,nom:x.nom,couleur:x.couleur}; }));
+  if(JSON.stringify(D.profils||[])!==s) D.profils=JSON.parse(s);
+}
+/* un prénom déjà connu dans le registre garde son identifiant */
+var ajouterJoueurNomAvant=ajouterJoueurNom;
+ajouterJoueurNom=function(nom){
+  nom=(nom||'').trim(); if(!nom) return null;
+  var p=registre().filter(function(x){ return x.nom.toLowerCase()===nom.toLowerCase(); })[0];
+  if(p&&!joueur(D,p.id)&&!D.joueurs.some(function(j){ return j.nom.toLowerCase()===nom.toLowerCase(); })){
+    var j={id:p.id,nom:p.nom,couleur:p.couleur}; D.joueurs.push(j); return j; }
+  var nj=ajouterJoueurNomAvant(nom); if(nj) fusionnerProfils([nj]); return nj;
+};
+/* les profils connus mais absents de ce championnat, à ajouter d'une touche */
+function profilsAbsents(){ return registre().filter(function(p){ return !joueur(D,p.id); }); }
+function blocProfilsAbsents(ctx){
+  var l=profilsAbsents(); if(!l.length) return '';
+  return '<div class="pa"><span class="pa-t">Profils :</span>'+l.map(function(p){
+    return '<button class="pa-b" data-pa="'+ctx+'|'+p.id+'" style="--c:'+p.couleur+'">+ '+esc(p.nom)+'</button>'; }).join('')+'</div>';
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-pa]'); if(!t) return;
+  var v=t.getAttribute('data-pa').split('|'), ctx=v[0], p=registre().filter(function(x){ return x.id===v[1]; })[0]; if(!p) return;
+  if(!joueur(D,p.id)) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur});
+  if(ctx==='fk'){ if(!folkBrouillon) folkBrouillon=[]; if(folkBrouillon.indexOf(p.id)<0) folkBrouillon.push(p.id); }
+  else if(ctx==='lb'){ if(!libreBrouillon) libreBrouillon=[]; if(libreBrouillon.indexOf(p.id)<0) libreBrouillon.push(p.id); }
+  else { if(!brouillon) brouillon=[]; if(brouillon.indexOf(p.id)<0) brouillon.push(p.id); }
+  sauver(); render(); toast(p.nom+' rejoint la table','ok');
+});
+/* tous les championnats de l'appareil (celui ouvert compris) */
+function tousLesChamps(){
+  var l=[D];
+  try{ lireListe().ids.forEach(function(x){ if(x.id!==D.id){ var d=lireChamp(x.id); if(d) l.push(d); } }); }catch(e){}
+  return l;
+}
+/* les stats d'un profil, tous championnats et tous modes confondus */
+function statsUniverselles(id){
+  var s={champ:{j:0,v:0,pod:0},libre:{j:0,v:0,pod:0},folk:{j:0,v:0,pod:0},manches:0,mg:0,coqT:0,coqR:0,points:0,champs:0};
+  tousLesChamps().forEach(function(d){
+    var vu=false;
+    var compte=function(mode,p){
+      if(p.joueurs.indexOf(id)<0) return; vu=true; var rg=rangsGeneriques(p), m=s[mode];
+      m.j++; if(rg[id]===1) m.v++; if(rg[id]<=2) m.pod++;
+      (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[id]); if(isNaN(sc)) return;
+        s.manches++; s.points+=sc; if(sc===0) s.mg++; if(mc.coq===id){ s.coqT++; if(sc===0) s.coqR++; } });
+    };
+    partiesJouees(d).forEach(function(p){ compte('champ',p); });
+    ((d.libre&&d.libre.historique)||[]).forEach(function(p){ if(p.fait) compte('libre',p); });
+    ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){
+      var ids=(f.classement||[]).map(function(c){ return c.id; }), i=ids.indexOf(id); if(i<0) return; vu=true;
+      s.folk.j++; if(i===0) s.folk.v++; if(i<=1) s.folk.pod++;
+    });
+    if(vu) s.champs++;
+  });
+  s.j=s.champ.j+s.libre.j+s.folk.j; s.v=s.champ.v+s.libre.v+s.folk.v;
+  return s;
+}
+function blocUniversel(id){
+  var s=statsUniverselles(id), p=registre().filter(function(x){ return x.id===id; })[0]||joueur(D,id);
+  if(!s.j) return bloc('<h2 style="margin-bottom:4px">Tous modes confondus</h2><p class="aide">'+esc(p?p.nom:'Ce joueur')+' n’a encore joué aucune partie.</p>');
+  var ligne=function(nom,m){ return m.j?'<tr><td>'+nom+'</td><td>'+m.j+'</td><td>'+m.v+'</td><td>'+Math.round(m.v/m.j*100)+' %</td><td>'+m.pod+'</td></tr>':''; };
+  return bloc('<h2 style="margin-bottom:4px">Tous modes confondus</h2><p class="aide" style="margin-bottom:10px">Championnat'+(s.champs>1?'s ('+s.champs+')':'')+', parties libres et folklore additionnés.</p>'
+    +'<div class="un-t"><div><b>'+s.j+'</b><small>parties</small></div><div><b>'+s.v+'</b><small>victoires</small></div><div><b>'+Math.round(s.v/s.j*100)+' %</b><small>de victoires</small></div><div><b>'+s.coqR+'/'+s.coqT+'</b><small>coqs réussis</small></div></div>'
+    +'<table class="un-tab"><thead><tr><th>Mode</th><th>Parties</th><th>Victoires</th><th>Taux</th><th>Podiums</th></tr></thead><tbody>'
+    +ligne('Championnat',s.champ)+ligne('Partie libre',s.libre)+ligne('Folklore',s.folk)+'</tbody></table>'
+    +(s.manches?'<p class="aide" style="margin-top:8px">'+s.manches+' manches notées, '+s.mg+' gagnées, '+(s.points/s.manches).toFixed(1).replace('.',',')+' points en moyenne par manche.</p>':''));
+}
+/* l'XP aussi compte tous les modes de tous les championnats */
+xpDe=function(id){
+  var s=statsUniverselles(id), nb=0; try{ nb=badgesDe(D,id).gagnes.length; }catch(e){}
+  var xp=s.champ.j*10+s.champ.v*30+(s.champ.pod-s.champ.v)*10+s.libre.j*6+s.libre.v*20+s.folk.j*6+s.folk.v*20+s.mg*2+s.coqR*5+nb*40;
+  return {xp:xp,det:s};
+};
+
+/* ============================================================
+   REMISE À ZÉRO DEMANDÉE PAR WASS (25 décembre 2026)
+   Une seule fois par appareil : toutes les parties et tous les
+   championnats sont vidés, les joueurs deviennent des profils uniques.
+   Une copie d'avant est gardée sur l'appareil et sur le serveur.
+   ============================================================ */
+function remiseAZero(){
+  var FLAG='coq:remise-20261225';
+  try{ if(localStorage.getItem(FLAG)) return; }catch(e){ return; }
+  if(dansClaude()){ try{ localStorage.setItem(FLAG,'claude'); }catch(e){} return; }
+  try{
+    var avant={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('coq')===0&&!/^coq:(secours|avant-remise)/.test(k)) avant[k]=localStorage.getItem(k); }
+    var aDesDonnees=Object.keys(avant).some(function(k){ return /^coq:(championnat|ch:)/.test(k); });
+    if(!aDesDonnees){ localStorage.setItem(FLAG,'vide'); return; }
+    try{ localStorage.setItem('coq:avant-remise',JSON.stringify({quand:Date.now(),cles:avant})); }catch(e){}
+    try{ if(typeof sbFetch==='function'&&bkpCle) sbFetch('/rest/v1/rpc/coq_backup_ecrire',{p_cle:bkpCle()+'AVANT',p_donnees:{v:1,quand:Date.now(),cles:avant,joueurs:(D&&D.joueurs.length)||0,parties:0,avantRemise:true}}).catch(function(){}); }catch(e){}
+    /* tous les joueurs de tous les championnats deviennent des profils */
+    tousLesChamps().forEach(function(d){ fusionnerProfils(d.joueurs); });
+    var r=registre();
+    var garder=D;
+    garder.joueurs=r.map(function(p){ return {id:p.id,nom:p.nom,couleur:p.couleur}; });
+    garder.journees=[]; garder.enCours=null; garder.playoffs=null; garder.tournois=[];
+    var F0=garder.folklore||{}; garder.folklore={partie:null,historique:[],regles:[],nbPartie:F0.nbPartie,nbManche:F0.nbManche,machineOff:F0.machineOff,fruitsOn:F0.fruitsOn};
+    garder.libre={partie:null,historique:[]};
+    garder.nom=garder.nom||'Championnat du Coq';
+    /* les autres championnats disparaissent */
+    try{ lireListe().ids.forEach(function(x){ if(x.id!==garder.id) localStorage.removeItem(cleChamp(x.id)); }); }catch(e){}
+    ecrireListe({actif:garder.id,ids:[resumeChamp(garder)]});
+    localStorage.removeItem('coq:succes-vu');
+    localStorage.setItem(FLAG,String(Date.now()));
+    dernierEtat=null; sauver();
+    setTimeout(function(){ try{ toast('Nouvelle saison : toutes les parties ont été remises à zéro. Les profils sont gardés.','ok'); }catch(e){} },1800);
+  }catch(e){}
+}
 
 /* ============================================================
    LA 3D DU COQ — ambiance café maghrébin (three.js)

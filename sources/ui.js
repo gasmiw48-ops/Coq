@@ -46,6 +46,7 @@ function corpsSansDate(){
   D.maj=m; return c;
 }
 function sauver(){
+  try{ if(typeof profilsApresSauver==='function') profilsApresSauver(); }catch(e){}
   if(!D.id) D.id=uid();
   var corps;
   try{ corps=corpsSansDate(); }catch(e){ return; }
@@ -59,6 +60,7 @@ function sauver(){
   nuagePlanifier();
   syncPlanifier();
   bkpPlanifier();
+  verifierSucces();
 }
 /* écrit localement une version reçue, sans changer sa date ni la renvoyer */
 function ecrireLocal(){
@@ -608,6 +610,7 @@ function blocQuiJoue(ctx,titre){
       +'<div class="qj-act"><button class="btn lien" data-qj-tous="'+ctx+'">Tout le monde</button>'
       +'<button class="btn lien" data-qj-aucun="'+ctx+'">Personne</button></div>'
       :'<p class="aide">Aucun joueur pour l’instant : ajoute-les ici.</p>')
+    +blocProfilsAbsents(ctx)
     +'<div class="ajout"><input id="nj-'+ctx+'" placeholder="Ajouter un joueur (prénom)" maxlength="14" enterkeyhint="done">'
     +'<button class="btn p" data-qj-ajout="'+ctx+'">➕ Ajouter</button></div>';
 }
@@ -1492,6 +1495,8 @@ function creerChamp(nom,memesJoueurs){
   D.nom=(nom||'').trim()||'Championnat du Coq';
   if(memesJoueurs) D.joueurs=ancien.joueurs.map(function(j){
     return {id:j.id,nom:j.nom,couleur:j.couleur}; });
+  /* profils uniques : un nouveau championnat connaît déjà tout le monde */
+  try{ registre().forEach(function(p){ if(!joueur(D,p.id)) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur}); }); }catch(e){}
   /* on garde les mêmes réglages de jeu */
   D.limite=ancien.limite; D.bonus=ancien.bonus;
   D.bareme={victoire:ancien.bareme.victoire,finale:ancien.bareme.finale};
@@ -3678,31 +3683,7 @@ function graphe(ev,vedette){
 }
 
 
-function vueDuels(){
-  var dispo=classement(D).filter(function(s){ return s.j>0; });
-  if(dispo.length<2) return '';
-  if(!duelA||!dispo.some(function(s){return s.id===duelA;})) duelA=dispo[0].id;
-  if(!duelB||duelB===duelA||!dispo.some(function(s){return s.id===duelB;}))
-    duelB=dispo.filter(function(s){ return s.id!==duelA; })[0].id;
-  var m=duels(D), x=(m[duelA]&&m[duelA][duelB])||{v:0,d:0,j:0};
-  var A=joueur(D,duelA), B=joueur(D,duelB);
-  var tot=x.v+x.d, pa=tot?Math.round(x.v/tot*100):50;
-  var opt=function(sel,cur){ return dispo.map(function(s){
-    return '<option value="'+s.id+'"'+(s.id===cur?' selected':'')+'>'+esc(s.nom)+'</option>';
-  }).join(''); };
-  return bloc('<h2 style="margin-bottom:4px">Face à face</h2>'
-    +'<p class="aide" style="margin-bottom:14px">Qui termine devant l’autre, '
-    +'sur les parties jouées ensemble.</p>'
-    +'<div class="duel-sel">'
-      +'<select data-duel="a">'+opt('a',duelA)+'</select>'
-      +'<span class="vs">vs</span>'
-      +'<select data-duel="b">'+opt('b',duelB)+'</select></div>'
-    +(x.j?'<div class="duel-barre"><span style="width:'+pa+'%;background:'+A.couleur+'"></span>'
-      +'<span style="width:'+(100-pa)+'%;background:'+B.couleur+'"></span></div>'
-      +'<div class="duel-chiffres"><b>'+x.v+'</b>'
-      +'<span>'+x.j+' partie'+(x.j>1?'s':'')+' ensemble</span><b>'+x.d+'</b></div>'
-      :'<p class="aide">Ces deux-là ne se sont pas encore croisés.</p>'));
-}
+/* vueDuels : voir extras.js (rivalités) */
 
 /* ============================================================
    ONGLET : RÉGLAGES
@@ -5379,7 +5360,52 @@ var REGLES=[
   {cle:'dj', cat:'manche', emo:'\u{1F3A7}', nom:'Le DJ', c:'#B44DFF', ton:'regle',
    court:'Il choisit la musique',
    regle:'Avant chaque manche, la machine désigne le DJ : il choisit la musique de la manche, mais il n’a pas le droit de coquer.',
-   effet:'L’ambiance avant la victoire.'}
+   effet:'L’ambiance avant la victoire.'},
+  /* --- 25 décembre : pouvoirs validés par Wass --- */
+  {cle:'vieuxport', emo:'\u2693', nom:'Le Vieux-Port', c:'#3FB8E8', ton:'regle',
+   court:'Fouiller la défausse', fache:['echange'],
+   regle:'Une fois par manche, à ton tour, au lieu de piocher, tu peux fouiller la défausse et prendre la carte de ton choix.',
+   effet:'Rien ne se perd au port.'},
+  {cle:'roisgreve', emo:'\u{1FAA7}', nom:'Rois en grève', c:'#8A9BB0', ton:'interdit',
+   court:'Les rois n’ont plus de pouvoir', fache:['roi2'],
+   regle:'Les rois n’ont plus aucun pouvoir : ni le roi noir ni le joker devenu roi. Ils gardent leur valeur au décompte (roi noir 13, roi rouge 0).',
+   effet:'Le roi noir ne fait plus peur à personne.'},
+  {cle:'etoilefilante', emo:'\u{1F320}', nom:'L’étoile filante', c:'#F5B841', ton:'regle',
+   court:'L’étoile vaut 0',
+   regle:'Les étoiles valent 0 au décompte au lieu de 15. Leur pouvoir ne change pas.',
+   effet:'La pire carte devient la meilleure.'},
+  {cle:'mirage', emo:'\u{1F3DC}\uFE0F', nom:'Le mirage', c:'#E86AA0', ton:'regle',
+   court:'Dame rouge : regarder chez un autre', fache:['damesko','damesplus'],
+   regle:'La dame rouge permet de regarder une carte d’un adversaire au lieu d’une des tiennes (au choix).',
+   effet:'Ce que tu crois voir n’est peut-être pas ce que tu as.'},
+  {cle:'derby', emo:'\u{1F3DF}\uFE0F', nom:'Le derby', c:'#4D7CFF', ton:'chaos',
+   court:'Les 2 premiers prennent double',
+   regle:'Avant chaque manche, les deux joueurs qui ont le moins de points (les deux premiers) sont en derby : s’ils ne gagnent pas la manche, leurs points de la manche comptent double. L’app compte toute seule.',
+   effet:'En haut du classement, le vertige.'},
+  {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
+   court:'Chaque collage s’annonce', fache:['silence'],
+   regle:'Chaque collage doit être annoncé par une phrase (« je colle ton 8, cousin »). Collage sans phrase : +5 points, noté à la main.',
+   effet:'Ça parle beaucoup autour de la table.'},
+  {cle:'cousin', emo:'\u{1F9D4}', nom:'Le cousin du bled', c:'#2B9F7F', ton:'chaos',
+   court:'Une 5e main au centre',
+   regle:'On distribue une main de 4 cartes face cachée au centre : le cousin du bled. Tout le monde peut coller sur ses cartes ou échanger une de ses cartes contre une des siennes à son tour. Il ne marque jamais de points.',
+   effet:'Le cousin ne joue pas, mais il est partout.'},
+  {cle:'avocat', cat:'manche', emo:'\u2696\uFE0F', nom:'L’avocat', c:'#9C86E8', ton:'regle',
+   court:'Il annule un collage',
+   regle:'Avant chaque manche, la machine désigne l’avocat : une fois dans la manche, il peut annuler le collage d’un autre joueur (la carte revient à son propriétaire, sans pénalité).',
+   effet:'Objection, votre honneur.'},
+  {cle:'sequestre', cat:'manche', emo:'\u{1F512}', nom:'Le séquestré', c:'#8A9BB0', ton:'interdit',
+   court:'Ni coller ni être collé',
+   regle:'Avant chaque manche, la machine désigne le séquestré : il ne peut coller aucune carte, et personne ne peut coller les siennes.',
+   effet:'Enfermé dans sa main.'},
+  {cle:'mainsac', cat:'manche', emo:'\u{1F45C}', nom:'Main dans le sac', c:'#E8483A', ton:'interdit',
+   court:'Une carte retournée',
+   regle:'Avant chaque manche, la machine désigne un joueur pris la main dans le sac : il joue la manche avec une de ses cartes retournée, visible de tous (il choisit laquelle après avoir regardé les siennes).',
+   effet:'Tout le monde connaît une de ses cartes.'},
+  {cle:'pigeon', cat:'manche', emo:'\u{1F426}', nom:'Le pigeon', c:'#7C9BF2', ton:'chaos',
+   court:'Pénalités doublées, −10 s’il gagne',
+   regle:'Avant chaque manche, la machine désigne le pigeon : toutes ses pénalités de la manche comptent double (cartes de pénalité, coq raté). S’il gagne quand même la manche, il enlève 10 points. L’app compte le −10 toute seule.',
+   effet:'Tout le monde veut le plumer.'}
 ];
 /* Les règles retirées de la roue restent lisibles dans l'historique
    des parties déjà jouées avec elles. */
@@ -5943,6 +5969,10 @@ var TIRS={
   chanson:{emo:'\u{1F3B6}',titre:'Le chanteur',qui:'le chanteur',phrase:'chante à chaque collage'},
   loup:{emo:'\u{1F43A}',titre:'Le loup solitaire',qui:'le loup solitaire',phrase:'est le loup solitaire : aucun accord, −10 s’il gagne seul'},
   dj:{emo:'\u{1F3A7}',titre:'Le DJ',qui:'le DJ',phrase:'est le DJ : il choisit la musique, pas de coq'},
+  avocat:{emo:'\u2696\uFE0F',titre:'L’avocat',qui:'l’avocat',phrase:'est l’avocat : il annule un collage une fois'},
+  sequestre:{emo:'\u{1F512}',titre:'Le séquestré',qui:'le séquestré',phrase:'est séquestré : ni coller ni être collé'},
+  mainsac:{emo:'\u{1F45C}',titre:'Main dans le sac',qui:'celui qui a la main dans le sac',phrase:'joue avec une carte retournée'},
+  pigeon:{emo:'\u{1F426}',titre:'Le pigeon',qui:'le pigeon',phrase:'est le pigeon : pénalités doublées, −10 s’il gagne'},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };
@@ -6458,6 +6488,11 @@ function effetsManche(p,act){
     if(brut[manche.coq]===0){ ajoute(manche.coq,-5); ef.push('\u{1F413} coq de feu réussi pour '+nom(manche.coq)+' : −5'); }
     else { ajoute(manche.coq,10); ef.push('\u{1F413} coq de feu raté pour '+nom(manche.coq)+' : +10'); }
   }
+  if(en(t.pigeon)&&brut[t.pigeon]===mini){ ajoute(t.pigeon,-10); ef.push('\u{1F426} '+nom(t.pigeon)+' gagne en pigeon : −10'); }
+  if(reglesManche(p).indexOf('derby')>=0&&act.length>2){
+    var avant=cumuls(p), duo=act.slice().sort(function(x,y){ return avant[x]-avant[y]; }).slice(0,2);
+    duo.forEach(function(id){ if(brut[id]!==mini&&brut[id]>0){ ajoute(id,brut[id]); ef.push('\u{1F3DF}\uFE0F derby : '+nom(id)+' prend double (+'+brut[id]+')'); } });
+  }
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
@@ -6585,7 +6620,7 @@ function ouvrirFolkManche(){
 function dessinerFolkManche(){
   var F=folkloreEtat(), p=F.partie;
   var actifs=encoreEnJeu(p,D.limite), t=cumuls(p);
-  var sansCoq=reglesManche(p).indexOf('coqtard')>=0&&p.manches.length<3;
+  var sansCoq=false; /* coq bridé : surveillé à la table, le bouton reste (demande de Wass) */
   var lignes=actifs.map(function(id){
     var j=joueur(D,id), estCoq=manche.coq===id;
     return '<div class="msaisie'+(estCoq?' coq':'')+'" style="--c:'+j.couleur+'">'
@@ -6604,8 +6639,7 @@ function dessinerFolkManche(){
     +'<div class="poignee"></div>'
     +'<h2>Manche '+(p.manches.length+1)+'</h2>'
     +'<div class="frs">'+rappels+'</div>'
-    +(sansCoq?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq interdit jusqu’à '
-      +'la manche 4.</p>':'')
+    +((reglesManche(p).indexOf('coqtard')>=0&&p.manches.length<3)?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq bridé : pas de coq avant la manche 4. À surveiller à la table, le bouton \u{1F413} reste là si besoin.</p>':'')
     +rappelTirs(p)
     +lignes
     +'<div class="err">'+esc(manche.err||'')+'</div>'
@@ -7716,6 +7750,10 @@ function vueMenu(){
       +'<span class="mntn-e">⚔️</span><span class="mntn-t"><b>Tournoi</b>'
       +'<small>'+(tnc?'En cours : '+esc(tnc.nom):'Tables tirées au sort, qualifiés, finale')+'</small></span>'
       +'<span class="mntn-g">'+(tnc?'Reprendre':'Jouer')+' ›</span></button>'
+    +'<button class="mn-tournoi" data-menu="soirees">'
+      +'<span class="mntn-e">\u{1F389}</span><span class="mntn-t"><b>Soirées</b>'
+      +'<small>Organiser la prochaine, qui vient, qui ramène quoi</small></span>'
+      +'<span class="mntn-g">Ouvrir ›</span></button>'
     +'<div class="mn-petites">'
     +'<button class="mn-pt" data-menu="guide" style="--o:var(--neon-m)">'
       +'<span>\u{1F4D6}</span>Comment on joue</button>'
@@ -7790,7 +7828,7 @@ function vueProfils(){
     return '<button class="pr-retour" data-stq="" style="--o:'+j.couleur+'">'
       +'‹ Tous les profils</button>'
       +(aJoue(statsQui)
-        ? fichePerso(statsQui,true)
+        ? blocNiveau(statsQui)+blocUniversel(statsQui)+fichePerso(statsQui,true)
         : profilVierge(statsQui));
   }
   return trombinoscope()+murDesBadges();
@@ -7814,7 +7852,7 @@ function trombinoscope(){
       +'<div class="pf-halo"></div>'
       +'<div class="pf-av">'+av(s,54)
         +(joue?'<span class="pf-rg">'+rang[s.id]+'</span>':'')+'</div>'
-      +'<div class="pf-n">'+esc(s.nom)+'</div>'
+      +'<div class="pf-n">'+esc(s.nom)+'</div>'+niveauChip(s.id)
       +(joue
         ?'<div class="pf-pts">'+s.pts+' pt'+(s.pts>1?'s':'')+'</div>'
          +'<div class="pf-bil"><b>'+s.v+'</b>V · <b>'+s.f+'</b>F · '
@@ -7900,10 +7938,10 @@ function bloc(html,cls){ return '<div class="bloc'+(cls?' '+cls:'')+'">'+html+'<
 
 var TITRES={menu:'Menu',partie:'Partie',folklore:'Folklore',libre:'Partie libre',classement:'Classement',
             journees:'Journées',stats:'Statistiques',profils:'Profils',
-            guide:'Guide',reglages:'Réglages',tournoi:'Tournoi'};
+            guide:'Guide',reglages:'Réglages',tournoi:'Tournoi',soirees:'Soirées'};
 var ONGLETS=['menu','folklore','libre','classement','journees','stats','profils','guide','reglages'];
 /* l'ecran de partie vit sous l'onglet Menu : il n'a pas d'onglet a lui */
-var SOUS={partie:'menu',tournoi:'menu'};
+var SOUS={partie:'menu',tournoi:'menu',soirees:'menu'};
 var NAV_COURT={menu:'Menu',folklore:'Folklore',libre:'Libre',classement:'Classement',
                journees:'Journées',stats:'Stats',profils:'Profils',
                guide:'Guide',reglages:'Réglages'};
@@ -7916,7 +7954,7 @@ function render(){
   setTimeout(syncApresRender,0);
   var corps={menu:vueMenu,partie:vuePartie,folklore:vueFolklore,libre:vueLibre,
              classement:vueClassement,journees:vueJournees,stats:vueStats,
-             profils:vueProfils,guide:vueGuide,reglages:vueReglages,tournoi:vueTournoi}[vue]();
+             profils:vueProfils,guide:vueGuide,reglages:vueReglages,tournoi:vueTournoi,soirees:vueSoirees}[vue]();
   var live=partieLive();
   if(document.body&&document.body.setAttribute) document.body.setAttribute('data-ambiance',vue);
   $('#app').innerHTML=
@@ -8344,6 +8382,7 @@ function demarrer(){
   demanderPersistance();
   instantane(false);
   majIndex();
+  try{ remiseAZero(); }catch(e){}
   setTimeout(initNuage,0);
   setTimeout(initExtras,0);
   var recu=lireLienEntrant();
