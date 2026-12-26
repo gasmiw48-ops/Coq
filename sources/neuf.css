@@ -30,3 +30,17 @@ body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled
 .n3-trio .t3-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .n3-trio .t3-ex{margin:6px 0 0;text-align:center}
 .n3-hote{position:absolute;inset:0;touch-action:none}
+/* fruits défendus : photos dans la liste, vrai objet 3D dans la fiche */
+.fruit-vue{position:relative;border-radius:22px;overflow:hidden}
+.fruit-vue,.fruit-vue canvas{touch-action:pan-y;cursor:grab}
+.fruit-vue:active{cursor:grabbing}
+.fruit-photo{width:min(78%,264px);aspect-ratio:1;object-fit:contain;transition:opacity .35s}
+.fruit-vue:has(canvas.n3-c) .fruit-photo{opacity:0}
+.fruit-c img[data-fv]{width:min(100%,92px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.fruit-vue + .fruit-fiche{margin-top:12px}
+@media (min-width:900px){
+  .fen-in:has(.fruit-vue){grid-template-rows:auto auto 1fr}
+  .fen-in:has(.fruit-vue) .fruit-vue{grid-row:2 / span 2;height:clamp(300px,52vh,460px)}
+  .fen-in:has(.fruit-vue) .fruit-fiche{grid-row:2;margin-top:18px;padding-right:30px}
+  .fen-in:has(.fruit-vue) .fs,.fen-in:has(.fruit-vue) .fs-vide{grid-row:3}
+}

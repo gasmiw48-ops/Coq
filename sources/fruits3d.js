@@ -364,7 +364,7 @@ function fruitVignette(fr){
 /* calcule les vignettes manquantes petit à petit, sans bloquer l'écran */
 function vignettesFruits(fin){
   if(!t3pret()) return;
-  var manque=FRUITS.filter(function(f){ return !FRUIT_IMG[f.cle]; });
+  var manque=FRUITS.filter(function(f){ return !FRUIT_IMG[f.cle]&&!n3FruitPhoto(f.cle); });
   if(!manque.length) return;
   (function pas(i){
     if(i>=manque.length){ if(fin) fin(); return; }
@@ -379,6 +379,7 @@ var FRUIT_VUE=null;
 function monterFruit3D(){
   var boite=document.getElementById('fruitvue');
   if(!boite||!t3pret()) return;
+  if(n3VueFruit()){ if(FRUIT_VUE){ t3detruire(FRUIT_VUE); FRUIT_VUE=null; } return; }
   var cle=boite.getAttribute('data-fruit');
   if(FRUIT_VUE&&!FRUIT_VUE.fini&&FRUIT_VUE.cle===cle&&boite.contains(FRUIT_VUE.canvas)) return;
   if(FRUIT_VUE) t3detruire(FRUIT_VUE);

@@ -3782,6 +3782,20 @@ body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled
 .n3-trio .t3-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .n3-trio .t3-ex{margin:6px 0 0;text-align:center}
 .n3-hote{position:absolute;inset:0;touch-action:none}
+/* fruits défendus : photos dans la liste, vrai objet 3D dans la fiche */
+.fruit-vue{position:relative;border-radius:22px;overflow:hidden}
+.fruit-vue,.fruit-vue canvas{touch-action:pan-y;cursor:grab}
+.fruit-vue:active{cursor:grabbing}
+.fruit-photo{width:min(78%,264px);aspect-ratio:1;object-fit:contain;transition:opacity .35s}
+.fruit-vue:has(canvas.n3-c) .fruit-photo{opacity:0}
+.fruit-c img[data-fv]{width:min(100%,92px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.fruit-vue + .fruit-fiche{margin-top:12px}
+@media (min-width:900px){
+  .fen-in:has(.fruit-vue){grid-template-rows:auto auto 1fr}
+  .fen-in:has(.fruit-vue) .fruit-vue{grid-row:2 / span 2;height:clamp(300px,52vh,460px)}
+  .fen-in:has(.fruit-vue) .fruit-fiche{grid-row:2;margin-top:18px;padding-right:30px}
+  .fen-in:has(.fruit-vue) .fs,.fen-in:has(.fruit-vue) .fs-vide{grid-row:3}
+}
 
 /* ============================================================
    APP POSÉE SUR L'ÉCRAN D'ACCUEIL (iPhone)
@@ -10932,8 +10946,8 @@ function statsFruitHTML(F,fr){
 function fruitsAttendent(p){ return !!(p.fruitsOn&&!p.fruitsFait); }
 function fruitDeJoueur(p,id){ var r=null; (p.fruits||[]).forEach(function(f){ if(f.qui===id) r=f; }); return r; }
 function imgFruit(fr,taille){
-  var src=fruitVignette(fr);
-  return src?'<img class="fr-img" src="'+src+'" alt="" style="width:'+taille+'px;height:'+taille+'px">'
+  var ph=n3FruitPhoto(fr.cle), src=ph||fruitVignette(fr);
+  return src?'<img class="fr-img"'+(ph?' data-fv="'+fr.cle+'"':'')+' src="'+src+'" alt="" style="width:'+taille+'px;height:'+taille+'px">'
     :'<span class="fruit-emo" style="font-size:'+Math.round(taille*.6)+'px;line-height:'+taille+'px">'+fr.emo+'</span>';
 }
 function carteFruitHTML(f){
@@ -11053,7 +11067,7 @@ function fenetreFruits(F){
   if(fr){
     contenu='<button class="btn lien" data-fruit-retour="1">\u2039 Tous les fruits</button>'
       +'<div class="fruit-vue" id="fruitvue" data-fruit="'+fr.cle+'">'
-      +(t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
+      +(n3FruitPhoto(fr.cle)?'<img class="fruit-photo" data-fv="'+fr.cle+'" src="'+n3FruitPhoto(fr.cle)+'" alt="">':t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
       +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+'</div>'
       +'<div class="fruit-util">'+Array(fr.util+1).join('\u25C6')+' <small>utilisable '+fr.util+' fois</small></div>'
       +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
@@ -11064,9 +11078,9 @@ function fenetreFruits(F){
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
       +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
       +'<div class="fruits-grille">'+FRUITS.map(function(f){
-        var img=FRUIT_IMG[f.cle];
+        var img=FRUIT_IMG[f.cle], ph=n3FruitPhoto(f.cle);
         return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
-          +(t3pret()?'<img data-fruit-img="'+f.cle+'" alt=""'+(img?' class="pret" src="'+img+'"':'')+'>':'<span class="fruit-emo">'+f.emo+'</span>')
+          +(ph?'<img class="pret" data-fv="'+f.cle+'" alt="" src="'+ph+'" decoding="async">':t3pret()?'<img data-fruit-img="'+f.cle+'" alt=""'+(img?' class="pret" src="'+img+'"':'')+'>':'<span class="fruit-emo">'+f.emo+'</span>')
           +'<b>'+esc(f.nom)+'</b><small>'+Array(f.util+1).join('\u25C6')+'</small></button>'; }).join('')+'</div>';
   }
   return fenetreTirage(contenu,'fruits');
@@ -19577,7 +19591,7 @@ function fruitVignette(fr){
 /* calcule les vignettes manquantes petit à petit, sans bloquer l'écran */
 function vignettesFruits(fin){
   if(!t3pret()) return;
-  var manque=FRUITS.filter(function(f){ return !FRUIT_IMG[f.cle]; });
+  var manque=FRUITS.filter(function(f){ return !FRUIT_IMG[f.cle]&&!n3FruitPhoto(f.cle); });
   if(!manque.length) return;
   (function pas(i){
     if(i>=manque.length){ if(fin) fin(); return; }
@@ -19592,6 +19606,7 @@ var FRUIT_VUE=null;
 function monterFruit3D(){
   var boite=document.getElementById('fruitvue');
   if(!boite||!t3pret()) return;
+  if(n3VueFruit()){ if(FRUIT_VUE){ t3detruire(FRUIT_VUE); FRUIT_VUE=null; } return; }
   var cle=boite.getAttribute('data-fruit');
   if(FRUIT_VUE&&!FRUIT_VUE.fini&&FRUIT_VUE.cle===cle&&boite.contains(FRUIT_VUE.canvas)) return;
   if(FRUIT_VUE) t3detruire(FRUIT_VUE);
@@ -19665,7 +19680,7 @@ function ecrTiroir(){ var z=document.getElementById('tiroir'); return !!z&&z.cla
    même ciel que les images. Si quoi que ce soit manque, l'app garde
    l'ancienne 3D : rien ne casse.
    ============================================================ */
-var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.75906426.webp", "ciel-tel.webp": "3d/ciel-tel.0ee7e1df.webp", "grain.webp": "3d/grain.a1f869d7.webp", "jeux.bin": "3d/jeux.00c58b9d.bin", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
+var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.75906426.webp", "ciel-tel.webp": "3d/ciel-tel.0ee7e1df.webp", "fr-ame.bin": "3d/fr-ame.c94ed3b7.bin", "fr-bari.bin": "3d/fr-bari.529725d1.bin", "fr-doku.bin": "3d/fr-doku.d99ac159.bin", "fr-fusen.bin": "3d/fr-fusen.cc96ab5b.bin", "fr-goro.bin": "3d/fr-goro.3d58756a.bin", "fr-gura.bin": "3d/fr-gura.d97348a1.bin", "fr-haki.bin": "3d/fr-haki.0ced096b.bin", "fr-hebi.bin": "3d/fr-hebi.92f1e80d.bin", "fr-hie.bin": "3d/fr-hie.1b4c1259.bin", "fr-ishi.bin": "3d/fr-ishi.412a9c16.bin", "fr-jiki.bin": "3d/fr-jiki.3c520609.bin", "fr-kage.bin": "3d/fr-kage.edcc3efe.bin", "fr-kaze.bin": "3d/fr-kaze.b01ef2fd.bin", "fr-kenbun.bin": "3d/fr-kenbun.1b7443b0.bin", "fr-mane.bin": "3d/fr-mane.e142cf42.bin", "fr-memo.bin": "3d/fr-memo.fb0a0488.bin", "fr-mera.bin": "3d/fr-mera.088574d9.bin", "fr-mitsu.bin": "3d/fr-mitsu.28ea85a4.bin", "fr-moku.bin": "3d/fr-moku.1267f07b.bin", "fr-nami.bin": "3d/fr-nami.087bac90.bin", "fr-ope.bin": "3d/fr-ope.765c3858.bin", "fr-pika.bin": "3d/fr-pika.6afe1b08.bin", "fr-ryu.bin": "3d/fr-ryu.85ff7829.bin", "fr-suke.bin": "3d/fr-suke.ebf06c30.bin", "fr-toki.bin": "3d/fr-toki.d9c7061b.bin", "fr-tori.bin": "3d/fr-tori.3ff90688.bin", "fr-yami.bin": "3d/fr-yami.73010fa1.bin", "fr-yomi.bin": "3d/fr-yomi.dcc6fed7.bin", "fv-ame.webp": "3d/fv-ame.08b6dcdb.webp", "fv-bari.webp": "3d/fv-bari.7f9fd7c2.webp", "fv-doku.webp": "3d/fv-doku.a1408dc5.webp", "fv-fusen.webp": "3d/fv-fusen.11f91c2a.webp", "fv-goro.webp": "3d/fv-goro.0f253d6f.webp", "fv-gura.webp": "3d/fv-gura.c4811f21.webp", "fv-haki.webp": "3d/fv-haki.9d5e591e.webp", "fv-hebi.webp": "3d/fv-hebi.1fa1f675.webp", "fv-hie.webp": "3d/fv-hie.f5bd1983.webp", "fv-ishi.webp": "3d/fv-ishi.cb89f56e.webp", "fv-jiki.webp": "3d/fv-jiki.368f0f72.webp", "fv-kage.webp": "3d/fv-kage.fbb724d5.webp", "fv-kaze.webp": "3d/fv-kaze.c30558e0.webp", "fv-kenbun.webp": "3d/fv-kenbun.335fd530.webp", "fv-mane.webp": "3d/fv-mane.b1617f94.webp", "fv-memo.webp": "3d/fv-memo.c6ce1df9.webp", "fv-mera.webp": "3d/fv-mera.9a81c5bc.webp", "fv-mitsu.webp": "3d/fv-mitsu.4b2d3a22.webp", "fv-moku.webp": "3d/fv-moku.45214bb2.webp", "fv-nami.webp": "3d/fv-nami.8b8676de.webp", "fv-ope.webp": "3d/fv-ope.04c539bb.webp", "fv-pika.webp": "3d/fv-pika.1c7f9dc3.webp", "fv-ryu.webp": "3d/fv-ryu.74f9024c.webp", "fv-suke.webp": "3d/fv-suke.2da6c6f1.webp", "fv-toki.webp": "3d/fv-toki.f84ea38e.webp", "fv-tori.webp": "3d/fv-tori.f3e9079f.webp", "fv-yami.webp": "3d/fv-yami.fda28b39.webp", "fv-yomi.webp": "3d/fv-yomi.4ee1507d.webp", "grain.webp": "3d/grain.a1f869d7.webp", "jeux.bin": "3d/jeux.00c58b9d.bin", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
 function n3Voulu(){ try{ return localStorage.getItem('coq:3dneuve')!=='0'; }catch(e){ return true; } }
 function n3Regler(oui){ try{ localStorage.setItem('coq:3dneuve',oui?'1':'0'); }catch(e){} }
 function n3Pret(){ return N3.etat==='ok'&&n3Voulu(); }
@@ -19804,24 +19819,24 @@ function n3Studio(sc){
    ============================================================ */
 function n3Matiere(o){
   o=o||{}; var m=new THREE.MeshPhysicalMaterial({color:'#fff',roughness:1,metalness:1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.88,side:o.plume?THREE.DoubleSide:THREE.FrontSide});
-  var U=m.userData.u={uGl:o.lueur||{value:new THREE.Color(0,0,0)},uLa:o.lampe||{value:new THREE.Vector4(0,0,0,0)},uTe:{value:new THREE.Color('#fff')},uEc:{value:0},uMe:{value:o.mer?1:0},uSo:{value:1}}; if(!o.plume) U.uG={value:n3Grain()}; else { U.uRo={value:0}; U.uOr={value:0}; U.uRa={value:new THREE.Color()}; U.uRb={value:new THREE.Color()}; U.uRc={value:new THREE.Color()}; U.uRd={value:new THREE.Color()}; }
+  var U=m.userData.u={uGl:o.lueur||{value:new THREE.Color(0,0,0)},uLa:o.lampe||{value:new THREE.Vector4(0,0,0,0)},uTe:{value:new THREE.Color('#fff')},uEc:{value:0},uFe:{value:.42},uMe:{value:o.mer?1:0},uSo:{value:1}}; if(!o.plume) U.uG={value:n3Grain()}; else { U.uRo={value:0}; U.uOr={value:0}; U.uRa={value:new THREE.Color()}; U.uRb={value:new THREE.Color()}; U.uRc={value:new THREE.Color()}; U.uRd={value:new THREE.Color()}; }
   m.onBeforeCompile=function(s){
     Object.keys(U).forEach(function(k){ s.uniforms[k]=U[k]; });
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC,aM;varying vec4 vC,vM;varying vec3 vO,vNo,vWo;'+(o.plume?'attribute vec4 aX;attribute vec2 aU;varying vec4 vX;varying vec2 vU;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;vM=aM;vO=position;vNo=normal;'+(o.plume?'vX=aX;vU=aU;':'')).replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;\n#endif\nvWo=(modelMatrix*w4).xyz;}');
     var f=s.fragmentShader;
-    f=f.replace('#include <common>','#include <common>\nvarying vec4 vC,vM;varying vec3 vO,vNo,vWo;uniform vec4 uLa;uniform vec3 uTe,uGl;uniform float uEc,uMe,uSo;uniform mat3 normalMatrix;'+(o.plume?'varying vec4 vX;varying vec2 vU;uniform float uRo,uOr;uniform vec3 uRa,uRb,uRc,uRd;':'uniform highp sampler2DArray uG;')+'\nfloat n3Ru,n3Ao,n3Ve;vec3 n3Lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}');
+    f=f.replace('#include <common>','#include <common>\nvarying vec4 vC,vM;varying vec3 vO,vNo,vWo;uniform vec4 uLa;uniform vec3 uTe,uGl;uniform float uEc,uMe,uSo,uFe;uniform mat3 normalMatrix;'+(o.plume?'varying vec4 vX;varying vec2 vU;uniform float uRo,uOr;uniform vec3 uRa,uRb,uRc,uRd;':'uniform highp sampler2DArray uG;')+'\nfloat n3Ru,n3Ao,n3Ve;vec3 n3Lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}');
     f=f.replace('#include <map_fragment>',o.plume?
       'vec3 ba=n3Lin(vC.rgb);n3Ao=vC.a;n3Ru=vM.r;n3Ve=vM.b;float n3Fa=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));'
       +'if(uRo>.5&&vX.z>.5){float lu=smoothstep(.0,.62,pow(dot(ba,vec3(.35,.5,.15)),.45));ba=vX.y>.5?mix(uRa,uRb,lu):mix(uRc,uRd,lu);}'
       +'if(vX.z>.5){float ph=(vU.x-abs(vU.y-.5)*.55)*150.,fw=fwidth(ph),l2=mix(.5+.5*sin(ph),.6,smoothstep(1.2,3.2,fw));vec3 rf=mix(mix(vec3(.005,.275,.188),vec3(.012,.159,.480),smoothstep(0.,.35,n3Fa)),mix(vec3(.144,.036,.434),vec3(.527,.069,.323),smoothstep(.7,1.,n3Fa)),smoothstep(.35,.7,n3Fa));vec3 sc2=1.-(1.-ba)*(1.-rf*mix(ba,vec3(.5,1.,.88),.5));ba=mix(ba,sc2,vX.x*.42);ba*=1.-.26*(1.-l2);n3Ru=clamp(n3Ru+.10*(1.-l2),.0,1.);}float n3Me=vM.g;if(uOr>.5){float lo=dot(ba,vec3(.35,.5,.15));ba=mix(vec3(.30,.115,.012),vec3(1.,.545,.082),smoothstep(-.05,.22,lo)*.55+.45*n3Ao);n3Ru=.20;n3Me=1.;n3Ve=0.;}diffuseColor.rgb=ba*uTe;'
       :
       'vec3 ba=n3Lin(vC.rgb);n3Ao=vC.a;n3Ru=vM.r;n3Ve=vM.b;int id=int(vM.a*8.+.5);vec4 gr=vec4(.5);vec3 n3T=vec3(1.,0.,0.),n3B=vec3(0.,1.,0.);'
-      +'if(id>0){vec3 an=abs(vNo),dx=dFdx(vO)*.5,dy=dFdy(vO)*.5,q=vO*.5;vec2 uv,ux,uy;if(an.y>an.x&&an.y>an.z){uv=q.xz;ux=dx.xz;uy=dy.xz;n3B=vec3(0.,0.,1.);}else if(an.x>an.z){uv=q.zy;ux=dx.zy;uy=dy.zy;n3T=vec3(0.,0.,1.);}else{uv=q.xy;ux=dx.xy;uy=dy.xy;}gr=textureGrad(uG,vec3(uv,float(id-1)),ux,uy);}'
-      +'if(id==1){ba*=mix(vec3(.13,.09,.09),vec3(1.12,1.02,.90),gr.r);n3Ru+=(1.-gr.g)*.15;}else if(id==2){ba*=mix(.70,1.06,gr.r);n3Ru=n3Ru*.72+(.50-gr.r)*.13;}else if(id==4)ba*=mix(.42,1.16,gr.r);'
+      +'if(id>0){vec3 an=abs(vNo),dx=dFdx(vO)*.5,dy=dFdy(vO)*.5,q=vO*.5;vec2 uv,ux,uy;if(an.y>an.x&&an.y>an.z){uv=q.xz;ux=dx.xz;uy=dy.xz;n3B=vec3(0.,0.,1.);}else if(an.x>an.z){uv=q.zy;ux=dx.zy;uy=dy.zy;n3T=vec3(0.,0.,1.);}else{uv=q.xy;ux=dx.xy;uy=dy.xy;}gr=textureGrad(uG,vec3(uv,float(min(id,4)-1)),ux,uy);}'
+      +'if(id==1){ba*=mix(vec3(.13,.09,.09),vec3(1.12,1.02,.90),gr.r);n3Ru+=(1.-gr.g)*.15;}else if(id==2){ba*=mix(.70,1.06,gr.r);n3Ru=n3Ru*.72+(.50-gr.r)*.13;}else if(id==4)ba*=mix(.42,1.16,gr.r);else if(id==5)ba*=mix(.72,1.12,gr.r);'
       +'else if(id==3){ba*=mix(vec3(.60,.46,.34),vec3(1.05,1.04,1.02),gr.r);if(uMe>.5){float zz=abs(vWo.y)+(gr.r-.5)*.8,mo=1.-smoothstep(.05,.66,zz),ms=(1.-smoothstep(.12,.54,zz))*smoothstep(.36,.62,gr.g);ba=mix(ba,vec3(.102,.061,.032),mo*.62);ba=mix(ba,vec3(.028,.068,.016),ms*.85);n3Ru=mix(n3Ru,.24,mo);n3Ve=mo*.6;}}diffuseColor.rgb=ba*diffuse*(id==4?uTe:vec3(1.));')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(n3Ru,.05,1.);').replace('#include <metalnessmap_fragment>',o.plume?'float metalnessFactor=n3Me;':'float metalnessFactor=vM.g;')
     .replace('#include <normal_fragment_maps>',o.plume?'':'if(id>0){vec3 nP=normalize(vNo)+(n3T*(gr.b-.5)+n3B*(gr.a-.5))*(id==3?1.1:id==1?.55:.30);normal=normalize(normalMatrix*nP);}')
-    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*uEc;')
+    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*'+(o.plume?'uEc':'(uEc+(id==5?uFe:0.))')+';')
     .replace('#include <lights_physical_fragment>',THREE.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat=n3Ve;'))
     /* la petite lampe sous le couvercle du bocal */
     .replace('#include <lights_fragment_end>','if(uLa.w>0.){vec3 Lv=(viewMatrix*vec4(uLa.xyz,1.)).xyz+vViewPosition;float dl=length(Lv);IncidentLight n3L;n3L.direction=Lv/dl;n3L.color=vec3(1.,.72,.40)*uLa.w/(.25+dl*dl);n3L.visible=true;RE_Direct(n3L,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);vec3 nW=inverseTransformDirection(geometryNormal,viewMatrix),rW=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);reflectedLight.indirectSpecular+=material.specularColor*(uGl*(smoothstep(-.22,-.42,rW.y)*2.1+smoothstep(.16,.02,abs(rW.y+.06))*.35)+vec3(1.,.72,.40)*uLa.w*.30*smoothstep(.62,.88,rW.y));reflectedLight.indirectDiffuse+=material.diffuseColor*uGl*(.5-.5*nW.y)*.55;}\n#include <lights_fragment_end>'
@@ -20325,6 +20340,68 @@ function n3Bulle(sc,txt,coul,taille){
 function n3Gouttes(K){
   K.go.material.dispose(); K.go.material=new THREE.MeshStandardMaterial({color:'#fff',roughness:.10,envMapIntensity:1.2}); K.go.material.onBeforeCompile=function(s){ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*(max(vColor.r,max(vColor.g,vColor.b))>1.6?1.:.24);diffuseColor.rgb=min(diffuseColor.rgb,vec3(1.));'); };
   var e=K.ec.material; e.metalness=0; e.roughness=.03; e.envMapIntensity=2.4; e.opacity=.44; e.emissiveIntensity=0;
+}
+
+/* ============================================================
+   LES FRUITS DÉFENDUS, NOUVELLE 3D
+   28 fruits sculptés un par un (sources/refonte3d/fruits.py). La liste montre
+   leurs photos (3d/fv-<cle>.webp) ; la fiche montre le vrai objet, posé
+   au-dessus d'une colonne, qu'on tourne au doigt (3d/fr-<cle>.bin, chargé à la
+   demande). Si un fichier manque, l'ancien fruit prend sa place.
+   ============================================================ */
+function n3FruitPhoto(cle){ var f=N3_FI['fv-'+cle+'.webp']; return f&&n3Voulu()&&!(N3.sansPhoto&&N3.sansPhoto[cle])?f:null; }
+/* une photo qui n'arrive pas : l'ancienne vignette */
+document.addEventListener('error',function(e){ var i=e.target, c=i&&i.getAttribute&&i.getAttribute('data-fv'), s; if(!c) return; (N3.sansPhoto=N3.sansPhoto||{})[c]=1; i.removeAttribute('data-fv'); try{ s=fruitVignette(fruitDe(c)); }catch(x){} if(s) i.src=s; else i.style.visibility='hidden'; },true);
+document.addEventListener('load',function(e){ var i=e.target; if(i&&i.getAttribute&&i.getAttribute('data-fv')) i.classList.add('pret'); },true);
+
+function n3ChargerFruit(cle){ var L=N3.fruits||(N3.fruits={}); return L[cle]||(L[cle]=n3Paquet('fr-'+cle+'.bin').then(function(){ return true; },function(e){ delete L[cle]; if(window.console) console.info('fruit 3D absent',cle,e&&e.message||e); return false; })); }
+/* lumière et verre teintés : la couleur vient des sommets */
+function n3FruitLueur(){ return new THREE.ShaderMaterial({uniforms:{t:{value:0},f:{value:1.7}},vertexShader:'attribute vec4 aC;varying vec4 vC;void main(){vC=aC;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 vC;uniform float t,f;void main(){vec3 c=mix(vC.rgb/12.92,pow((vC.rgb+.055)/1.055,vec3(2.4)),step(vec3(.04045),vC.rgb));gl_FragColor=vec4(c*vC.a*1.6*f*(.90+.10*sin(t*3.1)),1.);}'}); }
+function n3FruitVerre(sc){
+  var C=sc.uCiel; return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{tFond:C.tFond,zFond:C.zFond,a:C.a,rS:C.rS,dS:C.dS},
+    vertexShader:'attribute vec4 aC;varying vec4 vC;varying vec3 vN,vP;void main(){vC=aC;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:'precision highp float;varying vec4 vC;varying vec3 vN,vP;'+N3_CIEL+'vec3 lam(vec3 d){vec3 c=vec3(0.);'+N3.lampes+'return c;}void main(){vec3 V=normalize(cameraPosition-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;float nv=max(dot(N,V),0.),F=.04+.96*pow(1.-nv,5.);vec3 R=reflect(-V,N),S=n3Ciel(normalize(vec3(R.x,abs(R.y)+.01,R.z)),2.5);S=mix(S*vec3(.25,.35,.6),S,step(0.,R.y))+lam(R)*1.5;vec3 t=pow(vC.rgb,vec3(2.2));float bo=pow(1.-nv,1.7),al=clamp(vC.a*1.6*(.45+1.05*bo),0.,.94);vec3 k=S*F*1.1+t*al*(.55+.75*bo)*mix(.55,1.15,a);al=clamp(al+F*.25,0.,1.);gl_FragColor=vec4(k,al);}'});
+}
+function n3PoserFruit(sc,cle){
+  var fr=fruitDe(cle), I=N3.info['fr_'+cle], G=sc.fruitG, c=fr.d.lueur||fr.d.c1, k, m; while(G.children.length) G.remove(G.children[0]);
+  k=Math.min(2.50/(I.haut-I.bas),1.34/I.large); sc.fruitK=k; sc.fruitH=(I.haut-I.bas)*k;
+  m=new THREE.Mesh(n3Geo('fr_'+cle),sc.matF); m.castShadow=true; G.add(m); /* pas d'ombre portée sur lui-même : l'ombre douce est déjà peinte dans ses sommets */
+  if(N3.f['fr_'+cle+'_e']) G.add(new THREE.Mesh(n3Geo('fr_'+cle+'_e'),sc.matE)); if(N3.f['fr_'+cle+'_v']){ m=new THREE.Mesh(n3Geo('fr_'+cle+'_v'),sc.matV); m.renderOrder=3; G.add(m); }
+  G.position.y=-(I.bas+I.haut)/2; sc.fruitA=I.angle||0; sc.ang=0; sc.vit=0; sc.libre3=9; sc.pop=0; sc.cleF=cle;
+  sc.neon.material.userData.c.set(c); sc.gelee.material.userData.c.set(c); sc.halo.material.map=tb3Halo(c); sc.halo.material.needsUpdate=true; sc.fond3.material.map=sc.halo.material.map; sc.fond3.material.needsUpdate=true;
+  if(sc.nom.geometry.attributes.position) sc.nom.geometry.dispose(); var q=n3Mot(fr.nom), t=Math.min(.27,1.36/q.l); sc.nom.geometry=q.g; sc.nom.scale.setScalar(t); sc.actif=sc.temps+6;
+  n3Gerbe(sc,new THREE.Vector3(0,sc.y3,.7),26,.75,[c,'#FFF0C0','#FFD25A']);
+}
+var N3_FRUIT_CAD={y:3.80,h:3.62,l:3.2,p:.050,g:1.02,pied:1.02};
+function n3MonterFruit(boite,cle){
+  var sc=N3.sFruit; if(sc&&(sc.fini||sc.toile.perdu)){ if(!sc.fini) n3Finir(sc); sc=null; }
+  if(!sc){
+    sc=N3.sFruit=n3Scene(boite,Object.assign({},N3_FRUIT_CAD)); var g=sc.g, M=n3Matiere({mer:true}), co=new THREE.Mesh(n3Geo('col_corps'),M), be=new THREE.Mesh(n3Geo('coquillages'),M); co.castShadow=co.receiveShadow=true; g.add(co); be.position.y=-N3_FRUIT_CAD.g; g.add(be);
+    sc.neon=new THREE.Mesh(n3Geo('col_neon'),n3Lumiere('#fff',3)); sc.gelee=new THREE.Mesh(n3Geo('col_gelee'),n3Lumiere('#fff',1)); g.add(sc.neon); g.add(sc.gelee); sc.nom=new THREE.Mesh(new THREE.BufferGeometry(),n3Matiere({})); sc.nom.material.userData.u.uEc.value=.06; sc.nom.position.set(0,.51,MN3_P/2+.034); g.add(sc.nom);
+    sc.fond3=new THREE.Mesh(new THREE.CircleGeometry(.66,48),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); sc.fond3.rotation.x=-Math.PI/2; sc.fond3.position.y=1.29; g.add(sc.fond3);
+    sc.halo=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,opacity:.42,depthWrite:false,blending:THREE.AdditiveBlending})); sc.halo.scale.set(5.6,5.6,1); g.add(sc.halo);
+    sc.matF=n3Matiere({}); sc.matE=n3FruitLueur(); sc.matV=n3FruitVerre(sc); sc.fruitP=new THREE.Group(); sc.fruitG=new THREE.Group(); sc.fruitP.add(sc.fruitG); g.add(sc.fruitP); sc.y3=N3_FRUIT_CAD.g+3.05; sc.pas3=function(dt,T){ n3PasFruit(sc,dt,T); };
+  }
+  if(sc.cleF!==cle) n3PoserFruit(sc,cle); n3Loger(sc,boite);
+  if(!boite.__n3doigt){ boite.__n3doigt=true; var gl=null, dt0=0;
+    boite.addEventListener('pointerdown',function(e){ gl=e.clientX; dt0=performance.now(); sc.vit=0; sc.libre3=0; try{ boite.setPointerCapture(e.pointerId); }catch(x){} });
+    boite.addEventListener('pointermove',function(e){ if(gl===null) return; var d=(e.clientX-gl)*.011, n=performance.now(); sc.ang+=d; sc.vit=d/Math.max(.008,(n-dt0)/1000); dt0=n; gl=e.clientX; sc.libre3=0; sc.actif=sc.temps+4; });
+    ['pointerup','pointercancel'].forEach(function(n){ boite.addEventListener(n,function(){ gl=null; }); }); boite.__n3tient=function(){ return gl!==null; }; }
+}
+function n3PasFruit(sc,dt,T){
+  var P=sc.fruitP, tient=sc.boite.__n3tient&&sc.boite.__n3tient(), I; sc.libre3+=dt; sc.pop=Math.min(1,sc.pop+dt*1.7);
+  if(!tient){ sc.ang+=Math.max(-14,Math.min(14,sc.vit))*dt; sc.vit*=Math.pow(.06,dt); }
+  /* lâché depuis un moment : il revient montrer sa face, en se balançant */
+  if(!tient&&sc.libre3>2.2){ var but=Math.round(sc.ang/6.2832)*6.2832+(sc.lent?0:Math.sin(T*.55)*.62); sc.ang+=(but-sc.ang)*Math.min(1,dt*1.5); }
+  var p=sc.pop, e=p<1?1-Math.pow(1-p,3)*Math.cos(p*7.5):1; P.scale.setScalar(Math.max(.01,sc.fruitK*e)); P.position.y=2.98+(sc.lent?0:Math.sin(T*1.35)*.055)+(1-Math.min(1,e))*-.5; P.rotation.set(sc.lent?0:Math.sin(T*.9)*.035,sc.fruitA+sc.ang,sc.lent?0:Math.sin(T*.7+1)*.03);
+  sc.neon.material.color.copy(sc.neon.material.userData.c).multiplyScalar(2.6+Math.sin(T*2)*.5); sc.gelee.material.color.copy(sc.gelee.material.userData.c).multiplyScalar(.16); sc.halo.position.set(0,2.98,-1.5); sc.halo.material.opacity=.30+.06*Math.sin(T*1.7)+.5*Math.pow(1-p,2); sc.fond3.material.color.setScalar(1.25+Math.sin(T*2.4)*.25); sc.matE.uniforms.t.value=T; sc.matF.userData.u.uFe.value=.10+.36*sc.uCiel.a.value;
+  if(!sc.lent&&Math.random()<dt*2.2&&sc.gouttes.length<sc.nGouttes){ var a=Math.random()*6.283; sc.gouttes.push({p:new THREE.Vector3(Math.cos(a)*1.15,N3_FRUIT_CAD.g+1.4+Math.random()*.4,Math.sin(a)*1.15),v:new THREE.Vector3(-Math.sin(a)*.35,.55+Math.random()*.5,Math.cos(a)*.35),s:.012+Math.random()*.018,c:sc.gelee.material.userData.c.clone().lerp(new THREE.Color('#FFE2A0'),.5).multiplyScalar(2.2),vie:2.2,t:0,g:0}); }
+}
+/* la fiche s'ouvre : la photo d'abord, puis le vrai fruit dès qu'il est là */
+function n3VueFruit(){
+  var b=document.getElementById('fruitvue'); if(!b||!n3Pret()) return false; var cle=b.getAttribute('data-fruit'); if(!N3_FI['fr-'+cle+'.bin']||N3.fruitNon) return false;
+  if(!N3.info['fr_'+cle]){ n3ChargerFruit(cle).then(function(ok){ if(!ok) N3.fruitNon=true; var v=document.getElementById('fruitvue'); if(v&&v.getAttribute('data-fruit')===cle) monterFruit3D(); if(!ok) setTimeout(function(){ N3.fruitNon=false; },20000); }); return true; }
+  try{ n3MonterFruit(b,cle); return true; }catch(e){ if(window.console) console.warn('fruit 3D',e); N3.fruitNon=true; if(N3.sFruit) n3Finir(N3.sFruit); return false; }
 }
 
 /* ============================================================

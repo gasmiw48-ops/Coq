@@ -5579,8 +5579,8 @@ function statsFruitHTML(F,fr){
 function fruitsAttendent(p){ return !!(p.fruitsOn&&!p.fruitsFait); }
 function fruitDeJoueur(p,id){ var r=null; (p.fruits||[]).forEach(function(f){ if(f.qui===id) r=f; }); return r; }
 function imgFruit(fr,taille){
-  var src=fruitVignette(fr);
-  return src?'<img class="fr-img" src="'+src+'" alt="" style="width:'+taille+'px;height:'+taille+'px">'
+  var ph=n3FruitPhoto(fr.cle), src=ph||fruitVignette(fr);
+  return src?'<img class="fr-img"'+(ph?' data-fv="'+fr.cle+'"':'')+' src="'+src+'" alt="" style="width:'+taille+'px;height:'+taille+'px">'
     :'<span class="fruit-emo" style="font-size:'+Math.round(taille*.6)+'px;line-height:'+taille+'px">'+fr.emo+'</span>';
 }
 function carteFruitHTML(f){
@@ -5700,7 +5700,7 @@ function fenetreFruits(F){
   if(fr){
     contenu='<button class="btn lien" data-fruit-retour="1">\u2039 Tous les fruits</button>'
       +'<div class="fruit-vue" id="fruitvue" data-fruit="'+fr.cle+'">'
-      +(t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
+      +(n3FruitPhoto(fr.cle)?'<img class="fruit-photo" data-fv="'+fr.cle+'" src="'+n3FruitPhoto(fr.cle)+'" alt="">':t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
       +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+'</div>'
       +'<div class="fruit-util">'+Array(fr.util+1).join('\u25C6')+' <small>utilisable '+fr.util+' fois</small></div>'
       +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
@@ -5711,9 +5711,9 @@ function fenetreFruits(F){
       +'<button class="btn-chaos fruit-sw'+(on?' on':'')+'" data-fruits-on="1"><span class="bc-t"><b>'+(on?'Activés pour les parties':'Désactivés')+'</b>'
       +'<small>Au début de chaque partie, chacun pioche 1 carte sur 4 : deux cachent un fruit</small></span><span class="bc-s"><i></i></span></button>'
       +'<div class="fruits-grille">'+FRUITS.map(function(f){
-        var img=FRUIT_IMG[f.cle];
+        var img=FRUIT_IMG[f.cle], ph=n3FruitPhoto(f.cle);
         return '<button class="fruit-c" data-fruit-voir="'+f.cle+'" style="--c:'+(f.d.lueur||f.d.c1)+'">'
-          +(t3pret()?'<img data-fruit-img="'+f.cle+'" alt=""'+(img?' class="pret" src="'+img+'"':'')+'>':'<span class="fruit-emo">'+f.emo+'</span>')
+          +(ph?'<img class="pret" data-fv="'+f.cle+'" alt="" src="'+ph+'" decoding="async">':t3pret()?'<img data-fruit-img="'+f.cle+'" alt=""'+(img?' class="pret" src="'+img+'"':'')+'>':'<span class="fruit-emo">'+f.emo+'</span>')
           +'<b>'+esc(f.nom)+'</b><small>'+Array(f.util+1).join('\u25C6')+'</small></button>'; }).join('')+'</div>';
   }
   return fenetreTirage(contenu,'fruits');
