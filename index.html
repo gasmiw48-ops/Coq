@@ -3756,18 +3756,25 @@ body.en-menu3d{overflow:hidden}
    ============================================================ */
 canvas.n3-c,canvas.n3-photo{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
 canvas.n3-photo{pointer-events:none}
-body.n3-on .roue-boite{width:100%;height:clamp(360px,calc(100dvh - 372px),540px);aspect-ratio:auto;margin:0 auto 16px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 18px 44px rgba(4,6,24,.5);animation:none}
+body.n3-on .roue-boite{width:100%;height:clamp(300px,calc(100dvh - 372px),540px);aspect-ratio:auto;margin:0 auto 16px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 18px 44px rgba(4,6,24,.5);animation:none}
 body.n3-on .roue-boite .roue-svg,body.n3-on .roue-boite .roue-amp,body.n3-on .roue-boite .roue-fleche,body.n3-on .roue-boite .roue-flash{opacity:0!important}
 /* le nom est gravé sur le socle : le grand titre s'efface (il reste pour les lecteurs d'écran) */
 body.n3-on .folk:has(> .roue-boite) > .folk-tete .folk-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.n3-on .folk:has(> .roue-boite) > .folk-tete{margin-bottom:10px}
 body.n3-on .fen-tir .roue-boite{height:clamp(320px,calc(100dvh - 420px),460px)}
 @media (min-width:900px){
-  body.n3-on .folk:has(> .roue-boite) > .roue-boite{width:100%;height:clamp(460px,calc(100dvh - 330px),720px);margin-top:0}
+  /* le bouton colle à la roue, quelle que soit la hauteur de la colonne d'à côté */
+  body.n3-on .folk:has(> .roue-boite){--hr:clamp(320px,calc(100dvh - 330px),720px)}
+  body.n3-on .folk:has(> .roue-boite) > .roue-boite{width:100%;height:var(--hr);margin-top:0}
+  body.n3-on .folk:has(> .roue-boite) > .btn-tourner{grid-row:2 / span 12;align-self:start;margin-top:calc(var(--hr) + 18px)}
 }
+/* petit écran : le bouton « Tourner » reste toujours sous le pouce, sans faire défiler */
+@media (max-width:899px){ body.n3-on .folk:has(> .roue-boite) > .btn-tourner:not(:disabled){position:sticky;bottom:calc(var(--nav,56px) + 12px);z-index:6} }
+/* roue pleine : le bouton éteint ne dépasse plus derrière « Tirer les rôles » */
+body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled:not(.roule){display:none}
 /* la machine : le rouleau de l'interface reste là, invisible, c'est lui qui décide */
-.mach3d{position:relative;width:100%;height:clamp(300px,calc(100dvh - 430px),440px);margin:6px auto 14px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 14px 34px rgba(4,6,24,.45)}
-.mach3d.trio{height:clamp(380px,calc(100dvh - 330px),560px)}
+.mach3d{position:relative;width:100%;height:clamp(230px,calc(100dvh - 362px),440px);margin:6px auto 14px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 14px 34px rgba(4,6,24,.45)}
+.mach3d.trio{height:clamp(270px,calc(100dvh - 284px),560px)}
 .mach3d+.slot,.n3-trio .slot{position:absolute!important;left:0;top:0;width:260px;height:64px!important;margin:0!important;padding:0!important;opacity:0!important;pointer-events:none;overflow:hidden;z-index:-1;animation:none!important}
 .mach3d+.slot *,.n3-trio .slot *{animation:none!important}
 .n3-trio{position:relative;display:block;margin:0}
@@ -19710,7 +19717,7 @@ function n3PoserMer(sc){
       +'r=r*(1.-o.a)+o.rgb;float F=.045+.955*pow(1.-nv,5.);F=min(F*1.08,.92);vec3 pr=mix(vec3(.006,.020,.075),vec3(.012,.075,.130),smoothstep(-.25,.30,h));pr+=vec3(.02,.16,.17)*smoothstep(.10,.36,h)*.35;pr*=mix(vec3(.20,.26,.5),vec3(1.),a);vec3 c=mix(pr,r,F);'
       /* l'écume au pied des colonnes */
       +'float d=99.;for(int i=0;i<8;i++){if(pil[i].z<=0.)continue;d=min(d,length(p-pil[i].xy)-pil[i].z);}if(d<2.4){float br=(v4.z+v3.z*.7)*.62,e=d+br+.03*sin(t*1.3);float ec=smoothstep(.34,.04,e)*.9;ec=max(ec,smoothstep(.085,.0,abs(e+v2.z*.6-.92-.06*sin(t*.9)))*.42);c=mix(c,vec3(1.,.80,.70)*mix(.10,.85,a),ec*.72*smoothstep(-.4,.35,v4.z+v3.z+.2));}'
-      +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*on*.10;c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));k2=mix(mix(vec3(.022,.038,.110)*(.35+1.1*dot(k2,vec3(.3,.5,.2))),vec3(1.9,.98,.34),f2),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
+      +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*on*.10;c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*dot(k2,vec3(.3,.5,.2))),vec3(1.9,.98,.34),f2),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=-5; sc.scene.add(m); sc.mer=m;
 }
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
@@ -19964,7 +19971,7 @@ function n3ChargerJeux(){
 function n3JeuxPrets(){ return n3Pret()&&!!N3.jeuxOk; }
 /* une petite scène dans une boîte de la page : ciel, mer, soleil, et ce qu'on y pose */
 function n3Scene(boite,o){
-  var sc=tb3Base(boite); sc.jeu=true; sc.debout=true; sc.base={}; sc.bulles=[]; sc.t0=0; sc.cad3=o; sc.aube=sc.aubeV=mn3Heure(); n3Cadre(sc,.5); sc.uCiel.dS.value.set(0,.050,-1).normalize();
+  var sc=tb3Base(boite); sc.jeu=true; sc.debout=true; sc.base={}; sc.bulles=[]; sc.t0=0; sc.cad3=o; sc.aube=sc.aubeV=mn3Heure(); n3Cadre(sc,.5);
   var s=sc.cle.shadow.camera; s.left=-5; s.right=5; s.top=9; s.bottom=-5; s.near=1; s.far=34; s.updateProjectionMatrix(); sc.scene.add(sc.cle.target); sc.cle.target.position.set(0,o.y,0); sc.cle.position.y+=o.y;
   sc.g=new THREE.Group(); sc.g.position.y=o.g; sc.monde.add(sc.g); sc.pil[0].set(0,0,o.pied||1.45,0);
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(boite); }catch(e){}
@@ -19987,7 +19994,7 @@ function n3Boucle(sc){
   });
 }
 function n3PasScene(sc,dt){
-  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); n3Camera(sc,T);
+  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; var q3=sc.boite.getBoundingClientRect(); if(q3.width>10&&q3.height>10) n3Cadre(sc,q3.width/q3.height>1.12?2:.5); n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); n3Camera(sc,T);
 }
 function n3Finir(sc){ if(!sc||sc.fini) return; sc.fini=true; try{ sc.obs.disconnect(); sc.io.disconnect(); }catch(e){} n3Vider(sc); if(N3.sRoue===sc) N3.sRoue=null; if(N3.sMach===sc) N3.sMach=null; }
 /* la boîte de la page a été redessinée : la scène déménage */
@@ -20069,8 +20076,8 @@ function n3LireRangees(b){ return [].map.call(b.children,function(r){ var e=r.qu
 function n3Ruban(l,centre,mx){
   var H=Math.min(144,Math.floor(Math.min(mx||8192,8192)/Math.max(1,l.length))), W=Math.round(H*4.8), c=document.createElement('canvas'), k=H/144; c.width=W; c.height=H*l.length; var x=c.getContext('2d'); x.fillStyle='#F7EBD2'; x.fillRect(0,0,W,c.height); x.textBaseline='middle';
   l.forEach(function(r,i){ var y=i*H, m=y+H/2; x.fillStyle='rgba(120,78,24,.55)'; x.fillRect(0,y,W,2*k); x.fillStyle='rgba(255,252,240,.9)'; x.fillRect(0,y+2*k,W,2*k);
-    var n=r.n.toUpperCase(), tl=66*k, gap=22*k, ic=(r.a||r.e)?84*k:0, mt=W-(ic?ic+gap:0)-64*k; var pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif'; x.font='800 condensed '+tl+'px '+pol; var w=x.measureText(n).width; if(w>mt){ tl*=Math.max(.52,mt/w); x.font='800 condensed '+tl+'px '+pol; w=Math.min(mt,x.measureText(n).width); }
-    var X=centre?(W-w-(ic?ic+gap:0))/2:44*k; if(r.a){ x.fillStyle=r.c; x.beginPath(); x.arc(X+ic/2,m,ic/2,0,7); x.fill(); x.lineWidth=4*k; x.strokeStyle='#B9802A'; x.stroke(); x.fillStyle='#0B0F1E'; x.textAlign='center'; x.save(); x.font='800 '+46*k+'px "Bricolage Grotesque",Arial,sans-serif'; x.fillText(r.a,X+ic/2,m+3*k); x.restore(); } else if(r.e){ x.textAlign='center'; x.save(); x.font=70*k+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText(r.e,X+ic/2,m+4*k); x.restore(); }
+    var n=r.n.toUpperCase(), tl=66*k, gap=22*k, ic=(r.a||r.e)?84*k:0, mt=W-(ic?ic+gap:0)-112*k; var pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif'; x.font='800 condensed '+tl+'px '+pol; var w=x.measureText(n).width; if(w>mt){ tl*=Math.max(.52,mt/w); x.font='800 condensed '+tl+'px '+pol; w=Math.min(mt,x.measureText(n).width); }
+    var X=centre?(W-w-(ic?ic+gap:0))/2:54*k; if(r.a){ x.fillStyle=r.c; x.beginPath(); x.arc(X+ic/2,m,ic/2,0,7); x.fill(); x.lineWidth=4*k; x.strokeStyle='#B9802A'; x.stroke(); x.fillStyle='#0B0F1E'; x.textAlign='center'; x.save(); x.font='800 '+46*k+'px "Bricolage Grotesque",Arial,sans-serif'; x.fillText(r.a,X+ic/2,m+3*k); x.restore(); } else if(r.e){ x.textAlign='center'; x.save(); x.font=70*k+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText(r.e,X+ic/2,m+4*k); x.restore(); }
     x.fillStyle='#141D4A'; x.textAlign='left'; x.fillText(n,X+(ic?ic+gap:0),m+3*k,mt); });
   var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.wrapT=THREE.RepeatWrapping; return t;
 }

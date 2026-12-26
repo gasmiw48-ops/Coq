@@ -3,7 +3,7 @@ const {chromium}=require('/opt/npm-tools/node_modules/playwright'); const fs=req
 const M=require('/home/claude/moteur.js');
 const [W,H,pre,sc,theme]=[+(process.argv[2]||1440),+(process.argv[3]||900),process.argv[4]||'pc',process.argv[5]||'base',process.argv[6]||'aube'];
 (async()=>{ const nav=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const page=await (await nav.newContext({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:W<900||H<=520})).newPage();
+const page=await (await nav.newContext({viewport:{width:W,height:H},deviceScaleFactor:+(process.env.DPR||1),hasTouch:W<900||H<=520})).newPage();
 const err=[]; page.on('pageerror',e=>err.push(e.message)); page.on('console',m=>{ if(/error|warn/i.test(m.type())&&!/ERR_|net::|Failed to load|ReadPixels|deprecated with r150/.test(m.text())) err.push(m.type()+': '+m.text().slice(0,900)); });
 await page.route(/fonts\.|supabase/,r=>r.abort());
 await page.route(/three(\.min)?\.js/,r=>r.fulfill({path:'/home/claude/coq/vendor/three.min.js',contentType:'text/javascript'}));

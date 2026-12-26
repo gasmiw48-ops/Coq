@@ -9,7 +9,7 @@ function n3ChargerJeux(){
 function n3JeuxPrets(){ return n3Pret()&&!!N3.jeuxOk; }
 /* une petite scène dans une boîte de la page : ciel, mer, soleil, et ce qu'on y pose */
 function n3Scene(boite,o){
-  var sc=tb3Base(boite); sc.jeu=true; sc.debout=true; sc.base={}; sc.bulles=[]; sc.t0=0; sc.cad3=o; sc.aube=sc.aubeV=mn3Heure(); n3Cadre(sc,.5); sc.uCiel.dS.value.set(0,.050,-1).normalize();
+  var sc=tb3Base(boite); sc.jeu=true; sc.debout=true; sc.base={}; sc.bulles=[]; sc.t0=0; sc.cad3=o; sc.aube=sc.aubeV=mn3Heure(); n3Cadre(sc,.5);
   var s=sc.cle.shadow.camera; s.left=-5; s.right=5; s.top=9; s.bottom=-5; s.near=1; s.far=34; s.updateProjectionMatrix(); sc.scene.add(sc.cle.target); sc.cle.target.position.set(0,o.y,0); sc.cle.position.y+=o.y;
   sc.g=new THREE.Group(); sc.g.position.y=o.g; sc.monde.add(sc.g); sc.pil[0].set(0,0,o.pied||1.45,0);
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(boite); }catch(e){}
@@ -32,7 +32,7 @@ function n3Boucle(sc){
   });
 }
 function n3PasScene(sc,dt){
-  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); n3Camera(sc,T);
+  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; var q3=sc.boite.getBoundingClientRect(); if(q3.width>10&&q3.height>10) n3Cadre(sc,q3.width/q3.height>1.12?2:.5); n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); n3Camera(sc,T);
 }
 function n3Finir(sc){ if(!sc||sc.fini) return; sc.fini=true; try{ sc.obs.disconnect(); sc.io.disconnect(); }catch(e){} n3Vider(sc); if(N3.sRoue===sc) N3.sRoue=null; if(N3.sMach===sc) N3.sMach=null; }
 /* la boîte de la page a été redessinée : la scène déménage */
@@ -114,8 +114,8 @@ function n3LireRangees(b){ return [].map.call(b.children,function(r){ var e=r.qu
 function n3Ruban(l,centre,mx){
   var H=Math.min(144,Math.floor(Math.min(mx||8192,8192)/Math.max(1,l.length))), W=Math.round(H*4.8), c=document.createElement('canvas'), k=H/144; c.width=W; c.height=H*l.length; var x=c.getContext('2d'); x.fillStyle='#F7EBD2'; x.fillRect(0,0,W,c.height); x.textBaseline='middle';
   l.forEach(function(r,i){ var y=i*H, m=y+H/2; x.fillStyle='rgba(120,78,24,.55)'; x.fillRect(0,y,W,2*k); x.fillStyle='rgba(255,252,240,.9)'; x.fillRect(0,y+2*k,W,2*k);
-    var n=r.n.toUpperCase(), tl=66*k, gap=22*k, ic=(r.a||r.e)?84*k:0, mt=W-(ic?ic+gap:0)-64*k; var pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif'; x.font='800 condensed '+tl+'px '+pol; var w=x.measureText(n).width; if(w>mt){ tl*=Math.max(.52,mt/w); x.font='800 condensed '+tl+'px '+pol; w=Math.min(mt,x.measureText(n).width); }
-    var X=centre?(W-w-(ic?ic+gap:0))/2:44*k; if(r.a){ x.fillStyle=r.c; x.beginPath(); x.arc(X+ic/2,m,ic/2,0,7); x.fill(); x.lineWidth=4*k; x.strokeStyle='#B9802A'; x.stroke(); x.fillStyle='#0B0F1E'; x.textAlign='center'; x.save(); x.font='800 '+46*k+'px "Bricolage Grotesque",Arial,sans-serif'; x.fillText(r.a,X+ic/2,m+3*k); x.restore(); } else if(r.e){ x.textAlign='center'; x.save(); x.font=70*k+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText(r.e,X+ic/2,m+4*k); x.restore(); }
+    var n=r.n.toUpperCase(), tl=66*k, gap=22*k, ic=(r.a||r.e)?84*k:0, mt=W-(ic?ic+gap:0)-112*k; var pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif'; x.font='800 condensed '+tl+'px '+pol; var w=x.measureText(n).width; if(w>mt){ tl*=Math.max(.52,mt/w); x.font='800 condensed '+tl+'px '+pol; w=Math.min(mt,x.measureText(n).width); }
+    var X=centre?(W-w-(ic?ic+gap:0))/2:54*k; if(r.a){ x.fillStyle=r.c; x.beginPath(); x.arc(X+ic/2,m,ic/2,0,7); x.fill(); x.lineWidth=4*k; x.strokeStyle='#B9802A'; x.stroke(); x.fillStyle='#0B0F1E'; x.textAlign='center'; x.save(); x.font='800 '+46*k+'px "Bricolage Grotesque",Arial,sans-serif'; x.fillText(r.a,X+ic/2,m+3*k); x.restore(); } else if(r.e){ x.textAlign='center'; x.save(); x.font=70*k+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText(r.e,X+ic/2,m+4*k); x.restore(); }
     x.fillStyle='#141D4A'; x.textAlign='left'; x.fillText(n,X+(ic?ic+gap:0),m+3*k,mt); });
   var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.wrapT=THREE.RepeatWrapping; return t;
 }
