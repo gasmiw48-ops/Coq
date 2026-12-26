@@ -1,0 +1,5 @@
+const S=require('./synth.js'), T=require('./outils.js'), X=T.X, {SR,U,Piste}=S;
+for(const sig of ['clap','toc','snap']) for(const R of [{rt:.3,rv:-16},{rt:.75,rv:-10}]){
+ const o={f:sig==='toc'?170:1300,...R}, f=S[sig]; const cal=new Piste(6,-62); for(let i=0;i<3;i++) cal.poser(f(o),1+i*1.4,U(-13,-9)); const ref=X.orApprendre(T.chocs(cal.x,SR).filter(k=>X.orSec(k.e)).slice(0,3).map(k=>k.e));
+ const P=new Piste(60,-58); let t=.6; while(t<59){ P.poser(S.syl(false),t,U(-34,-24)); t+=U(.13,.5); } const q=[]; for(let i=0;i<25;i++){ const a=1.5+i*2.3, d=U(.16,.36), n=U(-14,-7); P.poser(f(o),a,n); P.poser(f(o),a+d,n+U(-4,2)); q.push([a,d]); }
+ const e=T.chocs(P.x,SR).filter(k=>X.orReconnu(k.e,ref,10)); let deux=0,un=0,zero=0; for(const [a,d] of q){ const n=e.filter(k=>k.t>a-.05&&k.t<a+d+.06).length; if(n>=2) deux++; else if(n===1) un++; else zero++; } console.log(sig,'rt',R.rt,'doubles bien lus',deux+'/25','lus comme un seul',un,'ratés',zero,'faux',e.length-e.filter(k=>q.some(([a,d])=>k.t>a-.05&&k.t<a+d+.06)).length); }

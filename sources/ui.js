@@ -222,9 +222,10 @@ var SONS={
   badge:      function(){ [784,988,1319].forEach(function(f,i){
                             note(f,0.22,'sine',0.11,i*0.09); }); },
   arbTic:     function(){ note(1180,0.08,'square',0.07); },
-  arbTour:    function(){ note(1047,0.16,'sine',0.2); note(784,0.34,'sine',0.18,0.14); },
+  /* le chrono sonne, le coq toque : deux bruits qu'on ne confond pas */
+  arbTour:    function(){ note(1568,0.95,'sine',0.17); note(3420,0.55,'sine',0.07); note(5800,0.25,'sine',0.03); },
   arbFin:     function(){ [523,659,784,1047].forEach(function(f,i){ note(f,0.3,'triangle',0.14,i*0.12); }); note(1047,0.7,'sine',0.12,0.5); },
-  cocorico:   function(){ [['sawtooth',0.03],['triangle',0.1]].forEach(function(o){ glisse(470,600,0.12,o[0],o[1]); glisse(560,690,0.12,o[0],o[1],0.17); glisse(640,1040,0.2,o[0],o[1],0.34); glisse(1040,960,0.34,o[0],o[1],0.54); glisse(960,520,0.34,o[0],o[1]*0.8,0.88); }); },
+  cocorico:   function(){ [0,0.16,0.32].forEach(function(t){ note(165,0.09,'triangle',0.36,t); note(410,0.05,'triangle',0.16,t); }); [['sawtooth',0.03],['triangle',0.1]].forEach(function(o){ glisse(470,600,0.12,o[0],o[1],0.62); glisse(560,690,0.12,o[0],o[1],0.79); glisse(640,1040,0.2,o[0],o[1],0.96); glisse(1040,960,0.34,o[0],o[1],1.16); glisse(960,520,0.34,o[0],o[1]*0.8,1.5); }); },
   erreur:     function(){ note(190,0.16,'square',0.09);
                           note(150,0.2,'square',0.08,0.1); }
 };
@@ -235,6 +236,8 @@ function jouerSon(nom){
   reveillerAudio();
   if(!audio||!SONS[nom]) return;
   if(audio.state==='suspended'){ try{ audio.resume(); }catch(e){} }
+  /* ce que l'app joue elle-même ne compte pas comme un signal */
+  if(typeof OR!=='undefined'&&OR.etat==='ecoute') OR.sourd=Math.max(OR.sourd,Date.now()+({arbTour:380,arbFin:900,cocorico:1900,arbTic:90}[nom]||160));
   try{ SONS[nom](); }catch(e){}
 }
 
