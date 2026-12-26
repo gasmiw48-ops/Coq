@@ -51,11 +51,11 @@
 .bz-g:active{filter:brightness(1.12)}
 .bz-g>span{padding:2px 20px;border-radius:22px;background:rgba(10,16,36,.86);color:#F3EEE4;max-width:100%}
 .bz-t{font-family:var(--disp);font-weight:800;font-size:clamp(90px,34vmin,300px);line-height:.95;font-variant-numeric:tabular-nums}
-.bz-q small{display:block;font-size:18px;color:#D7DBEA;text-align:center}.bz-q b{display:block;font-family:var(--disp);font-size:clamp(38px,13vmin,110px);line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.bz-q small{display:block;font-size:18px;color:#D7DBEA;text-align:center}.bz-q b{display:block;font-family:var(--disp);font-size:clamp(38px,13vmin,110px);line-height:1.05;padding-bottom:.14em;text-align:center;overflow-wrap:anywhere}
 .bz-a{font-size:17px;font-weight:700;padding:8px 18px!important}
 #arb-buzz.urg .bz-t{color:#FF7A66}
 .bz-x{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:52px;height:52px;border-radius:50%;border:1px solid rgba(243,238,228,.3);background:rgba(10,16,36,.86);color:#F3EEE4;font-size:20px;cursor:pointer}
 .bz-b{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 14px;pointer-events:none}
-.bz-b button{pointer-events:auto;min-height:60px;padding:0 24px;border-radius:18px;border:1px solid rgba(243,238,228,.35);background:rgba(10,16,36,.92);color:#F3EEE4;font:800 20px/1 var(--disp);cursor:pointer}.bz-b button[hidden]{display:none}
+.bz-b button{pointer-events:auto;min-height:60px;padding:0 24px;border-radius:18px;border:1px solid rgba(243,238,228,.35);background:rgba(10,16,36,.92);color:#F3EEE4;font:800 20px/1 var(--disp);cursor:pointer}.bz-b button[hidden]{display:none}#arb-buzz .bz-b button.on{background:rgba(10,16,36,.94)!important}
 .bz-g:focus-visible,.bz-x:focus-visible,.bz-b button:focus-visible{outline:4px solid #fff;outline-offset:-6px}
 @media (prefers-reduced-motion:reduce){.or-vu.vu span,.or-bt i.vu,.at-ret,.or-3 i{animation:none;transition:none}}

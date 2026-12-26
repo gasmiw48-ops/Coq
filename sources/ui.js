@@ -8616,6 +8616,8 @@ document.addEventListener('keydown',function(e){
       ||clic('[data-tir-lancer]')||clic('[data-tir-pouvoir]')||clic('[data-pm-lancer]');
     return;
   }
+  /* mode table : N note la manche, les chiffres ne changent pas d'onglet derrière la table */
+  if(document.getElementById('tb')){ if((e.key==='n'||e.key==='N')&&!document.querySelector('#modale .ov')) clic('[data-tb-noter]'); return; }
   if((e.key==='n'||e.key==='N')&&!document.querySelector('#modale .ov')){ clic('[data-folkmanche]')||clic('.barre-action .btn'); return; }
   if(/^[1-9]$/.test(e.key)&&!document.querySelector('#modale .ov')){
     var o=document.querySelectorAll('#nav .onglet')[Number(e.key)-1]; if(o){ e.preventDefault(); o.click(); }
