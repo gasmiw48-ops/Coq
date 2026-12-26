@@ -31,7 +31,7 @@ for(let g=0;g<G;g++){
   const g0=e.vivants[Math.floor(Math.random()*e.vivants.length)], sc={}; e.vivants.forEach(x=>{ sc[x]=x===g0?0:6+Math.floor(Math.random()*26); });
   const avant=e.cum; await T.evaluate(()=>{ const b=document.querySelector('[data-folkmanche]'); b.click(); }); await T.waitForTimeout(350);
   for(const x in sc){ const el=await T.$('[data-pts="'+x+'"]'); if(!el){ soucis.push('pas de case pour '+x); continue; } await el.fill(String(sc[x])); }
-  await T.evaluate(()=>{ const b=document.querySelector('[data-ok-folk]'); b.click(); }); await T.waitForTimeout(700); await T.evaluate(()=>{ const b=document.querySelector('[data-succes-ok]'); if(b) b.click(); });
+  await T.evaluate(()=>{ const b=document.querySelector('[data-ok-folk]'); b.click(); }); await T.waitForTimeout(700); await T.evaluate(()=>{ const b=document.querySelector('[data-succes-ok],.fn-pied [data-fin-x]'); if(b) b.click(); });
   const ap=await etat(); if(ap&&!ap.fait&&ap.n===e.n){ soucis.push('manche '+e.n+' pas enregistrée : '+await T.evaluate(()=>(document.querySelector('#modale')||{}).innerText)); break; }
   if(ap) for(const x in sc) if(!Number.isFinite(ap.cum[x])) soucis.push('score cassé pour '+x);
  }

@@ -142,11 +142,11 @@ function xpExtras(m,pid){
 }
 /* la note sur 10, comme après un match */
 function xpNote(f){
-  var n=f[2], rg=f[3], cr=f[4], cx=f[5], mg=f[6], nb=f[7], b=6;
-  b+=rg===1?1.7:n<=2?-.6:.9-2.1*(rg-2)/Math.max(1,n-2);
-  b+=Math.min(1.5,cr*.4)-Math.min(1.5,cx*.35);
-  if(nb){ var m=f[8]/nb; b+=mg/nb*1.4+(m<10?.5:m<15?.2:m>25?-.5:0); }
-  b+=String(f[9]||'').length*.3+(cr>=2&&!cx?.3:0);
+  var n=f[2], rg=f[3], cr=f[4], cx=f[5], mg=f[6], nb=f[7], b=5.9;
+  b+=rg===1?1.4:n<=2?-.6:.9-2.1*(rg-2)/Math.max(1,n-2);
+  b+=Math.min(1.2,cr*.3)-Math.min(1.2,cx*.3);
+  if(nb){ var m=f[8]/nb; b+=mg/nb*1.2+(m<10?.4:m<15?.15:m>25?-.4:0); }
+  b+=String(f[9]||'').length*.25+(cr>=2&&!cx?.25:0);
   return Math.round(Math.max(3,Math.min(10,b))*10)/10;
 }
 function noteTexte(x){ return x===10?'10':x.toFixed(1).replace('.',','); }

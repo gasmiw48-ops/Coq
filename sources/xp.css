@@ -77,7 +77,7 @@ body.en-fin{overflow:hidden}
 .fn-place b{display:block;font:800 1.5em/1 var(--t)}
 .fn-place small{font-size:.9em;opacity:.85}
 .fn-emo{margin-left:auto;align-self:flex-start;font-size:2.9em;line-height:1}
-.fn-nom{margin-top:.1em;font:800 clamp(1.8em,calc(33em / var(--l,6)),3.8em)/1.12 var(--t);font-stretch:80%;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn-nom{margin:.1em 0 -.1em;padding-bottom:.14em;font:800 clamp(1.8em,calc(33em / var(--l,6)),3.8em)/1.12 var(--t);font-stretch:80%;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fn-tit{font-weight:700;font-size:1em}
 .fn-st{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:.5em 1em;margin-top:.6em;padding-top:.6em;border-top:2px solid color-mix(in srgb,currentColor 24%,transparent)}
 .fn-st b{display:block;font:800 1.32em/1.05 var(--t)}
