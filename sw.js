@@ -18,7 +18,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(rep => {
-    if (rep.ok) { const c = rep.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); }
+    if (rep.ok) { const c = rep.clone(); caches.open(CACHE).then(k => k.put(e.request, c).then(() => ranger3d(k, u.pathname))); }
     return rep;
   })));
 });
+/* une nouvelle version d'un fichier 3D remplace l'ancienne dans la réserve du téléphone */
+const nu = p => p.replace(/\.[0-9a-f]{8}(?=\.)/, '');
+function ranger3d(k, chemin) {
+  if (!chemin.startsWith('/3d/')) return;
+  return k.keys().then(l => Promise.all(l.filter(q => { const p = new URL(q.url).pathname; return p !== chemin && p.startsWith('/3d/') && nu(p) === nu(chemin); }).map(q => k.delete(q))));
+}
