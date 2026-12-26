@@ -1,18 +1,27 @@
 /* ============================================================
-   L'IMAGE D'ACCUEIL (dessin fourni par Wass) : trois habillages à l'essai
-   Sur le lien de test : ?accueil=1, 2 ou 3, ou les trois boutons en haut.
+   L'ÉCRAN D'ACCUEIL : le dessin de la bande (fourni par Wass)
+   Deux versions au choix dans Réglages > Ambiance : la grande affiche
+   (par défaut) ou la case de BD. Le choix reste sur l'appareil.
+   Les images sont dans accueil/ ; le dessin lui-même n'est jamais retouché.
    ============================================================ */
-function accueilPhoto(){
-  var n=null; try{ n=new URLSearchParams(location.search).get('accueil'); if(n) sessionStorage.setItem('coq:accueil',n); else n=sessionStorage.getItem('coq:accueil'); }catch(e){}
-  return /^[123]$/.test(n||'')?Number(n):0;
-}
-function accueilPhotoHTML(){
-  if(!accueilPhoto()) return '';
-  var ch='<div class="ap-choix">'+[1,2,3].map(function(k){ return '<button data-ap="'+k+'"'+(k===accueilPhoto()?' class="on"':'')+' aria-label="Version '+k+'">'+k+'</button>'; }).join('')+'</div>';
-  return ch+'<div class="ap-fond"></div><div class="ap-img"><img src="accueil/bande.webp" alt="La bande du Coq, en dessin"></div>';
+var ACCUEILS=[{cle:'affiche',nom:'Grande affiche'},{cle:'bd',nom:'Case de BD'}];
+function accueilChoisi(){ var t=null; try{ t=localStorage.getItem('coq:accueil'); }catch(e){} return t==='bd'?'bd':'affiche'; }
+function accueilHabiller(sp){ sp.classList.remove('ap-affiche','ap-bd'); sp.classList.add('ap','ap-'+accueilChoisi()); }
+function accueilDessinHTML(){ return '<div class="ap-fond"></div><div class="ap-img" role="img" aria-label="La bande du Coq, en dessin"></div>'; }
+function reglagesAccueilHTML(){
+  var t=accueilChoisi();
+  return '<div style="margin:16px 0 8px"><b>Écran d’accueil</b><br>'
+    +'<span style="font-size:12.5px;color:var(--dim2)">Le même dessin, deux versions. Le choix reste sur cet appareil.</span></div>'
+    +'<div class="ac-l">'+ACCUEILS.map(function(x){
+      return '<button class="ac'+(x.cle===t?' on':'')+'" data-accueil-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>';
+    }).join('')+'</div>'
+    +'<button class="btn" data-accueil-voir="1" style="width:100%;margin-top:10px">Voir l’accueil</button>';
 }
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-ap]'), sp=document.getElementById('splash'); if(!b||!sp) return;
-  try{ sessionStorage.setItem('coq:accueil',b.getAttribute('data-ap')); history.replaceState(null,'',location.pathname); }catch(x){}
-  sp.className='ap ap'+accueilPhoto(); sp.innerHTML=ecranAccueil(); brancherAccueil();
+  var c=e.target.closest&&e.target.closest('[data-accueil-choix],[data-accueil-voir]'); if(!c) return;
+  if(c.hasAttribute('data-accueil-voir')){ retour('clic'); retourAccueil(); return; }
+  var k=c.getAttribute('data-accueil-choix');
+  try{ localStorage.setItem('coq:accueil',k); }catch(x){}
+  $$('[data-accueil-choix]').forEach(function(b){ var on=b===c; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  retour('clic'); toast('Accueil : '+c.querySelector('b').textContent);
 });

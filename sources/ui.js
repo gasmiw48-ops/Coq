@@ -3797,7 +3797,7 @@ function vueReglages(){
     +'<span style="font-size:12.5px;color:var(--dim2)">une pique au hasard sur un joueur</span></span>'
     +'<button class="tog '+(trashActif()?'on':'')+'" data-trash="1" aria-pressed="'
     +(trashActif()?'true':'false')+'"><i></i></button></div>'
-    +reglagesVoixHTML()+reglagesThemeHTML())
+    +reglagesVoixHTML()+reglagesAccueilHTML()+reglagesThemeHTML())
   +bloc('<h2 style="margin-bottom:6px">Sauvegarde</h2>'
     +alerteStockage()
     +'<div class="sv-etat'+(sauvegardeEnRetard()?' retard':'')+'">'
@@ -8345,7 +8345,7 @@ function ecranAccueil(){
   if(live&&!live.p.fait){
     etat='<div class="etat">Partie en cours \u00b7 journée '+live.jr.num
       +', manche '+(live.p.manches.length+1)+'</div>'
-      +'<div class="reprise">\u25CF Reprendre là où tu t\u2019es arrêtée</div>';
+      +'<div class="reprise">\u25CF La partie reprend là où elle s\u2019est arrêtée</div>';
   } else if(np){
     var tete=classement(D).filter(function(s){ return s.j>0; })[0];
     etat='<div class="etat">'+nj+' journée'+(nj>1?'s':'')+' \u00b7 '+np+' partie'+(np>1?'s':'')
@@ -8353,41 +8353,19 @@ function ecranAccueil(){
   } else {
     etat='<div class="etat">Le plus petit score gagne.<br>Encore faut-il oser coquer.</div>';
   }
-  /* les cartes qui volent : position, angle, durée */
-  var cartes=[['A','\u2660','#3BF3FF','6%','14%',-18],['K','\u2665','#FF3BD1','74%','10%',16],
-    ['Q','\u2666','#FFD23F','80%','62%',-12],['J','\u2663','#2DF5C3','4%','66%',12],
-    ['7','\u2665','#FF8A3B','64%','80%',22],['10','\u2660','#9B5CFF','18%','84%',-26]]
-    .map(function(c,k){
-      return '<span data-v="'+c[0]+'" style="--c:'+c[2]+';--x:'+c[3]+';--y:'+c[4]+';--a:'+c[5]+'deg;'
-        +'--d:'+(4+k*0.7)+'s;--r:'+(-k*0.9)+'s">'+c[1]+'</span>'; }).join('');
-  var confs='';
-  for(var i=0;i<10;i++) confs+='<i style="--c:'+COULEURS[i%COULEURS.length]+';--x:'+((i*37)%100)+'%;'
-    +'--d:'+(5+(i%5))+'s;--r:'+(-i*0.6)+'s"></i>';
   var lettres='LE JEU'.split('').map(function(ch,k){
     return ch===' '?'<span style="width:.4em"></span>'
       :'<span style="--c:'+COULEURS[k%COULEURS.length]+';--i:'+k+'">'+ch+'</span>'; }).join('');
-  return accueilPhotoHTML()+'<div class="arene">'
-      +'<div class="aurore"><i></i><i></i><i></i><i></i><i></i></div>'
-      +'<div class="voile"></div>'
-      +'<div class="rayons"></div>'
-      +'<div class="soleil"></div>'
-      +'<div class="laser l1"></div><div class="laser l2"></div><div class="laser l3"></div>'
-      +'<div class="sol"></div><div class="horizon"></div>'
-      +'<div class="confs">'+confs+'</div>'
-      +'<div class="cartes-v">'+cartes+'</div>'
-      +'<div class="ampoules"><b class="h"></b><b class="bas"></b><b class="g"></b><b class="d"></b></div>'
-    +'</div>'
+  return accueilDessinHTML()
     +'<div class="splash-in">'
-      +'<div class="emblem">\u{1F413}</div>'
       +'<div class="t-haut" role="img" aria-label="LE JEU">'+lettres+'</div>'
       +'<div class="t-bas">DU <em>COQ</em></div>'
-      +'<div class="by">By <b>Wass</b></div><br>'
+      +'<div class="by">By <b>Wass</b></div>'
       +'<button class="jouer" id="bjouer">'
       +(live&&!live.p.fait?'Reprendre':'Jouer')+'</button>'
       +'<button class="enligne-btn" id="benligne">\u{1F310} Jouer en ligne</button>'
       +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F Paramètres</button>'
       +'<button id="bprofil">\u{1F464} Profils</button></div>'
-      +'<div class="insere">\u2605 TOC TOC TOC \u2605</div>'
       +etat
     +'</div>';
 }
@@ -8473,7 +8451,7 @@ function demarrer(){
   var sp=document.getElementById('splash');
   if(!sp){ render(); window.__coqPret=true; return; }
   if(document.body&&document.body.classList) document.body.classList.add('accueil');
-  if(accueilPhoto()) sp.classList.add('ap','ap'+accueilPhoto());
+  accueilHabiller(sp);
   sp.innerHTML=ecranAccueil();
   window.__coqPret=true;
   brancherAccueil();
@@ -8504,7 +8482,7 @@ function retourAccueil(){
   var sp=document.getElementById('splash');
   if(!sp){ sp=document.createElement('div'); sp.id='splash'; document.body.appendChild(sp); }
   sp.className=''; sp.__toque=false;
-  if(accueilPhoto()) sp.classList.add('ap','ap'+accueilPhoto());
+  accueilHabiller(sp);
   sp.innerHTML=ecranAccueil();
   if(document.body&&document.body.classList) document.body.classList.add('accueil');
   brancherAccueil();

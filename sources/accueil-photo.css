@@ -1,80 +1,95 @@
 /* ============================================================
-   L'ACCUEIL AVEC LA BANDE
+   L'ÉCRAN D'ACCUEIL AVEC LA BANDE
    Le dessin reste entier et intact. Autour, le ciel, la haie et le
    bitume ont été prolongés pour remplir l'écran. Le titre se pose au
-   niveau des pieds, les boutons en dessous.
+   niveau des pieds, les boutons en dessous. Même allure dans tous les thèmes.
    --d : côté du dessin à l'écran
    ============================================================ */
-body #splash.ap{--d:min(100vw,60svh);--n:#0B0F1E;padding:0!important;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;background:#2B2931!important}
-body #splash.ap .arene{display:none}
-.ap-img{position:relative;flex:none;width:var(--d);aspect-ratio:1;margin-top:env(safe-area-inset-top,0px);z-index:1}
-.ap-img img{display:block;width:100%;height:100%;position:relative;z-index:1}
-.ap-img::before,.ap-img::after{content:"";position:absolute;left:0;right:0;background-size:100% 100%}
-.ap-img::before{bottom:calc(100% - 1px);aspect-ratio:760/127;background-image:url(accueil/haut.webp)}
+body #splash.ap{--d:min(100vw,60svh);--n:#0B0F1E;--disp:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;--ui:'Atkinson Hyperlegible',-apple-system,'Segoe UI',system-ui,sans-serif;
+  padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;background:#24222A!important;font-family:var(--ui)}
+#splash.ap::before,#splash.ap::after{display:none}
+.ap-img{position:relative;flex:none;width:var(--d);aspect-ratio:1;margin-top:env(safe-area-inset-top,0px);z-index:1;background:url(accueil/bande.webp) 0 0/100% 100%,url(data:image/webp;base64,UklGRkIBAABXRUJQVlA4IDYBAACQBgCdASoYABgAPvVqq1AqpiOiqA1RUB6JbACdMuI0iYzHYDWir7gn6MrWR56bb+5Tsvi4uSP2z1V7aJCwAPJpAoAvfVPhfdTlZIh01nuE4ua9XRHaKRDNWFqo752F5Nf+DcR3dMUUPVKrGXscnj1Q4QmZo0yHtjO1IcLhgALqqcXaCBkevToWjhfT1mPOKSUIYrAQf7e2KDsTshTHuVcsWx8b6wn8bnAMPp0Kc4fqGuWtV4BwNjxWO6/Kj7FbAiW6UW6w/RfYhwVqbUNI1cYf+eeqY96lhZDD/p52ChF/Lg9jGSu4RQzvnat0ZnuGE1U7VUOJW//11e8O3mSgdxK5cdFeq0vBkf3H2x2vfYZ3vZ6Q52lS2X/RSv7LgdDJlsRcWFLN7hEnUM/SOhJP0tPwCWUM5iAA) 0 0/100% 100%}
+.ap-img::before,.ap-img::after{content:"";position:absolute;left:0;right:0}
+.ap-img::before{bottom:calc(100% - 1px);aspect-ratio:760/127;background:#0079FF url(accueil/haut.webp) 0 100%/100% 100%}
 .ap-img::after{top:calc(100% - 1px);height:calc(100svh - var(--d) - env(safe-area-inset-top,0px) + 1px);background:#24222A url(accueil/sol.webp) 50% 0/100% auto no-repeat}
-body #splash.ap .splash-in{position:relative;z-index:3;flex:1 0 auto;width:100%;max-width:430px;padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));margin-top:calc(var(--d) * -.215);animation:none;display:flex;flex-direction:column;align-items:center}
-body #splash.ap .splash-in>br,body #splash.ap .emblem{display:none}
-body #splash.ap .t-haut{animation:ap-titre .5s .2s cubic-bezier(.2,.9,.3,1.35) both}
-body #splash.ap .t-haut span{color:#F3EEE4!important;font-size:clamp(20px,6.4vw,28px)!important;-webkit-text-stroke:8px var(--n)!important;paint-order:stroke fill;text-shadow:none!important}
-body #splash.ap .t-bas{font-size:clamp(90px,min(33vw,16.5svh),150px)!important;line-height:.84!important;margin-top:-2px;-webkit-text-stroke:15px var(--n)!important;paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--n))!important;animation:ap-titre .5s .28s cubic-bezier(.2,.9,.3,1.35) both!important}
-@keyframes ap-titre{from{transform:scale(1.45);opacity:0}}
-body #splash.ap .by{margin-top:10px!important;padding:0!important;font-size:20px!important;font-weight:700;color:#F3EEE4!important;transform:rotate(-3deg);-webkit-text-stroke:7px var(--n);paint-order:stroke fill}
-body #splash.ap .by b{color:#F5B841}
-body #splash.ap .jouer{margin-top:clamp(12px,3svh,30px)!important;width:100%!important;padding:clamp(15px,2.3svh,20px) 20px!important}
-body #splash.ap .enligne-btn{width:100%;margin-top:clamp(9px,1.5svh,14px)}
-body #splash.ap .sp-sec{width:100%;margin-top:clamp(8px,1.4svh,13px)}
-body #splash.ap .enligne-btn,body #splash.ap .sp-sec button{background:rgba(11,15,30,.84)!important}
-body #splash.ap .etat{margin-top:clamp(8px,2svh,20px)!important;color:#F3EEE4!important;font-weight:400!important;font-size:14px}
-body #splash.ap .etat b,body #splash.ap .reprise{color:#F5B841!important}
-@media (max-height:700px) and (orientation:portrait){ body #splash.ap .etat{display:none} }
 .ap-fond{display:none}
+body #splash.ap .splash-in{position:relative;z-index:3;flex:1 0 auto;width:100%;max-width:430px;padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));margin-top:calc(var(--d) * -.215);animation:none;display:flex;flex-direction:column;align-items:center}
+body #splash.ap.toque .splash-in{animation:secoue .19s ease-out 3}
+/* le titre : un contour épais, pour rester lisible sur le dessin */
+body #splash.ap .t-haut{margin:0;animation:ap-titre .5s .2s cubic-bezier(.2,.9,.3,1.35) both}
+body #splash.ap .t-haut span{color:#F3EEE4!important;font-family:var(--disp)!important;font-weight:700;font-variation-settings:"wdth" 90;font-size:clamp(20px,6.4vw,28px)!important;letter-spacing:0;-webkit-text-stroke:8px var(--n)!important;paint-order:stroke fill;text-shadow:none!important;animation:none!important}
+body #splash.ap .t-bas{font-family:var(--disp)!important;font-weight:800;font-variation-settings:"wdth" 72,"opsz" 96;font-size:clamp(90px,min(33vw,16.5svh),150px)!important;line-height:.84!important;letter-spacing:-.03em;margin-top:-2px;color:#F3EEE4!important;-webkit-text-fill-color:currentColor;background:none!important;text-shadow:none!important;-webkit-text-stroke:15px var(--n)!important;paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--n))!important;animation:ap-titre .5s .28s cubic-bezier(.2,.9,.3,1.35) both!important}
+body #splash.ap .t-bas em{color:#E8483A!important;font-style:normal}
+@keyframes ap-titre{from{transform:scale(1.45);opacity:0}}
+body #splash.ap .by{margin-top:10px!important;padding:0!important;font-family:var(--ui)!important;font-size:20px!important;font-weight:700;letter-spacing:0;text-transform:none;color:#F3EEE4!important;background:none!important;box-shadow:none!important;border:0;transform:rotate(-3deg);-webkit-text-stroke:7px var(--n);paint-order:stroke fill}
+body #splash.ap .by b{color:#F5B841}
+/* les boutons */
+body #splash.ap .jouer{width:100%!important;margin-top:clamp(12px,3svh,30px)!important;padding:clamp(15px,2.3svh,20px) 20px!important;background:#E8483A!important;color:#FFF7EE!important;border:0!important;border-radius:16px;box-shadow:0 4px 0 #A82D22!important;font-family:var(--disp)!important;font-weight:800;font-variation-settings:"wdth" 85;font-size:24px;letter-spacing:0;text-transform:none;text-shadow:none!important;animation:none}
+body #splash.ap .jouer::before,body #splash.ap .jouer::after{display:none}
+body #splash.ap.toque .jouer{animation:toc .19s ease-out 3!important}
+#splash.ap .toc-mot{z-index:4;font:800 38px/1 var(--disp);font-variation-settings:"wdth" 80;color:#F5B841;-webkit-text-stroke:8px var(--n);paint-order:stroke fill;text-shadow:none}
+#splash.ap-bd .toc-mot{color:#FBF4E6}
+body #splash.ap .enligne-btn{width:100%;margin-top:clamp(9px,1.5svh,14px);border-radius:14px;box-shadow:none;animation:none}
+body #splash.ap .sp-sec{width:100%;margin-top:clamp(8px,1.4svh,13px)}
+body #splash.ap .sp-sec button{border-radius:12px;box-shadow:none!important}
+body #splash.ap .enligne-btn,body #splash.ap .sp-sec button{background:rgba(11,15,30,.84)!important;border:1px solid rgba(243,238,228,.25)!important;color:#F3EEE4!important;font-family:var(--ui)!important;font-weight:700;letter-spacing:0;text-transform:none;text-shadow:none!important}
+body #splash.ap .jouer:focus-visible,body #splash.ap .enligne-btn:focus-visible,body #splash.ap .sp-sec button:focus-visible{outline:3px solid #F5B841!important;outline-offset:3px}
+body #splash.ap .etat{margin-top:clamp(8px,2svh,20px)!important;color:#F3EEE4!important;font-weight:400!important;font-size:14px;text-shadow:none}
+body #splash.ap .etat b{color:#F5B841!important}
+body #splash.ap .reprise{margin-top:6px;padding:0;background:none!important;box-shadow:none!important;color:#F5B841!important;font-size:14px}
+@media (max-height:700px) and (orientation:portrait){ body #splash.ap .etat,body #splash.ap .reprise{display:none} }
 
-/* 2. sous les pieds, la nuit et le soleil de l'accueil actuel */
-body #splash.ap2{background:linear-gradient(180deg,#0E1326 0%,#11152C 48%,#1F1E3C 62%,#3A2747 74%,#8C3A36 90%,#D8643E 100%)!important}
-body #splash.ap2 .arene{display:block;z-index:0}body[data-theme="aube"] #splash.ap2 .arene::after{display:none}
-#splash.ap2 .ap-img::after{top:auto;bottom:-1px;aspect-ratio:auto;height:26%;z-index:2;background:linear-gradient(180deg,transparent,#11152C 96%)}
-body #splash.ap2 .etat,body #splash.ap2 .etat b{color:#2A1A1A!important;font-weight:700!important}
-
-/* tablette debout : le grand décor passe derrière */
+/* grands écrans, et téléphones courts où le dessin ne prend pas toute la largeur : le décor prolongé (dessin compris) passe derrière */
+@media (min-width:900px) and (orientation:landscape),(min-width:700px) and (orientation:portrait),(max-width:699px) and (min-aspect-ratio:3/5) and (orientation:portrait),(max-height:600px) and (orientation:portrait){
+  body #splash.ap-affiche .ap-fond{display:block;position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,transparent 78%,#24222A 97%),url(accueil/pc.webp) 50% 0/calc(var(--d) * 3.18979) auto no-repeat,url(data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAABwBQCdASooABMAPvVsrlAqpiQiqqoBUB6JbACzs8hiTWncWMxgWEJWwVxTuOG1yLn8NMIwAN+Mu5+P8GFCOF5Z9wUudR3SVgc7HrNX7vDlOQ3uKtoRQHoCgP6PVmqFwfT5rk1B/YOrgcwO5CJihgMKg/S7rjEIO5GkwFTnmb1DLjvocGYvuE4yVGDr/ZvrxL+eGpDiezMqxlGpAklA4MzyHUsWe6JFpCE1VJK29LGXJ1r/Tw36G323gIFeHBTjW1zLLQsJeAQ/qWMEsjNqYqrOU5h8KbYpXLdw2IqeLCxqLnNBxgAAAA==) 50% 0/calc(var(--d) * 3.18979) auto no-repeat,#24222A}
+  body #splash.ap-affiche .ap-img{background:none}#splash.ap-affiche .ap-img::before,#splash.ap-affiche .ap-img::after{display:none}
+}
+/* tablette debout */
 @media (min-width:700px) and (orientation:portrait){
   body #splash.ap{--d:min(100vw,64svh)}
-  body #splash.ap1 .ap-fond,body #splash.ap2 .ap-fond{display:block;position:absolute;inset:0;background:#24222A url(accueil/pc.webp) 50% 0/calc(var(--d) * 3.18979) auto no-repeat;z-index:0}
-  #splash.ap1 .ap-img,#splash.ap2 .ap-img{visibility:hidden}
   body #splash.ap .splash-in{max-width:560px}body #splash.ap .t-bas{font-size:15svh!important}
-  #splash.ap2 .ap-fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(17,21,44,.93) 64%,#1F1E3C 74%,rgba(58,39,71,.96) 84%,rgba(140,58,54,.92) 94%,rgba(216,100,62,.9) 100%)}
 }
+/* la case de bande dessinée */
+body #splash.ap-bd{--d:min(calc(100vw - 30px),57svh);background:repeating-conic-gradient(from 4deg at 50% 24%,#E8483A 0 9deg,#D23C30 9deg 18deg)!important}
+body #splash.ap-bd::before{content:"";display:block;position:absolute;inset:0;z-index:0;opacity:1;background:radial-gradient(circle,rgba(11,15,30,.3) 1.6px,transparent 1.9px) 0 0/11px 11px;-webkit-mask-image:linear-gradient(180deg,transparent 45%,#000);mask-image:linear-gradient(180deg,transparent 45%,#000)}
+#splash.ap-bd .ap-img{margin-top:calc(16px + env(safe-area-inset-top,0px));transform:rotate(-1.3deg);border:5px solid #FBF4E6;outline:4px solid var(--n);border-radius:4px;box-shadow:9px 10px 0 3px var(--n);box-sizing:border-box;background-origin:padding-box}
+#splash.ap-bd .ap-img::before,#splash.ap-bd .ap-img::after{display:none}
+body #splash.ap-bd .t-bas{color:#FBF4E6!important}body #splash.ap-bd .t-bas em{color:#F5B841!important}
+body #splash.ap-bd .by{color:var(--n)!important;-webkit-text-stroke:0;background:#F5B841!important;border:3px solid var(--n)!important;border-radius:3px!important;padding:2px 14px!important}body #splash.ap-bd .by b{color:var(--n)!important}
+body #splash.ap-bd .jouer{background:#F5B841!important;color:var(--n)!important;border:4px solid var(--n)!important;box-shadow:0 5px 0 var(--n)!important}
+body #splash.ap-bd .enligne-btn,body #splash.ap-bd .sp-sec button{background:var(--n)!important;border-color:var(--n)!important}
+body #splash.ap-bd .etat{color:#FFF7EE!important}body #splash.ap-bd .etat b,body #splash.ap-bd .reprise{color:#FFE08A!important}
+body #splash.ap-bd .jouer:focus-visible,body #splash.ap-bd .enligne-btn:focus-visible,body #splash.ap-bd .sp-sec button:focus-visible{outline-color:#FBF4E6!important}
 
-/* 3. la case de bande dessinée */
-body #splash.ap3{--d:min(calc(100vw - 30px),57svh);background:repeating-conic-gradient(from 4deg at 50% 24%,#E8483A 0 9deg,#D23C30 9deg 18deg)!important}
-#splash.ap3::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(11,15,30,.3) 1.6px,transparent 1.9px) 0 0/11px 11px;-webkit-mask-image:linear-gradient(180deg,transparent 45%,#000);mask-image:linear-gradient(180deg,transparent 45%,#000)}
-#splash.ap3 .ap-img{margin-top:calc(16px + env(safe-area-inset-top,0px));transform:rotate(-1.3deg);border:5px solid #FBF4E6;outline:4px solid var(--n);border-radius:4px;box-shadow:9px 10px 0 3px var(--n);box-sizing:border-box}
-#splash.ap3 .ap-img::before,#splash.ap3 .ap-img::after{display:none}
-body #splash.ap3 .t-bas{color:#FBF4E6!important}body #splash.ap3 .t-bas em{color:#F5B841!important}
-body #splash.ap3 .by{color:var(--n)!important;-webkit-text-stroke:0;background:#F5B841!important;border:3px solid var(--n)!important;border-radius:3px!important;padding:2px 14px!important}body #splash.ap3 .by b{color:var(--n)!important}
-body #splash.ap3 .jouer{background:#F5B841!important;color:var(--n)!important;border:4px solid var(--n)!important;box-shadow:0 5px 0 var(--n)!important}
-body #splash.ap3 .enligne-btn,body #splash.ap3 .sp-sec button{background:var(--n)!important;border-color:var(--n)!important}
-body #splash.ap3 .etat{color:#FFF7EE!important}
-
-/* PC et télé : le décor prolongé remplit tout l'écran, les boutons tiennent sur une ligne */
+/* très petits téléphones */
+@media (max-height:600px) and (orientation:portrait){
+  body #splash.ap{--d:min(100vw,50svh)}body #splash.ap-bd{--d:min(calc(100vw - 30px),46svh)}
+  body #splash.ap .splash-in{padding-bottom:10px}body #splash.ap .t-bas{font-size:78px!important}body #splash.ap .by{font-size:17px!important;margin-top:7px!important}
+}
+/* PC et télé : les boutons tiennent sur une ligne */
 @media (min-width:900px) and (orientation:landscape){
   body #splash.ap{--d:max(66svh,31.35vw);overflow-y:hidden}
-  body #splash.ap1 .ap-fond,body #splash.ap2 .ap-fond{display:block;position:absolute;inset:0;background:url(accueil/pc.webp) 50% 0/calc(var(--d) * 3.18979) auto no-repeat;z-index:0}
-  #splash.ap1 .ap-img,#splash.ap2 .ap-img{visibility:hidden}
-  body #splash.ap .splash-in{max-width:980px;margin-top:calc(var(--d) * -.19);display:grid;grid-template-columns:1.5fr 1.25fr 1.7fr;grid-template-rows:auto auto auto auto 1fr;gap:0 14px;align-items:center;justify-items:center}
-  body #splash.ap .t-haut,body #splash.ap .t-bas,body #splash.ap .by,body #splash.ap .etat{grid-column:1/-1}
+  body #splash.ap .splash-in{max-width:980px;padding-bottom:8px;margin-top:calc(var(--d) * -.19 - max(0px,var(--d) - 66svh) * .35);display:grid;grid-template-columns:1.5fr 1.25fr 1.7fr;grid-template-rows:auto auto auto auto auto 1fr;gap:0 14px;align-items:center;justify-items:center}
+  body #splash.ap .t-haut,body #splash.ap .t-bas,body #splash.ap .by,body #splash.ap .etat,body #splash.ap .reprise{grid-column:1/-1}
   body #splash.ap .t-bas{font-size:min(19svh,200px)!important}body #splash.ap .t-haut span{font-size:min(4svh,40px)!important}body #splash.ap .by{font-size:min(3svh,28px)!important}
   body #splash.ap .jouer,body #splash.ap .enligne-btn,body #splash.ap .sp-sec{margin-top:2.6svh!important;width:100%!important;align-self:stretch}
-  body #splash.ap .sp-sec button{height:100%}body #splash.ap .etat{align-self:start;margin-top:1.8svh!important}
-  #splash.ap2 .ap-fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(17,21,44,.93) 66%,#1F1E3C 74%,rgba(58,39,71,.96) 84%,rgba(140,58,54,.92) 94%,rgba(216,100,62,.9) 100%)}
-  body #splash.ap3{--d:min(63svh,60vw)}#splash.ap3 .ap-img{margin-top:2.4svh}
+  body #splash.ap .enligne-btn,body #splash.ap .sp-sec button{font-size:min(2svh,18px)}body #splash.ap .sp-sec button{height:100%}
+  body #splash.ap .etat,body #splash.ap .reprise{align-self:start;font-size:min(1.9svh,17px)}body #splash.ap .etat{margin-top:1.8svh!important}body #splash.ap .reprise{margin-top:2px}
+  body #splash.ap-bd{--d:min(60svh,60vw)}#splash.ap-bd .ap-img{margin-top:2.4svh}
 }
 /* téléphone couché : le dessin à gauche, les boutons à droite */
 @media (max-width:899px) and (orientation:landscape){
-  body #splash.ap{--d:min(100svh,48vw);flex-direction:row;align-items:center;justify-content:center;gap:18px}.ap-img{margin:0!important}.ap-img::before,.ap-img::after{display:none}
-  body #splash.ap .splash-in{flex:0 1 auto;width:46vw;margin:0;padding:8px}body #splash.ap .t-bas{font-size:22svh!important}body #splash.ap .etat{display:none}
+  body #splash.ap{--d:min(100svh,48vw);flex-direction:row;justify-content:center;gap:18px}.ap-img{margin:0!important}.ap-img::before,.ap-img::after{display:none}
+  body #splash.ap-bd{--d:min(calc(100svh - 34px),46vw)}
+  body #splash.ap .splash-in{flex:0 1 auto;width:46vw;margin:0;padding:8px}body #splash.ap .t-bas{font-size:22svh!important}body #splash.ap .etat,body #splash.ap .reprise{display:none}
 }
-@media (prefers-reduced-motion:reduce){ body #splash.ap .t-haut,body #splash.ap .t-bas{animation:none!important} }
-/* le choix des versions, seulement pendant l'essai */
-.ap-choix{position:absolute;z-index:6;top:calc(8px + env(safe-area-inset-top,0px));right:8px;display:flex;gap:6px}
-.ap-choix button{width:44px;height:44px;border-radius:50%;border:2px solid #F3EEE4;background:rgba(11,15,30,.78);color:#F3EEE4;font:800 18px/1 'Bricolage Grotesque',sans-serif;cursor:pointer}
-.ap-choix button.on{background:#F5B841;border-color:#0B0F1E;color:#0B0F1E}
+@media (prefers-reduced-motion:reduce){ body #splash.ap .t-haut,body #splash.ap .t-bas,body #splash.ap.toque .splash-in,body #splash.ap.toque .jouer{animation:none!important} }
+
+/* le choix, dans Réglages > Ambiance */
+.ac-l{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px}
+.ac{position:relative;min-width:0;padding:6px 6px 11px;border-radius:14px;border:2px solid var(--line,rgba(255,255,255,.16));background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.ac img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;object-position:50% 0;border-radius:9px;margin-bottom:9px;background:#24222A}
+.ac b{font-size:14.5px}
+.ac.on{border-color:var(--or)}
+.ac.on::after{content:"\2713";position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--or);color:#0B0F1E;font:900 17px/28px system-ui,sans-serif}
+.ac:focus-visible{outline:3px solid var(--or);outline-offset:3px}

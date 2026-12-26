@@ -1,7 +1,8 @@
 /* Le Coq : fonctionne hors ligne. La page passe d'abord par le réseau (toujours la
    dernière version), et la copie gardée sert quand il n'y a pas de réseau. */
-const CACHE = 'coq-v1';
-const FICHIERS = ['/', '/index.html', '/vendor/three.min.js', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png'];
+const CACHE = 'coq-v2';
+const FICHIERS = ['/', '/index.html', '/vendor/three.min.js', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png',
+  '/accueil/bande.webp', '/accueil/haut.webp', '/accueil/sol.webp', '/accueil/choix-affiche.webp', '/accueil/choix-bd.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });

@@ -325,7 +325,7 @@ function t3taille(sc,w,h){
 var T3_SPLASH=null;
 function monterSplash3D(){
   var sp=document.getElementById('splash');
-  if(!sp||!t3pret()||sp.querySelector('canvas.sp3d')||(themeApp()==='neon'||themeApp()==='aube')) return;
+  if(!sp||sp.classList.contains('ap')||!t3pret()||sp.querySelector('canvas.sp3d')||(themeApp()==='neon'||themeApp()==='aube')) return;
   if(themeApp()==='casino') return monterSplashCasino(sp);
   var canvas=document.createElement('canvas'); canvas.className='sp3d';
   sp.insertBefore(canvas,sp.firstChild); sp.classList.add('sp-3d');
@@ -553,7 +553,7 @@ function changerTheme(cle){
 function reglagesThemeHTML(){
   var t=themeApp();
   return '<div style="margin:16px 0 8px"><b>Thème de l’app</b><br>'
-    +'<span style="font-size:12.5px;color:var(--dim2)">Change les couleurs, l’accueil, la roue et la table du jeu en ligne.</span></div>'
+    +'<span style="font-size:12.5px;color:var(--dim2)">Change les couleurs de l’app, la roue et la table du jeu en ligne.</span></div>'
     +'<div class="th-l">'+THEMES_APP.map(function(x){
       return '<button class="th'+(x.cle===t?' on':'')+'" data-theme-choix="'+x.cle+'"><i class="'+x.cle+'"></i><span><b>'+esc(x.nom)+'</b><small>'+esc(x.txt)+'</small></span></button>';
     }).join('')+'</div>';

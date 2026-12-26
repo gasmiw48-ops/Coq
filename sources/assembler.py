@@ -29,6 +29,8 @@ page = u'''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icones/favicon.png">
 <meta name="apple-mobile-web-app-title" content="Le Coq">
+<link rel="preload" as="image" href="accueil/bande.webp" media="(max-width:699px) and (max-aspect-ratio:599/1000), (max-width:899px) and (orientation:landscape)">
+<link rel="preload" as="image" href="accueil/pc.webp" media="(min-width:900px) and (orientation:landscape), (min-width:700px) and (orientation:portrait), (max-width:699px) and (min-aspect-ratio:3/5) and (orientation:portrait)">
 <style>
 %s
 </style>
@@ -103,6 +105,9 @@ style = tete[tete.index('<style>'):tete.index('</style>')+8]
 art = (u'<title>Le Coq by Wass v1</title>\n'
        u'<meta name="theme-color" content="#141C42">\n'
        u'<meta name="description" content="Le championnat du Coq : parties en direct, classement, statistiques, tournois.">\n'
+       u'''<link rel="preload" as="image" href="accueil/bande.webp" media="(max-width:699px) and (max-aspect-ratio:599/1000), (max-width:899px) and (orientation:landscape)">
+<link rel="preload" as="image" href="accueil/pc.webp" media="(min-width:900px) and (orientation:landscape), (min-width:700px) and (orientation:portrait), (max-width:699px) and (min-aspect-ratio:3/5) and (orientation:portrait)">
+'''
        + style + u'\n' + corps.strip() + u'\n')
 with io.open('/home/claude/championnat-artefact.html', 'w', encoding='utf-8') as f:
     f.write(art)

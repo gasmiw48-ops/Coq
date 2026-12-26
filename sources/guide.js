@@ -195,6 +195,7 @@ function guideOptions(){
       ['\u26A1','Animations rapides','La roue et les machines tournent 2 à 3 fois moins longtemps.','vite lent accelerer'],
       ['\u{1F3A4}','Surnoms','Ajoute les surnoms de chacun dans Réglages → Les joueurs : la dictée les reconnaîtra.','micro dicter nom'],
       ['\u{1F50A}','Sons, vibrations et trash talk','Dans Réglages → Ambiance. La voix qui annonce les scores se règle au même endroit.','bruit couper muet volume'],
+      ['\u{1F5BC}\uFE0F','Écran d’accueil','Grande affiche ou case de BD : le choix est dans Réglages → Ambiance.','dessin image photo bande demarrage'],
       ['\u{1F3A8}','Thèmes','Change les couleurs de toute l’app dans Réglages → Ambiance.','couleur design apparence'],
       ['\u{1F9EA}','Tes propres pouvoirs','Onglet Folklore → Pouvoirs maison : invente-les, ils rejoignent la roue ou la machine.','creer inventer ajouter maison']])
     +'<button class="btn" data-vue="reglages" style="width:100%;margin-top:14px">Aller aux réglages</button>';

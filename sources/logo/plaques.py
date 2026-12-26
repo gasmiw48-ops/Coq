@@ -47,15 +47,33 @@ def bitume(P,Y,X,ox,nuit): # Y : 0 = bas du dessin ; le soleil laisse des taches
 # --- le sol du téléphone, juste sous le dessin
 h=1500; Y=np.arange(h).astype(np.float32); P=bitume(np.zeros((h,W,3),np.float32),Y,None,0,330); g=np.interp(Y,[0,260,700,1500],[1,.86,.6,.34])[:,None,None]; P=P*g+np.array([40,22,18],np.float32)*(1-g)*.55
 Q=np.zeros((H+h,W,3),np.float32); Q[H:]=P; Q=prolonge(Q,0,0); P=Q[H:]; cv2.imwrite('sol.png',P.clip(0,255).astype(np.uint8))
-# --- le ciel au-dessus (barre d'état de l'iPhone)
-h=210; Y=np.arange(h).astype(np.float32)-h; P=cielde(Y)[:,None].repeat(W,1).astype(np.float32); vu=(hsv[2:8,:,0].mean(0)>28)&(hsv[2:8,:,0].mean(0)<85)&(I[2:8].max(2).mean(0)<200); v=np.where(cv2.blur(vu.astype(np.float32)[None],(31,1))[0]>.5)[0]; x0,x1=604,948; x=np.arange(W); c=(x-(x0+x1)/2)/((x1-x0)/2+14); top=np.where(np.abs(c)<1,-95*np.sqrt(np.clip(1-c**2,0,1)),60)+bruit(W,16,7,3); print('cime',x0,x1); P=silhouette(P,Y,top,480,90); cv2.imwrite('haut.png',P.clip(0,255).astype(np.uint8))
+# --- le ciel au-dessus (barre d'état de l'iPhone) : on part de la première ligne du dessin, couleurs et feuilles comprises
+h=210; Y=np.arange(h).astype(np.float32)-h; x=np.arange(W); libre=((hsv[:4,:,0]>98)&(hsv[:4,:,0]<118)&(hsv[:4,:,1]>200)).all(0); base=np.stack([np.interp(x,x[libre],I[:4,:,c].mean(0)[libre]) for c in range(3)],-1); base=cv2.GaussianBlur(base[None].astype(np.float32),(0,0),26,borderType=cv2.BORDER_REPLICATE)[0]
+P=(base[None]+(cielde(Y)-cielde(np.zeros(1)))[:,None]).astype(np.float32); vert2=(hsv[...,0]>24)&(hsv[...,0]<92)|(hsv[...,2]<120); vert2[:, :560]=False; vert2[:,1010:]=False; feuille=vert2[:3].mean(0)>.5
+pl=cv2.morphologyEx(feuille.astype(np.uint8)[None],cv2.MORPH_CLOSE,np.ones((1,15),np.uint8))[0]; i=0; runs=[]
+while i<W:
+    if not pl[i]: i+=1; continue
+    j=i
+    while j<W and pl[j]: j+=1
+    runs.append((j-i,i,j)); i=j
+n,i,j=max(runs); c=(x-(i+j-1)/2)/((j-i)/2+2); top=np.where(np.abs(c)<1,-.6*(j-i)/2*np.sqrt(np.clip(1-c**2,0,1)),60); print('cime',i,j)
+t=tuile(haie,h,W,90,480); g=cv2.GaussianBlur(cv2.cvtColor(t.astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32),(0,0),2.2); g=(g-g.mean())/g.std(); d=Y[:,None]-(top+bruit(W,16,4,3))[None]+g*11*np.clip(-Y[:,None]/30,0,1); m=((d>0)&(np.abs(c)<1)[None]).astype(np.uint8)
+nb,lab=cv2.connectedComponents(m); garde=np.unique(lab[-1][m[-1]>0]); m=np.isin(lab,garde[garde>0]).astype(np.float32) # pas de feuilles qui flottent
+for r in range(26): # tout près du bord, les vraies feuilles du dessin en miroir (jamais le ciel vu au travers)
+    k=np.clip(1.2-r/20,0,1)*vert2[r].astype(np.float32); t[h-1-r]=t[h-1-r]*(1-k[:,None])+I[r]*k[:,None]
+m=cv2.GaussianBlur(m,(0,0),1.0)[...,None]; P=P*(1-m)+t*m; f0=feuille.astype(np.uint8)[None].copy(); f0[:,i:j]=0
+for r in range(14): # les petites pointes coupées par le bord se referment en quelques points
+    e=cv2.erode(f0,np.ones((1,2*r+1),np.uint8))[0].astype(np.float32); e=cv2.GaussianBlur(e[None],(0,0),.7)[0][:,None]; P[h-1-r]=P[h-1-r]*(1-e)+I[min(r,2)]*e
+cv2.imwrite('haut.png',P.clip(0,255).astype(np.uint8))
 # --- le panorama du PC : même échelle que le dessin, le dessin se pose au milieu
 LW,LH=4000,1910; ox=(LW-W)//2; Y=np.arange(LH).astype(np.float32); P=cielde(Y)[:,None].repeat(LW,1).astype(np.float32)
 for x,y,k,f in ((-60,60,2.1,0),(420,250,1.3,1),(900,30,1.7,0),(2760,170,1.6,1),(3260,20,2.3,0),(3720,240,1.4,1)): nuage(P,x,y,k,f)
 top=292+bruit(LW,120,52,21)+bruit(LW,30,15,22); X=np.arange(LW); top=np.where(X<ox,top+(272-top)*np.clip(1-(ox-X)/160,0,1),top); top=np.where(X>=ox+W,top+(262-top)*np.clip(1-(X-ox-W)/160,0,1),top); P=silhouette(P,Y,top,130,20)
 b=np.clip((Y-690)/150,0,1)[:,None,None]; P=P*(1-b*.55); y0=838; bord=rang(y0-10,y0+22); 
 for k in range(32): P[y0-10+k]=bord[k]*(.96+.04*np.sin(X*.05+k)[:,None])
-G=bitume(np.zeros((LH-y0-22,LW,3),np.float32),np.arange(y0+22,LH).astype(np.float32)-H,None,ox,420); g=np.interp(np.arange(LH-y0-22)+y0+22-H,[0,300,660],[1,.8,.55])[:,None,None]; P[y0+22:]=G*g+np.array([40,22,18],np.float32)*(1-g)*.5
+gauche=np.array([np.median(I[y,0:46],0) for y in range(820,862)]); mel=np.clip((ox+90-X)/60.,0,1)[:,None]*np.clip((X-(ox-900))/500.,0,1)[:,None]
+for k in range(42): P[820+k]=P[820+k]*(1-mel)+gauche[k]*(.97+.03*np.sin(X*.05+k)[:,None])*mel
+G=bitume(np.zeros((LH-y0-22,LW,3),np.float32),np.arange(y0+22,LH).astype(np.float32)-H,None,ox,420); n=H-y0-22; clair=tuile(sol,n,LW,40,ox); q=np.clip((np.arange(n)-(n-26))/22.,0,1)[:,None,None]; z=np.zeros((1,LW,1),np.float32); z[:,ox-4:ox+W+4]=1; z=cv2.GaussianBlur(z[0],(1,1),0).reshape(1,LW,1); G[:n]=G[:n]*(1-z*(1-q))+clair*z*(1-q); g=np.interp(np.arange(LH-y0-22)+y0+22-H,[0,300,660],[1,.8,.55])[:,None,None]; P[y0+22:]=G*g+np.array([40,22,18],np.float32)*(1-g)*.5
 P=prolonge(P,ox,0)
 # le dessin est posé tel quel ; seuls les premiers pixels du décor (jamais les personnages) sont fondus sur les côtés
 f=np.ones((H,W),np.float32); t=np.arange(70)/70.; f[:,:70]=t; f[:,-70:]=np.minimum(f[:,-70:],t[::-1]); perso=cv2.GaussianBlur(cv2.dilate((a>.2).astype(np.uint8),np.ones((9,9))).astype(np.float32),(0,0),2.5); f=np.maximum(f,np.clip(perso*1.5,0,1))[...,None]
