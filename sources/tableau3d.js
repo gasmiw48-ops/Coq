@@ -390,7 +390,7 @@ function tb3Colonne(sc,j,lim){
 function tb3Vers(sc,col,t,rapide){
   var d=t-col.vise; col.vise=t; col.duree=rapide?.01:Math.min(2.1,.65+Math.abs(d)/col.lim*2.6); col.depart=col.aff; col.tc=0; return d;
 }
-function tb3Sommet(col){ return (col.sc.S||TB3_S)+(col.neuf?.283:TB3_COIF)+col.coiffe.position.y; }
+function tb3Sommet(col){ return ((col.sc.S||TB3_S)+(col.neuf?.285:TB3_COIF)+col.coiffe.position.y)*(col.neuf?col.G.scale.y:1); }
 /* la jauge à chaque image : le niveau monte comme un vrai liquide, penche quand la colonne bouge, bout quand ça chauffe */
 function tb3PasJauge(sc,c,dt,T){
   var u=c.matQ.uniforms, g=c.G.position, L=sc.lent, r=Math.max(0,c.aff/c.lim), but=c.mort?0:Math.min(1,r);

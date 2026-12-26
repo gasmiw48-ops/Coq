@@ -32,7 +32,7 @@ def lin(h): return np.array(outils.hexa(h)[:3])
 def srgb(c): c=np.clip(c,0,1); return np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)
 # nom de matière -> couleur, rugosité, métal, vernis, grain (0 rien, 1 bois, 2 métal, 3 pierre, 4 émail)
 MAT={'laiton':('#E9A83C',.20,1.,0.,2),'or':('#FFC34D',.13,1.,0.,2),'cuivre':('#D9743A',.22,1.,0.,2),'acier':('#AEB8C9',.24,1.,0.,2),'vis':('#B87A2A',.30,1.,0.,2),'dore':('#FFC14A',.17,1.,0.,2),
- 'bois':('#8A3E18',.42,0.,1.,1),'noyer':('#5A2410',.42,0.,1.,1),'nuit':('#101F66',.35,0.,.55,4),'nacre':('#FFF4DE',.25,0.,.8,0),'pierre':('#F6E2BE',.72,0.,0.,3),'creme':('#F6E7C8',.35,0.,1.,4),'encre':('#0A1030',.4,0.,.5,0),'noir':('#0A0710',.7,0.,0.,0),
+ 'bois':('#8A3E18',.42,0.,1.,1),'noyer':('#5A2410',.42,0.,1.,1),'nuit':('#0D1B60',.42,0.,.30,4),'nacre':('#FFF4DE',.25,0.,.8,0),'pierre':('#F6E2BE',.72,0.,0.,3),'creme':('#F6E7C8',.35,0.,1.,4),'encre':('#0A1030',.4,0.,.5,0),'noir':('#0A0710',.7,0.,0.,0),
  'bernacle':('#D8CBB4',.8,0.,0.,3),'moule':('#10162E',.22,0.,.6,0),'blanc':('#FFFFFF',.35,0.,1.,4)}
 def forme(o, inv):  # un objet Blender -> sommets, normales, triangles, uv, matières
     dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg),depsgraph=dg); me.calc_loop_triangles(); nl=len(me.loop_triangles)
