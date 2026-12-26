@@ -20513,10 +20513,10 @@ window.__TB3__={
 };
 
 /* ============================================================
-   MENU 3D : LES ŒUFS ET LE COQ QUI DEVIENT FOU (idée de Wass)
-   Chaque rotation : le coq pond et s'envole. Trop de rotations à la suite :
-   il devient fou, explose en plumes (ni feu ni flammes), un œuf tombe,
-   éclot, et un autre coq en sort, d'une autre couleur.
+   MENU 3D : LE COQ QUI DEVIENT FOU (idée de Wass)
+   Trop de rotations à la suite : il devient fou et explose en plumes
+   (ni feu ni flammes). Un œuf tombe du ciel, éclot, et un autre coq
+   en sort, d'une autre couleur.
    ============================================================ */
 var OE_SEUIL=8; /* rotations à la suite avant l'explosion */
 /* roux (corps), collerette, collerette foncée, poitrail, bleu, vert */
@@ -20526,8 +20526,8 @@ function oeProfil(n,a,b){ var l=[]; for(var i=0;i<=n;i++){ var t=a+(b-a)*i/n; l.
 function oeCoque(haut){ var m=1.72, g=new THREE.LatheGeometry(haut?oeProfil(12,m,Math.PI):oeProfil(12,0,m),32), p=g.attributes.position, y0=-Math.cos(m)*.2+.2; for(var i=0;i<p.count;i++) if(Math.abs(p.getY(i)-y0)<.002) p.setY(i,y0+oeDent(Math.atan2(p.getX(i),p.getZ(i)))); g.computeVertexNormals(); return g; }
 function oeDent(a){ var k=((a/(Math.PI*2)*8)%1+1)%1; return (k<.5?k*4-1:3-k*4)*.022; }
 function oeCreer(sc){
-  var O=sc.oe={n:0,calme:0,oeufs:[],plumes:[],etat:null,t:0,robe:0};
-  O.geo=new THREE.LatheGeometry(oeProfil(20,0,Math.PI),28); O.mat=new THREE.MeshStandardMaterial({color:'#FFF1DA',roughness:.42,metalness:.02,emissive:'#FFD9A0',emissiveIntensity:.1,envMapIntensity:.8,side:THREE.DoubleSide});
+  var O=sc.oe={n:0,calme:0,plumes:[],etat:null,t:0,robe:0};
+  O.mat=new THREE.MeshStandardMaterial({color:'#FFF1DA',roughness:.42,metalness:.02,emissive:'#FFD9A0',emissiveIntensity:.1,envMapIntensity:.8,side:THREE.DoubleSide});
   /* les plumes */
   var s=new THREE.Shape(); s.moveTo(0,-.5); s.bezierCurveTo(.2,-.25,.21,.2,0,.5); s.bezierCurveTo(-.21,.2,-.2,-.25,0,-.5); var g=new THREE.ShapeGeometry(s,7), p=g.attributes.position; for(var i=0;i<p.count;i++) p.setZ(i,.16*p.getY(i)*p.getY(i)*2-Math.abs(p.getX(i))*.35); g.computeVertexNormals();
   O.max=sc.qual>1?130:70; O.im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:'#fff',roughness:.75,side:THREE.DoubleSide,envMapIntensity:.7}),O.max); O.im.count=0; O.im.frustumCulled=false; O.im.setColorAt(0,new THREE.Color('#fff')); sc.monde.add(O.im);
@@ -20542,25 +20542,14 @@ function oeCreer(sc){
 }
 function oeRobe(sc,k){ sc.oe.robe=k; sc.oe.mats.forEach(function(l,i){ l.forEach(function(m){ m.color.set(OE_ROBES[k][i]); }); }); }
 function oeSommet(sc,c){ var p=c.G.position; return sc.oeV=(sc.oeV||new THREE.Vector3()).set(p.x+c.J.position.x,p.y+tb3Sommet(c),p.z); }
-function oeOter(sc,o){ sc.monde.remove(o.m); var i=sc.oe.oeufs.indexOf(o); if(i>=0) sc.oe.oeufs.splice(i,1); }
-function oeEjecter(o,s){ o.col=null; o.v=new THREE.Vector3(s*tb3Alea(1.2,2.2),2.6,1.7); o.w=s*-7; }
 /* tout remettre au calme : on ouvre une page, ou on rouvre le menu */
 function oeCalmer(sc,vider){
   var O=sc.oe; if(!O) return; if(O.etat){ O.etat=null; sc.coqPose=true; sc.coqE.chant=0; if(!sc.coq.visible) sc.coqE.id=null; }
   O.n=0; O.gros.visible=false; O.yeux.forEach(function(y){ y.visible=false; }); sc.coq.scale.setScalar(1.3); sc.coq.rotation.x=sc.coq.rotation.z=0;
-  if(vider){ O.oeufs.slice().forEach(function(o){ oeOter(sc,o); }); O.plumes=[]; O.im.count=0; }
-}
-/* il s'envole de la colonne « av » : il y laisse un œuf */
-function oePondre(sc,av){
-  var O=sc.oe, E=sc.coqE; if(!O||sc.lent||O.etat||!E.de) return;
-  var o={m:new THREE.Mesh(O.geo,O.mat),t:0,s:tb3Alea(1.1,1.35),r:tb3Alea(-.5,.5),v:null,w:0}, c=sc.cols[av]; o.m.castShadow=true; o.m.scale.setScalar(.01); sc.monde.add(o.m);
-  if(E.pose){ O.oeufs.forEach(function(x){ if(x.col===av) oeEjecter(x,Math.random()<.5?-1:1); }); o.col=av; }
-  else { o.m.position.copy(E.de); o.v=new THREE.Vector3(0,.6,.9); o.w=4; } /* pondu en plein vol : il tombe à l'eau */
-  O.oeufs.push(o); while(O.oeufs.length>12) oeOter(sc,O.oeufs[0]);
-  mn3Son('pond');
+  if(vider){ O.plumes=[]; O.im.count=0; }
 }
 function oeTourne(sc){ var O=sc.oe; if(!O||sc.lent||O.etat||!sc.coqPose) return; O.n++; O.calme=0; if(O.n>=4) oePlumes(sc,sc.coq.position,O.n-2,.35); if(O.n>=OE_SEUIL) oeFou(sc); }
-function oeFou(sc){ var O=sc.oe; O.etat='fou'; O.t=0; O.de=sc.coq.position.clone(); O.caq=0; sc.coqPose=false; sc.coqE.chant=0; sc.coqE.t=1; sc.coqE.id=MN3_MODES[sc.av].k; O.yeux.forEach(function(y){ y.visible=true; }); O.oeufs.forEach(function(o){ if(o.col===sc.coqE.id) oeEjecter(o,o.r<0?-1:1); }); }
+function oeFou(sc){ var O=sc.oe; O.etat='fou'; O.t=0; O.de=sc.coq.position.clone(); O.caq=0; sc.coqPose=false; sc.coqE.chant=0; sc.coqE.t=1; sc.coqE.id=MN3_MODES[sc.av].k; O.yeux.forEach(function(y){ y.visible=true; }); }
 function oePlumes(sc,p,n,f){
   var O=sc.oe, R=OE_ROBES[O.robe]; for(var i=0;i<n;i++){ if(O.plumes.length>=O.max) O.plumes.shift(); var a=Math.random()*6.283, u=Math.random()*2-1, k=Math.sqrt(1-u*u), v=tb3Alea(3,11)*f;
     O.plumes.push({p:new THREE.Vector3(p.x+Math.cos(a)*k*.2,p.y+.55+u*.2,p.z+Math.sin(a)*k*.2),v:new THREE.Vector3(Math.cos(a)*k*v,u*v*.75+2.4*f,Math.sin(a)*k*v*.8+f),r:new THREE.Euler(a,u*3,a*2),w:tb3Alea(-9,9),ph:a,s:tb3Alea(.26,.56),c:new THREE.Color(R[Math.floor(Math.random()*6)]).lerp(new THREE.Color('#fff'),Math.random()*.25),t:0,l:tb3Alea(4.5,7.5)}); }
@@ -20568,11 +20557,6 @@ function oePlumes(sc,p,n,f){
 function oePas(sc,dt,T){
   var O=sc.oe; if(!O||sc.lent) return; var q=sc.coq, E=sc.coqE, c, h, i;
   O.calme+=dt; if(!O.etat&&O.calme>.9) O.n=Math.max(0,O.n-dt*1.6);
-  /* posé : l'œuf qui était là roule à l'eau */
-  E.pose=E.t>=1; if(E.pose&&!O.etat&&q.visible&&E.id) O.oeufs.forEach(function(o){ if(o.col===E.id) oeEjecter(o,o.r<0?-1:1); });
-  O.oeufs.slice().forEach(function(o){ o.t+=dt; var m=o.m, z=o.s*(o.t<.3?1+Math.sin(Math.min(1,o.t/.3)*Math.PI)*.25-(1-o.t/.3):1); m.scale.setScalar(Math.max(.01,z));
-    if(o.col){ c=sc.cols[o.col]; if(!c) return oeOter(sc,o); h=oeSommet(sc,c); m.position.set(h.x+.16,h.y-.035,h.z+.3); m.rotation.set(0,o.r,o.r*.25+Math.sin(T*3+o.r*9)*.05+Math.sin(o.t*16)*.35*Math.exp(-o.t*3.5)); }
-    else { o.v.y-=9.8*dt; m.position.addScaledVector(o.v,dt); m.rotation.z+=o.w*dt; if(m.position.y<-.1){ tb3Impact(sc,m.position.x,m.position.z,1); mn3Gerbe(sc,m.position.x,m.position.z,.3); mn3Son('plouf'); oeOter(sc,o); } } });
   /* étourdi : la tête tourne, de plus en plus */
   var e=O.etat?0:Math.max(0,Math.min(1,(O.n-3)/(OE_SEUIL-3))); if(e>0){ q.tete.rotation.y+=Math.sin(T*13)*.7*e; q.rotation.z=Math.sin(T*11)*.13*e; } else if(!O.etat) q.rotation.z=0;
   O.yeux.forEach(function(y,k){ if(!O.etat) y.visible=O.n>5; var a=T*(k?-15:11); y.n.position.set(.052,Math.sin(a)*.026,Math.cos(a)*.026); });
@@ -20593,17 +20577,17 @@ function oeScene(sc,dt,T){
     O.yeux.forEach(function(y){ y.scale.setScalar(1.15+g*.7); });
     if(Math.random()<dt*16) oePlumes(sc,q.position,1,.3);
     if(t>O.caq){ O.caq=t+Math.max(.09,.3-t*.09); mn3Son(g>0?'gonfle':'caquete',t); }
-    if(g>=1){ oePlumes(sc,q.position,O.max,1); O.boum=q.position.clone(); q.visible=false; q.corps.scale.set(1,1,1); q.rotation.set(0,0,0); q.scale.setScalar(1.3); O.yeux.forEach(function(y){ y.visible=false; y.scale.setScalar(1); }); sc.coqE.id=null; tb3Impact(sc,h.x,h.z,2.2); mn3Son('pouf'); vibrer([30,40,70]); O.etat='oeuf'; O.t=0; O.pas=0; O.col=c.id; O.oeufs.forEach(function(o){ if(o.col===O.col) oeEjecter(o,o.r<0?-1:1); }); O.haut.position.set(0,0,0); O.haut.rotation.set(0,0,0); O.haut.visible=O.bas.visible=O.fis.visible=true; O.fis.geometry.setDrawRange(0,0); }
+    if(g>=1){ oePlumes(sc,q.position,O.max,1); O.boum=q.position.clone(); q.visible=false; q.corps.scale.set(1,1,1); q.rotation.set(0,0,0); q.scale.setScalar(1.3); O.yeux.forEach(function(y){ y.visible=false; y.scale.setScalar(1); }); sc.coqE.id=null; tb3Impact(sc,h.x,h.z,2.2); mn3Son('pouf'); vibrer([30,40,70]); O.etat='oeuf'; O.t=0; O.pas=0; O.sif=0; O.col=c.id; O.haut.position.set(0,0,0); O.haut.rotation.set(0,0,0); O.haut.visible=O.bas.visible=O.fis.visible=true; O.fis.geometry.setDrawRange(0,0); }
     return;
   }
   c=sc.cols[O.col]; h=oeSommet(sc,c); var G=O.gros, S=2.7;
   if(O.etat==='oeuf'){
-    var d=t-.75; G.visible=d>0; if(d<=0) return;
-    /* il tombe, rebondit, puis remue trois fois : chaque fois la fissure avance */
-    var y=d<.55?3.4*(1-Math.pow(d/.55,2)):d<.95?Math.sin((d-.55)/.4*Math.PI)*.38:0, ec=d>=.55&&d<.7?1-Math.sin((d-.55)/.15*Math.PI)*.16:1; G.scale.set(S/Math.sqrt(ec),S*ec,S/Math.sqrt(ec)); G.position.set(h.x,h.y+y-.03,h.z);
-    if(O.pas===0&&d>=.55){ O.pas=1; c.choc=.12; mn3Son('pose'); }
+    var d=t-1.1; G.visible=t>.3; if(t<=.3) return; if(!O.sif){ O.sif=1; mn3Son('siffle'); }
+    /* il tombe du ciel, rebondit, puis remue trois fois : chaque fois la fissure avance */
+    var u=(d+.8)/1.35, y=d<.55?10.5*(1-u*u):d<.95?Math.sin((d-.55)/.4*Math.PI)*.5:0, ec=d<.55?1.07:d<.7?1-Math.sin((d-.55)/.15*Math.PI)*.2:1; G.scale.set(S/Math.sqrt(ec),S*ec,S/Math.sqrt(ec)); G.position.set(h.x,h.y+y-.03,h.z);
+    if(O.pas===0&&d>=.55){ O.pas=1; c.choc=.12; mn3Son('pose'); oePlumes(sc,G.position,6,.3); tb3Impact(sc,h.x,h.z,1.4); }
     var r=0; [1.25,1.85,2.4].forEach(function(s,i){ var w=d-s; if(w>0&&w<.42) r=Math.sin(w*42)*.16*(1+i*.5)*(1-w/.42); if(w>0&&O.pas===i+1){ O.pas=i+2; O.fis.geometry.setDrawRange(0,Math.floor(O.nFis*(i+1)/3/30)*30); mn3Son('crac'); } });
-    G.rotation.set(0,-.45,r);
+    G.rotation.set(0,-.45+(d<.55?(d-.55)*5:0),r+(d<.55?(d-.55)*.5:0));
     if(d>2.95){ O.etat='eclot'; O.t=0; O.v=new THREE.Vector3(.35,1.5,.25); O.fis.visible=false; oeRobe(sc,(O.robe+1)%OE_ROBES.length); oePlumes(sc,G.position,8,.35); q.visible=true; sc.coqE.id=O.col; sc.coqE.t=1; sc.coqE.peur=0; q.scale.setScalar(.2); mn3Son('eclot'); O.pas=0; }
     return;
   }
@@ -20972,7 +20956,7 @@ function mn3PasVerre(sc,c,dt,T){
 function mn3Gerbe(sc,x,z,f){ if(sc.lent) return; var n=Math.round((sc.qual>1?26:14)*f); for(var i=0;i<n;i++){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); var a=Math.random()*6.283, k=.75+Math.random()*.4; sc.gouttes.push({p:new THREE.Vector3(x+Math.cos(a)*k,.05,z+Math.sin(a)*k),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.5,2.1),tb3Alea(2.4,5.6)*f,Math.sin(a)*tb3Alea(.5,2.1)),s:tb3Alea(.02,.055),c:new THREE.Color(.62,.76,1.05),vie:9,t:0,g:9.8}); } }
 function mn3Percher(sc,id){
   var E=sc.coqE; if(E.id===id) return; var av=E.id; E.de=sc.coq.visible?sc.coq.position.clone():null; E.id=id; E.t=0; sc.coq.visible=true; if(!E.de){ var p=sc.cols[id].G.position; E.de=new THREE.Vector3(p.x-6,p.y+8,p.z-4); } if(sc.lent) E.t=1;
-  if(av&&!sc.lent){ mn3Son('ailes'); if(!sc.choix) oePondre(sc,av); }
+  if(av&&!sc.lent){ mn3Son('ailes'); }
 }
 function mn3PasDecor(sc,dt,T){
   var b=sc.bateau; if(b){ var k=sc.debout?.42:1, u=T*.028+.8, x=Math.sin(u)*12*k, s=Math.cos(u)>=0?1:-1; b.userData.s=b.userData.s===undefined?s:b.userData.s+(s-b.userData.s)*Math.min(1,dt*1.2);
@@ -21116,8 +21100,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
   else if(nom==='ailes'){ [0,.09,.18].forEach(function(t){ souffle(.06,.035,t); }); }
   else if(nom==='jaillit'){ souffle(.5,.09); glisse(70+k*9,190+k*16,.5,'sine',.1); }
   else if(nom==='plonge'){ glisse(170,980,k*.85,'sine',.07); souffle(k*.8,.06,.05); glisse(900,160,.14,'triangle',.1); }
-  else if(nom==='pond'){ glisse(300,620,.09,'sine',.09); note(880,.04,'triangle',.04,.09); }
-  else if(nom==='plouf'){ glisse(420,150,.13,'sine',.08); souffle(.12,.04,.03); }
+  else if(nom==='siffle') glisse(1900,520,1.3,'sine',.07);
   else if(nom==='caquete'){ glisse(520+k*130+Math.random()*120,860+k*150,.07,'sawtooth',.028); glisse(860+k*150,430,.06,'triangle',.07,.06); }
   else if(nom==='gonfle') glisse(300+k*200,420+k*260,.1,'triangle',.09);
   else if(nom==='pouf'){ glisse(240,70,.22,'sine',.22); souffle(.55,.13); souffle(1.1,.05,.18); }

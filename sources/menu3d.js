@@ -356,7 +356,7 @@ function mn3PasVerre(sc,c,dt,T){
 function mn3Gerbe(sc,x,z,f){ if(sc.lent) return; var n=Math.round((sc.qual>1?26:14)*f); for(var i=0;i<n;i++){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); var a=Math.random()*6.283, k=.75+Math.random()*.4; sc.gouttes.push({p:new THREE.Vector3(x+Math.cos(a)*k,.05,z+Math.sin(a)*k),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.5,2.1),tb3Alea(2.4,5.6)*f,Math.sin(a)*tb3Alea(.5,2.1)),s:tb3Alea(.02,.055),c:new THREE.Color(.62,.76,1.05),vie:9,t:0,g:9.8}); } }
 function mn3Percher(sc,id){
   var E=sc.coqE; if(E.id===id) return; var av=E.id; E.de=sc.coq.visible?sc.coq.position.clone():null; E.id=id; E.t=0; sc.coq.visible=true; if(!E.de){ var p=sc.cols[id].G.position; E.de=new THREE.Vector3(p.x-6,p.y+8,p.z-4); } if(sc.lent) E.t=1;
-  if(av&&!sc.lent){ mn3Son('ailes'); if(!sc.choix) oePondre(sc,av); }
+  if(av&&!sc.lent){ mn3Son('ailes'); }
 }
 function mn3PasDecor(sc,dt,T){
   var b=sc.bateau; if(b){ var k=sc.debout?.42:1, u=T*.028+.8, x=Math.sin(u)*12*k, s=Math.cos(u)>=0?1:-1; b.userData.s=b.userData.s===undefined?s:b.userData.s+(s-b.userData.s)*Math.min(1,dt*1.2);
@@ -500,8 +500,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
   else if(nom==='ailes'){ [0,.09,.18].forEach(function(t){ souffle(.06,.035,t); }); }
   else if(nom==='jaillit'){ souffle(.5,.09); glisse(70+k*9,190+k*16,.5,'sine',.1); }
   else if(nom==='plonge'){ glisse(170,980,k*.85,'sine',.07); souffle(k*.8,.06,.05); glisse(900,160,.14,'triangle',.1); }
-  else if(nom==='pond'){ glisse(300,620,.09,'sine',.09); note(880,.04,'triangle',.04,.09); }
-  else if(nom==='plouf'){ glisse(420,150,.13,'sine',.08); souffle(.12,.04,.03); }
+  else if(nom==='siffle') glisse(1900,520,1.3,'sine',.07);
   else if(nom==='caquete'){ glisse(520+k*130+Math.random()*120,860+k*150,.07,'sawtooth',.028); glisse(860+k*150,430,.06,'triangle',.07,.06); }
   else if(nom==='gonfle') glisse(300+k*200,420+k*260,.1,'triangle',.09);
   else if(nom==='pouf'){ glisse(240,70,.22,'sine',.22); souffle(.55,.13); souffle(1.1,.05,.18); }

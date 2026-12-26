@@ -1,0 +1,3 @@
+module.exports=async({page,pas,photo,heure})=>{ await page.evaluate(()=>{ document.getElementById('splash').remove(); document.body.classList.remove('accueil'); }); await page.addStyleTag({content:'#menu3d *{animation:none!important}'});
+ await page.evaluate(()=>window.__MN3__.ouvrir({})); await page.evaluate(h=>window.__MN3__.heure(h),heure); await pas(2); for(let i=0;i<8;i++){ await page.evaluate(()=>__MN3__.pousser(1)); await pas(.42); }
+ for(let i=0;i<40;i++){ await pas(.1); if(await page.evaluate(()=>__MN3__.scene().oe.etat==='oeuf')) break; } let k=0; for(const s of [.15,.6,.35,.25,.2,.25,1,1.2,.95,.5]){ await pas(s); await photo('r'+k++); } };
