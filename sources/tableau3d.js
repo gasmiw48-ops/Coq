@@ -912,6 +912,12 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- le branchement ---------- */
+/* trop de puces pour tenir à côté du titre : elles prennent leur propre ligne, au-dessus des pouvoirs */
+function tbiRanger(){
+  var q=document.querySelector('#modale #tb.ok3d .tbi-qui'); if(!q) return; q.classList.remove('bas');
+  if(getComputedStyle(q).position==='absolute'&&q.getBoundingClientRect().top<6) q.classList.add('bas');
+}
+window.addEventListener('resize',tbiRanger);
 function monterTB3(){
   var boite=document.getElementById('tb3d'); if(!boite) return; var tb=document.getElementById('tb');
   if(!t3pret()||(T3_TB&&T3_TB.echec)){ if(tb) tb.classList.remove('ok3d'); boite.innerHTML=''; return; }
@@ -920,7 +926,7 @@ function monterTB3(){
   boite.querySelectorAll('canvas').forEach(function(c){ if(!T3_TB||c!==T3_TB.canvas) c.remove(); });
   try{
     if(!T3_TB||T3_TB.fini) T3_TB=tb3Creer(boite); else if(T3_TB.canvas.parentNode!==boite) boite.appendChild(T3_TB.canvas);
-    if(tb) tb.classList.add('ok3d'); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
+    if(tb) tb.classList.add('ok3d'); tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
   }catch(e){ try{ tb3Detruire(T3_TB); }catch(x){} T3_TB={echec:true,fini:true}; if(tb) tb.classList.remove('ok3d'); if(window.console) console.warn('table 3D',e); }
 }
 /* pendant que les points se tapent sur l'autre appareil, ils flottent déjà au-dessus des colonnes */

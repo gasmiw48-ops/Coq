@@ -68,6 +68,7 @@
   .tb.tb3.ok3d .tb-cote{flex:none;pointer-events:none}
   .tb.tb3.ok3d .tbi{display:block}
   .tb.tb3.ok3d .tbi-qui{position:absolute;right:116px;bottom:calc(100% + 18px);max-width:calc(100% - 430px);flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .tb.tb3.ok3d .tbi-qui.bas{position:static;max-width:none;justify-content:flex-start;margin-bottom:12px}
   .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:clamp(15px,1.05vw,24px);line-height:1.2;padding:8px 14px;white-space:nowrap}
   .tb.tb3.ok3d .tbi-pv{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:12px}
   .tb.tb3.ok3d .tbi-p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:14px;row-gap:3px;padding:12px 16px;border-radius:18px;background:rgba(14,20,44,.9);border-left-width:7px}
@@ -83,8 +84,8 @@
   #tb3fiche{bottom:112px;left:auto;right:26px}
 }
 @media (min-width:1280px) and (min-height:521px){ .tb.tb3.ok3d .tbi-pv{grid-template-columns:repeat(var(--n),minmax(0,1fr))} }
-/* trois pouvoirs ou moins : il y a la place d'écrire la règle entière */
-@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block} }
+/* trois pouvoirs ou moins : il y a la place d'écrire l'essentiel directement sur la carte */
+@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-c{display:none}.tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block;margin-top:9px;font-size:clamp(17px,1.25vw,28px);line-height:1.32;color:#F3EEE4} }
 /* les barres « Freeze » et « En direct » ne cachent plus le titre ni les pouvoirs */
 #gelbadge b,#gelbadge button,#miroirbarre button{white-space:nowrap}
 @media (min-width:900px),(max-height:520px){

@@ -3322,7 +3322,7 @@ body[data-theme="casino"] .tete h1{font-family:'Cinzel','Playfair Display',Georg
   .tbi-pv{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .tbi-p{padding:14px 16px}
   .tbi-pt{font-size:20px}.tbi-e{font-size:30px}.tbi-c{font-size:15px}
-  .tbi-rg{display:block;font-size:14.5px}
+  .tbi-p .tbi-c{display:none}.tbi-rg{display:block;font-size:16px;color:var(--txt);margin-top:6px}
   .tbi-r,.tbi-t{font-size:16px;padding:8px 14px}
   .tb-bd{font-size:26px}
 }
@@ -3676,6 +3676,7 @@ body[data-theme="aube"] .tbi-k{text-transform:none;letter-spacing:0;font-size:12
   .tb.tb3.ok3d .tb-cote{flex:none;pointer-events:none}
   .tb.tb3.ok3d .tbi{display:block}
   .tb.tb3.ok3d .tbi-qui{position:absolute;right:116px;bottom:calc(100% + 18px);max-width:calc(100% - 430px);flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .tb.tb3.ok3d .tbi-qui.bas{position:static;max-width:none;justify-content:flex-start;margin-bottom:12px}
   .tb.tb3.ok3d .tbi-r,.tb.tb3.ok3d .tbi-t{font-size:clamp(15px,1.05vw,24px);line-height:1.2;padding:8px 14px;white-space:nowrap}
   .tb.tb3.ok3d .tbi-pv{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:12px}
   .tb.tb3.ok3d .tbi-p{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:14px;row-gap:3px;padding:12px 16px;border-radius:18px;background:rgba(14,20,44,.9);border-left-width:7px}
@@ -3691,8 +3692,8 @@ body[data-theme="aube"] .tbi-k{text-transform:none;letter-spacing:0;font-size:12
   #tb3fiche{bottom:112px;left:auto;right:26px}
 }
 @media (min-width:1280px) and (min-height:521px){ .tb.tb3.ok3d .tbi-pv{grid-template-columns:repeat(var(--n),minmax(0,1fr))} }
-/* trois pouvoirs ou moins : il y a la place d'écrire la règle entière */
-@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block} }
+/* trois pouvoirs ou moins : il y a la place d'écrire l'essentiel directement sur la carte */
+@media (min-width:1280px) and (min-height:800px){ .tb.tb3.ok3d .tbi-pv.peu .tbi-c{display:none}.tb.tb3.ok3d .tbi-pv.peu .tbi-rg{display:block;margin-top:9px;font-size:clamp(17px,1.25vw,28px);line-height:1.32;color:#F3EEE4} }
 /* les barres « Freeze » et « En direct » ne cachent plus le titre ni les pouvoirs */
 #gelbadge b,#gelbadge button,#miroirbarre button{white-space:nowrap}
 @media (min-width:900px),(max-height:520px){
@@ -3799,7 +3800,7 @@ body.en-menu3d{overflow:hidden}
 .at-ret{align-self:center;padding:10px 16px;border-radius:99px;border:1px solid rgba(243,238,228,.3);background:rgba(243,238,228,.1);color:#F3EEE4;font:700 15px/1.2 var(--ui);cursor:pointer;animation:tb3-fiche .25s ease-out}
 .at-ret[hidden]{display:none!important}
 .arb-chrono .at-ret{display:block;margin:10px auto 0}
-.at-r2 .btn{font-size:clamp(14px,.95vw,18px)}
+.at-r2 .btn{font-size:clamp(13.5px,.92vw,18px);padding:8px 6px;letter-spacing:0}.at-r2 .btn:first-child{flex:0 1 auto;padding:8px 10px;overflow:hidden;text-overflow:ellipsis}.at-r2 .or-bt{flex:1 0 auto}
 .at-r .btn,.at-s{min-width:0}.at-s button{width:36px}.at-s b{min-width:42px}
 /* panneau réduit : le coq à côté du Stop pendant que ça tourne, une oreille sur le rond */
 .arb-tb.mini.marche>.at-coq{display:flex!important;background:#2A3566}
@@ -3825,6 +3826,41 @@ body.en-menu3d{overflow:hidden}
 .bz-b button{pointer-events:auto;min-height:60px;padding:0 24px;border-radius:18px;border:1px solid rgba(243,238,228,.35);background:rgba(10,16,36,.92);color:#F3EEE4;font:800 20px/1 var(--disp);cursor:pointer}.bz-b button[hidden]{display:none}
 .bz-g:focus-visible,.bz-x:focus-visible,.bz-b button:focus-visible{outline:4px solid #fff;outline-offset:-6px}
 @media (prefers-reduced-motion:reduce){.or-vu.vu span,.or-bt i.vu,.at-ret,.or-3 i{animation:none;transition:none}}
+
+
+/* ============================================================
+   LES ENCADRÉS DE POUVOIR : ils s'ouvrent sur place dans le mode table
+   ============================================================ */
+button.tbi-p,button.tbi-r,button.tbi-t{appearance:none;-webkit-appearance:none;font-family:inherit;line-height:inherit;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.tbi-p{width:100%}
+.tbi-r .tbi-rg,.tbi-t .tbi-rg,.tbi-qh{display:none!important}
+.tbi-rg i{font-style:normal;font-weight:800}.tbi-rg i.or{color:#F5B841}
+.enc{--fond:#0E142C;--encre:#F3EEE4;--trait:rgba(243,238,228,.3);position:fixed;z-index:84;box-sizing:border-box;padding:calc(var(--pt,0px) + 12px) 18px 18px var(--pl,18px);border:1px solid var(--trait);border-left:7px solid var(--c);border-radius:20px;
+  background:var(--fond);color:var(--encre);box-shadow:0 22px 60px rgba(3,6,18,.62),0 2px 10px rgba(3,6,18,.4);pointer-events:none;clip-path:inset(-100px -100px -100px -100px round 20px);transition:clip-path .22s cubic-bezier(.2,.8,.2,1),opacity .13s}
+.enc.part{opacity:0}
+.enc.fixe{pointer-events:auto;cursor:pointer}
+.enc-h{display:flex;align-items:center;gap:14px}
+.enc-e{flex:none;font-size:clamp(32px,2.7vw,60px);line-height:1}
+.enc-n{min-width:0;flex:1}
+.enc-n b{display:block;font-family:var(--disp);font-weight:800;font-size:clamp(21px,1.6vw,38px);line-height:1.08;color:var(--c)}
+.enc-q{display:block;margin-top:2px;font-size:clamp(18px,1.35vw,31px);font-weight:800;line-height:1.12}
+.enc i{font-style:normal;font-weight:800}.enc i.or{color:#F5B841}
+.enc-d{display:block;margin-top:10px;font-size:calc(clamp(18px,1.4vw,32px)*var(--z,1));line-height:1.34;font-weight:500;text-wrap:pretty}
+.enc-x{display:none;position:absolute;right:8px;top:6px;width:30px;height:30px;align-items:center;justify-content:center;font-size:14px;opacity:.6}
+.enc.fixe .enc-x{display:flex}.enc.fixe .enc-n{padding-right:22px}
+.enc.puce .enc-h{gap:10px}.enc.puce .enc-e{font-size:clamp(26px,2vw,44px)}
+@media (max-width:699px),(max-height:520px){
+  .enc{padding:12px 14px 15px 14px;border-left-width:5px;border-radius:18px}
+  .enc-h{gap:10px}.enc-e{font-size:28px}
+  .enc-n b{font-size:20px}.enc-q{font-size:17px}
+  .enc-d{font-size:17px;margin-top:7px;line-height:1.38}
+}
+/* vue simple : les couleurs du thème */
+.enc:not(.enc-3d){--fond:var(--carte,#1A2240);--encre:var(--txt,#F3EEE4);--trait:var(--line,rgba(243,238,228,.3))}
+/* sur la table, la carte ouverte reste allumée derrière sa bulle */
+.tb.tb3.ok3d .tbi-p.ouv,.tb.tb3.ok3d .tbi-r.ouv,.tb.tb3.ok3d .tbi-t.ouv{border-color:color-mix(in srgb,var(--c) 75%,transparent)}
+@media (hover:hover){.tb.tb3.ok3d .tbi-p:hover{background:rgba(22,31,64,.95)}}
+@media (prefers-reduced-motion:reduce){.enc{transition:none}}
 
 </style>
 </head>
@@ -6301,6 +6337,12 @@ function tableBadges(p,id){
   (p.fruits||[]).forEach(function(f){ if(f.revele&&f.qui===id){ var fr=fruitDe(f.cle); if(fr) b.push(fr.emo); } });
   return b.length?'<div class="tb-bd">'+b.join(' ')+'</div>':'';
 }
+/* un fruit dévoilé : une puce qui s'ouvre comme un encadré de pouvoir */
+function puceFruit(F,f,j){
+  var cle='fruit:'+f.cle+':'+f.qui, reste=Math.max(0,F.util-(f.util||0));
+  return '<button class="tbi-t'+encOuv(cle)+'"'+encAttr(cle,F.emo,F.nom)+' style="--c:'+((F.d&&(F.d.lueur||F.d.c1))||'#F5B841')+'">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b>'
+    +'<span class="tbi-qh"><i style="color:'+(j.couleur||'#F3EEE4')+'">'+esc(j.nom)+'</i></span><span class="tbi-rg">'+esc(F.pouvoir)+' <i class="or">'+(reste?'Encore '+reste+' fois.':'Déjà utilisé.')+'</i></span></button>';
+}
 function tableInfos(p,c){
   if(p.fait) return '';
   var h='';
@@ -6313,9 +6355,9 @@ function tableInfos(p,c){
     var R=(typeof reglesManche==='function'?reglesManche(p):p.regles).slice();
     pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
     var cartes=R.map(function(cle){ var r=regleDe(cle); if(!r) return '';
-      return '<div class="tbi-p'+(r.cat==='manche'?' m':'')+'" style="--c:'+r.c+'"><div class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
-        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></div><div class="tbi-c">'+esc(r.court)+'</div>'
-        +'<div class="tbi-rg">'+esc(r.regle)+'</div></div>'; }).join('');
+      return '<button class="tbi-p'+(r.cat==='manche'?' m':'')+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></span><span class="tbi-c">'+esc(r.court)+'</span>'
+        +'<span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'; }).join('');
     if(cartes) h+='<div class="tbi-pv">'+cartes+'</div>';
   }
   var tv=tableTirsVisibles(p);
@@ -6324,11 +6366,12 @@ function tableInfos(p,c){
     return '<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; }).join('')+'</div>';
   var fr=(p.fruits||[]).filter(function(f){ return f.revele; });
   if(fr.length) h+='<div class="tbi-tirs">'+fr.map(function(f){ var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'};
-    return F?'<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>':''; }).join('')+'</div>';
+    return F?puceFruit(F,f,j):''; }).join('')+'</div>';
   return h?'<div class="tbi">'+h+'</div>':'';
 }
 /* en 3D : une grande bande en haut. Une carte par pouvoir (le joueur désigné est écrit
-   dessus), les rôles à côté du titre, et la règle entière quand on touche une carte. */
+   dessus), les rôles à côté du titre. À la souris ou au doigt, la carte s'ouvre sur place
+   avec l'essentiel du pouvoir (encadres.js). */
 function tableInfos3D(p,c){
   if(p.fait) return '';
   var qui='', cartes=[], tv=tableTirsVisibles(p), t=p.regles?(tirsDe(p)||{}):{}, vus={};
@@ -6338,32 +6381,19 @@ function tableInfos3D(p,c){
   if(p.regles&&p.regles.length){
     var R=reglesManche(p).slice(); pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
     R.forEach(function(cle){ var r=regleDe(cle); if(!r) return;
-      if(cle==='chaos'){ qui+='<button class="tbi-r" data-tb-regle="chaos" style="--c:'+r.c+'">'+r.emo+' <b>Chaos total</b></button>'; return; }
+      if(cle==='chaos'){ qui+='<button class="tbi-r'+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'">'+r.emo+' <b>Chaos total</b><span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'; return; }
       var des=tv.filter(function(x){ return cleTir(x.k)===cle; }).map(function(x){ vus[x.k]=1;
         var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
       if(cle==='derby') des=duoDerby(p).map(function(id){ return nom(c.jf(id)); }).join(' et ');
-      cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+'" data-tb-regle="'+cle+'" style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
-        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+esc(r.regle)+'</span></button>'); });
+      cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
+        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'); });
   }
   tv.forEach(function(x){ if(vus[x.k]) return; var j=x.id?c.jf(x.id):null; qui+='<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; });
-  (p.fruits||[]).forEach(function(f){ if(!f.revele) return; var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'}; if(F) qui+='<span class="tbi-t">'+F.emo+' '+esc(j.nom)+' · '+esc(F.nom)+' <b>'+(f.util||0)+'/'+F.util+'</b></span>'; });
+  (p.fruits||[]).forEach(function(f){ if(!f.revele) return; var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'}; if(F) qui+=puceFruit(F,f,j); });
   var n=cartes.length, large=n<=6?n:Math.min(6,Math.ceil(n/2)), moyen=n<=4?n:Math.min(4,Math.ceil(n/2));
   return (qui||n)?'<div class="tbi">'+(qui?'<div class="tbi-qui">'+qui+'</div>':'')
     +(n?'<div class="tbi-pv'+(n<=3?' peu':'')+'" style="--n:'+large+';--m:'+moyen+'">'+cartes.join('')+'</div>':'')+'</div>':'';
 }
-/* la règle entière d'un pouvoir, en grand, par-dessus la table */
-var tbRegle=null;
-function tableRegleHTML(){
-  var r=tbRegle&&regleDe(tbRegle); if(!r) return '';
-  return '<button class="tb-lire" id="tblire" data-tb-regle="" style="--c:'+r.c+'"><span class="tl-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b><span class="tl-r">'+esc(r.regle)+'</span>'
-    +'<small>'+(r.cat==='manche'?'Pouvoir de la manche':'Pouvoir de la partie')+' · touche pour fermer</small></button>';
-}
-function montrerRegleTable(cle){
-  tbRegle=cle&&cle!==tbRegle?cle:null; var x=document.getElementById('tblire'), tb=document.getElementById('tb'); if(x) x.remove();
-  if(tb&&tbRegle) tb.insertAdjacentHTML('beforeend',tableRegleHTML());
-}
-if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-tb-regle]'); if(b){ if(e.detail>0&&b.blur) b.blur(); retour('clic'); montrerRegleTable(b.getAttribute('data-tb-regle')); } });
 function dessinerTable(){
   if(typeof MIROIR!=='undefined'&&MIROIR.actif) return;
   var c=contexteTable();
@@ -6405,7 +6435,7 @@ function dessinerTable(){
     +'<div class="tb-bas" data-tb3-bas="1">'+(en3d?blocCommentaire(commentaire(p,lim,c.jf)):'')
     +(p.fait?'':'<button class="btn p xl tb-noter" data-tb-noter="1">'
       +'Noter la manche '+((p.manches||[]).length+1)+'</button>')+'</div>'
-    +(en3d?tableRegleHTML():'')+'</div>';
+    +'</div>';
   if(en3d) try{ monterTB3(); }catch(e){}
   $('[data-tb-quitter]').onclick=quitterTable;
   animerMarges();
@@ -13567,7 +13597,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     if(document.querySelector('#modale .ov')){ e.preventDefault(); fermerModale(); return; }
     if(document.getElementById('arb-carte')){ e.preventDefault(); arbFermerCarte(); return; }
-    if(document.getElementById('tblire')){ e.preventDefault(); montrerRegleTable(null); return; }
+    if(encFermer()){ e.preventDefault(); return; }
     var tr=document.getElementById('tiroir'); if(tr&&tr.className==='ouvert'){ e.preventDefault(); fermerTiroir(); return; }
     var fx=libre&&libre.querySelector('.fen-x,[data-succes-ok],[data-cer-fermer]'); if(fx){ e.preventDefault(); fx.click(); return; }
     if(clic('.fen-tir [data-fen-fermer]')) return;
@@ -15845,11 +15875,13 @@ function miroirInstantane(){
     amb:document.body.getAttribute('data-ambiance')||'',accueil:document.body.classList.contains('accueil')||document.body.classList.contains('en-menu3d'),
     defile:Math.round(window.scrollY/max*1000)/1000,etat:miroirEtatLocal()};
 }
+/* l'empreinte d'une page : deux écrans de même longueur mais au contenu différent (un 12 devenu 15) ne passent plus pour identiques */
+function miroirEmpreinte(t){ var h=5381; for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))|0; return t.length+'.'+h; }
 function miroirEnvoyer(force){
   if(!SYNC.code||MIROIR.actif||Date.now()-MIROIR.spectateur>12000) return;
   clearTimeout(MIROIR.min);
   MIROIR.min=setTimeout(function(){
-    var p=miroirInstantane(), cle=p.app.length+':'+p.modale.length+':'+p.champs.join('|')+':'+p.defile+':'+p.accueil;
+    var p=miroirInstantane(), cle=[p.app,p.modale,p.nav].map(miroirEmpreinte).join(':')+':'+p.champs.join('|')+':'+p.defile+':'+p.accueil;
     if(!force&&cle===MIROIR.envoye) return;
     MIROIR.envoye=cle; p.app=p.app; syncDiffuserEcran(p);
   },force?0:220);
@@ -15958,8 +15990,8 @@ document.addEventListener('click',function(e){
 ['click','input','keydown','pointerdown'].forEach(function(t){
   document.addEventListener(t,function(e){
     if(!MIROIR.actif) return;
-    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz')) return;
-    if(t==='keydown'&&e.key==='Escape'){ miroirArreter(); }
+    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz,#enc,#tb [data-enc]')) return;
+    if(t==='keydown'&&e.key==='Escape'&&!encFermer()) miroirArreter();
     if(t==='keydown'&&e.key===' '&&document.getElementById('arb-tb')) arbDemarrer();
     e.stopPropagation(); e.preventDefault();
   },true);
@@ -16778,15 +16810,17 @@ document.addEventListener('click',function(ev){
    moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et 75 ms
    après le choc. (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
 function orDetecteur(sr){
-  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0;
+  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0, pic=0, tot=Math.round(sr*.012);
   var o={niveau:function(){ return niv; }, fond:function(){ return fond; }, bloc:function(c){
     var n=c.length, e=0, i, k, sortie=null;
     for(i=0;i<n;i++){ var v=c[i], y=k1*(y1+v-x1); x1=v; y1=y; var z=k1*(y2+y-x2); x2=y; y2=z; b[w]=z; w=(w+1)&M; e+=z*z; }
     e/=n; niv=e>niv?e:niv*.93; var av=1e-12, bl=n/sr;
     var k0=Math.max(2,Math.round(.0075/bl)), kf=Math.min(23,Math.round(.026/bl)); for(k=k0;k<=kf;k++){ var q=h[(hi-k+24)%24]; if(q>av) av=q; }
     h[hi]=e; hi=(hi+1)%24;
-    if(att>=0){ att+=n; if(att>=apres){ sortie=new Float32Array(avant+apres); var d=(w-att-avant+N*2)&M; for(i=0;i<sortie.length;i++) sortie[i]=b[(d+i)&M]; att=-1; repos=0; } }
-    else if(e>2e-6&&e>av*6.3&&e>fond*12) att=n;
+    /* un choc bien plus fort arrive pendant qu'on écoutait un petit bruit : c'est lui qu'on garde */
+    if(att>tot&&e>pic*3&&e>av*4&&e>2e-6){ att=0; pic=0; }
+    if(att>=0){ att+=n; if(e>pic) pic=e; if(att>=apres){ sortie=new Float32Array(avant+apres); var d=(w-att-avant+N*2)&M; for(i=0;i<sortie.length;i++) sortie[i]=b[(d+i)&M]; att=-1; repos=0; } }
+    else if(e>2e-6&&e>av*6.3&&e>fond*12){ att=n; pic=e; }
     if(att<0) fond+=(e-fond)*(e<fond?.06:.0025); else fond+=(e-fond)*.0004;
     return sortie; }};
   return o;
@@ -16941,6 +16975,185 @@ function bzOuvrir(){
 function bzFermer(){ var d=document.getElementById('arb-buzz'); if(d) d.remove(); try{ if(!modeTable) garderEcranAllume(false); }catch(e){} if(!document.getElementById('arb-tb')&&!document.getElementById('arb-fen')&&!(typeof SYNC!=='undefined'&&SYNC.code)) arbArreter(false); }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&OR.ac&&OR.ac.state!=='running') try{ OR.ac.resume(); }catch(e){} });
 window.__OR__={etat:function(){ return {etat:OR.etat,mode:OR.mode,nb:OR.nb||0,ref:OR.ref,err:OR.err}; },signal:function(){ orSignal(); },choc:function(s,sr){ OR.sr=sr||OR.sr; orChoc(s); },arb:function(){ return {marche:ARB.marche,qui:ARB.qui,n:ARB.n,coq:ARB.coq,note:ARB.note,reste:arbReste()}; }};
+
+/* ============================================================
+   LES ENCADRÉS DE POUVOIR DU MODE TABLE
+   Souris dessus : l'encadré s'ouvre sur place, par-dessus les autres. Clic ou doigt : il
+   reste ouvert, un deuxième appui le referme. Dedans, l'essentiel seulement : ce que le
+   pouvoir fait, avec le prénom du joueur désigné. La règle complète reste dans le guide.
+   ============================================================ */
+var DITS={
+  /* ---------- pouvoirs de partie (la roue) ---------- */
+  main5:'Tout le monde joue avec 5 cartes au lieu de 4.',
+  roi2:'Le roi noir fait piocher 2 cartes au lieu d’une.',
+  troisvues:'Au départ, chacun regarde 3 de ses cartes au lieu de 2.',
+  aveugle:'Personne ne regarde ses cartes au départ.',
+  coqtard:function(q){ return q.m>=4?'On peut coquer : c’était interdit jusqu’à la manche 3.':'Interdit de coquer avant la manche 4.'; },
+  coqdouble:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus.',
+  inverse:'On joue dans le sens inverse des aiguilles d’une montre.',
+  damesko:'Les dames n’ont plus aucun pouvoir, ni la rouge ni la noire. Un joker devenu dame non plus.',
+  valse:'Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer.',
+  roirouge:'Le roi rouge vaut −5 points au lieu de 0.',
+  silence:'Interdit de parler. Celui qui parle prend 5 points.',
+  colleplus:'On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes.',
+  petitemain:'Tout le monde joue avec 3 cartes au lieu de 4.',
+  echange:'Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes.',
+  coqfeu:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité.',
+  zorna:'Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points.',
+  chaos:'La roue est relancée à chaque manche : les pouvoirs changent tout le temps.',
+  noces:'On peut coller une dame sur un valet de la même couleur, avant que le joueur suivant pioche.',
+  fievre:'Tous les valets ont le pouvoir du valet noir, même les rouges.',
+  unemain:'On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité.',
+  collerisque:'Un collage raté coûte 2 cartes au lieu d’une.',
+  damesplus:'Une dame jouée fait regarder 2 cartes au lieu d’une : la noire chez n’importe qui, la rouge chez soi.',
+  valetsfous:'Le valet oblige à échanger une de ses cartes avec un adversaire, sans regarder.',
+  paires:'Deux cartes de même valeur dans la main comptent 0. Une seule paire par main.',
+  figx2:'Les figures frappent double : la dame montre 2 cartes, le valet fait 2 échanges, le roi noir en fait piocher 2, l’étoile bloque 2 tours.',
+  vieuxport:function(q){ return 'Une fois dans la manche, '+q.j('le pêcheur')+' peut prendre la carte de son choix dans la défausse au lieu de piocher.'; },
+  roisgreve:'Les rois n’ont plus de pouvoir, mais ils gardent leurs points : 13 pour le noir, 0 pour le rouge.',
+  etoilefilante:'L’étoile vaut 0 point au lieu de 15. Son pouvoir ne change pas.',
+  mirage:'La dame rouge peut regarder une carte d’un adversaire au lieu d’une des siennes.',
+  derby:function(q){ return q.d.length?q.d.join(q.d.length>2?', ':' et ')+' prennent le double de leurs points, sauf celui qui gagne la manche.'
+    :'Les deux premiers du classement prennent le double de leurs points, sauf s’ils gagnent la manche.'+(q.m<2?' Ça commence à la manche 2.':''); },
+  tchatche:'Chaque collage s’annonce avec une phrase (« je colle ton 8, cousin »). Sans phrase : 5 points.',
+  cousin:'4 cartes cachées sont posées au centre. Chacun peut en échanger une à son tour, et tout le monde peut coller dessus.',
+  /* ---------- pouvoirs de manche (la machine) ---------- */
+  traitre:'Un traître caché a choisi une cible en secret. Si elle gagne la manche, il prend 10 points.',
+  russe:function(q){ return 'Celui qui a '+(q.x?q.or(uneCarte(q.x)):'la carte maudite')+' en main à la fin prend 20 points.'; },
+  temoin:function(q){ return q.j('Le témoin')+' annonce une valeur. Le premier qui la pose sur la défausse enlève 5 points.'; },
+  aveugle1:function(q){ return q.j('L’aveugle')+' ne regarde aucune de ses cartes au départ.'; },
+  feu:function(q){ return q.j('Le joueur en feu')+' enlève 10 points s’il gagne la manche. Sinon, il en prend 5.'; },
+  duel:function(q){ return (q.id&&q.id2?q.j()+' contre '+q.j2()+' : celui des deux':'Deux joueurs s’affrontent : celui')+' qui finit la manche avec le plus de points en prend 5 de plus.'; },
+  harissa:function(q){ return (q.x?q.or(laCarte(q.x)):'Une carte tirée au sort')+' compte double dans toutes les mains.'; },
+  ambianceur:function(q){ return q.j('L’ambianceur')+' commente la manche à voix haute, comme un match de foot. S’il se tait trop longtemps, il prend 3 points.'; },
+  sultan:function(q){ return q.j('Le sultan')+' impose sa loi à la table (parler avec un accent, interdit de toquer de la main droite…). Chaque infraction coûte 3 points.'; },
+  melange:function(q){ return q.j('Le joueur désigné')+' regarde ses cartes, puis les mélange face cachée sans les revoir.'; },
+  oeil:function(q){ return q.id&&q.idv?'Si '+q.v()+' finit la manche avec le plus de points, il en prend 5 de plus. C’est '+q.j()+' qui l’a visé.'
+    :q.j('Le mauvais œil')+' vise un joueur. Si ce joueur finit la manche avec le plus de points, il en prend 5 de plus.'; },
+  baraka:'Un joueur caché a la baraka : une fois dans la manche, il peut annuler un pouvoir lancé contre lui.',
+  pileface:function(q){ return q.x==='Pile'?q.or('Pile')+' : le gagnant de la manche enlève 5 points.':q.x==='Face'?q.or('Face')+' : le dernier de la manche prend 5 points de plus.'
+    :'Pile : le gagnant de la manche enlève 5 points. Face : le dernier en prend 5 de plus.'; },
+  vendetta:function(q){ return q.id&&q.idv?q.j()+' doit faire moins de points que '+q.v()+'. Réussi : 5 points pour '+q.v()+'. Raté : 5 points pour '+q.j()+'.'
+    :q.j('Le vengeur')+' vise un joueur et doit faire moins de points que lui. Réussi : 5 points pour sa cible. Raté : 5 points pour lui.'; },
+  miroir:'Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points.',
+  sept:'Chaque 7 vaut 17 points au décompte.',
+  quartier:function(q){ return 'Si '+q.j('le roi du quartier')+' gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5.'; },
+  pickpocket:function(q){ return 'Une fois dans la manche, '+q.j('le pickpocket')+' prend une carte au hasard chez un voisin et lui donne une des siennes.'; },
+  fantome:function(q){ return 'Aucun pouvoir ne peut viser les cartes '+q.de('du fantôme')+'. On peut quand même lui coller une carte.'; },
+  chouchou:function(q){ return q.j('Le chouchou')+' regarde 3 de ses cartes au départ, au lieu de 2.'; },
+  puni:function(q){ return q.j('Le puni')+' ne regarde qu’une seule de ses cartes au départ.'; },
+  muet:function(q){ return q.j('Le muet')+' n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.'; },
+  gourmand:function(q){ return q.j('Le gourmand')+' pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre.'; },
+  pacte:function(q){ return (q.id&&q.id2?q.j()+' et '+q.j2()+' sont alliés':'Deux joueurs sont alliés')+' : si l’un gagne la manche, l’autre enlève 5 points.'; },
+  chantage:'Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne.',
+  de:function(q){ return Number(q.x)>0?'Le dé a fait '+q.x+' : le gagnant de la manche enlève '+q.or(2*Number(q.x)+' points')+'.':'Le gagnant de la manche enlève deux fois le chiffre du dé.'; },
+  toutourien:function(q){ return q.x==='Double'?'Tous les points de la manche comptent '+q.or('double')+'.':q.x==='Normal'?'Rien ne change cette fois : les points comptent normalement.':'Si « Double » sort, tous les points de la manche comptent double.'; },
+  chanson:function(q){ return q.j('Le chanteur')+' doit chanter une phrase à chaque collage. Sinon, le collage est raté.'; },
+  loup:function(q){ return q.j('Le loup')+' joue seul : aucun accord, aucune aide. S’il gagne la manche tout seul, il enlève 10 points.'; },
+  dj:function(q){ return q.j('Le DJ')+' choisit la musique de la manche, mais il n’a pas le droit de coquer.'; },
+  avocat:function(q){ return 'Une fois dans la manche, '+q.j('l’avocat')+' peut annuler le collage d’un autre joueur. La carte revient à son propriétaire, sans pénalité.'; },
+  sequestre:function(q){ return q.j('Le séquestré')+' ne peut rien coller, et personne ne peut coller ses cartes.'; },
+  mainsac:function(q){ return q.j('Le joueur pris')+' joue avec une de ses cartes retournée, visible de tous. C’est lui qui choisit laquelle.'; },
+  pigeon:function(q){ return q.j('Le pigeon')+' paie ses pénalités en double (cartes, coq raté). Mais s’il gagne la manche, il enlève 10 points.'; }
+};
+/* « une dame », « un 7 », « l'étoile »… */
+function uneCarte(v){ var m=String(v).toLowerCase(); return (m==='dame'||m==='étoile'?'une ':'un ')+m; }
+function laCarte(v){ var m=String(v).toLowerCase(); return m==='as'||m==='étoile'?'L’'+m:(m==='dame'?'La ':'Le ')+m; }
+/* le texte d'un pouvoir, avec les prénoms et les cartes tirés pour cette manche.
+   Les pouvoirs secrets (traître, baraka, miroir, chantage) ne nomment jamais personne. */
+function ditDe(cle,p,jf){
+  var r=regleDe(cle), d=DITS[cle]; if(!r) return '';
+  var fin=function(t){ return t.replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'); };
+  if(d===undefined) return fin(esc(r.regle));
+  if(typeof d==='string') return fin(d);
+  var t=p&&p.regles?(tirsDe(p)||{}):{}, T=TIRS[cle]||{}, carte=T.carte===true, id2=T.paire?t[T.paire]:null, idv=T.victime?t[T.victime]:null;
+  var nom=function(id,sinon){ var j=id&&jf?jf(id):null; return j?'<i style="color:'+j.couleur+'">'+esc(j.nom)+'</i>':(sinon||'?'); };
+  return fin(d({m:((p&&p.manches)||[]).length+1, x:carte?t[cle]:null, id:carte?null:t[cle], id2:id2, idv:idv,
+    d:cle==='derby'&&p?duoDerby(p).map(function(id){ return nom(id); }):[],
+    j:function(s){ return nom(carte?null:t[cle],s); }, j2:function(s){ return nom(id2,s); }, v:function(s){ return nom(idv,s); },
+    de:function(s){ var j=t[cle]&&jf?jf(t[cle]):null; return j?(/^[aeiouàâéèêëîïôöùûü]/i.test(j.nom)?'d’':'de ')+nom(t[cle]):s; },
+    or:function(x){ return '<i class="or">'+esc(x)+'</i>'; }}));
+}
+
+/* ---------- l'ouverture ----------
+   Une seule bulle à la fois. La carte ouverte au doigt porte la classe « ouv » : elle part
+   avec la page dans le Direct, et l'autre écran ouvre la sienne au même endroit. */
+var ENC={fixe:null,survol:null,muet:null,dist:null,cle:null,el:null,min:null,t:0,gauche:0};
+function encTable(){ return document.querySelector('#modale #tb'); }
+function encCarte(cle){ var tb=encTable(), r=null; if(tb&&cle) tb.querySelectorAll('[data-enc]').forEach(function(x){ if(!r&&x.getAttribute('data-enc')===cle) r=x; }); return r; }
+function encOuv(cle){ return ENC.fixe===cle?' ouv':''; }
+function encAttr(cle,emo,titre){ return ' data-enc="'+esc(cle)+'" data-e="'+esc(emo)+'" data-t="'+esc(titre)+'" aria-expanded="'+(ENC.fixe===cle)+'"'; }
+function encRetirer(sec){
+  var x=ENC.el; ENC.el=null; ENC.cle=null; if(!x) return;
+  if(sec){ x.remove(); return; } x.classList.add('part'); setTimeout(function(){ x.remove(); },150);
+}
+function encHTML(c){
+  var q=c.querySelector('.tbi-qn,.tbi-qh'), r=c.querySelector('.tbi-rg');
+  return '<span class="enc-h"><span class="enc-e">'+esc(c.getAttribute('data-e')||'')+'</span><span class="enc-n"><b>'+esc(c.getAttribute('data-t')||'')+'</b>'
+    +(q?'<span class="enc-q">'+q.innerHTML+'</span>':'')+'</span></span><span class="enc-d">'+(r?r.innerHTML:'')+'</span><span class="enc-x" aria-hidden="true">\u2715</span>';
+}
+/* sa place : sur la carte, un peu plus grande, jamais hors de l'écran */
+function encPlacer(c,x){
+  var R=c.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, tel=W<700||H<=520, bord=tel?10:14, puce=!c.classList.contains('tbi-p'), g=tel||puce?0:12;
+  var mini=tel?Math.min(340,W-2*bord):Math.max(340,Math.min(560,W*.24)), w=Math.min(W-2*bord,Math.max(R.width+2*g,mini)), gx=function(v,a,b){ return Math.max(a,Math.min(b,v)); };
+  var gauche=gx(tel?R.left:R.left+R.width/2-w/2,bord,W-bord-w), marge=R.left-gauche;
+  /* le titre ne bouge pas quand la carte s'ouvre : il garde sa place sous les yeux */
+  var cs=getComputedStyle(c), pl=parseFloat(cs.paddingLeft)||16;
+  x.style.setProperty('--pl',(!puce&&marge>=0&&marge<=30?marge+pl:18)+'px'); x.style.width=Math.round(w)+'px'; x.style.left=Math.round(gauche)+'px';
+  var haut=Math.max(8,R.top-(tel||puce?0:8)), mh=puce?0:Math.round(R.bottom-haut+(tel?0:8)), h, z=[1.4,1.3,1.2,1.1,1];
+  /* un texte court s'écrit plus gros, tant qu'il tient dans la hauteur de la carte */
+  x.style.minHeight=''; for(var i=0;i<z.length;i++){ x.style.setProperty('--z',z[i]); h=x.offsetHeight; if(z[i]===1||(!tel&&h<=Math.max(mh,150))) break; }
+  x.style.minHeight=mh?mh+'px':''; h=x.offsetHeight; if(haut+h>H-8) haut=Math.max(8,H-8-h); x.style.top=Math.round(haut)+'px';
+  x.style.setProperty('--pt',(!puce&&R.top-haut>=0&&R.top-haut<=12?R.top-haut:0)+'px');
+  return 'inset('+[R.top-haut,gauche+w-R.right,haut+h-R.bottom,R.left-gauche].map(function(v){ return Math.max(0,Math.round(v))+'px'; }).join(' ')+' round 16px)';
+}
+/* affiche ce qui doit l'être : la carte sous la souris, sinon celle qu'on a ouverte */
+function encMaj(neuf){
+  var cle=ENC.survol&&encCarte(ENC.survol)?ENC.survol:ENC.fixe, c=encCarte(cle);
+  document.querySelectorAll('#modale #tb [data-enc]').forEach(function(b){ var o=b.getAttribute('data-enc')===ENC.fixe; if(b.classList.contains('ouv')!==o) b.classList.toggle('ouv',o); if(b.getAttribute('aria-expanded')!==String(o)) b.setAttribute('aria-expanded',String(o)); });
+  if(!c||typeof c.getBoundingClientRect!=='function'||!c.getBoundingClientRect().width){ encRetirer(!encTable()); return; }
+  var x=ENC.el, html=encHTML(c), meme=x&&ENC.cle===cle, anime=!meme&&!neuf;
+  if(x&&!meme){ x.remove(); x=null; }
+  if(!x){ x=document.createElement('div'); x.id='enc'; x.setAttribute('role','status'); document.body.appendChild(x); }
+  if(x._h!==html){ x._h=html; x.innerHTML=html; }
+  var fixe=cle===ENC.fixe; x.className='enc'+(encTable().classList.contains('ok3d')?' enc-3d':'')+(fixe?' fixe':'')+(c.classList.contains('tbi-p')?'':' puce');
+  x.style.setProperty('--c',c.style.getPropertyValue('--c')||'#F5B841'); ENC.el=x; ENC.cle=cle;
+  var de=encPlacer(c,x); if(anime){ ENC.t=Date.now(); x.style.transition='none'; x.style.clipPath=de; x.getBoundingClientRect(); x.style.transition=''; } x.style.clipPath='';
+}
+function encFixer(cle){ if(ENC.fixe===cle) return; ENC.fixe=cle; if(!cle){ ENC.muet=ENC.survol; ENC.survol=null; } encMaj(); }
+function encSurvoler(cle){
+  if(cle===null) ENC.muet=null; if(cle&&cle===ENC.muet) return; if(cle===ENC.survol) return; clearTimeout(ENC.min);
+  /* on laisse un court instant : traverser la bande à la souris n'ouvre pas tout au passage */
+  ENC.min=setTimeout(function(){ if(ENC.survol===cle) return; ENC.survol=cle; encMaj(); },cle?(ENC.el?40:110):90);
+}
+/* Échap ferme d'abord la bulle ; renvoie vrai si elle était ouverte */
+function encFermer(){ if(!ENC.el) return false; clearTimeout(ENC.min); ENC.muet=ENC.survol; ENC.fixe=null; ENC.survol=null; encMaj(); return true; }
+if(typeof document!=='undefined'&&document.addEventListener){
+  var encCible=function(e){ return e.target&&e.target.closest?e.target.closest('#modale #tb [data-enc]'):null; };
+  document.addEventListener('pointerover',function(e){ if(e.pointerType!=='mouse'||!encTable()) return; if(e.target.closest&&e.target.closest('#enc')) return; var c=encCible(e); encSurvoler(c?c.getAttribute('data-enc'):null); });
+  document.addEventListener('pointerout',function(e){ if(e.pointerType==='mouse'&&!e.relatedTarget&&ENC.survol) encSurvoler(null); });
+  document.addEventListener('focusin',function(e){ var c=encCible(e); if(c&&c.matches(':focus-visible')) encSurvoler(c.getAttribute('data-enc')); });
+  document.addEventListener('focusout',function(e){ if(encCible(e)&&ENC.survol) encSurvoler(null); });
+  document.addEventListener('click',function(e){
+    if(!encTable()) return; var x=e.target.closest&&e.target.closest('#enc'), c=encCible(e);
+    if(!x&&!c){ if(ENC.fixe) encFixer(null); return; }
+    if(c&&e.detail>0&&c.blur) c.blur();   /* à la souris, on rend la main au clavier (Espace) */
+    try{ retour('clic'); }catch(er){} var cle=x?ENC.cle:c.getAttribute('data-enc'); clearTimeout(ENC.min); if(ENC.fixe===cle){ encFixer(null); ENC.muet=cle; } else encFixer(cle);
+  });
+  document.addEventListener('scroll',function(e){ var t=e.target; if(!t||!t.classList) return; if(t.classList.contains('tb-cote')) ENC.gauche=t.scrollLeft; else if(t.id!=='tb') return;
+    if(ENC.el&&Date.now()-ENC.t>350){ ENC.survol=null; ENC.fixe=null; encMaj(); } },true);
+  window.addEventListener('resize',function(){ if(ENC.el) encMaj(true); });
+  setTimeout(function(){ var m=document.getElementById('modale'); if(!m||typeof MutationObserver==='undefined') return;
+    new MutationObserver(function(){
+      var tb=encTable(); if(!tb){ if(ENC.el||ENC.fixe||ENC.survol||ENC.gauche){ clearTimeout(ENC.min); ENC.fixe=ENC.survol=ENC.muet=ENC.dist=null; ENC.gauche=0; encRetirer(true); } return; }
+      var bande=tb.querySelector('.tb-cote'); if(bande&&ENC.gauche&&bande.scrollLeft!==ENC.gauche) bande.scrollLeft=ENC.gauche;
+      /* en Direct : ce que l'autre appareil ouvre ou ferme s'ouvre ou se ferme ici aussi */
+      if(typeof MIROIR!=='undefined'&&MIROIR.actif){ var o=tb.querySelector('[data-enc].ouv'), d=o?o.getAttribute('data-enc'):null; if(d!==ENC.dist){ ENC.dist=d; ENC.fixe=d; if(ENC.cle!==d) { encMaj(); return; } } }
+      if(ENC.fixe||ENC.survol) encMaj(true);
+    }).observe(m,{childList:true});
+  },0);
+}
+window.__ENC__={etat:function(){ return {fixe:ENC.fixe,survol:ENC.survol,cle:ENC.cle}; }, dits:DITS, dit:ditDe};
 
 /* ============================================================
    LA 3D DU COQ — ambiance café maghrébin (three.js)
@@ -19243,6 +19456,12 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- le branchement ---------- */
+/* trop de puces pour tenir à côté du titre : elles prennent leur propre ligne, au-dessus des pouvoirs */
+function tbiRanger(){
+  var q=document.querySelector('#modale #tb.ok3d .tbi-qui'); if(!q) return; q.classList.remove('bas');
+  if(getComputedStyle(q).position==='absolute'&&q.getBoundingClientRect().top<6) q.classList.add('bas');
+}
+window.addEventListener('resize',tbiRanger);
 function monterTB3(){
   var boite=document.getElementById('tb3d'); if(!boite) return; var tb=document.getElementById('tb');
   if(!t3pret()||(T3_TB&&T3_TB.echec)){ if(tb) tb.classList.remove('ok3d'); boite.innerHTML=''; return; }
@@ -19251,7 +19470,7 @@ function monterTB3(){
   boite.querySelectorAll('canvas').forEach(function(c){ if(!T3_TB||c!==T3_TB.canvas) c.remove(); });
   try{
     if(!T3_TB||T3_TB.fini) T3_TB=tb3Creer(boite); else if(T3_TB.canvas.parentNode!==boite) boite.appendChild(T3_TB.canvas);
-    if(tb) tb.classList.add('ok3d'); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
+    if(tb) tb.classList.add('ok3d'); tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
   }catch(e){ try{ tb3Detruire(T3_TB); }catch(x){} T3_TB={echec:true,fini:true}; if(tb) tb.classList.remove('ok3d'); if(window.console) console.warn('table 3D',e); }
 }
 /* pendant que les points se tapent sur l'autre appareil, ils flottent déjà au-dessus des colonnes */

@@ -10,15 +10,17 @@
    moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et 75 ms
    après le choc. (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
 function orDetecteur(sr){
-  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0;
+  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0, pic=0, tot=Math.round(sr*.012);
   var o={niveau:function(){ return niv; }, fond:function(){ return fond; }, bloc:function(c){
     var n=c.length, e=0, i, k, sortie=null;
     for(i=0;i<n;i++){ var v=c[i], y=k1*(y1+v-x1); x1=v; y1=y; var z=k1*(y2+y-x2); x2=y; y2=z; b[w]=z; w=(w+1)&M; e+=z*z; }
     e/=n; niv=e>niv?e:niv*.93; var av=1e-12, bl=n/sr;
     var k0=Math.max(2,Math.round(.0075/bl)), kf=Math.min(23,Math.round(.026/bl)); for(k=k0;k<=kf;k++){ var q=h[(hi-k+24)%24]; if(q>av) av=q; }
     h[hi]=e; hi=(hi+1)%24;
-    if(att>=0){ att+=n; if(att>=apres){ sortie=new Float32Array(avant+apres); var d=(w-att-avant+N*2)&M; for(i=0;i<sortie.length;i++) sortie[i]=b[(d+i)&M]; att=-1; repos=0; } }
-    else if(e>2e-6&&e>av*6.3&&e>fond*12) att=n;
+    /* un choc bien plus fort arrive pendant qu'on écoutait un petit bruit : c'est lui qu'on garde */
+    if(att>tot&&e>pic*3&&e>av*4&&e>2e-6){ att=0; pic=0; }
+    if(att>=0){ att+=n; if(e>pic) pic=e; if(att>=apres){ sortie=new Float32Array(avant+apres); var d=(w-att-avant+N*2)&M; for(i=0;i<sortie.length;i++) sortie[i]=b[(d+i)&M]; att=-1; repos=0; } }
+    else if(e>2e-6&&e>av*6.3&&e>fond*12){ att=n; pic=e; }
     if(att<0) fond+=(e-fond)*(e<fond?.06:.0025); else fond+=(e-fond)*.0004;
     return sortie; }};
   return o;

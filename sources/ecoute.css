@@ -33,7 +33,7 @@
 .at-ret{align-self:center;padding:10px 16px;border-radius:99px;border:1px solid rgba(243,238,228,.3);background:rgba(243,238,228,.1);color:#F3EEE4;font:700 15px/1.2 var(--ui);cursor:pointer;animation:tb3-fiche .25s ease-out}
 .at-ret[hidden]{display:none!important}
 .arb-chrono .at-ret{display:block;margin:10px auto 0}
-.at-r2 .btn{font-size:clamp(14px,.95vw,18px)}
+.at-r2 .btn{font-size:clamp(13.5px,.92vw,18px);padding:8px 6px;letter-spacing:0}.at-r2 .btn:first-child{flex:0 1 auto;padding:8px 10px;overflow:hidden;text-overflow:ellipsis}.at-r2 .or-bt{flex:1 0 auto}
 .at-r .btn,.at-s{min-width:0}.at-s button{width:36px}.at-s b{min-width:42px}
 /* panneau réduit : le coq à côté du Stop pendant que ça tourne, une oreille sur le rond */
 .arb-tb.mini.marche>.at-coq{display:flex!important;background:#2A3566}

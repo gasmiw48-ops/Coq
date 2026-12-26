@@ -282,11 +282,13 @@ function miroirInstantane(){
     amb:document.body.getAttribute('data-ambiance')||'',accueil:document.body.classList.contains('accueil')||document.body.classList.contains('en-menu3d'),
     defile:Math.round(window.scrollY/max*1000)/1000,etat:miroirEtatLocal()};
 }
+/* l'empreinte d'une page : deux écrans de même longueur mais au contenu différent (un 12 devenu 15) ne passent plus pour identiques */
+function miroirEmpreinte(t){ var h=5381; for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))|0; return t.length+'.'+h; }
 function miroirEnvoyer(force){
   if(!SYNC.code||MIROIR.actif||Date.now()-MIROIR.spectateur>12000) return;
   clearTimeout(MIROIR.min);
   MIROIR.min=setTimeout(function(){
-    var p=miroirInstantane(), cle=p.app.length+':'+p.modale.length+':'+p.champs.join('|')+':'+p.defile+':'+p.accueil;
+    var p=miroirInstantane(), cle=[p.app,p.modale,p.nav].map(miroirEmpreinte).join(':')+':'+p.champs.join('|')+':'+p.defile+':'+p.accueil;
     if(!force&&cle===MIROIR.envoye) return;
     MIROIR.envoye=cle; p.app=p.app; syncDiffuserEcran(p);
   },force?0:220);
@@ -395,8 +397,8 @@ document.addEventListener('click',function(e){
 ['click','input','keydown','pointerdown'].forEach(function(t){
   document.addEventListener(t,function(e){
     if(!MIROIR.actif) return;
-    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz')) return;
-    if(t==='keydown'&&e.key==='Escape'){ miroirArreter(); }
+    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz,#enc,#tb [data-enc]')) return;
+    if(t==='keydown'&&e.key==='Escape'&&!encFermer()) miroirArreter();
     if(t==='keydown'&&e.key===' '&&document.getElementById('arb-tb')) arbDemarrer();
     e.stopPropagation(); e.preventDefault();
   },true);

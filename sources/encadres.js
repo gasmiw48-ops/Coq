@@ -1,0 +1,178 @@
+/* ============================================================
+   LES ENCADRÉS DE POUVOIR DU MODE TABLE
+   Souris dessus : l'encadré s'ouvre sur place, par-dessus les autres. Clic ou doigt : il
+   reste ouvert, un deuxième appui le referme. Dedans, l'essentiel seulement : ce que le
+   pouvoir fait, avec le prénom du joueur désigné. La règle complète reste dans le guide.
+   ============================================================ */
+var DITS={
+  /* ---------- pouvoirs de partie (la roue) ---------- */
+  main5:'Tout le monde joue avec 5 cartes au lieu de 4.',
+  roi2:'Le roi noir fait piocher 2 cartes au lieu d’une.',
+  troisvues:'Au départ, chacun regarde 3 de ses cartes au lieu de 2.',
+  aveugle:'Personne ne regarde ses cartes au départ.',
+  coqtard:function(q){ return q.m>=4?'On peut coquer : c’était interdit jusqu’à la manche 3.':'Interdit de coquer avant la manche 4.'; },
+  coqdouble:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus.',
+  inverse:'On joue dans le sens inverse des aiguilles d’une montre.',
+  damesko:'Les dames n’ont plus aucun pouvoir, ni la rouge ni la noire. Un joker devenu dame non plus.',
+  valse:'Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer.',
+  roirouge:'Le roi rouge vaut −5 points au lieu de 0.',
+  silence:'Interdit de parler. Celui qui parle prend 5 points.',
+  colleplus:'On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes.',
+  petitemain:'Tout le monde joue avec 3 cartes au lieu de 4.',
+  echange:'Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes.',
+  coqfeu:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité.',
+  zorna:'Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points.',
+  chaos:'La roue est relancée à chaque manche : les pouvoirs changent tout le temps.',
+  noces:'On peut coller une dame sur un valet de la même couleur, avant que le joueur suivant pioche.',
+  fievre:'Tous les valets ont le pouvoir du valet noir, même les rouges.',
+  unemain:'On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité.',
+  collerisque:'Un collage raté coûte 2 cartes au lieu d’une.',
+  damesplus:'Une dame jouée fait regarder 2 cartes au lieu d’une : la noire chez n’importe qui, la rouge chez soi.',
+  valetsfous:'Le valet oblige à échanger une de ses cartes avec un adversaire, sans regarder.',
+  paires:'Deux cartes de même valeur dans la main comptent 0. Une seule paire par main.',
+  figx2:'Les figures frappent double : la dame montre 2 cartes, le valet fait 2 échanges, le roi noir en fait piocher 2, l’étoile bloque 2 tours.',
+  vieuxport:function(q){ return 'Une fois dans la manche, '+q.j('le pêcheur')+' peut prendre la carte de son choix dans la défausse au lieu de piocher.'; },
+  roisgreve:'Les rois n’ont plus de pouvoir, mais ils gardent leurs points : 13 pour le noir, 0 pour le rouge.',
+  etoilefilante:'L’étoile vaut 0 point au lieu de 15. Son pouvoir ne change pas.',
+  mirage:'La dame rouge peut regarder une carte d’un adversaire au lieu d’une des siennes.',
+  derby:function(q){ return q.d.length?q.d.join(q.d.length>2?', ':' et ')+' prennent le double de leurs points, sauf celui qui gagne la manche.'
+    :'Les deux premiers du classement prennent le double de leurs points, sauf s’ils gagnent la manche.'+(q.m<2?' Ça commence à la manche 2.':''); },
+  tchatche:'Chaque collage s’annonce avec une phrase (« je colle ton 8, cousin »). Sans phrase : 5 points.',
+  cousin:'4 cartes cachées sont posées au centre. Chacun peut en échanger une à son tour, et tout le monde peut coller dessus.',
+  /* ---------- pouvoirs de manche (la machine) ---------- */
+  traitre:'Un traître caché a choisi une cible en secret. Si elle gagne la manche, il prend 10 points.',
+  russe:function(q){ return 'Celui qui a '+(q.x?q.or(uneCarte(q.x)):'la carte maudite')+' en main à la fin prend 20 points.'; },
+  temoin:function(q){ return q.j('Le témoin')+' annonce une valeur. Le premier qui la pose sur la défausse enlève 5 points.'; },
+  aveugle1:function(q){ return q.j('L’aveugle')+' ne regarde aucune de ses cartes au départ.'; },
+  feu:function(q){ return q.j('Le joueur en feu')+' enlève 10 points s’il gagne la manche. Sinon, il en prend 5.'; },
+  duel:function(q){ return (q.id&&q.id2?q.j()+' contre '+q.j2()+' : celui des deux':'Deux joueurs s’affrontent : celui')+' qui finit la manche avec le plus de points en prend 5 de plus.'; },
+  harissa:function(q){ return (q.x?q.or(laCarte(q.x)):'Une carte tirée au sort')+' compte double dans toutes les mains.'; },
+  ambianceur:function(q){ return q.j('L’ambianceur')+' commente la manche à voix haute, comme un match de foot. S’il se tait trop longtemps, il prend 3 points.'; },
+  sultan:function(q){ return q.j('Le sultan')+' impose sa loi à la table (parler avec un accent, interdit de toquer de la main droite…). Chaque infraction coûte 3 points.'; },
+  melange:function(q){ return q.j('Le joueur désigné')+' regarde ses cartes, puis les mélange face cachée sans les revoir.'; },
+  oeil:function(q){ return q.id&&q.idv?'Si '+q.v()+' finit la manche avec le plus de points, il en prend 5 de plus. C’est '+q.j()+' qui l’a visé.'
+    :q.j('Le mauvais œil')+' vise un joueur. Si ce joueur finit la manche avec le plus de points, il en prend 5 de plus.'; },
+  baraka:'Un joueur caché a la baraka : une fois dans la manche, il peut annuler un pouvoir lancé contre lui.',
+  pileface:function(q){ return q.x==='Pile'?q.or('Pile')+' : le gagnant de la manche enlève 5 points.':q.x==='Face'?q.or('Face')+' : le dernier de la manche prend 5 points de plus.'
+    :'Pile : le gagnant de la manche enlève 5 points. Face : le dernier en prend 5 de plus.'; },
+  vendetta:function(q){ return q.id&&q.idv?q.j()+' doit faire moins de points que '+q.v()+'. Réussi : 5 points pour '+q.v()+'. Raté : 5 points pour '+q.j()+'.'
+    :q.j('Le vengeur')+' vise un joueur et doit faire moins de points que lui. Réussi : 5 points pour sa cible. Raté : 5 points pour lui.'; },
+  miroir:'Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points.',
+  sept:'Chaque 7 vaut 17 points au décompte.',
+  quartier:function(q){ return 'Si '+q.j('le roi du quartier')+' gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5.'; },
+  pickpocket:function(q){ return 'Une fois dans la manche, '+q.j('le pickpocket')+' prend une carte au hasard chez un voisin et lui donne une des siennes.'; },
+  fantome:function(q){ return 'Aucun pouvoir ne peut viser les cartes '+q.de('du fantôme')+'. On peut quand même lui coller une carte.'; },
+  chouchou:function(q){ return q.j('Le chouchou')+' regarde 3 de ses cartes au départ, au lieu de 2.'; },
+  puni:function(q){ return q.j('Le puni')+' ne regarde qu’une seule de ses cartes au départ.'; },
+  muet:function(q){ return q.j('Le muet')+' n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.'; },
+  gourmand:function(q){ return q.j('Le gourmand')+' pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre.'; },
+  pacte:function(q){ return (q.id&&q.id2?q.j()+' et '+q.j2()+' sont alliés':'Deux joueurs sont alliés')+' : si l’un gagne la manche, l’autre enlève 5 points.'; },
+  chantage:'Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne.',
+  de:function(q){ return Number(q.x)>0?'Le dé a fait '+q.x+' : le gagnant de la manche enlève '+q.or(2*Number(q.x)+' points')+'.':'Le gagnant de la manche enlève deux fois le chiffre du dé.'; },
+  toutourien:function(q){ return q.x==='Double'?'Tous les points de la manche comptent '+q.or('double')+'.':q.x==='Normal'?'Rien ne change cette fois : les points comptent normalement.':'Si « Double » sort, tous les points de la manche comptent double.'; },
+  chanson:function(q){ return q.j('Le chanteur')+' doit chanter une phrase à chaque collage. Sinon, le collage est raté.'; },
+  loup:function(q){ return q.j('Le loup')+' joue seul : aucun accord, aucune aide. S’il gagne la manche tout seul, il enlève 10 points.'; },
+  dj:function(q){ return q.j('Le DJ')+' choisit la musique de la manche, mais il n’a pas le droit de coquer.'; },
+  avocat:function(q){ return 'Une fois dans la manche, '+q.j('l’avocat')+' peut annuler le collage d’un autre joueur. La carte revient à son propriétaire, sans pénalité.'; },
+  sequestre:function(q){ return q.j('Le séquestré')+' ne peut rien coller, et personne ne peut coller ses cartes.'; },
+  mainsac:function(q){ return q.j('Le joueur pris')+' joue avec une de ses cartes retournée, visible de tous. C’est lui qui choisit laquelle.'; },
+  pigeon:function(q){ return q.j('Le pigeon')+' paie ses pénalités en double (cartes, coq raté). Mais s’il gagne la manche, il enlève 10 points.'; }
+};
+/* « une dame », « un 7 », « l'étoile »… */
+function uneCarte(v){ var m=String(v).toLowerCase(); return (m==='dame'||m==='étoile'?'une ':'un ')+m; }
+function laCarte(v){ var m=String(v).toLowerCase(); return m==='as'||m==='étoile'?'L’'+m:(m==='dame'?'La ':'Le ')+m; }
+/* le texte d'un pouvoir, avec les prénoms et les cartes tirés pour cette manche.
+   Les pouvoirs secrets (traître, baraka, miroir, chantage) ne nomment jamais personne. */
+function ditDe(cle,p,jf){
+  var r=regleDe(cle), d=DITS[cle]; if(!r) return '';
+  var fin=function(t){ return t.replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'); };
+  if(d===undefined) return fin(esc(r.regle));
+  if(typeof d==='string') return fin(d);
+  var t=p&&p.regles?(tirsDe(p)||{}):{}, T=TIRS[cle]||{}, carte=T.carte===true, id2=T.paire?t[T.paire]:null, idv=T.victime?t[T.victime]:null;
+  var nom=function(id,sinon){ var j=id&&jf?jf(id):null; return j?'<i style="color:'+j.couleur+'">'+esc(j.nom)+'</i>':(sinon||'?'); };
+  return fin(d({m:((p&&p.manches)||[]).length+1, x:carte?t[cle]:null, id:carte?null:t[cle], id2:id2, idv:idv,
+    d:cle==='derby'&&p?duoDerby(p).map(function(id){ return nom(id); }):[],
+    j:function(s){ return nom(carte?null:t[cle],s); }, j2:function(s){ return nom(id2,s); }, v:function(s){ return nom(idv,s); },
+    de:function(s){ var j=t[cle]&&jf?jf(t[cle]):null; return j?(/^[aeiouàâéèêëîïôöùûü]/i.test(j.nom)?'d’':'de ')+nom(t[cle]):s; },
+    or:function(x){ return '<i class="or">'+esc(x)+'</i>'; }}));
+}
+
+/* ---------- l'ouverture ----------
+   Une seule bulle à la fois. La carte ouverte au doigt porte la classe « ouv » : elle part
+   avec la page dans le Direct, et l'autre écran ouvre la sienne au même endroit. */
+var ENC={fixe:null,survol:null,muet:null,dist:null,cle:null,el:null,min:null,t:0,gauche:0};
+function encTable(){ return document.querySelector('#modale #tb'); }
+function encCarte(cle){ var tb=encTable(), r=null; if(tb&&cle) tb.querySelectorAll('[data-enc]').forEach(function(x){ if(!r&&x.getAttribute('data-enc')===cle) r=x; }); return r; }
+function encOuv(cle){ return ENC.fixe===cle?' ouv':''; }
+function encAttr(cle,emo,titre){ return ' data-enc="'+esc(cle)+'" data-e="'+esc(emo)+'" data-t="'+esc(titre)+'" aria-expanded="'+(ENC.fixe===cle)+'"'; }
+function encRetirer(sec){
+  var x=ENC.el; ENC.el=null; ENC.cle=null; if(!x) return;
+  if(sec){ x.remove(); return; } x.classList.add('part'); setTimeout(function(){ x.remove(); },150);
+}
+function encHTML(c){
+  var q=c.querySelector('.tbi-qn,.tbi-qh'), r=c.querySelector('.tbi-rg');
+  return '<span class="enc-h"><span class="enc-e">'+esc(c.getAttribute('data-e')||'')+'</span><span class="enc-n"><b>'+esc(c.getAttribute('data-t')||'')+'</b>'
+    +(q?'<span class="enc-q">'+q.innerHTML+'</span>':'')+'</span></span><span class="enc-d">'+(r?r.innerHTML:'')+'</span><span class="enc-x" aria-hidden="true">\u2715</span>';
+}
+/* sa place : sur la carte, un peu plus grande, jamais hors de l'écran */
+function encPlacer(c,x){
+  var R=c.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, tel=W<700||H<=520, bord=tel?10:14, puce=!c.classList.contains('tbi-p'), g=tel||puce?0:12;
+  var mini=tel?Math.min(340,W-2*bord):Math.max(340,Math.min(560,W*.24)), w=Math.min(W-2*bord,Math.max(R.width+2*g,mini)), gx=function(v,a,b){ return Math.max(a,Math.min(b,v)); };
+  var gauche=gx(tel?R.left:R.left+R.width/2-w/2,bord,W-bord-w), marge=R.left-gauche;
+  /* le titre ne bouge pas quand la carte s'ouvre : il garde sa place sous les yeux */
+  var cs=getComputedStyle(c), pl=parseFloat(cs.paddingLeft)||16;
+  x.style.setProperty('--pl',(!puce&&marge>=0&&marge<=30?marge+pl:18)+'px'); x.style.width=Math.round(w)+'px'; x.style.left=Math.round(gauche)+'px';
+  var haut=Math.max(8,R.top-(tel||puce?0:8)), mh=puce?0:Math.round(R.bottom-haut+(tel?0:8)), h, z=[1.4,1.3,1.2,1.1,1];
+  /* un texte court s'écrit plus gros, tant qu'il tient dans la hauteur de la carte */
+  x.style.minHeight=''; for(var i=0;i<z.length;i++){ x.style.setProperty('--z',z[i]); h=x.offsetHeight; if(z[i]===1||(!tel&&h<=Math.max(mh,150))) break; }
+  x.style.minHeight=mh?mh+'px':''; h=x.offsetHeight; if(haut+h>H-8) haut=Math.max(8,H-8-h); x.style.top=Math.round(haut)+'px';
+  x.style.setProperty('--pt',(!puce&&R.top-haut>=0&&R.top-haut<=12?R.top-haut:0)+'px');
+  return 'inset('+[R.top-haut,gauche+w-R.right,haut+h-R.bottom,R.left-gauche].map(function(v){ return Math.max(0,Math.round(v))+'px'; }).join(' ')+' round 16px)';
+}
+/* affiche ce qui doit l'être : la carte sous la souris, sinon celle qu'on a ouverte */
+function encMaj(neuf){
+  var cle=ENC.survol&&encCarte(ENC.survol)?ENC.survol:ENC.fixe, c=encCarte(cle);
+  document.querySelectorAll('#modale #tb [data-enc]').forEach(function(b){ var o=b.getAttribute('data-enc')===ENC.fixe; if(b.classList.contains('ouv')!==o) b.classList.toggle('ouv',o); if(b.getAttribute('aria-expanded')!==String(o)) b.setAttribute('aria-expanded',String(o)); });
+  if(!c||typeof c.getBoundingClientRect!=='function'||!c.getBoundingClientRect().width){ encRetirer(!encTable()); return; }
+  var x=ENC.el, html=encHTML(c), meme=x&&ENC.cle===cle, anime=!meme&&!neuf;
+  if(x&&!meme){ x.remove(); x=null; }
+  if(!x){ x=document.createElement('div'); x.id='enc'; x.setAttribute('role','status'); document.body.appendChild(x); }
+  if(x._h!==html){ x._h=html; x.innerHTML=html; }
+  var fixe=cle===ENC.fixe; x.className='enc'+(encTable().classList.contains('ok3d')?' enc-3d':'')+(fixe?' fixe':'')+(c.classList.contains('tbi-p')?'':' puce');
+  x.style.setProperty('--c',c.style.getPropertyValue('--c')||'#F5B841'); ENC.el=x; ENC.cle=cle;
+  var de=encPlacer(c,x); if(anime){ ENC.t=Date.now(); x.style.transition='none'; x.style.clipPath=de; x.getBoundingClientRect(); x.style.transition=''; } x.style.clipPath='';
+}
+function encFixer(cle){ if(ENC.fixe===cle) return; ENC.fixe=cle; if(!cle){ ENC.muet=ENC.survol; ENC.survol=null; } encMaj(); }
+function encSurvoler(cle){
+  if(cle===null) ENC.muet=null; if(cle&&cle===ENC.muet) return; if(cle===ENC.survol) return; clearTimeout(ENC.min);
+  /* on laisse un court instant : traverser la bande à la souris n'ouvre pas tout au passage */
+  ENC.min=setTimeout(function(){ if(ENC.survol===cle) return; ENC.survol=cle; encMaj(); },cle?(ENC.el?40:110):90);
+}
+/* Échap ferme d'abord la bulle ; renvoie vrai si elle était ouverte */
+function encFermer(){ if(!ENC.el) return false; clearTimeout(ENC.min); ENC.muet=ENC.survol; ENC.fixe=null; ENC.survol=null; encMaj(); return true; }
+if(typeof document!=='undefined'&&document.addEventListener){
+  var encCible=function(e){ return e.target&&e.target.closest?e.target.closest('#modale #tb [data-enc]'):null; };
+  document.addEventListener('pointerover',function(e){ if(e.pointerType!=='mouse'||!encTable()) return; if(e.target.closest&&e.target.closest('#enc')) return; var c=encCible(e); encSurvoler(c?c.getAttribute('data-enc'):null); });
+  document.addEventListener('pointerout',function(e){ if(e.pointerType==='mouse'&&!e.relatedTarget&&ENC.survol) encSurvoler(null); });
+  document.addEventListener('focusin',function(e){ var c=encCible(e); if(c&&c.matches(':focus-visible')) encSurvoler(c.getAttribute('data-enc')); });
+  document.addEventListener('focusout',function(e){ if(encCible(e)&&ENC.survol) encSurvoler(null); });
+  document.addEventListener('click',function(e){
+    if(!encTable()) return; var x=e.target.closest&&e.target.closest('#enc'), c=encCible(e);
+    if(!x&&!c){ if(ENC.fixe) encFixer(null); return; }
+    if(c&&e.detail>0&&c.blur) c.blur();   /* à la souris, on rend la main au clavier (Espace) */
+    try{ retour('clic'); }catch(er){} var cle=x?ENC.cle:c.getAttribute('data-enc'); clearTimeout(ENC.min); if(ENC.fixe===cle){ encFixer(null); ENC.muet=cle; } else encFixer(cle);
+  });
+  document.addEventListener('scroll',function(e){ var t=e.target; if(!t||!t.classList) return; if(t.classList.contains('tb-cote')) ENC.gauche=t.scrollLeft; else if(t.id!=='tb') return;
+    if(ENC.el&&Date.now()-ENC.t>350){ ENC.survol=null; ENC.fixe=null; encMaj(); } },true);
+  window.addEventListener('resize',function(){ if(ENC.el) encMaj(true); });
+  setTimeout(function(){ var m=document.getElementById('modale'); if(!m||typeof MutationObserver==='undefined') return;
+    new MutationObserver(function(){
+      var tb=encTable(); if(!tb){ if(ENC.el||ENC.fixe||ENC.survol||ENC.gauche){ clearTimeout(ENC.min); ENC.fixe=ENC.survol=ENC.muet=ENC.dist=null; ENC.gauche=0; encRetirer(true); } return; }
+      var bande=tb.querySelector('.tb-cote'); if(bande&&ENC.gauche&&bande.scrollLeft!==ENC.gauche) bande.scrollLeft=ENC.gauche;
+      /* en Direct : ce que l'autre appareil ouvre ou ferme s'ouvre ou se ferme ici aussi */
+      if(typeof MIROIR!=='undefined'&&MIROIR.actif){ var o=tb.querySelector('[data-enc].ouv'), d=o?o.getAttribute('data-enc'):null; if(d!==ENC.dist){ ENC.dist=d; ENC.fixe=d; if(ENC.cle!==d) { encMaj(); return; } } }
+      if(ENC.fixe||ENC.survol) encMaj(true);
+    }).observe(m,{childList:true});
+  },0);
+}
+window.__ENC__={etat:function(){ return {fixe:ENC.fixe,survol:ENC.survol,cle:ENC.cle}; }, dits:DITS, dit:ditDe};

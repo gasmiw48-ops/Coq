@@ -115,7 +115,7 @@
   .tbi-pv{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .tbi-p{padding:14px 16px}
   .tbi-pt{font-size:20px}.tbi-e{font-size:30px}.tbi-c{font-size:15px}
-  .tbi-rg{display:block;font-size:14.5px}
+  .tbi-p .tbi-c{display:none}.tbi-rg{display:block;font-size:16px;color:var(--txt);margin-top:6px}
   .tbi-r,.tbi-t{font-size:16px;padding:8px 14px}
   .tb-bd{font-size:26px}
 }
