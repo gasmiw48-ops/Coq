@@ -19828,7 +19828,8 @@ function n3Charger(){
   });
 }
 function n3Image(n){ return new Promise(function(o,x){ var i=new Image(); i.onload=function(){ N3.img[n.split('.')[0]]=i; if(i.decode) i.decode().then(o,o); else o(); }; i.onerror=function(){ x(new Error(n)); }; i.src=N3_FI[n]||'3d/'+n; }); }
-function n3Paquet(n){ return fetch(N3_FI[n]||'3d/'+n).then(function(r){ if(!r.ok) throw new Error(n+' '+r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(n3Lire); }
+/* sur le site, un paquet est un fichier binaire ; dans l'app Claude ces fichiers sont refusés, il voyage écrit en lettres (sources/outils/pour-claude.py) */
+function n3Paquet(n){ var u=N3_FI[n]||'3d/'+n; return fetch(u).then(function(r){ if(!r.ok) throw new Error(n+' '+r.status); return /\.txt$/.test(u)?r.text().then(function(t){ var b=atob(t.trim()), o=new Uint8Array(b.length); for(var i=0;i<b.length;i++) o[i]=b.charCodeAt(i); return new Blob([o]).stream(); }):r.body; }).then(function(f){ return new Response(f.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(n3Lire); }
 /* ---------- lire les formes ---------- */
 function n3Lire(buf){
   var dv=new DataView(buf); if(dv.getUint32(0,true)!==0x31514F43) throw new Error('paquet illisible'); var n=dv.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))), b=new Uint8Array(buf,8+n);
