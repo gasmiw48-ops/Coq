@@ -271,7 +271,7 @@ function n3Rendre(sc){
   var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
   if(sc.sansReflet){ if(sc.im<3){ r.setRenderTarget(P.ref); r.clear(); } }
-  else if(sc.im<3||sc.im%[4,3,2,1][sc.qual]===0){ /* le reflet dans la mer : une image sur deux ou trois suffit */
+  else if(sc.im<3||(sc.qual===3&&(sc.main||sc.choix))||sc.im%[4,3,2,2][sc.qual]===1){ /* le reflet dans la mer : une image sur deux ou trois suffit, jamais en même temps que les ombres */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });

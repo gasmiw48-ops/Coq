@@ -16,7 +16,7 @@ async function passe(nav,port){
   } else {
     await page.goto('http://127.0.0.1:'+port+'/'); await page.waitForFunction(()=>window.__N3__&&window.__N3__.n3.tableOk,null,{timeout:30000}); await page.waitForTimeout(300); await page.click('#bjouer').catch(()=>{}); await page.waitForTimeout(400); await page.evaluate(()=>{ __graine(5); __TB3__.essai('base',4); }); await page.waitForTimeout(500); await page.evaluate(()=>{ __graine(6); __TB3__.pas(3.2); __TB3__.manche({j0:0,j1:25,j2:12,j3:7},'j0'); __TB3__.pas(5); __TB3__.rendre(); }); pas='__TB3__.pas(1/30,30)'; rendre='__TB3__.rendre()';
   }
-  const url=await page.evaluate(r=>{ const s=__N3__.scene(); s.im=3; s.r.shadowMap.needsUpdate=true; (0,eval)(r); return s.r.domElement.toDataURL('image/png'); },rendre);
+  const url=await page.evaluate(r=>{ const s=__N3__.scene(); s.im=4; s.r.shadowMap.needsUpdate=true; (0,eval)(r); return s.r.domElement.toDataURL('image/png'); },rendre);
   const ms=await page.evaluate(([p,r])=>{ const s=__N3__.scene(), g=s.r.getContext(), px=new Uint8Array(4), l=[]; for(let i=0;i<8;i++){ (0,eval)(p); const t=performance.now(); (0,eval)(r); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px); l.push(Math.round(performance.now()-t)); } return l; },[pas,rendre]);
   const inf=await page.evaluate(()=>{ const s=__N3__.scene(), i=s.r.info; return {q:s.qual,prog:i.programs.length,taille:[s.r.domElement.width,s.r.domElement.height]}; });
   await page.context().close(); return {png:Buffer.from(url.split(',')[1],'base64'),ms,err,inf};
