@@ -274,7 +274,7 @@ function mn3Creer(boite){
     function(){ /* les programmes de la carte graphique se préparent sans bloquer */ try{ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); }catch(e){} },
     function(){ if(!window.__tb3Manuel){ mn3Pas(sc,.016); tb3Rendre(sc); } }]);
   mn3Gestes(sc);
-  try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(sc.canvas); }catch(e){}
+  try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(sc.neuf?sc.boite:sc.canvas); }catch(e){}
   sc.canvas.addEventListener('webglcontextlost',function(){ if(!sc.fini) sc.perdu=true; });
   try{ Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"','Championnat'),document.fonts.load('700 40px "Atkinson Hyperlegible"')]).then(function(){
     if(sc.fini) return; sc.etapes.push(function(){ Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; }); Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; mn3Nommer(c); c.faceCle=null; mn3Face(sc,c); }); if(sc.cols.partie) sc.cols.partie.obj.repeindre(); if(sc.neuf&&sc.cols.libre) sc.cols.libre.obj.repeindre(); sc.cadreSale=true; }); mn3Etapes(sc); }); }catch(e){}
@@ -426,6 +426,7 @@ function mn3Ouvrir(o){
   if(MN3&&(MN3.theme!==themeApp()||MN3.perdu||!!MN3.neuf!==n3Pret())) mn3Detruire(MN3);
   var sc=MN3||mn3Preparer(); if(!sc) return false;
   try{ mn3Finir(sc); clearTimeout(sc.gc); mn3Donnees(sc); }catch(e){ mn3Rater(sc,e); return false; }
+  if(sc.neuf) n3Prendre(sc,'mn3-c');
   var el=mn3Boite(), i=o.vers?Math.max(0,mn3Rang(o.vers)):mn3Devant(sc), intro=!!o.intro&&!sc.lent;
   sc.choix=null; sc.file=[]; sc.main=0; sc.survol=null; sc.ang=sc.angB=-i*MN3_PAS; sc.av=i; sc.aubeV=mn3Heure(); sc.montre=true; sc.actif=sc.temps+12; sc.cad={n:0,s:0}; sc.coqE.peur=0; tb3Confettis(sc,false); oeCalmer(sc,true);
   Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], r=Math.min((c.i-i+5)%5,(i-c.i+5)%5); c.ev=0; c.jailli=false; c.nais=intro?.25+(2-r)*.2+(((c.i-i+5)%5)>2?.08:0):-9; c.niv=intro?0:c.but; c.av=c.i===i?1:0; });
@@ -440,12 +441,13 @@ function mn3Ouvrir(o){
 function mn3Fermer(o){
   var sc=MN3, el=document.getElementById('menu3d'); if(!sc||!sc.montre) return; sc.montre=false; sc.choix=null;
   document.body.classList.remove('en-menu3d'); ['app','nav'].forEach(function(x){ var e=document.getElementById(x); if(e) e.inert=false; });
-  if(el){ el.classList.add('sort'); setTimeout(function(){ if(!sc.montre) el.className='prep'; },o&&o.sec?0:430); }
+  if(el){ el.classList.add('sort'); setTimeout(function(){ if(!sc.montre){ el.className='prep'; n3Rendormir(sc); } },o&&o.sec?0:430); }
   clearTimeout(sc.gc); sc.gc=setTimeout(function(){ if(!sc.montre) mn3Detruire(sc); },40000);
 }
 function mn3Liberer(){ if(!MN3) return; if(MN3.montre) mn3Fermer({sec:true}); mn3Detruire(MN3); }
 function mn3Detruire(sc){
   if(!sc||sc.fini) return; sc.fini=true; clearTimeout(sc.gc); if(MN3===sc) MN3=null; try{ if(sc.obs) sc.obs.disconnect(); }catch(e){}
+  if(sc.neuf){ n3Vider(sc); return; }
   try{ ['im','ref','a','b'].forEach(function(k){ sc.post[k].dispose(); }); sc.r.dispose(); sc.r.forceContextLoss(); }catch(e){}
   if(sc.canvas.parentNode) sc.canvas.parentNode.removeChild(sc.canvas);
 }
@@ -458,7 +460,7 @@ function mn3Boucle(sc){
   var der=performance.now();
   requestAnimationFrame(function f(t){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
-    if(!sc.montre||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov')){ der=t; return; }
+    if(!sc.montre||(sc.neuf&&sc.toile.hote!==sc)||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov')){ der=t; return; }
     if(sc.perdu){ var v=MN3_MODES[sc.av].k; mn3Fermer({sec:true}); mn3Detruire(sc); mn3Ouvrir({vers:v}); return; }
     var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(calme&&brut<30) return; der=t;
     if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
@@ -469,7 +471,7 @@ function mn3Boucle(sc){
 /* ---------- les gestes ---------- */
 function mn3Viseur(sc,e){ var r=sc.canvas.getBoundingClientRect(), l=[]; sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); Object.keys(sc.cols).forEach(function(k){ l.push(sc.cols[k].zone); }); var x=sc.ray.intersectObjects(l,false)[0]; return x?x.object.userData.col.id:null; }
 function mn3Gestes(sc){
-  var c=sc.canvas, P=null, roue=0; c.style.touchAction='none';
+  var c=sc.neuf?sc.boite:sc.canvas, P=null, roue=0; c.style.touchAction='none';   /* la nouvelle 3D partage sa toile : les gestes s'accrochent à la boîte */
   c.addEventListener('pointerdown',function(e){ if(sc.choix||P) return; P={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,b:0,v:0,t:performance.now()}; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=1; sc.actif=sc.temps+8; });
   c.addEventListener('pointermove',function(e){
     var r=c.getBoundingClientRect(); if(e.pointerType==='mouse'){ sc.mx=(e.clientX-r.left)/r.width*2-1; sc.my=(e.clientY-r.top)/r.height*2-1; sc.actif=sc.temps+4; if(!P&&!sc.choix){ sc.survol=mn3Viseur(sc,e); c.style.cursor=sc.survol?'pointer':'grab'; } }

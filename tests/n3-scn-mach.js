@@ -1,0 +1,9 @@
+// la machine à pouvoirs, puis les trois tirages : au repos, qui tourne, à l'arrêt
+const fs=require('fs');
+module.exports=async({page,heure,W})=>{ const ph=async k=>{ await page.evaluate(()=>window.__N3__.rendre()); fs.writeFileSync('/home/claude/sh/n3-mach-'+(W<700?'tel':'pc')+'-'+k+'.png',await page.screenshot()); };
+ await page.evaluate(()=>{ localStorage.setItem('coq:rapide','1'); document.getElementById('splash').remove(); document.body.classList.remove('accueil'); }); await page.waitForFunction(()=>window.__N3__.jeux(),null,{timeout:20000}); await page.click('[data-vue="folklore"]'); await page.waitForTimeout(300);
+ await page.click('[data-tourner]'); await page.waitForSelector('[data-pm-lancer]',{timeout:60000}); await page.evaluate(()=>localStorage.setItem('coq:rapide','0')); await page.waitForTimeout(200);
+ console.log('machine',await page.evaluate(()=>{ const s=__N3__.scene(), b=document.querySelector('.mach3d'); return JSON.stringify({genre:s&&s.genre,r:b&&b.getBoundingClientRect(),photo:!!document.querySelector('.n3-photo')}); }));
+ await page.evaluate(h=>{ const s=__N3__.scene(); s.aube=s.aubeV=h; __N3__.pas(1); },heure); await ph('repos');
+ const auto=await page.evaluate(()=>{ const b=document.querySelector('[data-pm-lancer]'); if(b&&!b.disabled){ b.click(); return 'cliqué'; } return 'déjà lancé'; }); await page.waitForTimeout(500); await page.evaluate(()=>__N3__.pas(.25)); await ph('tourne'); console.log(auto,await page.evaluate(()=>{ const s=__N3__.scene(); return s.slots?s.slots[0].s.className:'pas de rouleau'; }));
+ await page.waitForFunction(()=>!document.querySelector('.slot.tourne'),null,{timeout:20000}); await page.evaluate(()=>__N3__.pas(.35)); await ph('arret'); console.log(await page.evaluate(()=>JSON.stringify({modale:!!document.querySelector('.fen-tir'),hote:__N3__.scene()&&(__N3__.scene().genre||'roue')}))); };

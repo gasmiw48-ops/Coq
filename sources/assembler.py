@@ -20,13 +20,13 @@ if os.path.isdir(_dst):
         _p = _f.split('.'); N3F['%s.%s' % (_p[0],_p[-1])] = '3d/'+_f
 
 css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
-       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css') + u'\n' + lire('/home/claude/tableau3d.css') + u'\n' + lire('/home/claude/menu3d.css') + u'\n' + lire('/home/claude/ecoute.css') + u'\n' + lire('/home/claude/encadres.css') + u'\n' + lire('/home/claude/guide.css') + u'\n' + lire('/home/claude/xp.css') + u'\n' + lire('/home/claude/accueil-photo.css'))
+       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css') + u'\n' + lire('/home/claude/tableau3d.css') + u'\n' + lire('/home/claude/menu3d.css') + u'\n' + lire('/home/claude/neuf.css') + u'\n' + lire('/home/claude/ecoute.css') + u'\n' + lire('/home/claude/encadres.css') + u'\n' + lire('/home/claude/guide.css') + u'\n' + lire('/home/claude/xp.css') + u'\n' + lire('/home/claude/accueil-photo.css'))
 moteur = lire('/home/claude/moteur.js')
 moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
 ui = lire('/home/claude/accueil-photo.js') + u'\n' + lire('/home/claude/ui.js')
 cm = lire('/home/claude/coqmoteur.js')
 cm = cm[:cm.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
-ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/xp.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/guide.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/neuf3d.js') + u'\n' + lire('/home/claude/neuf-menu.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu-oeufs.js') + u'\n' + lire('/home/claude/menu3d.js')
+ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/xp.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/guide.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/neuf3d.js') + u'\n' + lire('/home/claude/neuf-menu.js') + u'\n' + lire('/home/claude/neuf-jeux.js') + u'\n' + lire('/home/claude/neuf-table.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu-oeufs.js') + u'\n' + lire('/home/claude/menu3d.js')
 decor = lire('/home/claude/decor.html')
 
 page = u'''<!DOCTYPE html>

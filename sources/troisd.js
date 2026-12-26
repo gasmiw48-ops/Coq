@@ -446,7 +446,9 @@ function animerCartesSplash(cartes,dt){
 var T3_ROUE=null;
 function monterRoue3D(){
   var boite=document.getElementById('roueboite'), svg=document.getElementById('roue');
-  if(!boite||!svg||!t3pret()||themeApp()==='neon') return;
+  if(!boite||!svg||!t3pret()) return;
+  if(n3JeuxPrets()&&!mn3Ouvert()){ try{ n3MonterRoue(boite,svg); return; }catch(e){ if(window.console) console.warn('roue 3D',e); N3.jeuxOk=false; } }
+  if(themeApp()==='neon') return;
   if(T3_ROUE&&!T3_ROUE.fini&&boite.contains(T3_ROUE.canvas)) { T3_ROUE.svg=svg; return; }
   if(T3_ROUE&&!T3_ROUE.fini&&T3_ROUE.canvas){ boite.appendChild(T3_ROUE.canvas); T3_ROUE.svg=svg; majTexRoue(T3_ROUE,svg); return; }
   var canvas=document.createElement('canvas'); canvas.className='roue3d';
@@ -508,7 +510,10 @@ function majTexRoue(sc,svg){
 /* ---------------- branchement général ---------------- */
 function apresRender3D(){
   if(!t3pret()) return;
-  if(document.getElementById('roueboite')) monterRoue3D();
+  document.body.classList.toggle('n3-on',n3JeuxPrets());
+  var tbo=!!document.getElementById('tb3d'); /* mode table ouvert : la toile est à lui */
+  if(document.getElementById('roueboite')&&!(tbo&&n3Pret())) monterRoue3D();
+  if(n3JeuxPrets()&&!tbo&&!mn3Ouvert()&&!document.querySelector('.mach3d')){ try{ n3HabillerMachines(); }catch(e){ if(window.console) console.warn('machine 3D',e); N3.jeuxOk=false; document.body.classList.remove('n3-on'); [].forEach.call(document.querySelectorAll('.mach3d'),function(b){ b.parentNode.removeChild(b); }); [].forEach.call(document.querySelectorAll('.n3-trio'),function(b){ b.classList.remove('n3-trio'); }); } }
   if(document.getElementById('fruitvue')) monterFruit3D();
   if(document.getElementById('tb3d')) monterTB3();
 }

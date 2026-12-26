@@ -25,11 +25,11 @@ dire('ce sont bien les nouveaux graphismes',await p.evaluate(()=>!!(__MN3__.scen
 dire('le championnat est devant',await p.evaluate(()=>document.querySelector('.mn3-ok').textContent)==='Jouer le championnat');
 await p.keyboard.press('ArrowRight'); dire('flèche droite : folklore devant',await jusqua(p,()=>document.querySelector('.mn3-ok').textContent==='Jouer en folklore'));
 await p.waitForTimeout(2500);
-const xy=await p.evaluate(()=>{ const s=__MN3__.scene(), c=s.cols.libre, v=c.G.position.clone(); v.y+=2; v.project(s.cam); const r=s.canvas.getBoundingClientRect(); return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]; });
-await p.mouse.click(xy[0],xy[1]); dire('toucher une colonne du fond ouvre sa page',await parti(p,'Partie libre'),await titre(p));
+const xy=await p.evaluate(()=>{ const s=__MN3__.scene(), c=s.cols.profils, v=c.G.position.clone(); v.y+=2; v.project(s.cam); const r=s.canvas.getBoundingClientRect(); return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]; });
+await p.mouse.click(xy[0],xy[1]); dire('toucher une colonne de côté ouvre sa page',await parti(p,'Profils'),await titre(p));
 dire('la page n’est plus bloquée',await p.evaluate(()=>!document.getElementById('app').inert&&!document.body.classList.contains('en-menu3d')));
 await p.click('[data-accueil]'); dire('le bouton maison ramène au menu 3D',await montre(p));
-dire('on revient sur la dernière colonne',await p.evaluate(()=>document.querySelector('.mn3-ok').textContent)==='Jouer une partie libre',await p.evaluate(()=>document.querySelector('.mn3-ok').textContent));
+dire('on revient sur la dernière colonne',await p.evaluate(()=>document.querySelector('.mn3-ok').textContent)==='Voir les profils',await p.evaluate(()=>document.querySelector('.mn3-ok').textContent));
 await p.click('#menu3d [data-tiroir]'); await p.waitForTimeout(500); dire('« Tout le menu » ouvre le menu latéral',await p.evaluate(()=>document.getElementById('tiroir').className==='ouvert'));
 await p.click('#tiroir [data-ti-vue="stats"]'); dire('une page du menu latéral s’ouvre',await parti(p,'Statistiques'),await titre(p));
 await p.click('[data-accueil]'); await montre(p); await p.click('[data-mn3-ligne]'); await p.waitForTimeout(900); dire('« Jouer en ligne » s’ouvre par-dessus',await p.evaluate(()=>{ const e=document.getElementById('enligne'); return !!e&&!e.hidden; }));

@@ -26,7 +26,7 @@ for(const v of vues){
   for(const i of btns.slice(0,12)){
     const n1=errs.length;
     const b=await page.$('[data-audit="'+i+'"]'); if(!b) continue;
-    const t=(await b.textContent()).trim().slice(0,30);
+    const t=((await b.textContent({timeout:1200}).catch(()=>''))||'').trim().slice(0,30);
     await b.click({timeout:1500}).catch(()=>{}); await page.waitForTimeout(250);
     if(errs.length>n1) rapport.push('   ↳ bouton « '+t+' » : '+errs.slice(n1).join(' | '));
     await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(()=>{ const m=document.querySelector('#modale'); if(m) m.innerHTML=''; });

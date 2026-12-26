@@ -1,0 +1,25 @@
+/* ============================================================
+   LA NOUVELLE 3D dans les pages : la roue, la machine, les tirages
+   (body.n3-on : la nouvelle 3D est chargée et voulue)
+   ============================================================ */
+canvas.n3-c,canvas.n3-photo{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+canvas.n3-photo{pointer-events:none}
+body.n3-on .roue-boite{width:100%;height:clamp(360px,calc(100dvh - 372px),540px);aspect-ratio:auto;margin:0 auto 16px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 18px 44px rgba(4,6,24,.5);animation:none}
+body.n3-on .roue-boite .roue-svg,body.n3-on .roue-boite .roue-amp,body.n3-on .roue-boite .roue-fleche,body.n3-on .roue-boite .roue-flash{opacity:0!important}
+/* le nom est gravé sur le socle : le grand titre s'efface (il reste pour les lecteurs d'écran) */
+body.n3-on .folk:has(> .roue-boite) > .folk-tete .folk-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.n3-on .folk:has(> .roue-boite) > .folk-tete{margin-bottom:10px}
+body.n3-on .fen-tir .roue-boite{height:clamp(320px,calc(100dvh - 420px),460px)}
+@media (min-width:900px){
+  body.n3-on .folk:has(> .roue-boite) > .roue-boite{width:100%;height:clamp(460px,calc(100dvh - 330px),720px);margin-top:0}
+}
+/* la machine : le rouleau de l'interface reste là, invisible, c'est lui qui décide */
+.mach3d{position:relative;width:100%;height:clamp(300px,calc(100dvh - 430px),440px);margin:6px auto 14px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 14px 34px rgba(4,6,24,.45)}
+.mach3d.trio{height:clamp(380px,calc(100dvh - 330px),560px)}
+.mach3d+.slot,.n3-trio .slot{position:absolute!important;left:0;top:0;width:260px;height:64px!important;margin:0!important;padding:0!important;opacity:0!important;pointer-events:none;overflow:hidden;z-index:-1;animation:none!important}
+.mach3d+.slot *,.n3-trio .slot *{animation:none!important}
+.n3-trio{position:relative;display:block;margin:0}
+.n3-trio .t3{all:unset;display:block}
+.n3-trio .t3-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.n3-trio .t3-ex{margin:6px 0 0;text-align:center}
+.n3-hote{position:absolute;inset:0;touch-action:none}

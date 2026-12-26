@@ -18,7 +18,7 @@ function n3Colonne(sc,md,i){
   var J=c.J=new THREE.Group(); J.position.y=MN3_S; G.add(J);
   c.gelee=new THREE.Mesh(n3Geo('col_gelee'),n3Lumiere(md.c,.9)); c.gelee.position.y=-MN3_S; J.add(c.gelee);
   c.matV=n3Verre(sc); c.tube=new THREE.Mesh(n3Geo('col_verre'),c.matV); c.tube.position.y=-MN3_S; c.tube.renderOrder=3; J.add(c.tube);
-  c.matQ=tb3Liquide(sc,md.c,c.r0); c.liq=new THREE.Mesh(sc.geo.liquide,c.matQ); c.liq.frustumCulled=false; J.add(c.liq);
+  c.matQ=tb3Liquide(sc,n3Franc(md.c),c.r0); c.liq=new THREE.Mesh(sc.geo.liquide,c.matQ); c.liq.frustumCulled=false; J.add(c.liq);
   var C=c.coiffe=new THREE.Group(); C.position.y=MN3_HP; J.add(C); var cp=new THREE.Mesh(n3Geo('col_coiffe'),c.matP); cp.castShadow=true; C.add(cp);
   var mp=n3Matiere({}); mp.userData.u.uTe.value.set(md.c); c.soupape=new THREE.Mesh(n3Geo('col_pomme'),mp); c.soupape.castShadow=true; C.add(c.soupape);
   c.plafond=new THREE.Mesh(new THREE.CircleGeometry(.60,32),n3Lumiere('#FFE2B0',3.2)); c.plafond.rotation.x=Math.PI/2; c.plafond.position.y=-.056; C.add(c.plafond);

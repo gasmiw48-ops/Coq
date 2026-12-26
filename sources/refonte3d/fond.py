@@ -1,7 +1,7 @@
 # LES CIELS DU JEU : ciel, soleil, nuages, collines, basilique et ville, vus de la caméra, sans la mer ni les colonnes
 import sys; from outils import *; import scene2 as S2, nature as N
 def rendre_ciel(k, q=1., ech=64):
-    neuf(); tel=k=='tel'; sun=(.0,1.,.050) if tel else (.0,1.,.060); mer=N.mer; N.mer=lambda *a,**b:None; S2.nature(sun,22 if tel else 25,[],-33.6,tel=tel); N.mer=mer
+    neuf(); tel=k=='tel'; tab=k=='table'; sun=(.0,1.,.050) if tel else (.10,1.,.070) if tab else (.0,1.,.060); mer=N.mer; N.mer=lambda *a,**b:None; S2.nature(sun,22 if tel else 24 if tab else 25,[],-43. if tab else -33.6,tel=tel); N.mer=mer
     if not tel:  # au-delà du cadre : quelques nuages de plus pour les écrans très larges
         mn=[m for m in bpy.data.materials if m.name.startswith('nuage')][0]; [N.nuage(p,e,g,mn) for p,e,g in (((-150,130,46),13.,11),((150,150,52),14.,12),((60,170,58),11.,13),((-75,170,60),12.,14))]
     soleil((sun[0]+.01,1.,.075),1.5,'#FF9A30',3.); soleil((-.45,-.8,.62),.9,'#FFE6CC',12.)

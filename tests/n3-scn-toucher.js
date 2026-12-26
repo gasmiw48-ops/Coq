@@ -1,0 +1,5 @@
+module.exports=async({page,pas})=>{ await page.evaluate(()=>{ document.getElementById('splash').remove(); document.body.classList.remove('accueil'); }); await page.addStyleTag({content:'#menu3d *{animation:none!important}'});
+ await page.evaluate(()=>window.__MN3__.ouvrir({})); await pas(3); await page.evaluate(()=>window.__MN3__.rendre());
+ for(const k of ['libre','profils','partie']){ const xy=await page.evaluate(k=>{ const s=__MN3__.scene(), c=s.cols[k], v=c.G.position.clone(); v.y+=2; v.project(s.cam); const r=s.canvas.getBoundingClientRect(); const x=r.left+(v.x+1)/2*r.width,y=r.top+(1-v.y)/2*r.height, e=document.elementFromPoint(x,y); return [x,y,e&&(e.className||e.tagName),JSON.stringify(r)]; },k); console.log(k,xy.join(' | ')); }
+ const xy=await page.evaluate(()=>{ const s=__MN3__.scene(), c=s.cols.libre, v=c.G.position.clone(); v.y+=2; v.project(s.cam); const r=s.canvas.getBoundingClientRect(); return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]; });
+ await page.mouse.click(xy[0],xy[1]); console.log(await page.evaluate(()=>{ const s=__MN3__.scene(); return JSON.stringify(s.choix&&s.choix.id)+' main '+s.main; })); };
