@@ -41,7 +41,7 @@
 .arb-tb.mini>.at-ret:not([hidden]){display:block!important;position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;background:#141C3A;box-shadow:0 6px 18px -6px rgba(3,6,18,.8)}
 .arb-tb .at-rond{position:relative}.arb-tb.ecoute .at-rond::after{content:"\1F442";position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#1E6F5F;border:2px solid #141C3A}
 .arb-tb.ecoute.mini .at-rond::after{width:24px;height:24px;font-size:13px;right:-6px;top:-6px}
-.arb-tb.court{--r:clamp(92px,calc(var(--h,470px) - 432px),180px)}.arb-tb.serre{--r:clamp(92px,calc(var(--h,400px) - 344px),180px)}
+.arb-tb.court{--r:clamp(92px,calc(var(--h,470px) - 432px),180px)}.arb-tb.serre{--r:clamp(92px,calc(var(--h,400px) - 352px),180px)}
 /* fin de manche après un coq */
 .tb-lire.arb-carte.fin{--c:#F5B841;background:#141C3A;border:1px solid rgba(243,238,228,.2);border-top:6px solid #F5B841;color:#F3EEE4}
 .ac-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.ac-b .btn{min-width:150px}

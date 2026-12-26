@@ -5,13 +5,13 @@ def lire(p):
         return f.read()
 
 css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
-       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css') + u'\n' + lire('/home/claude/tableau3d.css') + u'\n' + lire('/home/claude/menu3d.css') + u'\n' + lire('/home/claude/ecoute.css') + u'\n' + lire('/home/claude/encadres.css'))
+       + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css') + u'\n' + lire('/home/claude/tableau3d.css') + u'\n' + lire('/home/claude/menu3d.css') + u'\n' + lire('/home/claude/ecoute.css') + u'\n' + lire('/home/claude/encadres.css') + u'\n' + lire('/home/claude/guide.css'))
 moteur = lire('/home/claude/moteur.js')
 moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
 ui = lire('/home/claude/ui.js')
 cm = lire('/home/claude/coqmoteur.js')
 cm = cm[:cm.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
-ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu3d.js')
+ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/guide.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu3d.js')
 decor = lire('/home/claude/decor.html')
 
 page = u'''<!DOCTYPE html>

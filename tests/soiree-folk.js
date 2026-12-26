@@ -1,0 +1,43 @@
+// une vraie partie folklore de bout en bout avec les réglages de Wass : 4 pouvoirs de roue, 2 de machine, chaos total, fruits.
+// Le téléphone fait tout au doigt, le PC suit en mode table 3D. On compare les deux à chaque manche.
+const fs=require('fs'); let src=fs.readFileSync('/home/claude/tests/tb3-duo.js','utf8'); src=src.slice(0,src.indexOf("const pas=(X,x)=>"));
+let h=fs.readFileSync('/home/claude/championnat.html','utf8'); const i=h.lastIndexOf('})();'); h=h.slice(0,i)+'\nwindow.__ev=function(__s){ return eval(__s); };\n'+h.slice(i); fs.writeFileSync('/tmp/soiree-folk.html',h);
+src=src.replace("X.goto('file:///home/claude/coq/index.html')","X.goto('http://coq.test/')").replace("async function brancher(ctx){","async function brancher(ctx){ await ctx.route('http://coq.test/**',r=>new URL(r.request().url()).pathname==='/'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:require('fs').readFileSync('/tmp/soiree-folk.html','utf8')}):r.fulfill({status:404,body:''}));").replace("['Wass','Jazil','Samy']","['Wassim','Jazil','Samy','Momo','Hamza']");
+src+=`const fs=require('fs');
+const ev=(X,s)=>X.evaluate(s=>__ev(s),s), G=+(process.argv[2]||1), stat={r:{},m:{}}, soucis=[]; let vus=0;
+const etat=()=>ev(T,"(function(){ var p=folkloreEtat().partie; if(!p) return null; var t=tirsDe(p); return {n:p.manches.length+1,fait:!!p.fait,regles:p.regles,act:reglesManche(p).concat(pouvoirsManche(p)).filter(function(c,i,a){ return a.indexOf(c)===i; }),pret:tirsPrets(p)&&!chaosAttend(p)&&!fruitsAttendent(p)&&!tirAnim,t:JSON.parse(JSON.stringify(t)),vivants:encoreEnJeu(p,D.limite),cum:cumuls(p),nm:pouvoirsManche(p).length,nr:reglesManche(p).filter(function(c){ return c!=='chaos'&&regleDe(c).cat!=='manche'; }).length}; })()");
+const suivant=async()=>T.evaluate(()=>{ const v=s=>[...document.querySelectorAll(s)].filter(b=>b.offsetParent&&!b.disabled)[0]; const L=['[data-succes-ok]','[data-fp-suite]','.fp-c:not(.retourne)','[data-fp-moi]','[data-pr-go]','[data-pr-moi]','[data-pr-carte]','[data-pr-valide]','[data-pr-cible]:not(.on)','[data-pr-suite]','[data-tr-moi]','[data-tr-valide]','[data-tr-cible]','[data-oeil-vic]','[data-fruits-pioche]','[data-chaos-roue]','[data-tir-pouvoir]','[data-tir-cache]','[data-tir-lancer]'];
+  for(const s of L){ const b=v(s); if(b){ b.click(); return s; } } const p=[...document.querySelectorAll('#app .pr button,#app .barre-action button,#app .pr-c button')].filter(b=>b.offsetParent&&!b.disabled)[0]; if(p&&!/Noter/.test(p.textContent)){ p.click(); return 'autre:'+p.textContent.trim().slice(0,30); } return null; });
+await P.evaluate(()=>{ document.querySelector('.onglet[data-vue="folklore"]').click(); });
+for(const X of [T,P]) await X.evaluate(()=>localStorage.setItem('coq:rapide','1'));
+for(let g=0;g<G;g++){
+ await ev(T,"(function(){ var F=folkloreEtat(); F.nbPartie=4; F.nbManche=2; F.chaosForce=true; F.fruitsOn=true; F.partie=null; sauver(); vue='folklore'; render(); })()"); await T.waitForTimeout(300);
+ await T.evaluate(()=>document.querySelector('[data-tourner]').click()); let t0=Date.now(); while(!(await ev(T,"!!(roue&&!roue.tourne&&!pmAnim&&(roue.choisies||[]).length===4&&(roue.manches||[]).length===2)"))&&Date.now()-t0<60000) await T.waitForTimeout(150);
+ const dep=await ev(T,"JSON.parse(JSON.stringify([roue.choisies,roue.manches]))"); if(g===0) ok(dep[0].length===4&&dep[1].length===2,'un seul clic : 4 pouvoirs de roue et 2 de machine ('+dep.join(' | ')+')'); await T.waitForTimeout(500);
+ await T.evaluate(()=>{ const b=[...document.querySelectorAll('[data-sans-tirage][data-folkstart]')][0]||document.querySelector('[data-folkstart]'); b.click(); }); await T.waitForTimeout(700);
+ let garde=0, manche=0, vide=0;
+ while(garde++<4000){ const e=await etat(); if(!e){ const s=await suivant(); await T.waitForTimeout(s?250:300); if(garde>120&&!s){ soucis.push('bloqué avant la partie'); break; } continue; } if(e.fait) break;
+  if(!e.pret){ const s=await suivant(); vide=s?0:vide+1; if(vide>260){ soucis.push('bloqué manche '+e.n+' : '+JSON.stringify(e.t)+' | '+await T.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>(b.disabled?'(grisé) ':'')+b.textContent.trim().replace(/\\s+/g,' ').slice(0,30)).slice(0,30).join(' / '))); fs.writeFileSync('/home/claude/sh/soiree-bloque.png',await T.screenshot({fullPage:true})); break; } await T.waitForTimeout(s&&/lancer|roue|pouvoir/.test(s)?500:160); continue; }
+  if(e.n!==manche){ manche=e.n; vus++;
+   if(e.n>1){ e.act.forEach(c=>{ const m=e.nm; }); if(e.nr!==4) soucis.push('manche '+e.n+' : '+e.nr+' pouvoirs de roue au lieu de 4'); if(e.nm!==2) soucis.push('manche '+e.n+' : '+e.nm+' de machine au lieu de 2'); }
+   e.act.forEach(c=>{ stat.r[c]=(stat.r[c]||0)+1; });
+   const inc=await ev(T,"(function(){ var p=folkloreEtat().partie, l=reglesManche(p).concat(pouvoirsManche(p)).filter(function(c,i,a){ return a.indexOf(c)===i; }), o=[]; l.forEach(function(a,i){ if(!compatible(a,l.filter(function(x){ return x!==a; }))) o.push(a); var d=ditDe(a,p,function(id){ return joueur(D,id); }).replace(/<[^>]+>/g,''); if(!d||/undefined|null|\\\\?/.test(d.replace('« ?',''))) o.push('texte '+a+' : '+d); }); return o; })()"); if(inc.length) soucis.push('manche '+e.n+' : '+inc.join(', '));
+   if(!(await P.$('#tb'))){ await P.waitForTimeout(900); await P.evaluate(()=>{ const b=document.querySelector('[data-table="folk"]'); if(b) b.click(); }); }
+   await T.waitForTimeout(1500); const pc=await P.evaluate(()=>({m:(document.querySelector('#tb .tb-m')||{}).textContent,c:[...document.querySelectorAll('#tb [data-enc]')].map(x=>x.getAttribute('data-enc')).filter(x=>!/^fruit/.test(x)).sort(),q:[...document.querySelectorAll('#tb .tbi-qn')].map(x=>x.textContent)}));
+   const att=e.act.slice().sort(); if(pc.m!=='Manche '+e.n||JSON.stringify(pc.c)!==JSON.stringify(att)) soucis.push('PC différent, manche '+e.n+' : '+pc.m+' '+pc.c+' ≠ '+att);
+   if(vus===3){ await P.evaluate(()=>{ const b=document.querySelectorAll('#tb .tbi-p')[4]; b.click(); }); await P.waitForTimeout(400); await P.evaluate(()=>{ __TB3__.pas(8,30); __TB3__.rendre(); }); fs.writeFileSync('/home/claude/sh/soiree-folk-pc.png',await P.screenshot()); fs.writeFileSync('/home/claude/sh/soiree-folk-tel.png',await T.screenshot({fullPage:true})); await P.keyboard.press('Escape'); }
+  }
+  /* on note : quelqu'un coque, le gagnant est à 0 */
+  const g0=e.vivants[Math.floor(Math.random()*e.vivants.length)], sc={}; e.vivants.forEach(x=>{ sc[x]=x===g0?0:6+Math.floor(Math.random()*26); });
+  const avant=e.cum; await T.evaluate(()=>{ const b=document.querySelector('[data-folkmanche]'); b.click(); }); await T.waitForTimeout(350);
+  for(const x in sc){ const el=await T.$('[data-pts="'+x+'"]'); if(!el){ soucis.push('pas de case pour '+x); continue; } await el.fill(String(sc[x])); }
+  await T.evaluate(()=>{ const b=document.querySelector('[data-ok-folk]'); b.click(); }); await T.waitForTimeout(700); await T.evaluate(()=>{ const b=document.querySelector('[data-succes-ok]'); if(b) b.click(); });
+  const ap=await etat(); if(ap&&!ap.fait&&ap.n===e.n){ soucis.push('manche '+e.n+' pas enregistrée : '+await T.evaluate(()=>(document.querySelector('#modale')||{}).innerText)); break; }
+  if(ap) for(const x in sc) if(!Number.isFinite(ap.cum[x])) soucis.push('score cassé pour '+x);
+ }
+ const fin=await ev(T,"(function(){ var p=folkloreEtat().partie; return p?{fait:p.fait,n:p.manches.length,premier:p.premier}:null; })()"); console.log('partie '+(g+1)+' :',JSON.stringify(fin)); if(!fin||!fin.fait) soucis.push('la partie '+(g+1)+' ne se termine pas'); await T.waitForTimeout(900); const pcf=await P.evaluate(()=>(document.querySelector('#tb .tb-m')||{}).textContent); if(pcf!=='Partie terminée') soucis.push('PC à la fin : '+pcf);
+ await T.evaluate(()=>{ const b=document.querySelector('[data-folkfin]'); if(b) b.click(); }); await T.waitForTimeout(900); await P.evaluate(()=>{ const b=document.querySelector('[data-tb-quitter]'); if(b) b.click(); }); await P.waitForTimeout(300);
+}
+ok(!soucis.length,vus+' manches jouées, aucun souci'); [...new Set(soucis)].slice(0,12).forEach(s=>console.log('   ·',s)); console.log('pouvoirs différents vus :',Object.keys(stat.r).length,'| le plus vu :',Object.entries(stat.r).filter(x=>x[0]!=='chaos').sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x.join(' ×')).join(', '));
+ok(!err.length,'aucune erreur '+err.slice(0,3).join(' / ')); console.log(f?'ÉCHECS '+f:'TOUT EST BON'); await nav.close(); })().catch(e=>{ console.log('ECHEC',e.message.slice(0,700)); process.exit(1); });`;
+fs.writeFileSync('/tmp/soiree-folk-run.js',src); require('/tmp/soiree-folk-run.js');

@@ -13,9 +13,9 @@ var COQ_FENETRE_EGALITE=1500;   /* « en cas d'égalité, le collage est validé
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
   'roirouge','colleplus','petitemain','echange','coqfeu','chaos','noces','fievre'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
-  'pileface','vendetta','miroir'];
+  'vendetta','miroir'];
 var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','aveugle1'],['troisvues','aveugle1'],
-  ['coqtard','coqdouble'],['coqdouble','coqfeu'],['aveugle','melange']];
+  ['coqtard','coqdouble'],['coqtard','coqfeu'],['coqdouble','coqfeu'],['aveugle','melange'],['petitemain','troisvues']];
 
 function coqClone(o){ return JSON.parse(JSON.stringify(o)); }
 function coqHasard(n){ return Math.floor(Math.random()*n); }

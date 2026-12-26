@@ -4668,66 +4668,7 @@ var COLLECTE=[
    'Un coq est compté réussi quand celui qui l’a lancé termine la manche à zéro.']
 ];
 
-/* Le guide se lit en diagonale : un sommaire en tuiles, puis des sections
-   repliables qui disent l'essentiel en une phrase avant le détail.
-   On retient lesquelles sont ouvertes, pour qu'un nouveau rendu ne les
-   referme pas sous les doigts. */
-var guideOuvert={regles:true};
-var guideTon='tout';
-
-var GUIDE_SECTIONS=[
-  {cle:'regles',  emo:'\u{1F0CF}', c:'#FF3BD1', titre:'Règles du jeu',
-   bref:'Les cartes, leurs valeurs, leurs pouvoirs, le collage et les interdits.'},
-  {cle:'jouer',   emo:'\u{1F3AE}', c:'#3BF3FF', titre:'Noter une partie',
-   bref:'Tu notes les points de chaque manche. L’app fait tout le reste.'},
-  {cle:'des',     emo:'\u{1F3B0}', c:'#FF8A3B', titre:'Le tirage au sort',
-   bref:'Trois tirages avant la partie 1, deux avant la partie 2.'},
-  {cle:'points',  emo:'\u{1F3C6}', c:'#FFD23F', titre:'Les points',
-   bref:'3 au vainqueur, 1 au finaliste, éliminé à 100.'},
-  {cle:'coq',     emo:'\u{1F413}', c:'#FF3BD1', titre:'Le coq',
-   bref:'Coché par toi, jugé par l’app : réussi s’il finit la manche à zéro.'},
-  {cle:'roue',    emo:'\u{1F3A1}', c:'#FF3B8E', titre:'La roue du folklore',
-   bref:'Des règles farfelues, pour jouer hors championnat.'},
-  {cle:'trophees',emo:'\u{1F451}', c:'#9B5CFF', titre:'Trophées et badges',
-   bref:'Les trophées tournent, les badges restent à vie.'},
-  {cle:'direct',  emo:'\u{1F4FA}', c:'#3BF3FF', titre:'Pendant la partie',
-   bref:'Mode table, chances de victoire et commentateur.'},
-  {cle:'tournoi', emo:'⚔️', c:'#FF8A3B', titre:'Le tournoi',
-   bref:'Tables tirées au sort, qualifiés, finale. En une soirée.'},
-  {cle:'stats',   emo:'\u{1F4CA}', c:'#2DF5C3', titre:'Ce qui est compté',
-   bref:'Tout se déduit des manches, sans rien ressaisir.'},
-  {cle:'donnees', emo:'\u{1F4BE}', c:'#8AF0FF', titre:'Championnats et sauvegarde',
-   bref:'Plusieurs championnats, sauvegardés tout seuls.'}
-];
-
-function vueGuide(){
-  var sommaire='<div class="gd-som">'+GUIDE_SECTIONS.map(function(s){
-    return '<button class="gd-tuile" data-gsaut="'+s.cle+'" style="--c:'+s.c+'">'
-      +'<span class="gd-te">'+s.emo+'</span>'
-      +'<span class="gd-tt">'+s.titre+'</span></button>';
-  }).join('')+'</div>';
-
-  var corps={
-    regles:guideRegles, jouer:guideJouer, des:guideDes, points:guidePoints, coq:guideCoq,
-    roue:guideRoue, trophees:guideTrophees, stats:guideStats, donnees:guideDonnees,
-    direct:guideDirect, tournoi:guideTournoi
-  };
-
-  return '<div class="gd-hero">'
-      +'<h2>Tout comprendre en deux minutes</h2>'
-      +'<p>Touche un thème pour l’ouvrir. Chaque section commence par l’essentiel, '
-      +'le détail vient après.</p></div>'
-    +sommaire
-    +GUIDE_SECTIONS.map(function(s){
-      return '<details class="gd-sec" id="g-'+s.cle+'" data-gsec="'+s.cle+'" '
-        +'style="--c:'+s.c+'"'+(guideOuvert[s.cle]?' open':'')+'>'
-        +'<summary><span class="gd-se">'+s.emo+'</span>'
-        +'<span class="gd-st"><b>'+s.titre+'</b><span>'+s.bref+'</span></span>'
-        +'<span class="gd-fl">›</span></summary>'
-        +'<div class="gd-corps">'+corps[s.cle]()+'</div></details>';
-    }).join('');
-}
-
+/* les catégories, les pages et la recherche du guide sont dans guide.js */
 /* ---------- petites briques ---------- */
 function gEtape(n,titre,texte){
   return '<div class="gd-et"><span class="gd-n">'+n+'</span>'
@@ -4954,7 +4895,13 @@ function guidePoints(){
 }
 
 function guideCoq(){
-  return '<div class="gd-cols">'
+  return '<div class="gd-ets">'
+      +gEtape(1,'Toque sur la table','À ton tour, <b>avant de piocher</b>, si tu penses avoir le plus petit total. Crier « coq » ne compte pas.')
+      +gEtape(2,'Joue ton tour','Puis chacun des autres joue une dernière fois.')
+      +gEtape(3,'On compte','Tu as le plus petit total : coq réussi, tu marques 0. Quelqu’un a moins que toi : coq raté, tu pioches une carte et tu l’ajoutes à ton score.')
+    +'</div>'
+    +'<div class="gr-regle"><div class="grr-t">\u{1F6E1}\uFE0F Celui qui a coqué est intouchable</div><p>Pas d’échange, pas de valet, aucun pouvoir sur lui. On peut seulement <b>coller une carte de sa main</b> si on la connaît.</p></div>'
+    +'<div class="gd-sst">Dans l’app</div><div class="gd-cols">'
       +'<div class="gd-col ok"><div class="gd-colb">✅</div>'
         +'<div class="gd-colt">Coq réussi</div>'
         +'<p>Il a coqué et a pris <b>0</b> sur la manche.</p></div>'
@@ -4968,8 +4915,7 @@ function guideCoq(){
     +gExemple('À la table',[
       'Momo coque. Au décompte, il a le plus petit total : il marque <b>0</b> → coq réussi',
       'Hamza coque mais Samy a moins que lui : Hamza pioche une carte et l’ajoute à son total → coq raté'])
-    +gNote('Les règles du coq à la table (quand coquer, l’intouchable, la carte de '
-      +'pénalité) sont dans <b>Règles du jeu</b>, tout en haut du guide.');
+    +gNote('Pour ne pas avoir à cocher : pendant le chrono, le bouton <b>\u{1F413} Coq !</b> (ou toc toc toc, si l’app écoute) lance le dernier tour et coche tout seul.');
 }
 
 function guideRoue(){
@@ -5007,9 +4953,9 @@ function guideRoue(){
 
   return '<div class="gd-ets">'
       +gEtape(1,'Tourne la roue','Elle donne les pouvoirs de partie, valables toute la partie '
-        +'(2 par défaut, de 0 à 4 : réglable sous la roue).')
+        +'(2 par défaut, de 0 à 4 : réglable sous la roue). Un seul appui les lance tous.')
       +gEtape(2,'Tire les pouvoirs de manche','La machine à sous en choisit (1 par défaut, jusqu’à 3), une seule fois. '
-        +'Chacun revient à chaque manche avec son propre tirage au sort. La croix \u2715 retire un pouvoir sans tout effacer.')
+        +'Chacun revient à chaque manche avec son propre tirage au sort. Un pouvoir ne plaît pas ? Son \u21BB relance seulement lui, sa croix \u2715 le retire.')
       +gEtape(3,'Choisis les joueurs','Les manches se notent comme au championnat, avec la même '
         +'élimination à '+D.limite+'.')
       +gEtape(4,'Tire les rôles','Comme au championnat : qui commence, qui distribue, qui '
@@ -5017,21 +4963,14 @@ function guideRoue(){
       +gEtape(5,'C’est pour le plaisir','Rien ne compte au classement, aux trophées ni '
         +'aux statistiques du championnat.')
     +'</div>'
+    +gNote('\u{1F3B2} <b>Le chaos total</b> change tout à chaque manche : la roue et la machine sont relancées avant de jouer. Il se force avec un bouton sous la roue.')
+    +gNote('\u{1F3A1} <b>En pleine partie</b>, « Lancer la roue des pouvoirs » ajoute un pouvoir quand tu veux.')
+    +gNote('\u{1F3B4} <b>Le hasard est équilibré</b> : un pouvoir qui vient de sortir attend que les autres soient passés.')
     +gNote('⚠️ Deux règles qui se contredisent ne tombent jamais ensemble. '
       +'Exemple : avec <b>3 cartes chacun</b>, impossible de tirer <b>5 cartes chacun</b>, '
       +'et inversement.')
-    +gNote('\u{1F3AD} <b>Rôles secrets</b> (optionnels, à activer au lancement) : avant chaque manche, de nouveaux rôles sont tirés et chacun pioche une carte face cachée, comme à Undercover. '
-      +'Elle cache un rôle (un handicap) avec un remède tiré au hasard, ou te laisse épargné. '
-      +'On sait quels rôles sont en jeu, pas qui les a. Tout est révélé à la fin.')
-    +'<div class="gd-sst">Les rôles secrets</div><div class="grs">'+Object.keys(ROLES_SECRETS).map(function(k){
-        var r=ROLES_SECRETS[k];
-        return '<div class="gr-l" style="--c:#FF3B5C"><div class="grl-h"><span class="grl-e">'+r.emo+'</span>'
-          +'<span class="grl-n">'+esc(r.nom)+'</span></div><p class="grl-r">'+esc(r.handicap.charAt(0)+r.handicap.slice(1).toLowerCase())+'</p></div>';
-      }).join('')+'</div>'
-    +gNote('\u{1F48A} <b>Les remèdes possibles</b> (un seul tiré par rôle et par partie) : '
-      +Object.keys(REMEDES).map(function(k){ return REMEDES[k].t.toLowerCase(); }).join(' · ')+'.')
     +gNote('\u{1F9EE} Certains pouvoirs se comptent tout seuls à la validation de la manche '
-      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, pile ou face, le coq de feu, le coq à quitte ou double) : saisis les scores '
+      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq de feu, le coq à quitte ou double) : saisis les scores '
       +'normalement, l’app ajoute ou enlève les points.')
     +filtres
     +(cartesPartie?'<div class="gd-sst">Pouvoirs de partie · sur la roue</div><div class="grs">'+cartesPartie+'</div>':'')
@@ -5053,6 +4992,8 @@ function guideTrophees(){
     +gNote('Ils changent de main après chaque partie : le meilleur du moment les porte. '
       +'Tu les vois en bas du classement.')
     +'<div class="gd-trs">'+trophees+'</div>'
+    +'<div class="gd-sst">L’XP et les niveaux</div>'
+    +gNote('On gagne de l’XP dans tous les modes : partie jouée 10, victoire 30, deuxième place 10, coq réussi 5, manche gagnée 2, badge 40. Ton profil te suit dans tous les championnats.')
     +'<div class="gd-sst">Les '+BADGES.length+' badges</div>'
     +gNote('Une fois décroché, un badge est gagné pour toujours. Pour voir qui les a '
       +'et ce qu’il reste à prendre, va dans l’onglet <b>Profils</b>.')
@@ -5075,6 +5016,7 @@ function guideDirect(){
       +'<div>\u{1F4FA} <span><b>Mode table</b> : un bouton sur l’écran de partie. Les scores '
         +'s’affichent en très grand, le téléphone posé au milieu, et l’écran ne se met pas en veille. '
         +'Tourne-le en paysage pour encore plus de place. En 3D, chaque joueur a sa jauge : elle monte avec ses points, bout quand ça devient chaud, et explose quand il est éliminé. Le coq se perche sur le premier et le jour se lève au fil de la partie. Fais glisser pour tourner autour, touche un joueur pour ses stats, et le bouton 2D/3D change de vue.</span></div>'
+      +'<div>\u{1F50D} <span><b>Les pouvoirs</b> : passe la souris sur un encadré, ou touche-le, il s’ouvre et dit l’essentiel. Un deuxième appui le referme.</span></div>'
       +'<div>\u{1F399}️ <span><b>Le commentateur</b> : après chaque manche, une phrase sur le '
         +'moment fort. Une élimination, un coq parfait, une grosse claque, un joueur en zone rouge…</span></div>'
       +'<div>\u{1F4C8} <span><b>Les chances de victoire</b> : l’app rejoue la fin de la partie '
@@ -5090,6 +5032,13 @@ function guideDirect(){
       +'<div>\u{1F4F8} <span><b>Photos de soirée</b> : un bouton sur l’écran de partie et dans '
         +'chaque journée. Elles se gardent en ligne et reviennent dans le bilan de saison.</span></div>'
     +'</div>'
+    +'<div class="gd-sst">Le chrono</div>'
+    +gPuces([['\u23F1\uFE0F','Le chrono','Un appui et chacun a son temps (10 à 60 secondes). Il passe tout seul au joueur suivant, jusqu’au Stop. Sur PC, la barre Espace fait pareil.','temps minuteur secondes tour'],
+      ['\u{1F6CE}\uFE0F','J’ai fini avant','Choisis un bruit, une sonnette ou un clap par exemple : l’app l’entend et passe au suivant sans attendre la fin.','bruit signal son clap sonnette ecoute micro'],
+      ['\u{1F413}','Le coq au chrono','Un autre bruit, comme toc toc toc sur la table : l’app annonce le coq, donne un dernier tour aux autres et s’arrête.','bruit toc signal'],
+      ['\u{1F534}','Le grand bouton','Sans micro : le téléphone au milieu de la table devient un énorme bouton, on tape n’importe où pour passer.','buzzer taper'],
+      ['\u21B6','Revenir','Passé trop vite ? « Pas fini, revenir » reste affiché quelques secondes.','annuler erreur'],
+      ['\u2696\uFE0F','Un litige','Le bouton Arbitre a la réponse aux disputes les plus courantes.','dispute']])
     +gExemple('Exemple',['Tom est à 87, Ryme à 10 : Ryme a plus de 90 % de chances',
       'Tom sort un 0 au tour suivant : le commentateur le signale, ses chances remontent']);
 }
@@ -5128,32 +5077,6 @@ function guideDonnees(){
     +'</div>'
     +'<button class="btn" data-vue="reglages" style="width:100%;margin-top:14px">'
     +'Aller aux réglages</button>';
-}
-
-function brancherGuide(){
-  $$('[data-gsec]').forEach(function(d){
-    d.addEventListener('toggle',function(){
-      guideOuvert[d.getAttribute('data-gsec')]=d.open;
-      if(d.open) retour('clic');
-    });
-  });
-  $$('[data-gsaut]').forEach(function(b){
-    b.onclick=function(){
-      var cle=b.getAttribute('data-gsaut');
-      guideOuvert[cle]=true;
-      var sec=document.getElementById('g-'+cle);
-      if(!sec) return;
-      sec.open=true; retour('clic');
-      try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }
-      catch(e){ sec.scrollIntoView(); }
-    };
-  });
-  $$('[data-gton]').forEach(function(b){
-    b.onclick=function(){
-      guideTon=b.getAttribute('data-gton');
-      guideOuvert.roue=true; retour('choix'); render();
-    };
-  });
 }
 
 /* ============================================================
@@ -5303,10 +5226,6 @@ var REGLES=[
    court:'Dame sur valet',
    regle:'On peut coller une dame sur un valet de la même couleur : dame rouge sur valet rouge, dame noire sur valet noir. Même délai que pour les figures : avant que le joueur suivant pioche.',
    effet:'Le valet a trouvé sa reine.'},
-  {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
-   court:'La pièce décide',
-   regle:'Avant chaque manche, l’app lance la pièce. Pile : le gagnant de la manche enlève 5 points. Face : le dernier de la manche en prend 5 de plus. L’app compte toute seule.',
-   effet:'Une pièce, deux destins.'},
   {cle:'vendetta', cat:'manche', emo:'\u{1FA78}', nom:'La vendetta', c:'#FF3B3B', ton:'chaos',
    court:'Un vengeur, une cible',
    regle:'Avant chaque manche, la machine désigne le vengeur. Il choisit sa cible devant tout le monde. S’il finit la manche avec moins de points qu’elle, elle en prend 5. Sinon, c’est lui. L’app compte toute seule.',
@@ -5387,10 +5306,6 @@ var REGLES=[
    court:'Un maître chanteur secret',
    regle:'Avant chaque manche, chacun pioche une carte sur le téléphone : une seule cache le chantage. Une fois dans la manche, le maître chanteur oblige un joueur à lui montrer la carte qu’il désigne.',
    effet:'Personne ne sait qui va frapper.'},
-  {cle:'de', cat:'manche', emo:'\u{1F3AF}', nom:'Le dé', c:'#4D7CFF', ton:'cadeau',
-   court:'Le gagnant enlève le dé × 2',
-   regle:'Avant chaque manche, la machine lance le dé (de 1 à 6). Le gagnant de la manche enlève deux fois ce nombre. L’app compte toute seule.',
-   effet:'Un 6, et la victoire vaut −12.'},
   {cle:'toutourien', cat:'manche', emo:'\u{1F4B0}', nom:'Tout ou rien', c:'#FFD23F', ton:'chaos',
    court:'Manche peut-être doublée',
    regle:'Avant chaque manche, la machine tire « Normal » ou « Double ». Double : tous les points de la manche comptent deux fois. L’app compte toute seule.',
@@ -5465,6 +5380,15 @@ function nbPartie(){ var F=folkloreEtat(); return F.nbPartie===undefined?2:F.nbP
 function nbManche(){ var F=folkloreEtat(); if(F.machineOff) return 0; return F.nbManche===undefined?1:F.nbManche; }
 function machineOn(){ return !folkloreEtat().machineOff; }
 var REGLES_RETIREES=[
+  /* 26 décembre : retirés par Wass (« nuls »). Les anciennes parties restent lisibles. */
+  {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
+   court:'La pièce décide',
+   regle:'Avant chaque manche, l’app lance la pièce. Pile : le gagnant de la manche enlève 5 points. Face : le dernier de la manche en prend 5 de plus. L’app compte toute seule.',
+   effet:'Une pièce, deux destins.'},
+  {cle:'de', cat:'manche', emo:'\u{1F3AF}', nom:'Le dé', c:'#4D7CFF', ton:'cadeau',
+   court:'Le gagnant enlève le dé × 2',
+   regle:'Avant chaque manche, la machine lance le dé (de 1 à 6). Le gagnant de la manche enlève deux fois ce nombre. L’app compte toute seule.',
+   effet:'Un 6, et la victoire vaut −12.'},
   {cle:'madara', emo:'\u{1F300}', nom:'Madara', c:'#C81E3C', ton:'cadeau',
    court:'Un joueur peut ressusciter',
    regle:'Au début, la machine désigne Madara pour toute la partie. S’il est éliminé avant la manche 7, il ressuscite une fois : il revient en jeu avec la moitié de la limite (50 points sur une limite de 100). L’app s’en occupe toute seule.',

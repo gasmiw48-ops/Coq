@@ -721,14 +721,16 @@ function arbTableMaj(){
 }
 function arbMarges(g,c,b){ var S=document.body.style; [['--arb-g',g],['--arb-c',c],['--arb-b',b],['--arb-v',c&&ARB.marche?1:0]].forEach(function(x){ if(x[1]) S.setProperty(x[0],x[0]==='--arb-v'?'0':x[1]+'px'); else S.removeProperty(x[0]); }); }
 /* sa place : sous les pouvoirs et au-dessus du commentaire ; la scène 3D se recadre à côté */
-function arbPlacer(){
+function arbPlacer(petit){
   var el=document.getElementById('arb-tb'), tb=document.getElementById('tb'); if(!el||!tb) return;
   var W=window.innerWidth, H=window.innerHeight, large=W>H, trois=tb.classList.contains('ok3d'), haut=0, y=function(q,bas){ var x=tb.querySelector(q), r=x&&x.getBoundingClientRect(); return r&&r.height?(bas?r.bottom:r.top):null; };
   if(trois) ['.tb-h','.tbi-pv','.tb-cote'].forEach(function(q){ haut=Math.max(haut,y(q,true)||0); }); else haut=(y('.tb-grille')||0)-6;
   var noter=Math.min(H-4,y('.tb-noter')||H-80),   /* la vue 2D défile : il flotte en bas tant que le bouton n'est pas là */
-     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=434&&arbDeplie();
+     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=434&&arbDeplie()&&petit!==true;
   el.className='arb-tb'+(plein?'':' mini')+(large?'':' debout')+(W>=900&&H>520&&large&&h>=434?' peut':'')+(plein&&h<600?' court':'')+(plein&&h<470?' serre':'')+(ARB.marche?' marche':'');
   var court=plein&&h<600; el.style.top=plein?Math.round(haut+12)+'px':'auto'; el.style.bottom=court?'auto':Math.round(H-bas+(large?12:10))+'px'; el.style.setProperty('--h',Math.round(h)+'px');
+  /* il ne tient pas (gros écran, gros textes) : on range les prénoms, et sinon il redevient rond */
+  if(plein&&el.offsetHeight>h+2){ el.classList.add('court','serre'); el.style.bottom='auto'; if(el.offsetHeight>h+2){ arbPlacer(true); return; } }
   var w=el.offsetWidth; arbMarges(large&&!trois?w+14:0,large?0:130,!large&&!trois?el.offsetHeight+14:0);
   if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini){ T3_TB.cadreSale=true; T3_TB.actif=Math.max(T3_TB.actif,T3_TB.temps+1.5); }
 }

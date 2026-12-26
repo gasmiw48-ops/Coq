@@ -1,16 +1,18 @@
 /* ============================================================
    L'OREILLE : passer au joueur suivant sans toucher l'écran
-   Un signal choisi par la table (un clap ou un toc), appris en trois fois.
-   Une fois : au suivant. Deux fois de suite : coq, dernier tour des autres.
+   La table choisit deux bruits : un pour « j'ai fini » (une sonnette, un clap…), un autre
+   pour le coq (toc toc toc). Chacun est appris en trois fois.
    Le son est analysé sur l'appareil, rien n'est enregistré ni envoyé.
    ============================================================ */
 
-/* ---------- 1. repérer un bruit sec ----------
-   Reçoit le son par petits blocs. Un bruit sec, c'est un bond d'au moins 8 dB en
-   moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et 75 ms
-   après le choc. (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
-function orDetecteur(sr){
-  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0, pic=0, tot=Math.round(sr*.012);
+/* ---------- 1. repérer un bruit ----------
+   Reçoit le son par petits blocs. Un bruit qui compte, c'est un bond d'au moins 8 dB en
+   moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et « duree » après.
+   Deux en parallèle : un pour les bruits secs (75 ms, tout le spectre), un pour les sons qui
+   tiennent, comme une sonnette (230 ms, seulement les aigus : les voix gênent bien moins).
+   (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
+function orDetecteur(sr,coupe,duree){
+  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=Math.exp(-6.2832*(coupe||70)/sr), avant=Math.round(sr*.010), apres=Math.round(sr*(duree||.075)), niv=0, pic=0, tot=Math.round(sr*.012);
   var o={niveau:function(){ return niv; }, fond:function(){ return fond; }, bloc:function(c){
     var n=c.length, e=0, i, k, sortie=null;
     for(i=0;i<n;i++){ var v=c[i], y=k1*(y1+v-x1); x1=v; y1=y; var z=k1*(y2+y-x2); x2=y; y2=z; b[w]=z; w=(w+1)&M; e+=z*z; }
@@ -52,6 +54,29 @@ function orApprendre(l){
 }
 /* marge : jusqu'à combien de dB plus faible que les essais on accepte (pièce calme : plus, bruyante : moins) */
 function orReconnu(e,r,marge){ return orSec(e)&&e.n>=r.n-marge&&e.d<=Math.max(-9,r.d+7)&&orEcart(e.p,r.p)<=r.t; }
+/* une sonnette, un verre, un sifflet : un son qui tient. On relève ses notes (au 1/24 d'octave, de 480 Hz à
+   10 kHz) un peu après l'attaque : la même sonnette fait toujours les mêmes, une voix ou un verre, d'autres. */
+var OR_T=106;
+function orTimbre(s,sr){
+  var av=Math.round(sr*.010), pas=Math.round(sr*.004), n=Math.floor(s.length/pas), E=[], i, k, mx=0, im=0, m;
+  for(k=0;k<n;k++){ var e=0; for(i=0;i<pas;i++){ var v=s[k*pas+i]; e+=v*v; } e/=pas; E.push(e); if(e>mx){ mx=e; im=k; } }
+  var dB=function(x){ return 10*Math.log10(x+1e-12); }, moy=function(a,b){ var t=0,c=0; for(k=Math.max(0,a);k<Math.min(n,b);k++){ t+=E[k]; c++; } return c?t/c:0; };
+  var N=8192, re=new Float32Array(N), im2=new Float32Array(N), d=av+Math.round(sr*.030), len=Math.min(N,s.length-d); if(len<N/4) return null;
+  for(i=0;i<len;i++) re[i]=s[d+i]*(.5-.5*Math.cos(2*Math.PI*i/(len-1))); orFFT(re,im2);
+  var P=[], pm=1e-14, tot=0, h=0; for(k=0;k<OR_T;k++){ var i0=Math.floor(480*Math.pow(2,k/24)*N/sr), i1=Math.max(i0+1,Math.ceil(480*Math.pow(2,(k+1)/24)*N/sr)), t=0; for(i=i0;i<=i1&&i<N/2;i++){ m=re[i]*re[i]+im2[i]*im2[i]; if(m>t) t=m; } P.push(t); tot+=t; if(t>pm){ pm=t; h=k; } }
+  var D=P.map(function(p){ return Math.max(0,30+10*Math.log10(p/pm+1e-9)); }), F=P.slice().sort(function(x,y){ return y-x; }), c=0; for(k=0;k<8;k++) c+=F[k];
+  return {t:D.map(function(x,q){ return Math.round(Math.max(x,.75*(D[q-1]||0),.75*(D[q+1]||0))); }),n:Math.round(dB(mx)*10)/10,r:Math.round((dB(moy(Math.round(.13*sr/pas),n))-dB(mx))*10)/10,
+    a:Math.round((im*pas-av)/sr*1000),v:Math.round((dB(mx)-dB(moy(0,2)))*10)/10,c:Math.round(c/(tot+1e-14)*100)/100,h:Math.round(480*Math.pow(2,h/24))};
+}
+/* de 0 (rien à voir) à 1 (la même sonnette) */
+function orPareil(a,b){ var s=0,x=0,y=0; for(var i=0;i<OR_T;i++){ s+=a[i]*b[i]; x+=a[i]*a[i]; y+=b[i]*b[i]; } return x&&y?s/Math.sqrt(x*y):0; }
+/* un son qui tient : attaque franche, encore là 130 ms plus tard, et fait de quelques notes seulement */
+function orTon(e){ return !!e&&e.a<=26&&e.v>=8&&e.r>=-26&&e.c>=.42&&e.h>=620; }
+function orApprendreTon(l){
+  var i, t=[], m=1, n=l.map(function(e){ return e.n; }).sort(function(a,b){ return a-b; }), r=l.map(function(e){ return e.r; }); for(i=0;i<OR_T;i++) t.push(Math.round(l.reduce(function(s,e){ return s+e.t[i]; },0)/l.length));
+  l.forEach(function(a,i){ l.forEach(function(b,j){ if(j>i) m=Math.min(m,orPareil(a.t,b.t)); }); }); return {k:'ton',t:t,n:n[Math.floor(n.length/2)],r:Math.min.apply(null,r),s:Math.max(.56,Math.min(.8,m-.16))};
+}
+function orReconnuTon(e,r,marge){ return orTon(e)&&e.n>=r.n-marge-3&&e.r>=r.r-11&&orPareil(e.t,r.t)>=r.s; }
 
 /* ---------- 3. le micro ---------- */
 var OR={etat:'non',mode:null,flux:null,ac:null,noeud:null,src:null,sr:44100,ref:null,essais:[],sourd:0,un:0,min:null,niv:0,err:'',mv:null,entendu:0,tour:0,garde:null,garder:0};

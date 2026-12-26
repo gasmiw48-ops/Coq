@@ -3808,7 +3808,7 @@ body.en-menu3d{overflow:hidden}
 .arb-tb.mini>.at-ret:not([hidden]){display:block!important;position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;background:#141C3A;box-shadow:0 6px 18px -6px rgba(3,6,18,.8)}
 .arb-tb .at-rond{position:relative}.arb-tb.ecoute .at-rond::after{content:"\1F442";position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#1E6F5F;border:2px solid #141C3A}
 .arb-tb.ecoute.mini .at-rond::after{width:24px;height:24px;font-size:13px;right:-6px;top:-6px}
-.arb-tb.court{--r:clamp(92px,calc(var(--h,470px) - 432px),180px)}.arb-tb.serre{--r:clamp(92px,calc(var(--h,400px) - 344px),180px)}
+.arb-tb.court{--r:clamp(92px,calc(var(--h,470px) - 432px),180px)}.arb-tb.serre{--r:clamp(92px,calc(var(--h,400px) - 352px),180px)}
 /* fin de manche après un coq */
 .tb-lire.arb-carte.fin{--c:#F5B841;background:#141C3A;border:1px solid rgba(243,238,228,.2);border-top:6px solid #F5B841;color:#F3EEE4}
 .ac-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.ac-b .btn{min-width:150px}
@@ -3861,6 +3861,56 @@ button.tbi-p{width:100%}
 .tb.tb3.ok3d .tbi-p.ouv,.tb.tb3.ok3d .tbi-r.ouv,.tb.tb3.ok3d .tbi-t.ouv{border-color:color-mix(in srgb,var(--c) 75%,transparent)}
 @media (hover:hover){.tb.tb3.ok3d .tbi-p:hover{background:rgba(22,31,64,.95)}}
 @media (prefers-reduced-motion:reduce){.enc{transition:none}}
+
+
+/* ============================================================
+   LE GUIDE : recherche, trois catégories, une page par sujet
+   ============================================================ */
+.gs-tete{position:sticky;top:var(--gs-haut,0px);z-index:12;margin:0 -16px 8px;padding:8px 16px 10px;background:linear-gradient(var(--gs-fond,#12172E) 82%,transparent)}
+.gs-q{display:flex;align-items:center;gap:10px;height:54px;padding:0 8px 0 16px;border-radius:18px;background:var(--carte,rgba(255,255,255,.07));border:1.5px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.gs-q:focus-within{border-color:#F5B841;box-shadow:0 0 0 4px rgba(245,184,65,.16)}
+.gs-q>span{font-size:18px;opacity:.75}
+.gs-q input,.gs-q input:focus,.gs-q input:focus-visible{outline:none!important}
+.gs-q input{flex:1;min-width:0;height:100%;border:0!important;background:none!important;box-shadow:none!important;outline:none;padding:0!important;margin:0;font:600 17px/1.2 var(--ui);color:var(--txt);-webkit-appearance:none;appearance:none}
+.gs-q input::placeholder{color:var(--dim);opacity:.85;font-weight:500}.gs-q input::-webkit-search-cancel-button{display:none}
+.gs-x{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--txt);font-size:14px;cursor:pointer}.gs-x[hidden]{display:none}
+.gs-cat{margin:14px 0 26px}
+.gs-cat h3{font-family:var(--disp);font-size:22px;line-height:1.15;margin:0;color:var(--txt)}
+.gs-cat>p{margin:2px 0 12px;font-size:14.5px;color:var(--dim)}
+.gs-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gs-t{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 13px;border-radius:18px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--carte,rgba(255,255,255,.05));color:var(--txt);text-align:left;font:inherit;cursor:pointer;transition:transform .12s}
+.gs-t:active{transform:scale(.975)}.gs-t>span:last-child{min-width:0}
+.gs-e{flex:none;font-size:25px;line-height:1}
+.gs-t b{display:block;font-size:15.5px;font-weight:750;line-height:1.2}
+.gs-t.grande{grid-column:1/-1;gap:16px;padding:18px 16px;border-left-width:6px}.gs-t.grande .gs-e{font-size:40px}.gs-t.grande b{font-family:var(--disp);font-size:22px;color:var(--c)}.gs-t.grande small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--dim)}
+.gs-liste{border-radius:18px;border:1px solid var(--line);background:var(--carte,rgba(255,255,255,.05));overflow:hidden}
+.gs-liste button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}.gs-liste button:first-child{border-top:0}
+.gs-liste .gs-e{font-size:21px}.gs-liste button>span:nth-child(2){flex:1;min-width:0}.gs-liste b{display:block;font-size:15.5px;font-weight:700}.gs-liste small{display:block;font-size:13.5px;color:var(--dim);line-height:1.35;margin-top:1px}.gs-liste i,.gs-res.page i{font-style:normal;font-size:22px;color:var(--dim)}
+@media (hover:hover){.gs-t:hover,.gs-res.page:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent)}.gs-liste button:hover{background:rgba(255,255,255,.05)}}
+.gs-t:focus-visible,.gs-liste button:focus-visible,.gs-r:focus-visible,.gs-suite:focus-visible,.gs-res button:focus-visible,.gs-x:focus-visible,.gs-rien button:focus-visible{outline:3px solid #F5B841;outline-offset:2px}
+/* une page */
+.gs-r{display:inline-flex;align-items:center;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--carte,rgba(255,255,255,.05));color:var(--txt);font:700 15px/1 var(--ui);cursor:pointer}
+.gs-pt{display:flex;gap:14px;align-items:center;margin:16px 0 14px}.gs-pt .gs-e{font-size:42px}.gs-pt b{font-family:var(--disp);font-size:27px;line-height:1.1;color:var(--c)}.gs-pt p{margin:3px 0 0;font-size:15px;line-height:1.4;color:var(--dim)}
+.gs-page .gd-corps{padding:0}
+.gs-page .gd-et p,.gs-page .gd-note,.gs-page .gd-regles>div,.gs-page .gr-regle p,.gs-page .grl-r,.gs-page .gc-t p,.gs-rep .gd-et p,.gs-rep .gd-note,.gs-rep .gr-regle p,.gs-rep .grl-r,.gs-rep .gc-t p{font-size:15px}
+.gs-suite{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:26px;padding:15px 18px;border-radius:18px;border:1px solid var(--line);background:var(--carte,rgba(255,255,255,.05));color:var(--txt);font:inherit;text-align:left;cursor:pointer}.gs-suite small{font-size:13.5px;color:var(--dim)}.gs-suite b{font-size:17px}
+.gs-ici{animation:gs-ici 2.5s ease-out;border-radius:14px}@keyframes gs-ici{0%,55%{box-shadow:0 0 0 3px #F5B841}100%{box-shadow:0 0 0 3px transparent}}
+/* les réponses */
+.gs-nb{margin:6px 2px 12px;font-size:14px;color:var(--dim)}
+.gs-res{margin-bottom:12px;padding:12px 14px 15px;border-radius:18px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--carte,rgba(255,255,255,.05))}
+.gs-ou{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px;font-size:13px;color:var(--dim)}.gs-ou span{min-width:0}
+.gs-ou button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--txt);font:650 13px/1 var(--ui);cursor:pointer}
+.gs-rep .gd-note,.gs-rep .gr-regle,.gs-rep .gd-ex{margin-top:0}.gs-rep .gr-l,.gs-rep .gc,.gs-rep .gd-tr,.gs-rep .gd-bd,.gs-rep .gd-role{background:none;border:0;padding:0;box-shadow:none}
+.gs-res.page{display:flex;align-items:center;gap:14px;width:100%;padding:13px 14px;color:var(--txt);font:inherit;text-align:left;cursor:pointer}.gs-res.page>span:nth-child(2){flex:1;min-width:0}.gs-res.page b{display:block;font-size:16.5px}.gs-res.page small{display:block;font-size:14px;color:var(--dim);margin-top:2px}
+.gs-res mark,.gs-page mark{background:rgba(245,184,65,.3);color:inherit;border-radius:4px;padding:0 2px;margin:0 -2px}
+.gs-rien{padding:26px 4px;text-align:center}.gs-rien b{font-family:var(--disp);font-size:21px}.gs-rien p{margin:8px 0 14px;color:var(--dim);font-size:15px}.gs-rien div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gs-rien button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--carte,rgba(255,255,255,.05));color:var(--txt);font:650 15px/1 var(--ui);cursor:pointer}
+@media (min-width:900px){
+  .gs-tete{margin-inline:0;padding-inline:0}
+  .gs-tuiles{grid-template-columns:repeat(4,1fr);gap:14px}.gs-t{min-height:88px;padding:16px 18px}.gs-t b{font-size:17px}.gs-t.grande{grid-column:span 2;grid-row:span 2;align-items:center}.gs-t.grande .gs-e{font-size:58px}.gs-t.grande b{font-size:30px}.gs-t.grande small{font-size:16px}
+  .gs-liste{display:grid;grid-template-columns:1fr 1fr}.gs-liste button:nth-child(2){border-top:0}.gs-liste button:nth-child(even){border-left:1px solid var(--line)}
+  .gs-page{max-width:860px}.gs-res{max-width:860px}.gs-pt b{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){.gs-t,.gs-q{transition:none}.gs-ici{animation:none;outline:3px solid #F5B841}}
 
 </style>
 </head>
@@ -9664,66 +9714,7 @@ var COLLECTE=[
    'Un coq est compté réussi quand celui qui l’a lancé termine la manche à zéro.']
 ];
 
-/* Le guide se lit en diagonale : un sommaire en tuiles, puis des sections
-   repliables qui disent l'essentiel en une phrase avant le détail.
-   On retient lesquelles sont ouvertes, pour qu'un nouveau rendu ne les
-   referme pas sous les doigts. */
-var guideOuvert={regles:true};
-var guideTon='tout';
-
-var GUIDE_SECTIONS=[
-  {cle:'regles',  emo:'\u{1F0CF}', c:'#FF3BD1', titre:'Règles du jeu',
-   bref:'Les cartes, leurs valeurs, leurs pouvoirs, le collage et les interdits.'},
-  {cle:'jouer',   emo:'\u{1F3AE}', c:'#3BF3FF', titre:'Noter une partie',
-   bref:'Tu notes les points de chaque manche. L’app fait tout le reste.'},
-  {cle:'des',     emo:'\u{1F3B0}', c:'#FF8A3B', titre:'Le tirage au sort',
-   bref:'Trois tirages avant la partie 1, deux avant la partie 2.'},
-  {cle:'points',  emo:'\u{1F3C6}', c:'#FFD23F', titre:'Les points',
-   bref:'3 au vainqueur, 1 au finaliste, éliminé à 100.'},
-  {cle:'coq',     emo:'\u{1F413}', c:'#FF3BD1', titre:'Le coq',
-   bref:'Coché par toi, jugé par l’app : réussi s’il finit la manche à zéro.'},
-  {cle:'roue',    emo:'\u{1F3A1}', c:'#FF3B8E', titre:'La roue du folklore',
-   bref:'Des règles farfelues, pour jouer hors championnat.'},
-  {cle:'trophees',emo:'\u{1F451}', c:'#9B5CFF', titre:'Trophées et badges',
-   bref:'Les trophées tournent, les badges restent à vie.'},
-  {cle:'direct',  emo:'\u{1F4FA}', c:'#3BF3FF', titre:'Pendant la partie',
-   bref:'Mode table, chances de victoire et commentateur.'},
-  {cle:'tournoi', emo:'⚔️', c:'#FF8A3B', titre:'Le tournoi',
-   bref:'Tables tirées au sort, qualifiés, finale. En une soirée.'},
-  {cle:'stats',   emo:'\u{1F4CA}', c:'#2DF5C3', titre:'Ce qui est compté',
-   bref:'Tout se déduit des manches, sans rien ressaisir.'},
-  {cle:'donnees', emo:'\u{1F4BE}', c:'#8AF0FF', titre:'Championnats et sauvegarde',
-   bref:'Plusieurs championnats, sauvegardés tout seuls.'}
-];
-
-function vueGuide(){
-  var sommaire='<div class="gd-som">'+GUIDE_SECTIONS.map(function(s){
-    return '<button class="gd-tuile" data-gsaut="'+s.cle+'" style="--c:'+s.c+'">'
-      +'<span class="gd-te">'+s.emo+'</span>'
-      +'<span class="gd-tt">'+s.titre+'</span></button>';
-  }).join('')+'</div>';
-
-  var corps={
-    regles:guideRegles, jouer:guideJouer, des:guideDes, points:guidePoints, coq:guideCoq,
-    roue:guideRoue, trophees:guideTrophees, stats:guideStats, donnees:guideDonnees,
-    direct:guideDirect, tournoi:guideTournoi
-  };
-
-  return '<div class="gd-hero">'
-      +'<h2>Tout comprendre en deux minutes</h2>'
-      +'<p>Touche un thème pour l’ouvrir. Chaque section commence par l’essentiel, '
-      +'le détail vient après.</p></div>'
-    +sommaire
-    +GUIDE_SECTIONS.map(function(s){
-      return '<details class="gd-sec" id="g-'+s.cle+'" data-gsec="'+s.cle+'" '
-        +'style="--c:'+s.c+'"'+(guideOuvert[s.cle]?' open':'')+'>'
-        +'<summary><span class="gd-se">'+s.emo+'</span>'
-        +'<span class="gd-st"><b>'+s.titre+'</b><span>'+s.bref+'</span></span>'
-        +'<span class="gd-fl">›</span></summary>'
-        +'<div class="gd-corps">'+corps[s.cle]()+'</div></details>';
-    }).join('');
-}
-
+/* les catégories, les pages et la recherche du guide sont dans guide.js */
 /* ---------- petites briques ---------- */
 function gEtape(n,titre,texte){
   return '<div class="gd-et"><span class="gd-n">'+n+'</span>'
@@ -9950,7 +9941,13 @@ function guidePoints(){
 }
 
 function guideCoq(){
-  return '<div class="gd-cols">'
+  return '<div class="gd-ets">'
+      +gEtape(1,'Toque sur la table','À ton tour, <b>avant de piocher</b>, si tu penses avoir le plus petit total. Crier « coq » ne compte pas.')
+      +gEtape(2,'Joue ton tour','Puis chacun des autres joue une dernière fois.')
+      +gEtape(3,'On compte','Tu as le plus petit total : coq réussi, tu marques 0. Quelqu’un a moins que toi : coq raté, tu pioches une carte et tu l’ajoutes à ton score.')
+    +'</div>'
+    +'<div class="gr-regle"><div class="grr-t">\u{1F6E1}\uFE0F Celui qui a coqué est intouchable</div><p>Pas d’échange, pas de valet, aucun pouvoir sur lui. On peut seulement <b>coller une carte de sa main</b> si on la connaît.</p></div>'
+    +'<div class="gd-sst">Dans l’app</div><div class="gd-cols">'
       +'<div class="gd-col ok"><div class="gd-colb">✅</div>'
         +'<div class="gd-colt">Coq réussi</div>'
         +'<p>Il a coqué et a pris <b>0</b> sur la manche.</p></div>'
@@ -9964,8 +9961,7 @@ function guideCoq(){
     +gExemple('À la table',[
       'Momo coque. Au décompte, il a le plus petit total : il marque <b>0</b> → coq réussi',
       'Hamza coque mais Samy a moins que lui : Hamza pioche une carte et l’ajoute à son total → coq raté'])
-    +gNote('Les règles du coq à la table (quand coquer, l’intouchable, la carte de '
-      +'pénalité) sont dans <b>Règles du jeu</b>, tout en haut du guide.');
+    +gNote('Pour ne pas avoir à cocher : pendant le chrono, le bouton <b>\u{1F413} Coq !</b> (ou toc toc toc, si l’app écoute) lance le dernier tour et coche tout seul.');
 }
 
 function guideRoue(){
@@ -10003,9 +9999,9 @@ function guideRoue(){
 
   return '<div class="gd-ets">'
       +gEtape(1,'Tourne la roue','Elle donne les pouvoirs de partie, valables toute la partie '
-        +'(2 par défaut, de 0 à 4 : réglable sous la roue).')
+        +'(2 par défaut, de 0 à 4 : réglable sous la roue). Un seul appui les lance tous.')
       +gEtape(2,'Tire les pouvoirs de manche','La machine à sous en choisit (1 par défaut, jusqu’à 3), une seule fois. '
-        +'Chacun revient à chaque manche avec son propre tirage au sort. La croix \u2715 retire un pouvoir sans tout effacer.')
+        +'Chacun revient à chaque manche avec son propre tirage au sort. Un pouvoir ne plaît pas ? Son \u21BB relance seulement lui, sa croix \u2715 le retire.')
       +gEtape(3,'Choisis les joueurs','Les manches se notent comme au championnat, avec la même '
         +'élimination à '+D.limite+'.')
       +gEtape(4,'Tire les rôles','Comme au championnat : qui commence, qui distribue, qui '
@@ -10013,21 +10009,14 @@ function guideRoue(){
       +gEtape(5,'C’est pour le plaisir','Rien ne compte au classement, aux trophées ni '
         +'aux statistiques du championnat.')
     +'</div>'
+    +gNote('\u{1F3B2} <b>Le chaos total</b> change tout à chaque manche : la roue et la machine sont relancées avant de jouer. Il se force avec un bouton sous la roue.')
+    +gNote('\u{1F3A1} <b>En pleine partie</b>, « Lancer la roue des pouvoirs » ajoute un pouvoir quand tu veux.')
+    +gNote('\u{1F3B4} <b>Le hasard est équilibré</b> : un pouvoir qui vient de sortir attend que les autres soient passés.')
     +gNote('⚠️ Deux règles qui se contredisent ne tombent jamais ensemble. '
       +'Exemple : avec <b>3 cartes chacun</b>, impossible de tirer <b>5 cartes chacun</b>, '
       +'et inversement.')
-    +gNote('\u{1F3AD} <b>Rôles secrets</b> (optionnels, à activer au lancement) : avant chaque manche, de nouveaux rôles sont tirés et chacun pioche une carte face cachée, comme à Undercover. '
-      +'Elle cache un rôle (un handicap) avec un remède tiré au hasard, ou te laisse épargné. '
-      +'On sait quels rôles sont en jeu, pas qui les a. Tout est révélé à la fin.')
-    +'<div class="gd-sst">Les rôles secrets</div><div class="grs">'+Object.keys(ROLES_SECRETS).map(function(k){
-        var r=ROLES_SECRETS[k];
-        return '<div class="gr-l" style="--c:#FF3B5C"><div class="grl-h"><span class="grl-e">'+r.emo+'</span>'
-          +'<span class="grl-n">'+esc(r.nom)+'</span></div><p class="grl-r">'+esc(r.handicap.charAt(0)+r.handicap.slice(1).toLowerCase())+'</p></div>';
-      }).join('')+'</div>'
-    +gNote('\u{1F48A} <b>Les remèdes possibles</b> (un seul tiré par rôle et par partie) : '
-      +Object.keys(REMEDES).map(function(k){ return REMEDES[k].t.toLowerCase(); }).join(' · ')+'.')
     +gNote('\u{1F9EE} Certains pouvoirs se comptent tout seuls à la validation de la manche '
-      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, pile ou face, le coq de feu, le coq à quitte ou double) : saisis les scores '
+      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq de feu, le coq à quitte ou double) : saisis les scores '
       +'normalement, l’app ajoute ou enlève les points.')
     +filtres
     +(cartesPartie?'<div class="gd-sst">Pouvoirs de partie · sur la roue</div><div class="grs">'+cartesPartie+'</div>':'')
@@ -10049,6 +10038,8 @@ function guideTrophees(){
     +gNote('Ils changent de main après chaque partie : le meilleur du moment les porte. '
       +'Tu les vois en bas du classement.')
     +'<div class="gd-trs">'+trophees+'</div>'
+    +'<div class="gd-sst">L’XP et les niveaux</div>'
+    +gNote('On gagne de l’XP dans tous les modes : partie jouée 10, victoire 30, deuxième place 10, coq réussi 5, manche gagnée 2, badge 40. Ton profil te suit dans tous les championnats.')
     +'<div class="gd-sst">Les '+BADGES.length+' badges</div>'
     +gNote('Une fois décroché, un badge est gagné pour toujours. Pour voir qui les a '
       +'et ce qu’il reste à prendre, va dans l’onglet <b>Profils</b>.')
@@ -10071,6 +10062,7 @@ function guideDirect(){
       +'<div>\u{1F4FA} <span><b>Mode table</b> : un bouton sur l’écran de partie. Les scores '
         +'s’affichent en très grand, le téléphone posé au milieu, et l’écran ne se met pas en veille. '
         +'Tourne-le en paysage pour encore plus de place. En 3D, chaque joueur a sa jauge : elle monte avec ses points, bout quand ça devient chaud, et explose quand il est éliminé. Le coq se perche sur le premier et le jour se lève au fil de la partie. Fais glisser pour tourner autour, touche un joueur pour ses stats, et le bouton 2D/3D change de vue.</span></div>'
+      +'<div>\u{1F50D} <span><b>Les pouvoirs</b> : passe la souris sur un encadré, ou touche-le, il s’ouvre et dit l’essentiel. Un deuxième appui le referme.</span></div>'
       +'<div>\u{1F399}️ <span><b>Le commentateur</b> : après chaque manche, une phrase sur le '
         +'moment fort. Une élimination, un coq parfait, une grosse claque, un joueur en zone rouge…</span></div>'
       +'<div>\u{1F4C8} <span><b>Les chances de victoire</b> : l’app rejoue la fin de la partie '
@@ -10086,6 +10078,13 @@ function guideDirect(){
       +'<div>\u{1F4F8} <span><b>Photos de soirée</b> : un bouton sur l’écran de partie et dans '
         +'chaque journée. Elles se gardent en ligne et reviennent dans le bilan de saison.</span></div>'
     +'</div>'
+    +'<div class="gd-sst">Le chrono</div>'
+    +gPuces([['\u23F1\uFE0F','Le chrono','Un appui et chacun a son temps (10 à 60 secondes). Il passe tout seul au joueur suivant, jusqu’au Stop. Sur PC, la barre Espace fait pareil.','temps minuteur secondes tour'],
+      ['\u{1F6CE}\uFE0F','J’ai fini avant','Choisis un bruit, une sonnette ou un clap par exemple : l’app l’entend et passe au suivant sans attendre la fin.','bruit signal son clap sonnette ecoute micro'],
+      ['\u{1F413}','Le coq au chrono','Un autre bruit, comme toc toc toc sur la table : l’app annonce le coq, donne un dernier tour aux autres et s’arrête.','bruit toc signal'],
+      ['\u{1F534}','Le grand bouton','Sans micro : le téléphone au milieu de la table devient un énorme bouton, on tape n’importe où pour passer.','buzzer taper'],
+      ['\u21B6','Revenir','Passé trop vite ? « Pas fini, revenir » reste affiché quelques secondes.','annuler erreur'],
+      ['\u2696\uFE0F','Un litige','Le bouton Arbitre a la réponse aux disputes les plus courantes.','dispute']])
     +gExemple('Exemple',['Tom est à 87, Ryme à 10 : Ryme a plus de 90 % de chances',
       'Tom sort un 0 au tour suivant : le commentateur le signale, ses chances remontent']);
 }
@@ -10124,32 +10123,6 @@ function guideDonnees(){
     +'</div>'
     +'<button class="btn" data-vue="reglages" style="width:100%;margin-top:14px">'
     +'Aller aux réglages</button>';
-}
-
-function brancherGuide(){
-  $$('[data-gsec]').forEach(function(d){
-    d.addEventListener('toggle',function(){
-      guideOuvert[d.getAttribute('data-gsec')]=d.open;
-      if(d.open) retour('clic');
-    });
-  });
-  $$('[data-gsaut]').forEach(function(b){
-    b.onclick=function(){
-      var cle=b.getAttribute('data-gsaut');
-      guideOuvert[cle]=true;
-      var sec=document.getElementById('g-'+cle);
-      if(!sec) return;
-      sec.open=true; retour('clic');
-      try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }
-      catch(e){ sec.scrollIntoView(); }
-    };
-  });
-  $$('[data-gton]').forEach(function(b){
-    b.onclick=function(){
-      guideTon=b.getAttribute('data-gton');
-      guideOuvert.roue=true; retour('choix'); render();
-    };
-  });
 }
 
 /* ============================================================
@@ -10299,10 +10272,6 @@ var REGLES=[
    court:'Dame sur valet',
    regle:'On peut coller une dame sur un valet de la même couleur : dame rouge sur valet rouge, dame noire sur valet noir. Même délai que pour les figures : avant que le joueur suivant pioche.',
    effet:'Le valet a trouvé sa reine.'},
-  {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
-   court:'La pièce décide',
-   regle:'Avant chaque manche, l’app lance la pièce. Pile : le gagnant de la manche enlève 5 points. Face : le dernier de la manche en prend 5 de plus. L’app compte toute seule.',
-   effet:'Une pièce, deux destins.'},
   {cle:'vendetta', cat:'manche', emo:'\u{1FA78}', nom:'La vendetta', c:'#FF3B3B', ton:'chaos',
    court:'Un vengeur, une cible',
    regle:'Avant chaque manche, la machine désigne le vengeur. Il choisit sa cible devant tout le monde. S’il finit la manche avec moins de points qu’elle, elle en prend 5. Sinon, c’est lui. L’app compte toute seule.',
@@ -10383,10 +10352,6 @@ var REGLES=[
    court:'Un maître chanteur secret',
    regle:'Avant chaque manche, chacun pioche une carte sur le téléphone : une seule cache le chantage. Une fois dans la manche, le maître chanteur oblige un joueur à lui montrer la carte qu’il désigne.',
    effet:'Personne ne sait qui va frapper.'},
-  {cle:'de', cat:'manche', emo:'\u{1F3AF}', nom:'Le dé', c:'#4D7CFF', ton:'cadeau',
-   court:'Le gagnant enlève le dé × 2',
-   regle:'Avant chaque manche, la machine lance le dé (de 1 à 6). Le gagnant de la manche enlève deux fois ce nombre. L’app compte toute seule.',
-   effet:'Un 6, et la victoire vaut −12.'},
   {cle:'toutourien', cat:'manche', emo:'\u{1F4B0}', nom:'Tout ou rien', c:'#FFD23F', ton:'chaos',
    court:'Manche peut-être doublée',
    regle:'Avant chaque manche, la machine tire « Normal » ou « Double ». Double : tous les points de la manche comptent deux fois. L’app compte toute seule.',
@@ -10461,6 +10426,15 @@ function nbPartie(){ var F=folkloreEtat(); return F.nbPartie===undefined?2:F.nbP
 function nbManche(){ var F=folkloreEtat(); if(F.machineOff) return 0; return F.nbManche===undefined?1:F.nbManche; }
 function machineOn(){ return !folkloreEtat().machineOff; }
 var REGLES_RETIREES=[
+  /* 26 décembre : retirés par Wass (« nuls »). Les anciennes parties restent lisibles. */
+  {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
+   court:'La pièce décide',
+   regle:'Avant chaque manche, l’app lance la pièce. Pile : le gagnant de la manche enlève 5 points. Face : le dernier de la manche en prend 5 de plus. L’app compte toute seule.',
+   effet:'Une pièce, deux destins.'},
+  {cle:'de', cat:'manche', emo:'\u{1F3AF}', nom:'Le dé', c:'#4D7CFF', ton:'cadeau',
+   court:'Le gagnant enlève le dé × 2',
+   regle:'Avant chaque manche, la machine lance le dé (de 1 à 6). Le gagnant de la manche enlève deux fois ce nombre. L’app compte toute seule.',
+   effet:'Un 6, et la victoire vaut −12.'},
   {cle:'madara', emo:'\u{1F300}', nom:'Madara', c:'#C81E3C', ton:'cadeau',
    court:'Un joueur peut ressusciter',
    regle:'Au début, la machine désigne Madara pour toute la partie. S’il est éliminé avant la manche 7, il ressuscite une fois : il revient en jeu avec la moitié de la limite (50 points sur une limite de 100). L’app s’en occupe toute seule.',
@@ -14151,9 +14125,9 @@ var COQ_FENETRE_EGALITE=1500;   /* « en cas d'égalité, le collage est validé
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
   'roirouge','colleplus','petitemain','echange','coqfeu','chaos','noces','fievre'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
-  'pileface','vendetta','miroir'];
+  'vendetta','miroir'];
 var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','aveugle1'],['troisvues','aveugle1'],
-  ['coqtard','coqdouble'],['coqdouble','coqfeu'],['aveugle','melange']];
+  ['coqtard','coqdouble'],['coqtard','coqfeu'],['coqdouble','coqfeu'],['aveugle','melange'],['petitemain','troisvues']];
 
 function coqClone(o){ return JSON.parse(JSON.stringify(o)); }
 function coqHasard(n){ return Math.floor(Math.random()*n); }
@@ -16723,14 +16697,16 @@ function arbTableMaj(){
 }
 function arbMarges(g,c,b){ var S=document.body.style; [['--arb-g',g],['--arb-c',c],['--arb-b',b],['--arb-v',c&&ARB.marche?1:0]].forEach(function(x){ if(x[1]) S.setProperty(x[0],x[0]==='--arb-v'?'0':x[1]+'px'); else S.removeProperty(x[0]); }); }
 /* sa place : sous les pouvoirs et au-dessus du commentaire ; la scène 3D se recadre à côté */
-function arbPlacer(){
+function arbPlacer(petit){
   var el=document.getElementById('arb-tb'), tb=document.getElementById('tb'); if(!el||!tb) return;
   var W=window.innerWidth, H=window.innerHeight, large=W>H, trois=tb.classList.contains('ok3d'), haut=0, y=function(q,bas){ var x=tb.querySelector(q), r=x&&x.getBoundingClientRect(); return r&&r.height?(bas?r.bottom:r.top):null; };
   if(trois) ['.tb-h','.tbi-pv','.tb-cote'].forEach(function(q){ haut=Math.max(haut,y(q,true)||0); }); else haut=(y('.tb-grille')||0)-6;
   var noter=Math.min(H-4,y('.tb-noter')||H-80),   /* la vue 2D défile : il flotte en bas tant que le bouton n'est pas là */
-     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=434&&arbDeplie();
+     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=434&&arbDeplie()&&petit!==true;
   el.className='arb-tb'+(plein?'':' mini')+(large?'':' debout')+(W>=900&&H>520&&large&&h>=434?' peut':'')+(plein&&h<600?' court':'')+(plein&&h<470?' serre':'')+(ARB.marche?' marche':'');
   var court=plein&&h<600; el.style.top=plein?Math.round(haut+12)+'px':'auto'; el.style.bottom=court?'auto':Math.round(H-bas+(large?12:10))+'px'; el.style.setProperty('--h',Math.round(h)+'px');
+  /* il ne tient pas (gros écran, gros textes) : on range les prénoms, et sinon il redevient rond */
+  if(plein&&el.offsetHeight>h+2){ el.classList.add('court','serre'); el.style.bottom='auto'; if(el.offsetHeight>h+2){ arbPlacer(true); return; } }
   var w=el.offsetWidth; arbMarges(large&&!trois?w+14:0,large?0:130,!large&&!trois?el.offsetHeight+14:0);
   if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini){ T3_TB.cadreSale=true; T3_TB.actif=Math.max(T3_TB.actif,T3_TB.temps+1.5); }
 }
@@ -16802,17 +16778,19 @@ document.addEventListener('click',function(ev){
 
 /* ============================================================
    L'OREILLE : passer au joueur suivant sans toucher l'écran
-   Un signal choisi par la table (un clap ou un toc), appris en trois fois.
-   Une fois : au suivant. Deux fois de suite : coq, dernier tour des autres.
+   La table choisit deux bruits : un pour « j'ai fini » (une sonnette, un clap…), un autre
+   pour le coq (toc toc toc). Chacun est appris en trois fois.
    Le son est analysé sur l'appareil, rien n'est enregistré ni envoyé.
    ============================================================ */
 
-/* ---------- 1. repérer un bruit sec ----------
-   Reçoit le son par petits blocs. Un bruit sec, c'est un bond d'au moins 8 dB en
-   moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et 75 ms
-   après le choc. (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
-function orDetecteur(sr){
-  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=1-6.2832*70/sr, avant=Math.round(sr*.010), apres=Math.round(sr*.075), niv=0, pic=0, tot=Math.round(sr*.012);
+/* ---------- 1. repérer un bruit ----------
+   Reçoit le son par petits blocs. Un bruit qui compte, c'est un bond d'au moins 8 dB en
+   moins de 9 ms, bien au-dessus du bruit de fond. Rend alors 10 ms avant et « duree » après.
+   Deux en parallèle : un pour les bruits secs (75 ms, tout le spectre), un pour les sons qui
+   tiennent, comme une sonnette (230 ms, seulement les aigus : les voix gênent bien moins).
+   (Autonome : elle tourne aussi dans le fil audio du navigateur.) */
+function orDetecteur(sr,coupe,duree){
+  var N=16384, M=N-1, b=new Float32Array(N), w=0, h=new Float32Array(24), hi=0, fond=1e-7, att=-1, repos=0, x1=0, y1=0, y2=0, x2=0, k1=Math.exp(-6.2832*(coupe||70)/sr), avant=Math.round(sr*.010), apres=Math.round(sr*(duree||.075)), niv=0, pic=0, tot=Math.round(sr*.012);
   var o={niveau:function(){ return niv; }, fond:function(){ return fond; }, bloc:function(c){
     var n=c.length, e=0, i, k, sortie=null;
     for(i=0;i<n;i++){ var v=c[i], y=k1*(y1+v-x1); x1=v; y1=y; var z=k1*(y2+y-x2); x2=y; y2=z; b[w]=z; w=(w+1)&M; e+=z*z; }
@@ -16854,6 +16832,29 @@ function orApprendre(l){
 }
 /* marge : jusqu'à combien de dB plus faible que les essais on accepte (pièce calme : plus, bruyante : moins) */
 function orReconnu(e,r,marge){ return orSec(e)&&e.n>=r.n-marge&&e.d<=Math.max(-9,r.d+7)&&orEcart(e.p,r.p)<=r.t; }
+/* une sonnette, un verre, un sifflet : un son qui tient. On relève ses notes (au 1/24 d'octave, de 480 Hz à
+   10 kHz) un peu après l'attaque : la même sonnette fait toujours les mêmes, une voix ou un verre, d'autres. */
+var OR_T=106;
+function orTimbre(s,sr){
+  var av=Math.round(sr*.010), pas=Math.round(sr*.004), n=Math.floor(s.length/pas), E=[], i, k, mx=0, im=0, m;
+  for(k=0;k<n;k++){ var e=0; for(i=0;i<pas;i++){ var v=s[k*pas+i]; e+=v*v; } e/=pas; E.push(e); if(e>mx){ mx=e; im=k; } }
+  var dB=function(x){ return 10*Math.log10(x+1e-12); }, moy=function(a,b){ var t=0,c=0; for(k=Math.max(0,a);k<Math.min(n,b);k++){ t+=E[k]; c++; } return c?t/c:0; };
+  var N=8192, re=new Float32Array(N), im2=new Float32Array(N), d=av+Math.round(sr*.030), len=Math.min(N,s.length-d); if(len<N/4) return null;
+  for(i=0;i<len;i++) re[i]=s[d+i]*(.5-.5*Math.cos(2*Math.PI*i/(len-1))); orFFT(re,im2);
+  var P=[], pm=1e-14, tot=0, h=0; for(k=0;k<OR_T;k++){ var i0=Math.floor(480*Math.pow(2,k/24)*N/sr), i1=Math.max(i0+1,Math.ceil(480*Math.pow(2,(k+1)/24)*N/sr)), t=0; for(i=i0;i<=i1&&i<N/2;i++){ m=re[i]*re[i]+im2[i]*im2[i]; if(m>t) t=m; } P.push(t); tot+=t; if(t>pm){ pm=t; h=k; } }
+  var D=P.map(function(p){ return Math.max(0,30+10*Math.log10(p/pm+1e-9)); }), F=P.slice().sort(function(x,y){ return y-x; }), c=0; for(k=0;k<8;k++) c+=F[k];
+  return {t:D.map(function(x,q){ return Math.round(Math.max(x,.75*(D[q-1]||0),.75*(D[q+1]||0))); }),n:Math.round(dB(mx)*10)/10,r:Math.round((dB(moy(Math.round(.13*sr/pas),n))-dB(mx))*10)/10,
+    a:Math.round((im*pas-av)/sr*1000),v:Math.round((dB(mx)-dB(moy(0,2)))*10)/10,c:Math.round(c/(tot+1e-14)*100)/100,h:Math.round(480*Math.pow(2,h/24))};
+}
+/* de 0 (rien à voir) à 1 (la même sonnette) */
+function orPareil(a,b){ var s=0,x=0,y=0; for(var i=0;i<OR_T;i++){ s+=a[i]*b[i]; x+=a[i]*a[i]; y+=b[i]*b[i]; } return x&&y?s/Math.sqrt(x*y):0; }
+/* un son qui tient : attaque franche, encore là 130 ms plus tard, et fait de quelques notes seulement */
+function orTon(e){ return !!e&&e.a<=26&&e.v>=8&&e.r>=-26&&e.c>=.42&&e.h>=620; }
+function orApprendreTon(l){
+  var i, t=[], m=1, n=l.map(function(e){ return e.n; }).sort(function(a,b){ return a-b; }), r=l.map(function(e){ return e.r; }); for(i=0;i<OR_T;i++) t.push(Math.round(l.reduce(function(s,e){ return s+e.t[i]; },0)/l.length));
+  l.forEach(function(a,i){ l.forEach(function(b,j){ if(j>i) m=Math.min(m,orPareil(a.t,b.t)); }); }); return {k:'ton',t:t,n:n[Math.floor(n.length/2)],r:Math.min.apply(null,r),s:Math.max(.56,Math.min(.8,m-.16))};
+}
+function orReconnuTon(e,r,marge){ return orTon(e)&&e.n>=r.n-marge-3&&e.r>=r.r-11&&orPareil(e.t,r.t)>=r.s; }
 
 /* ---------- 3. le micro ---------- */
 var OR={etat:'non',mode:null,flux:null,ac:null,noeud:null,src:null,sr:44100,ref:null,essais:[],sourd:0,un:0,min:null,niv:0,err:'',mv:null,entendu:0,tour:0,garde:null,garder:0};
@@ -17156,6 +17157,208 @@ if(typeof document!=='undefined'&&document.addEventListener){
   },0);
 }
 window.__ENC__={etat:function(){ return {fixe:ENC.fixe,survol:ENC.survol,cle:ENC.cle}; }, dits:DITS, dit:ditDe};
+
+/* ============================================================
+   LE GUIDE : une barre de recherche et trois catégories
+   Règles, Modes de jeu, Paperasse. Une page par sujet. La recherche lit toutes les pages
+   (chaque règle, pouvoir, fruit, carte, badge, réglage) et donne la réponse directement.
+   ============================================================ */
+var GUIDE_CATS=[
+  {cle:'regles',  titre:'Règles',        bref:'Tout pour jouer une manche.'},
+  {cle:'modes',   titre:'Modes de jeu',  bref:'Championnat, folklore, en ligne…'},
+  {cle:'papiers', titre:'Paperasse',     bref:'Sauvegarde, appareils, statistiques.'}
+];
+/* mots : ce qu'on pourrait taper pour tomber dessus */
+var GUIDE_SECTIONS=[
+  {cat:'regles', cle:'regles',  emo:'\u{1F0CF}', c:'#FF3BD1', titre:'Règles du jeu', bref:'Les cartes, leurs valeurs, leurs pouvoirs, le collage et les interdits.', mots:'cartes valeur pouvoir manche but comment jouer debut'},
+  {cat:'regles', cle:'coq',     emo:'\u{1F413}', c:'#FF3BD1', titre:'Le coq', bref:'Quand coquer, ce qu’on gagne, ce qu’on risque.', mots:'coquer toquer toc dernier tour rate reussi'},
+  {cat:'regles', cle:'des',     emo:'\u{1F3B0}', c:'#FF8A3B', titre:'Tirage au sort', bref:'Qui commence, qui distribue, qui note.', mots:'hasard roles commence distribue machine sous'},
+  {cat:'regles', cle:'jouer',   emo:'\u{1F3AE}', c:'#3BF3FF', titre:'Noter une partie', bref:'Tu notes les points de chaque manche. L’app fait tout le reste.', mots:'score points dicter annuler corriger erreur'},
+  {cat:'regles', cle:'litiges', emo:'\u2696\uFE0F', c:'#FFD23F', titre:'Litiges', bref:'Les disputes les plus courantes, déjà tranchées.', mots:'dispute desaccord arbitre erreur triche'},
+
+  {cat:'modes', cle:'champ',   emo:'\u{1F3C6}', c:'#FFD23F', titre:'Championnat', bref:'Des journées, des points, un classement.', mots:'points journee saison classement bonus finale egalite'},
+  {cat:'modes', cle:'libre',   emo:'\u{1F0CF}', c:'#FF8A3B', titre:'Partie libre', bref:'Une partie pour le plaisir, hors championnat.', mots:'rapide sans tirage amis'},
+  {cat:'modes', cle:'roue',    emo:'\u{1F3A1}', c:'#FF3B8E', titre:'Folklore', bref:'La roue, la machine et tous les pouvoirs.', mots:'roue machine pouvoir chaos total relancer'},
+  {cat:'modes', cle:'fruits',  emo:'\u{1F348}', c:'#2DF5C3', titre:'Fruits défendus', bref:'Des pouvoirs secrets à garder pour soi.', mots:'fruit demon secret piocher carte'},
+  {cat:'modes', cle:'secrets', emo:'\u{1F3AD}', c:'#FF3B5C', titre:'Rôles secrets', bref:'Un handicap caché, un remède pour s’en sortir.', mots:'role undercover handicap remede'},
+  {cat:'modes', cle:'tournoi', emo:'⚔️', c:'#FF8A3B', titre:'Tournoi', bref:'Des tables, des qualifiés, une finale. En une soirée.', mots:'table qualifie podium'},
+  {cat:'modes', cle:'enligne', emo:'\u{1F310}', c:'#5BE37A', titre:'Jeu en ligne', bref:'Chacun sur son téléphone, à la même table.', mots:'internet distance code inviter appel vocal chat'},
+  {cat:'modes', cle:'direct',  emo:'\u{1F4FA}', c:'#3BF3FF', titre:'Mode table et chrono', bref:'L’écran posé au milieu : scores, pouvoirs, arbitre.', mots:'3d ecran chrono temps arbitre bruit sonnette toc grand bouton jauge'},
+
+  {cat:'papiers', cle:'donnees', emo:'\u{1F4BE}', c:'#8AF0FF', titre:'Sauvegarde et championnats', bref:'Plusieurs championnats, sauvegardés tout seuls.', mots:'sauver backup perdu restaurer copie fichier code'},
+  {cat:'papiers', cle:'relier',  emo:'\u{1F4E1}', c:'#8AF0FF', titre:'Téléphone et PC', bref:'Noter sur l’un, afficher sur l’autre.', mots:'synchro ordi ordinateur ecran direct freeze son code relier'},
+  {cat:'papiers', cle:'stats',   emo:'\u{1F4CA}', c:'#8AF0FF', titre:'Ce qui est compté', bref:'Tout se déduit des manches, sans rien ressaisir.', mots:'statistiques moyenne record'},
+  {cat:'papiers', cle:'trophees',emo:'\u{1F451}', c:'#8AF0FF', titre:'Trophées, badges et niveaux', bref:'Ce qui se gagne, et comment.', mots:'xp niveau experience succes titre profil'},
+  {cat:'papiers', cle:'options', emo:'⚙️', c:'#8AF0FF', titre:'Réglages et installation', bref:'L’app sur l’écran d’accueil, les sons, la 3D.', mots:'installer application iphone android parametres option theme'}
+];
+var guidePage=null, guideQ='', guideCible=null, guideHaut=0, guideTon='tout';
+function guideSec(cle){ for(var i=0;i<GUIDE_SECTIONS.length;i++) if(GUIDE_SECTIONS[i].cle===cle) return GUIDE_SECTIONS[i]; return null; }
+function guideCorps(cle){
+  return ({regles:guideRegles,coq:guideCoq,des:guideDes,jouer:guideJouer,litiges:guideLitiges,champ:guideChampionnat,libre:guideLibre,roue:guideRoue,fruits:guideFruits,secrets:guideSecrets,
+    tournoi:guideTournoi,enligne:guideEnLigne,direct:guideDirect,donnees:guideDonnees,relier:guideRelier,stats:guideStats,trophees:guideTrophees,options:guideOptions})[cle]();
+}
+function vueGuide(){
+  return '<div class="gs-tete"><div class="gs-q"><span aria-hidden="true">\u{1F50E}</span>'
+      +'<input id="gs-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Cherche une règle, un pouvoir…" aria-label="Chercher dans le guide" value="'+esc(guideQ)+'">'
+      +'<button class="gs-x" data-gs-vider="1" aria-label="Effacer"'+(guideQ?'':' hidden')+'>\u2715</button></div></div>'
+    +'<div id="gs-zone">'+guideZone()+'</div>';
+}
+function guideZone(){ return guideQ.trim()?guideResultats():guidePage?guideUnePage():guideAccueil(); }
+function guideAccueil(){
+  return GUIDE_CATS.map(function(c){
+    var L=GUIDE_SECTIONS.filter(function(s){ return s.cat===c.cle; }), h='<section class="gs-cat '+c.cle+'"><h3>'+c.titre+'</h3><p>'+c.bref+'</p>';
+    if(c.cle==='papiers') return h+'<div class="gs-liste">'+L.map(function(s){ return '<button data-gs-page="'+s.cle+'"><span class="gs-e">'+s.emo+'</span><span><b>'+s.titre+'</b><small>'+s.bref+'</small></span><i>\u203A</i></button>'; }).join('')+'</div></section>';
+    return h+'<div class="gs-tuiles">'+L.map(function(s,i){ var g=c.cle==='regles'&&!i; return '<button class="gs-t'+(g?' grande':'')+'" data-gs-page="'+s.cle+'" style="--c:'+s.c+'"><span class="gs-e">'+s.emo+'</span><span><b>'+s.titre+'</b>'+(g?'<small>'+s.bref+'</small>':'')+'</span></button>'; }).join('')+'</div></section>';
+  }).join('');
+}
+function guideUnePage(){
+  var s=guideSec(guidePage); if(!s) return guideAccueil(); var c=GUIDE_CATS.filter(function(x){ return x.cle===s.cat; })[0], L=GUIDE_SECTIONS.filter(function(x){ return x.cat===s.cat; }), n=L[(L.indexOf(s)+1)%L.length];
+  return '<div class="gs-page" style="--c:'+s.c+'"><button class="gs-r" data-gs-page="">\u2039 Guide</button><div class="gs-pt"><span class="gs-e">'+s.emo+'</span><div><b>'+s.titre+'</b><p>'+s.bref+'</p></div></div>'
+    +'<div class="gd-corps" id="gs-corps">'+guideCorps(s.cle)+'</div>'
+    +'<button class="gs-suite" data-gs-page="'+n.cle+'"><small>Ensuite dans '+c.titre+'</small><b>'+n.emo+' '+n.titre+'</b></button></div>';
+}
+
+/* ---------- la recherche ----------
+   Sans accents, tolère les fautes de frappe, comprend « coller » pour « collage ». */
+var GS_UNITES='.gd-et,.gd-regles>div,.gr-regle,.gc,.gr-l,.gd-tr,.gd-bd,.gd-role,.gd-col,.gd-note,.gd-ex,.gd-ch,.gr-interdit>div';
+var GS_VIDES=' le la les l de du des d un une et ou a au aux en on je j tu t il ils elle elles nous vous qui que quoi qu est es ce c s se sa son ses mon ma mes ton ta tes leur pour par sur dans avec sans comment combien pourquoi peut peux faire fait font y ne n pas quel quelle quels vaut valent sert servir veut dire quand si marche ca cela ';
+var GS_SYN={ordi:'pc ordinateur',ordinateur:'pc',pc:'ordinateur',tel:'telephone',portable:'telephone',bruit:'son signal',son:'bruit',micro:'dicter signal',sauver:'sauvegarde',backup:'sauvegarde',gagner:'vainqueur victoire gagnant',perdre:'elimine dernier',mort:'elimine',eliminer:'elimine',xp:'niveau',level:'niveau',niveau:'xp',temps:'chrono',minuteur:'chrono',timer:'chrono',horloge:'chrono',internet:'ligne',online:'ligne',distance:'ligne',synchro:'relier synchro',synchroniser:'relier',score:'points',egal:'egalite',tricher:'interdit litige',triche:'interdit litige',regarder:'voir regarde',voir:'regarde',star:'etoile',reine:'dame',ace:'as',toquer:'toc coquer',taper:'toquer',cogner:'toquer',installer:'installation',appli:'app',application:'app',annuler:'annuler',corriger:'annuler erreur',photo:'photos',musique:'dj son',parler:'silence muet appel',demon:'fruit',fruit:'fruits'};
+var GS={ix:null,mots:null};
+function gsNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9+−-]+/g,' ').replace(/ [-+−]+ /g,' ').trim(); }
+function gsRacine(w){ var r=w.replace(/(issements?|issages?|ements?|ages?|ations?|ees?|er|ez|ent|es|e|s|x)$/,''); return r.length>=3?r:w; }
+/* nombre de fautes entre deux mots, au plus « max » */
+function gsFautes(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return 9; var p=[],q,i,j,av=null; for(j=0;j<=b.length;j++) p[j]=j;
+  for(i=1;i<=a.length;i++){ q=[i]; var m=i; for(j=1;j<=b.length;j++){ q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(av&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) q[j]=Math.min(q[j],av[j-2]+1); m=Math.min(m,q[j]); } if(m>max) return 9; av=p; p=q; }
+  return p[b.length];
+}
+function gsNote(q,w){
+  if(q===w) return 1; var rq=gsRacine(q), rw=gsRacine(w); if(rq===rw) return .93; if(q.length>=2&&w.indexOf(q)===0) return .84;
+  var f=q.length>=4&&w.length>=4&&!/^\d/.test(q)?gsFautes(q,w,q.length>=7?2:1):9; if(f===1) return q.length>=5?.78:.62;
+  if(rq.length>=3&&rw.length>=3&&((rw.indexOf(rq)===0&&rw.length-rq.length<=3)||(rq.indexOf(rw)===0&&rq.length-rw.length<=(rw.length>=5?3:1)))) return .7; return f===2?.5:0;
+}
+function gsUnites(el){ return Array.prototype.slice.call(el.querySelectorAll(GS_UNITES)); }
+/* une entrée par morceau de guide : son titre, son texte, sa page et sa place dans la page */
+function gsIndex(){
+  if(GS.ix) return GS.ix; var ix=[], ton=guideTon; guideTon='tout';
+  GUIDE_SECTIONS.forEach(function(s){
+    ix.push({s:s,n:-1,t:s.titre,x:s.bref+' '+s.mots,h:null}); var d=document.createElement('div'); try{ d.innerHTML=guideCorps(s.cle); }catch(e){ return; }
+    var sous='', num=0; d.querySelectorAll('.gd-sst,'+GS_UNITES).forEach(function(u){
+      if(u.classList.contains('gd-sst')){ sous=u.textContent; return; } var n=num++, b=u.querySelector('.grl-n')||u.querySelector('.gc-h b')||u.querySelector('.grr-t')||u.querySelector('.gd-colt')||u.querySelector('b'), note=u.classList.contains('gd-note')||u.classList.contains('gd-ch'), t=(note?(sous||s.titre):b?b.textContent:sous||s.titre).trim();
+      if(u.classList.contains('gd-ex')) t=(sous||s.titre)+' : exemple'; ix.push({s:s,n:n,t:t.replace(/\.$/,''),g:sous,x:u.textContent,h:u.outerHTML,m:u.getAttribute('data-mots')||''}); }); });
+  guideTon=ton; var voc={}; ix.forEach(function(e){ e.wt=gsNorm(e.t).split(' '); e.wx=gsNorm(e.x+' '+(e.g||'')).split(' '); e.wm=gsNorm(e.n<0?e.s.mots:e.m).split(' '); e.wt.concat(e.wx,e.wm).forEach(function(w){ voc[w]=1; }); });
+  GS.ix=ix; GS.mots=Object.keys(voc).filter(Boolean); return ix;
+}
+function gsChercher(texte){
+  var ix=gsIndex(), brut=gsNorm(texte), tous=brut.split(' ').filter(Boolean), q=tous.filter(function(w){ return GS_VIDES.indexOf(' '+w+' ')<0; }); if(!q.length) q=tous; if(!q.length) return {l:[],vu:{}};
+  var vu={}, P=q.map(function(w){ var m={}, plus=(GS_SYN[w]||GS_SYN[gsRacine(w)]||'').split(' ').filter(Boolean); GS.mots.forEach(function(v){ var n=gsNote(w,v); plus.forEach(function(s){ n=Math.max(n,gsNote(s,v)*.8); }); if(n>=.45) m[v]=n; }); return m; });
+  /* un mot trouvé tel quel fait taire ses voisins mal orthographiés */
+  P.forEach(function(m){ var mx=0, k; for(k in m) mx=Math.max(mx,m[k]); for(k in m) if(mx>=.84&&m[k]<.7) delete m[k]; else vu[k]=1; });
+  var l=[]; ix.forEach(function(e){ var pts=0, nb=0; P.forEach(function(m){ var a=0,b=0; e.wt.forEach(function(w){ if(m[w]>a) a=m[w]; }); e.wx.forEach(function(w){ if(m[w]>b) b=m[w]; }); var k=0; e.wm.forEach(function(w){ if(m[w]>k) k=m[w]; }); var v=Math.max(a*3,b,k*1.8); if(v){ nb++; pts+=v; } }); if(!nb) return;
+    /* le titre exact d'abord, les règles avant le reste, les badges en dernier */
+    var nt=e.wt.filter(function(w){ return GS_VIDES.indexOf(' '+w+' ')<0; }).join(' '); if(nt===q.join(' ')) pts+=3; else if(brut.length>3&&gsNorm(e.t).indexOf(brut)>=0) pts+=1.5; else if(brut.length>5&&gsNorm(e.x).indexOf(brut)>=0) pts+=1;
+    pts+=e.s.cat==='regles'?1.2:e.s.cat==='modes'?.5:0; if(e.h&&/^<div class="gd-(bd|tr)/.test(e.h)) pts*=.6; if(e.h&&e.h.indexOf('<div class="gc')===0) pts+=.8; if(e.n<0) pts+=e.wt.some(function(w){ return P.some(function(m){ return m[w]>=.84; }); })?.6:-1.2;
+    l.push({e:e,nb:nb,p:pts-Math.min(.5,e.x.length/1600)}); });
+  l.sort(function(a,b){ return b.nb-a.nb||b.p-a.p; }); var mx=l.length?l[0].nb:0; if(mx===q.length) l=l.filter(function(r){ return r.nb===mx; }); var h=l.length?l[0].p/l[0].nb:0; l=l.filter(function(r){ return r.p/r.nb>=h*.3; });
+  return {l:l,vu:vu};
+}
+/* surligne les mots trouvés, sans toucher aux balises */
+function gsMarquer(el,vu){
+  var W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), T=[], n; while((n=W.nextNode())) T.push(n);
+  T.forEach(function(x){ var m=x.nodeValue.split(/([\s’'.,;:!?«»()\/]+)/), oui=false, f=document.createDocumentFragment(); m.forEach(function(p){ if(p&&vu[gsNorm(p)]){ var k=document.createElement('mark'); k.textContent=p; f.appendChild(k); oui=true; } else f.appendChild(document.createTextNode(p)); }); if(oui) x.parentNode.replaceChild(f,x); });
+}
+function guideResultats(){
+  var r=gsChercher(guideQ), max=14; if(!r.l.length) return '<div class="gs-rien"><b>Rien pour « '+esc(guideQ.trim())+' »</b><p>Essaie avec un seul mot, par exemple :</p><div>'+['collage','étoile','coq raté','égalité','chrono','sauvegarde'].map(function(w){ return '<button data-gs-mot="'+w+'">'+w+'</button>'; }).join('')+'</div></div>';
+  return '<p class="gs-nb" role="status">'+(r.l.length>max?'Les '+max+' meilleures réponses sur '+r.l.length:r.l.length+' réponse'+(r.l.length>1?'s':''))+'</p>'+r.l.slice(0,max).map(function(x){ var e=x.e, c=GUIDE_CATS.filter(function(k){ return k.cle===e.s.cat; })[0];
+    if(e.n<0) return '<button class="gs-res page" data-gs-page="'+e.s.cle+'" style="--c:'+e.s.c+'"><span class="gs-e">'+e.s.emo+'</span><span><b>'+esc(e.t)+'</b><small>'+e.s.bref+'</small></span><i>\u203A</i></button>';
+    return '<div class="gs-res" style="--c:'+e.s.c+'"><div class="gs-ou"><span>'+c.titre+' \u203A '+e.s.titre+(e.g&&e.g!==e.t?' \u203A '+esc(e.g):'')+'</span><button data-gs-page="'+e.s.cle+'" data-gs-n="'+e.n+'">Voir la page</button></div><div class="gs-rep">'+e.h+'</div></div>'; }).join('');
+}
+function guideRafraichir(){
+  var z=document.getElementById('gs-zone'); if(!z) return; z.innerHTML=guideZone(); var x=document.querySelector('.gs-x'); if(x) x.hidden=!guideQ;
+  if(guideQ.trim()){ var vu=gsChercher(guideQ).vu; z.querySelectorAll('.gs-rep,.gs-res.page b,.gs-res.page small').forEach(function(b){ gsMarquer(b,vu); }); } brancherGuide();
+}
+function guideAller(cle,n){
+  var i=document.getElementById('gs-q'); if(i) i.blur(); if(!guidePage&&!guideQ) guideHaut=window.scrollY; var retourAcc=!cle; guidePage=cle||null; guideQ=''; guideTon='tout'; if(i) i.value=''; guideRafraichir();
+  if(retourAcc){ window.scrollTo(0,guideHaut||0); return; } var c=document.getElementById('gs-corps'), u=c&&n>=0?gsUnites(c)[n]:null;
+  if(u){ var y=u.getBoundingClientRect().top+window.scrollY-140; window.scrollTo(0,Math.max(0,y)); u.classList.add('gs-ici'); setTimeout(function(){ u.classList.remove('gs-ici'); },2600); } else window.scrollTo(0,0);
+}
+function brancherGuide(){
+  document.querySelectorAll('[data-gton]').forEach(function(b){ b.onclick=function(){ guideTon=b.getAttribute('data-gton'); retour('choix'); var y=window.scrollY; guideRafraichir(); window.scrollTo(0,y); }; });
+  document.querySelectorAll('#gs-zone [data-vue]').forEach(function(b){ if(!b.onclick) b.onclick=function(){ vue=b.getAttribute('data-vue'); retour('clic'); render(); window.scrollTo(0,0); }; });
+  if(guideQ.trim()&&!document.querySelector('#gs-zone mark')){ var vu=gsChercher(guideQ).vu; document.querySelectorAll('.gs-rep,.gs-res.page b,.gs-res.page small').forEach(function(b){ gsMarquer(b,vu); }); }
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('input',function(e){ if(e.target&&e.target.id==='gs-q'){ guideQ=e.target.value; guideRafraichir(); if(window.scrollY>10) window.scrollTo(0,0); } });
+  document.addEventListener('keydown',function(e){ var i=document.getElementById('gs-q'); if(!i) return;
+    if(e.target===i){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } if(e.key==='Escape'){ e.preventDefault(); guideQ=''; i.value=''; guideRafraichir(); } }
+    else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')&&!document.querySelector('#modale .ov')){ e.preventDefault(); i.focus(); i.select(); } });
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-gs-page],[data-gs-vider],[data-gs-mot]'); if(!b) return; try{ retour('clic'); }catch(x){}
+    if(b.hasAttribute('data-gs-vider')||b.hasAttribute('data-gs-mot')){ guideQ=b.getAttribute('data-gs-mot')||''; var i=document.getElementById('gs-q'); if(i){ i.value=guideQ; if(!guideQ) i.focus(); } guideRafraichir(); return; }
+    guideAller(b.getAttribute('data-gs-page'),b.hasAttribute('data-gs-n')?Number(b.getAttribute('data-gs-n')):-1); });
+}
+
+/* ---------- les pages nouvelles ---------- */
+function gPuces(l){ return '<div class="gd-regles">'+l.map(function(x){ return '<div'+(x[3]?' data-mots="'+x[3]+'"':'')+'>'+x[0]+' <span><b>'+x[1]+'.</b> '+x[2]+'</span></div>'; }).join('')+'</div>'; }
+function guideLitiges(){
+  return LITIGES.map(function(l){ return '<div class="gr-regle ok"><div class="grr-t">'+l[0]+' '+esc(l[1])+'</div><p>'+esc(l[2])+'</p></div>'; }).join('')
+    +gNote('La même liste est dans <b>Arbitre</b> pendant la partie : touche un cas, la décision s’affiche en grand pour toute la table.');
+}
+function guideChampionnat(){
+  return '<div class="gd-ets">'+gEtape(1,'Une journée, deux parties','Menu → <b>Championnat</b>. Tu choisis qui joue, l’app sait quelle journée et quelle partie c’est.')
+      +gEtape(2,'Les points','Le vainqueur et le finaliste marquent. Le <b>finaliste</b>, c’est le dernier éliminé.')
+      +gEtape(3,'Le classement','Il bouge après chaque partie. La journée est gagnée par celui qui marque le plus de points sur ses deux parties.')+'</div>'
+    +'<div class="gd-sst">Les points du championnat</div>'+guidePoints()
+    +'<div class="gd-sst">La saison</div>'
+    +gPuces([['\u{1F4C5}','Date de fin','Fixe-la en haut du classement : un compte à rebours se lance. À la fin, la cérémonie de clôture donne le podium, et une nouvelle saison repart de zéro.'],
+      ['\u{1F389}','Soirées','Donne une date et un lieu, invite tes amis avec un lien, et vois qui vient.'],
+      ['\u{1F94A}','Face-à-face','Choisis deux joueurs : qui bat l’autre, et de combien.']]);
+}
+function guideLibre(){
+  return '<div class="gd-ets">'+gEtape(1,'Choisis qui joue','Onglet <b>Libre</b>. Touche les joueurs, ou ajoute un invité.')
+      +gEtape(2,'Choisis la limite','50, 100, 150 ou 200 points avant d’être éliminé.')
+      +gEtape(3,'Lance','Avec le tirage au sort, ou « Commencer sans tirage » pour y aller tout de suite.')+'</div>'
+    +gNote('Elle ne touche pas au championnat. Elle a son propre classement et son historique, et elle donne de l’XP comme les autres.')
+    +gPuces([['\u{1F3A4}','Dicter les scores','Touche le micro et dis « Wass 12, Momo 0, coq Samy ».','voix parler vocal'],['\u{1F4FA}','Mode table','Le bouton est sur l’écran de la partie, comme partout.']]);
+}
+function guideFruits(){
+  return '<div class="gd-ets">'+gEtape(1,'Active-les','Onglet <b>Folklore</b> → <b>Fruits défendus</b>, avant de lancer la partie.')
+      +gEtape(2,'Chacun pioche','Une carte parmi quatre, à l’abri des regards : deux cachent un fruit. Tu peux en avoir un, ou rien.')
+      +gEtape(3,'Garde le secret','Personne ne sait ce que tu as. « Revoir mon fruit » te le montre à toi seul.')
+      +gEtape(4,'Utilise-le','« Utiliser mon fruit » au bon moment : il se dévoile à toute la table. Chaque fruit sert 1, 2 ou 3 fois.')+'</div>'
+    +'<div class="gd-sst">Les '+FRUITS.length+' fruits</div><div class="grs">'+FRUITS.map(function(f){ return '<div class="gr-l" style="--c:'+((f.d&&(f.d.lueur||f.d.c1))||'#2DF5C3')+'"><div class="grl-h"><span class="grl-e">'+f.emo+'</span><span class="grl-n">'+esc(f.nom)+'</span><span class="grl-t">'+f.util+' fois</span></div><p class="grl-r">'+esc(f.pouvoir)+'</p></div>'; }).join('')+'</div>';
+}
+function guideSecrets(){
+  return gNote('À activer avant de lancer une partie folklore. Avant chaque manche, chacun pioche une carte face cachée : elle cache un rôle (un handicap) avec un remède, ou te laisse épargné. On sait quels rôles sont en jeu, pas qui les a. Tout est révélé à la fin.')
+    +'<div class="gd-sst">Les rôles</div><div class="grs">'+Object.keys(ROLES_SECRETS).map(function(k){ var r=ROLES_SECRETS[k]; return '<div class="gr-l" style="--c:#FF3B5C"><div class="grl-h"><span class="grl-e">'+r.emo+'</span><span class="grl-n">'+esc(r.nom)+'</span></div><p class="grl-r">'+esc(r.handicap.charAt(0)+r.handicap.slice(1).toLowerCase())+'</p></div>'; }).join('')+'</div>'
+    +'<div class="gd-sst">Les remèdes</div>'+gNote('Un seul est tiré par rôle et par partie : '+Object.keys(REMEDES).map(function(k){ return REMEDES[k].t.toLowerCase(); }).join(' · ')+'.');
+}
+function guideEnLigne(){
+  return '<div class="gd-ets">'+gEtape(1,'Crée une table','Menu → <b>Jouer en ligne</b>. Tu obtiens un code.')
+      +gEtape(2,'Envoie le code','Tes amis ouvrent l’app, « Jouer en ligne », et tapent le code. De 2 à 8 joueurs.')
+      +gEtape(3,'Choisis le mode','Classique ou folklore, et la limite de points.')
+      +gEtape(4,'Jouez','Chacun voit seulement ses cartes. L’app distribue, arbitre et compte.')+'</div>'
+    +gPuces([['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.'],
+      ['\u{1F910}','Pouvoirs absents','En ligne, ceux qui se jouent à voix haute (silence, zorna, sultan, ambianceur) ne sortent pas.']]);
+}
+function guideRelier(){
+  return '<div class="gd-ets">'+gEtape(1,'Crée un code','Sur l’appareil qui a les bonnes données : <b>Réglages → Téléphone ↔ PC</b>.')
+      +gEtape(2,'Tape-le sur l’autre','Même endroit, puis Rejoindre. Attention : les données de cet appareil sont remplacées par celles du code.')
+      +gEtape(3,'Un seul note','Les autres affichent. « Noter ici » passe la main à cet appareil.')+'</div>'
+    +gPuces([['\u{1F4FA}','Direct','Le PC montre exactement l’écran du téléphone, en temps réel : roue, tirages, scores, mode table.','ecran copie miroir'],
+      ['\u2744\uFE0F','Freeze','Bloque la page affichée sur le PC (le mode table, par exemple). Les scores continuent d’arriver.','geler bloquer figer'],
+      ['\u{1F50A}','Le son sur le PC','Coche « Le son de l’app sort d’ici » : annonces et bruitages sortent des enceintes du PC, même quand tu touches le téléphone.','haut-parleur enceinte volume']]);
+}
+function guideOptions(){
+  return gPuces([
+      ['\u{1F4F2}','Installer l’app','iPhone : ouvre le site dans Safari, bouton Partager, puis « Sur l’écran d’accueil ». Android et PC : Réglages → Installer.','telecharger telephone icone accueil iphone android'],
+      ['\u{1F30A}','Menu en 3D','Il s’ouvre après « Jouer ». Réglages → Menu en 3D pour le couper et garder le menu simple.','vieux port lent rame'],
+      ['\u26A1','Animations rapides','La roue et les machines tournent 2 à 3 fois moins longtemps.','vite lent accelerer'],
+      ['\u{1F3A4}','Surnoms','Ajoute les surnoms de chacun dans Réglages → Les joueurs : la dictée les reconnaîtra.','micro dicter nom'],
+      ['\u{1F50A}','Sons, vibrations et trash talk','Dans Réglages → Ambiance. La voix qui annonce les scores se règle au même endroit.','bruit couper muet volume'],
+      ['\u{1F3A8}','Thèmes','Change les couleurs de toute l’app dans Réglages → Ambiance.','couleur design apparence'],
+      ['\u{1F9EA}','Tes propres pouvoirs','Onglet Folklore → Pouvoirs maison : invente-les, ils rejoignent la roue ou la machine.','creer inventer ajouter maison']])
+    +'<button class="btn" data-vue="reglages" style="width:100%;margin-top:14px">Aller aux réglages</button>';
+}
 
 /* ============================================================
    LA 3D DU COQ — ambiance café maghrébin (three.js)
