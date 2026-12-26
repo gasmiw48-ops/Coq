@@ -72,7 +72,8 @@ for t,h,s in C:
     blocs[-1][1].append((n,t,propre(s)))
 NB=n; M=D.datetime.now(PARIS)
 # ---------- le coût ----------
-PRIX={'pro':20,'max':100,'ultra':200}; f=opt('--formule'); mois=int(opt('--mois') or 0)
+PRIX={'pro':20,'max':100,'ultra':200}; TTC=1.05   # 1 $ hors taxes fait environ 1,05 euro avec la TVA (21 euros par mois pour Pro, articles francais de juillet a novembre 2026)
+f=opt('--formule'); mois=int(opt('--mois') or 0)
 if not mois:
     mois=(M.year-DEBUT.year)*12+M.month-DEBUT.month+(1 if M.day>=DEBUT.day else 0)
 o=[]; e=o.append
@@ -81,7 +82,9 @@ e("Mis à jour le %s à %s. Ce fichier est refait à chaque mise en ligne."%(jou
 e("=== EN BREF ==="); e("")
 e("Début du projet : %s (création du projet dans Claude)"%jour(DEBUT)); e("Nombre de versions : %d"%NB); e("Dernière version : n° %d, le %s"%(NB,jour(blocs[-1][1][-1][1])))
 e("Temps de travail : environ %d heures"%TOT); e("Site, serveur et outils : 0 €")
-e("Abonnement Claude : %s"%("%d $ hors taxes (formule %s, %d mois)"%(PRIX[f]*mois,f.capitalize(),mois) if f else "à compléter, voir « Le coût »")); e("")
+e("Abonnement Claude : %s"%("environ %d € avec la TVA (formule %s, %d mois)"%(round(PRIX[f]*mois*TTC),f.capitalize(),mois) if f else "à compléter, voir « Le coût »"))
+if f: e("Coût total : environ %d €"%round(PRIX[f]*mois*TTC))
+e("")
 e("=== LE TEMPS DE TRAVAIL ==="); e("")
 e("Depuis le %s : %d h %02d, réparties sur %d séances."%(jour(C[0][0]),int(H),round(H%1*60)%60,seances))
 e("Comment je compte : chaque version enregistrée a son heure. J'additionne le temps entre deux versions quand il fait moins de 2 heures, et j'ajoute 1 heure pour le début de chaque séance.")
@@ -89,7 +92,9 @@ e("Avant cette date : environ %d heures. C'est une estimation : ces versions n'o
 e("Heures par jour :"); [e("%s : %d h %02d"%(jour(d),int(v//60),int(v%60))) for d,v in sorted(par.items(),reverse=True)]; e("")
 e("=== LE COÛT ==="); e("")
 e("Hébergement du site (Vercel, formule Hobby) : 0 €"); e("Serveur et sauvegardes (Supabase, formule gratuite) : 0 €"); e("Rangement du code (GitHub) : 0 €"); e("Outils (Blender, three.js et les autres) : 0 €, ce sont des logiciels libres"); e("Adresse du site (vercel.app) : 0 €"); e("Premier site du jeu (Netlify) : je ne vois pas ce compte. Leur formule de départ est gratuite."); e("")
-if f: e("Abonnement Claude, formule %s : %d mois à %d $, soit %d $ hors taxes."%(f.capitalize(),mois,PRIX[f],PRIX[f]*mois))
+if f:
+    e("Abonnement Claude, formule %s : environ %d € avec la TVA"%(f.capitalize(),round(PRIX[f]*mois*TTC)))
+    e("Comment je compte : %d mois commencés depuis le début du projet, au prix public de %d $ hors taxes par mois, soit %d $ hors taxes. Le montant exact est sur tes factures Claude ; l'utilisation achetée en plus n'est pas comptée."%(mois,PRIX[f],PRIX[f]*mois))
 else:
     e("Abonnement Claude : je ne vois pas ta formule d'ici, il manque donc cette ligne. Pour les %d mois commencés depuis le début du projet, aux prix publics du 26 décembre 2026 (hors taxes) :"%mois)
     for k,v in PRIX.items(): e("- %s, %d $ par mois : %d $"%(k.capitalize(),v,v*mois))
