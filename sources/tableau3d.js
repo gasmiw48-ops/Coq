@@ -848,6 +848,8 @@ function tb3Couper(sc,C){
   p.normal.set(0,-1,0); p.constant=.015; p.applyMatrix4(C.matrixWorldInverse); v.set(p.normal.x,p.normal.y,p.normal.z,p.constant);
   q.set((Math.sign(v.x)+e[8])/e[0],(Math.sign(v.y)+e[9])/e[5],-1,(1+e[10])/e[14]); v.multiplyScalar(2/v.dot(q)); e[2]=v.x; e[6]=v.y; e[10]=v.z+1-.003; e[14]=v.w;
 }
+/* three.js recopie aussi la profondeur de l'image, dont rien ne se sert : mesuré sur le PC de Wass, 2 ms sur 12 à chaque image */
+function tb3SansProfondeur(r,im){ try{ r.properties.get(im).__ignoreDepthValues=true; }catch(e){} }
 function tb3Rendre(sc){
   if(sc.neuf) return n3Rendre(sc);
   var r=sc.r, S=sc.scene, C=sc.cam, P=sc.post, M=sc.monde, u=sc.uCiel; if(!sc.w||!sc.base) return;
@@ -862,7 +864,7 @@ function tb3Rendre(sc){
   sc.uMer.tR.value=P.ref.texture;
   /* 2. l'image */
   if(sc.qual>=2&&sc.im%2) r.shadowMap.needsUpdate=true; sc.cle.castShadow=sc.qual>=2;
-  r.setRenderTarget(P.im); r.clear(); r.render(S,C);
+  tb3SansProfondeur(r,P.im); r.setRenderTarget(P.im); r.clear(); r.render(S,C);
   /* 3. le halo des lumières */
   if(sc.qual>=1){ P.quad.material=P.flou; var f=P.flou.uniforms, w=P.a.width, h=P.a.height;
     f.t.value=P.im.texture; f.s.value=1.15; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam);

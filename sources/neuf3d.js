@@ -106,7 +106,7 @@ function n3PoserCiel(sc){
   var u=sc.uCiel={iP:{value:new THREE.Matrix4()},cW:{value:new THREE.Matrix4()},t:{value:0},a:{value:1},dS:{value:new THREE.Vector3(0,.044,-1).normalize()},tFond:{value:n3Fond('tel')},zFond:{value:new THREE.Vector4()},sol:{value:new THREE.Color('#FFB45E')},rS:{value:.055},tRive:{value:null}};
   var m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:u,depthWrite:false,vertexShader:'varying vec2 vN;void main(){vN=position.xy;gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:'precision highp float;uniform mat4 iP,cW;uniform float t;varying vec2 vN;'+N3_CIEL+TB3_BRUIT+'void main(){vec4 q=iP*vec4(vN,1.,1.);vec3 d=normalize((cW*vec4(q.xyz/q.w,0.)).xyz);d.y=abs(d.y);vec3 c=n3Ciel(d,0.);'
-      +'vec2 g=vec2(atan(d.x,-d.z)*52.,asin(d.y)*52.);vec2 id=floor(g);float r=h21(id);vec2 o=fract(g)-.5-(vec2(h21(id+3.),h21(id+9.))-.5)*.7;c+=step(.9,r)*smoothstep(.07,.0,length(o))*(.45+.55*sin(t*(1.+r*3.)+r*40.))*smoothstep(.12,.3,d.y)*max(0.,1.-a*1.6)*vec3(1.2,1.12,1.);gl_FragColor=vec4(c,1.);}'}));
+      +'if(a<.625){vec2 g=vec2(atan(d.x,-d.z)*52.,asin(d.y)*52.);vec2 id=floor(g);float r=h21(id);vec2 o=fract(g)-.5-(vec2(h21(id+3.),h21(id+9.))-.5)*.7;c+=step(.9,r)*smoothstep(.07,.0,length(o))*(.45+.55*sin(t*(1.+r*3.)+r*40.))*smoothstep(.12,.3,d.y)*max(0.,1.-a*1.6)*vec3(1.2,1.12,1.);}gl_FragColor=vec4(c,1.);}'}));
   /* la mer puis le ciel passent en dernier : ils ne se calculent que là où on les voit */
   m.frustumCulled=false; m.renderOrder=60; sc.scene.add(m); sc.ciel=m; n3Cadre(sc,.5);
 }
@@ -116,24 +116,24 @@ function n3Cadre(sc,r,ou){ var k=r<.85?'tel':ou||'pc', z=N3.info['ciel_'+k]; if(
 /* ---------- la mer ---------- */
 function n3PoserMer(sc){
   var imp=[],pil=[],i; for(i=0;i<8;i++){ imp.push(new THREE.Vector4(0,0,-99,0)); pil.push(new THREE.Vector4(0,0,0,0)); } sc.imp=imp; sc.impN=0; sc.pil=pil; var C=sc.uCiel;
-  var u=sc.uMer={tR:{value:null},tV:{value:n3Vagues()},res:{value:new THREE.Vector2(1,1)},t:{value:0},a:C.a,rS:C.rS,tRive:C.tRive,dS:C.dS,tFond:C.tFond,zFond:C.zFond,imp:{value:imp},pil:{value:pil},hc:{value:1}};
+  var u=sc.uMer={tR:{value:null},tV:{value:n3Vagues()},res:{value:new THREE.Vector2(1,1)},t:{value:0},a:C.a,rS:C.rS,tRive:C.tRive,dS:C.dS,tFond:C.tFond,zFond:C.zFond,imp:{value:imp},pil:{value:pil},hc:{value:1},on:{value:0},re:{value:1}};
   var m=new THREE.Mesh(new THREE.PlaneGeometry(5200,5200),new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 vP;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader:'precision highp float;uniform sampler2D tR,tV,tRive;uniform vec2 res;uniform float t,hc;uniform vec4 imp[8],pil[8];varying vec3 vP;'+N3_CIEL
+    fragmentShader:'precision highp float;uniform sampler2D tR,tV,tRive;uniform vec2 res;uniform float t,hc,on,re;uniform vec4 imp[8],pil[8];varying vec3 vP;'+N3_CIEL
       +'void main(){vec2 p=vP.xz;vec3 V=cameraPosition-vP;float di=length(V);V/=di;'
       /* quatre houles qui se croisent */
       +'vec3 v1=texture2D(tV,p/27.+vec2(t*.006,t*.010)).rgb-.5,v2=texture2D(tV,vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)/14.3+vec2(-t*.013,t*.011)).rgb-.5,v3=texture2D(tV,vec2(.5*p.x+.87*p.y,-.87*p.x+.5*p.y)/5.1+vec2(t*.034,-t*.022)).rgb-.5,v4=texture2D(tV,vec2(.94*p.x-.34*p.y,.34*p.x+.94*p.y)/2.05+vec2(-t*.05,-t*.07)).rgb-.5;'
-      +'float lo=1./(1.+di*di*.00030);vec2 s=(v1.xy*.44+vec2(.8*v2.x+.6*v2.y,-.6*v2.x+.8*v2.y)*.34)*(.45+.55*lo)+(vec2(.5*v3.x-.87*v3.y,.87*v3.x+.5*v3.y)*.17+vec2(.94*v4.x+.34*v4.y,-.34*v4.x+.94*v4.y)*.085)*lo;float h=v1.z*.62+v2.z*.38,on=0.;'
-      +'for(int i=0;i<8;i++){vec2 e=p-imp[i].xy;float d=length(e),ag=t-imp[i].z;if(ag<0.||ag>5.)continue;float w=sin(d*7.-ag*11.)*exp(-d*.55)*exp(-ag*.95)*(1.-smoothstep(ag*2.4,ag*2.4+.5,d))*imp[i].w;s+=e/(d+.001)*w*.30;on+=abs(w);}'
+      +'float lo=1./(1.+di*di*.00030);vec2 s=(v1.xy*.44+vec2(.8*v2.x+.6*v2.y,-.6*v2.x+.8*v2.y)*.34)*(.45+.55*lo)+(vec2(.5*v3.x-.87*v3.y,.87*v3.x+.5*v3.y)*.17+vec2(.94*v4.x+.34*v4.y,-.34*v4.x+.94*v4.y)*.085)*lo;float h=v1.z*.62+v2.z*.38,ond=0.;'
+      +'if(on>.5)for(int i=0;i<8;i++){vec2 e=p-imp[i].xy;float d=length(e),ag=t-imp[i].z;if(ag<0.||ag>5.)continue;float w=sin(d*7.-ag*11.)*exp(-d*.55)*exp(-ag*.95)*(1.-smoothstep(ag*2.4,ag*2.4+.5,d))*imp[i].w;s+=e/(d+.001)*w*.30;ond+=abs(w);}'
       +'vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=max(dot(N,V),0.);'
       /* le ciel vu dans la vague : deux regards pour adoucir */
       +'vec3 R=reflect(-V,N);R.y=abs(R.y)+.012;vec3 N2=normalize(vec3(-s.x*1.7+v3.x*.2,1.,-s.y*1.7+v3.y*.2)),R2=reflect(-V,N2);R2.y=abs(R2.y)+.012;float fl=2.+2.*(1.-lo);vec3 r=n3Ciel(normalize(R),fl)*.62+n3Ciel(normalize(R2),fl+1.)*.38;'
       +'float so=max(dot(normalize(R),dS),0.);r+=vec3(1.,.42,.13)*(pow(so,1400.)*5.+pow(so,220.)*.16)*a;'
       /* les colonnes et le coq, vus à l'envers */
-      +'vec2 uv=gl_FragCoord.xy/res;vec2 df=vec2(s.x*.055,s.y*.16+abs(s.x)*.02)*hc*clamp(16./di,.25,1.4);vec4 o=texture2D(tR,clamp(uv+df,.002,.998))*.6+texture2D(tR,clamp(uv+df*1.55+vec2(.0,.004),.002,.998))*.4;'
-      +'r=r*(1.-o.a)+o.rgb;float F=.045+.955*pow(1.-nv,5.);F=min(F*1.08,.92);vec3 pr=mix(vec3(.006,.020,.075),vec3(.012,.075,.130),smoothstep(-.25,.30,h));pr+=vec3(.02,.16,.17)*smoothstep(.10,.36,h)*.35;pr*=mix(vec3(.20,.26,.5),vec3(1.),a);vec3 c=mix(pr,r,F);'
+      +'if(re>.5){vec2 uv=gl_FragCoord.xy/res;vec2 df=vec2(s.x*.055,s.y*.16+abs(s.x)*.02)*hc*clamp(16./di,.25,1.4);vec4 o=textureLod(tR,clamp(uv+df,.002,.998),0.)*.6+textureLod(tR,clamp(uv+df*1.55+vec2(.0,.004),.002,.998),0.)*.4;r=r*(1.-o.a)+o.rgb;}'
+      +'float F=.045+.955*pow(1.-nv,5.);F=min(F*1.08,.92);vec3 pr=mix(vec3(.006,.020,.075),vec3(.012,.075,.130),smoothstep(-.25,.30,h));pr+=vec3(.02,.16,.17)*smoothstep(.10,.36,h)*.35;pr*=mix(vec3(.20,.26,.5),vec3(1.),a);vec3 c=mix(pr,r,F);'
       /* l'écume au pied des colonnes */
       +'float d=99.;for(int i=0;i<8;i++){if(pil[i].z<=0.)continue;d=min(d,length(p-pil[i].xy)-pil[i].z);}if(d<2.4){float br=(v4.z+v3.z*.7)*.62,e=d+br+.03*sin(t*1.3);float ec=smoothstep(.34,.04,e)*.9;ec=max(ec,smoothstep(.085,.0,abs(e+v2.z*.6-.92-.06*sin(t*.9)))*.42);c=mix(c,vec3(1.,.80,.70)*mix(.10,.85,a),ec*.72*smoothstep(-.4,.35,v4.z+v3.z+.2));}'
-      +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*on*.10;c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*dot(k2,vec3(.3,.5,.2))),vec3(1.9,.98,.34),f2),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
+      +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*ond*.10;if(di>70.)c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*dot(k2,vec3(.3,.5,.2))),vec3(1.9,.98,.34),f2),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=50; sc.scene.add(m); sc.mer=m;
 }
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
@@ -270,15 +270,16 @@ function n3Rendre(sc){
   /* les reflets suivent le jour, mais pas à chaque image : au plus quand ça se voit, puis une fois posé */
   var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
-  if(sc.sansReflet){ r.setRenderTarget(P.ref); r.clear(); }
+  if(sc.sansReflet){ if(sc.im<3){ r.setRenderTarget(P.ref); r.clear(); } }
   else if(sc.im<3||sc.im%[4,3,2,1][sc.qual]===0){ /* le reflet dans la mer : une image sur deux ou trois suffit */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
   }
-  sc.uMer.tR.value=P.ref.texture;
-  if(sc.im<3||sc.im%[10,5,3,2][sc.qual]===0) r.shadowMap.needsUpdate=true; /* couper les ombres obligerait à tout recompiler : on les rafraîchit juste moins souvent */
-  r.setRenderTarget(P.im); r.clear(); r.render(S,C);
+  sc.uMer.tR.value=P.ref.texture; sc.uMer.re.value=sc.sansReflet?0:1; sc.uMer.on.value=sc.imp.some(function(v){ var ag=sc.uMer.t.value-v.z; return ag>=0&&ag<=5; })?1:0;
+  /* couper les ombres obligerait à tout recompiler : on les rafraîchit juste moins souvent, et trois fois moins sur la table de jeu quand aucune carte ne vole */
+  var om=[10,5,3,2][sc.qual]; if(sc.salle&&!sc.vol) om*=3; if(sc.im<3||sc.im%om===0||(sc.salle&&sc.volA!==sc.vol)) r.shadowMap.needsUpdate=true; sc.volA=sc.vol;
+  tb3SansProfondeur(r,P.im); r.setRenderTarget(P.im); r.clear(); r.render(S,C);
   if(sc.qual>=1){ P.quad.material=P.flou; var f=P.flou.uniforms, w=P.a.width, h=P.a.height;
     f.t.value=P.im.texture; f.s.value=2.2; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.s.value=0; f.t.value=P.a.texture; f.d.value.set(0,1/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam);
     f.t.value=P.b.texture; f.d.value.set(2.4/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.t.value=P.a.texture; f.d.value.set(0,2.4/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam); }

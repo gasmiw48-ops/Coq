@@ -560,20 +560,6 @@
   "Un joueur caché a la baraka : une fois dans la manche, il peut annuler un pouvoir lancé contre lui."
  ],
  [
-  "coqfeu",
-  "Coq de feu",
-  "partie",
-  "sans",
-  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité."
- ],
- [
-  "coqfeu",
-  "Coq de feu",
-  "partie",
-  "avec",
-  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité."
- ],
- [
   "zorna",
   "La zorna",
   "partie",

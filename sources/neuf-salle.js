@@ -100,7 +100,7 @@ function saPoseTas(sc,cote,k,ep,dx,dy,r,face){
 /* ---------- la scène ---------- */
 function saScene(boite){
   saAxes(); var sc=n3Scene(boite,{y:SA.Y,h:6,l:5,p:.3,g:SA.Y,pied:.01}), g=sc.g, i; sc.salle=sc.sansReflet=true; sc.pil[0].z=0; N3.sSalle=sc; sc.c={}; sc.adv={}; sc.bul=[]; sc.on=[]; sc.sec=0; sc.tel=null; sc.sabotZ=0; sc.sabotE=1;
-  var s=sc.cle.shadow.camera; s.left=-5.4; s.right=5.4; s.top=5; s.bottom=-5; s.updateProjectionMatrix(); sc.cle.position.set(-4.6,SA.Y+9.4,5.2); sc.cle.shadow.mapSize.set(2048,2048);
+  var s=sc.cle.shadow.camera; s.left=-5.4; s.right=5.4; s.top=5; s.bottom=-5; s.updateProjectionMatrix(); sc.cle.position.set(-4.6,SA.Y+9.4,5.2); sc.cle.shadow.mapSize.set(1536,1536);
   sc.lampe={value:new THREE.Vector4(0,0,0,0)}; sc.matB=n3Matiere({lampe:sc.lampe}); sc.matC=n3Matiere({mer:true});
   function pose(nom,m,om){ var o=new THREE.Mesh(n3Geo(nom),m||sc.matB); o.receiveShadow=true; o.castShadow=om!==false; g.add(o); return o; }
   sc.tables={tel:pose('sa_table_tel'),pc:pose('sa_table_pc')}; sc.sabot=pose('sa_sabot'); sc.lant=new THREE.Group(); g.add(sc.lant); var l=pose('sa_lanterne'); sc.lant.add(l); sc.flamme=new THREE.Mesh(n3Geo('sa_lanterne_e'),n3FruitLueur()); sc.lant.add(sc.flamme); sc.verreL=new THREE.Mesh(n3Geo('sa_lanterne_v'),n3FruitVerre(sc)); sc.verreL.renderOrder=3; sc.lant.add(sc.verreL);
@@ -225,13 +225,14 @@ function saDoux(t){ return t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2; }
 function saPas(sc,dt,T){
   var et=EL.etat, D=SA.doigt, n=0, M=sc.cartes3, G=M.geometry, fa=G.attributes.aFace.array, lu=G.attributes.aLum.array, m4=sc.m4b||(sc.m4b=new THREE.Matrix4()), sv=sc.svb||(sc.svb=new THREE.Vector3()), vp=sc.vpb||(sc.vpb=new THREE.Vector3()), k, i; if(!et) return;
   function pousser(p,q,s,fc,l0,l1,l2,l3){ if(n>=M.instanceMatrix.count) return; m4.compose(p,q,sv.set(s,s,s)); M.setMatrixAt(n,m4); fa[n]=fc; lu[n*4]=l0; lu[n*4+1]=l1; lu[n*4+2]=l2; lu[n*4+3]=l3; n++; }
+  var vol=!!((D&&D.actif)||SA.attente); /* une carte vole : les ombres suivent de près */
   /* la pioche : un vrai paquet, la carte du dessus respire quand c'est à moi */
   var pul=.5+.5*Math.sin(T*4.2); for(i=0;i<(SA.tas||0);i++){ var h=t3hasard(i*3+1), P=saTasMemo(sc,i,h), der=i===SA.tas-1&&sc.jouable&&!(D&&D.quoi==='pioche'&&D.actif); if(der){ vp.copy(P.p); vp.y+=.030+.045*pul; vp.z+=.02; pousser(vp,P.q,P.s,SA.DOS+.25,1,.72,.22,.35+.5*pul); } else pousser(P.p,P.q,P.s,SA.DOS+.25,0,0,0,0); }
   for(k in sc.c){ var e=sc.c[k], a=e.a, u;
     if(e.cam&&e.but){ var w=saDevant(sc,e.cam[0],e.cam[1],e.cam[2],e.cam[3],e.cam[4]); if(e.cache) w.q.multiply(SA.demi); e.but.p.copy(w.p); e.but.q.copy(w.q); }
     if(D&&D.actif&&D.u===e.u){ /* sous le doigt : elle suit, et se penche avec la vitesse */
       var c=saDevant(sc,D.nx,D.ny+.05,D.prof,D.ech,-.16); e.p.lerp(c.p,Math.min(1,dt*22)); var qz=saQ().setFromAxisAngle(SA_ZZ,Math.max(-.26,Math.min(.26,-D.vx*.035))); c.q.multiply(qz); if(e.cache) c.q.multiply(SA.demi); e.q.slerp(c.q,Math.min(1,dt*14)); e.s+=(D.ech-e.s)*Math.min(1,dt*12); e.a=null; }
-    else if(a){ a.t+=dt; if(a.t>=0){ u=Math.min(1,a.t/a.d); var z=saDoux(u); e.p.lerpVectors(a.p,e.but.p,z); e.p.y+=Math.sin(Math.PI*z)*a.arc; e.q.slerpQuaternions(a.q,e.but.q,z); e.s=a.s+(e.but.s-a.s)*z; if(u>=1){ e.a=null; if(e.cache) e.fc=SA.DOS; } } }
+    else if(a){ a.t+=dt; if(a.t>=0){ vol=true; u=Math.min(1,a.t/a.d); var z=saDoux(u); e.p.lerpVectors(a.p,e.but.p,z); e.p.y+=Math.sin(Math.PI*z)*a.arc; e.q.slerpQuaternions(a.q,e.but.q,z); e.s=a.s+(e.but.s-a.s)*z; if(u>=1){ e.a=null; if(e.cache) e.fc=SA.DOS; } } }
     else if(e.but){ if(e.cam){ e.p.copy(e.but.p); e.q.copy(e.but.q); } else { e.p.lerp(e.but.p,Math.min(1,dt*12)); e.q.slerp(e.but.q,Math.min(1,dt*12)); } e.s=e.but.s; if(e.cache) e.fc=SA.DOS; }
     vp.copy(e.p); if(e.flotte&&!a) vp.y+=Math.sin(T*2.1)*.018*(sc.lent?0:1); var l=e.l, but=0, r=1,g=.72,bl=.2;
     if(e.sel) but=1; else if(e.cible){ but=.42+.34*pul; if(!e.a&&!sc.lent) vp.y+=.012+.012*Math.sin(T*4.2+(e.u%5)); } else if(e.ech){ but=.35+.2*pul; r=.8; g=.85; bl=1; } if(D&&D.actif&&D.cible&&D.cible===e.slot) { but=1.3; r=.5; g=1; bl=.75; }
@@ -248,7 +249,7 @@ function saPas(sc,dt,T){
   /* toc toc : la table tremble, une onde part */
   if(sc.tocs){ sc.tocT+=dt; while(sc.tocs.length&&sc.tocT>=sc.tocs[0]){ sc.tocs.shift(); sc.sec=1; sc.ondeT=0; var A3=sc.adv[sc.tocQ]; sc.onde.position.set(A3?A3.ch.x:sc.moi.x,.02,A3?A3.ch.z:sc.moi.z-1.2); } if(!sc.tocs.length&&sc.tocT>1.4) sc.tocs=null; }
   if(sc.ondeT!==undefined&&sc.ondeT<1){ sc.ondeT+=dt*1.25; sc.onde.scale.setScalar(.2+sc.ondeT*4.2); sc.onde.material.opacity=.9*Math.pow(1-Math.min(1,sc.ondeT),2); }
-  Object.keys(sc.adv).forEach(function(id){ saPasCoq(sc,sc.adv[id],dt,T); });
+  sc.vol=vol; Object.keys(sc.adv).forEach(function(id){ saPasCoq(sc,sc.adv[id],dt,T); });
   for(i=sc.bul.length-1;i>=0;i--){ var B=sc.bul[i]; B.t+=dt; var v=B.t/B.d; if(v>=1){ sc.monde.remove(B.g); B.g.material.dispose(); sc.bul.splice(i,1); continue; } B.g.quaternion.copy(sc.cam.quaternion); B.g.position.y=B.y+.30*saDoux(Math.min(1,B.t*2.2))+.10*B.t; B.g.material.opacity=v<.14?Math.sin(v/.14*Math.PI*.5)*1.08:v>.78?1-(v-.78)/.22:1; sc.actif=T+1; }
   if(D||SA.attente||(et.phase==='jeu'&&et.tour===EL.moi)) sc.actif=Math.max(sc.actif,T+1.5);
 }
@@ -272,7 +273,7 @@ function saPasCoq(sc,A,dt,T){
   q.bec.rotation.z=-ch*(.55+.12*Math.sin(T*30))-E.tient*.10; q.corps.rotation.z=ch*.14-E.act*.05+Math.sin(t*1.2)*.012; q.queue.rotation.z=Math.sin(t*1.3)*.04-ch*.15; q.barb.forEach(function(b){ b.rotation.z=Math.sin(t*4)*.07+ch*.3+pic*.4; });
   var o={temps:t,coqE:{chant:E.chant||0}}; n3FinCoq(o,q,t); if(A.mort){ q.visible=false; } else q.visible=true;
   A.lu=(A.lu===undefined?0:A.lu)+(ac-(A.lu||0))*Math.min(1,dt*5); A.neon.material.color.copy(A.neon.material.userData.c).multiplyScalar(A.mort?.15:1.1+A.lu*(2.6+1.2*Math.sin(T*4.2))); A.gelee.material.color.copy(A.gelee.material.userData.c).multiplyScalar(A.mort?.05:.20+A.lu*.5);
-  if(A.etoile.visible){ A.etoile.rotation.y=T*1.8; A.etoile.position.y=3.35+Math.sin(T*2.2)*.05; } if(jo>.05||ch>.05||pic>.05) sc.actif=T+1;
+  if(A.etoile.visible){ A.etoile.rotation.y=T*1.8; A.etoile.position.y=3.35+Math.sin(T*2.2)*.05; } if(jo>.05||ch>.05||pic>.05){ sc.actif=T+1; sc.vol=true; }
 }
 
 /* ============================================================
