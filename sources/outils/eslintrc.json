@@ -1,0 +1,1 @@
+{"root":true,"env":{"browser":true,"es2022":true},"parserOptions":{"ecmaVersion":2022,"sourceType":"script"},"globals":{"THREE":"readonly","claude":"readonly","module":"writable","require":"readonly","global":"readonly"},"rules":{"no-undef":"error","no-dupe-keys":"error","no-func-assign":"error","no-const-assign":"error","no-unreachable":"warn"}}

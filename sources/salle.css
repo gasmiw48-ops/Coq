@@ -33,10 +33,12 @@
 .sa-vu b{font-size:17px;color:#FFF3DC}.sa-vu span{font-size:14px;color:#E5DCCB}
 .sa-dresse{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;font-weight:700;font-size:17px;color:#FFF3DC;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .sa-dresse i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,243,220,.3);border-top-color:#F0B33A;animation:sa-tour .9s linear infinite}
+.sa-main{position:absolute;margin:-6px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(6,8,24,.6));animation:sa-glisse 2.300s cubic-bezier(.45,.05,.3,1) .900s infinite both}
+@keyframes sa-glisse{0%{transform:translate(0,0) scale(1.150);opacity:0}14%{transform:translate(0,0) scale(1.150);opacity:1}24%{transform:translate(0,0) scale(1);opacity:1}72%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}86%,100%{transform:translate(var(--dx),var(--dy)) scale(1.150);opacity:0}}
 @keyframes sa-tour{to{transform:rotate(360deg)}}
 @media (min-width:900px){ #enligne.salle .el-in{padding:14px 22px 16px} .sa-pied{padding:11px 18px 11px 12px} .sa-dit{font-size:15.5px} }
 @media (max-height:480px){ #enligne.salle .el-tete{position:relative;z-index:1} .sa-der{margin-top:-40px;max-width:46%} #enligne.salle .el-in{padding-bottom:6px} .sa-bas{max-width:310px;align-self:flex-end} .sa-pied{padding:7px 10px 7px 8px;gap:9px} .sa-dit{font-size:13px} }
-@media (prefers-reduced-motion:reduce){ .sa-dresse i{animation-duration:3s} }
+@media (prefers-reduced-motion:reduce){ .sa-dresse i{animation-duration:3s} .sa-main{display:none} }
 /* les robots, à l'accueil du jeu en ligne */
 .el-seg [data-el-robots]{min-height:46px}
 

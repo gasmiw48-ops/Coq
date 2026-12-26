@@ -298,7 +298,7 @@ function saGestes(boite){
   if(boite.__salle) return; boite.__salle=true;
   function lieu(e){ var r=boite.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
   function moiSlot(ref){ return ref&&ref.indexOf(EL.moi+':')===0; }
-  boite.addEventListener('pointerdown',function(e){ var sc=N3.sSalle; if(!sc||sc.fini||SA.doigt||!EL.etat) return; var p=lieu(e), v=saViser(sc,p.x,p.y); SA.doigt={id:e.pointerId,x:p.x,y:p.y,x0:p.x,y0:p.y,t:performance.now(),v:v,quoi:v.quoi,ref:v.ref,u:v.u,vx:0,h:sc.h*.15,nx:0,ny:0,prof:sc.tel?2.75:3.1,ech:sc.tel?.93:.92}; try{ boite.setPointerCapture(e.pointerId); }catch(x){} sc.actif=sc.temps+6; });
+  boite.addEventListener('pointerdown',function(e){ var sc=N3.sSalle; if(!sc||sc.fini||SA.doigt||!EL.etat) return; var p=lieu(e), v=saViser(sc,p.x,p.y), ma=document.querySelector('.sa-main'); if(ma) ma.remove(); SA.doigt={id:e.pointerId,x:p.x,y:p.y,x0:p.x,y0:p.y,t:performance.now(),v:v,quoi:v.quoi,ref:v.ref,u:v.u,vx:0,h:sc.h*.15,nx:0,ny:0,prof:sc.tel?2.75:3.1,ech:sc.tel?.93:.92}; try{ boite.setPointerCapture(e.pointerId); }catch(x){} sc.actif=sc.temps+6; });
   boite.addEventListener('pointermove',function(e){
     var sc=N3.sSalle, D=SA.doigt, p=lieu(e); if(!sc||sc.fini) return; if(e.pointerType==='mouse'&&!D){ sc.px=p.x/sc.w*2-1; sc.py=p.y/sc.h*2-1; var v=saViser(sc,p.x,p.y); boite.style.cursor=v.quoi==='table'?'':'pointer'; return; }
     if(!D||D.id!==e.pointerId) return; D.vx=D.vx*.7+(p.x-D.x)*.3; D.x=p.x; D.y=p.y; D.nx=p.x/sc.w*2-1; D.ny=1-(p.y-D.h*.35)/sc.h*2; sc.actif=sc.temps+6;
@@ -320,7 +320,7 @@ function saLacher(sc,D){
   var et=EL.etat, moi=EL.moi, c=saDepot(sc,D), p=et.pouvoir, mienne=c&&c!=='defausse'&&c.indexOf(moi+':')===0;
   if(D.quoi==='pioche'||D.quoi==='tenue'){
     var suite=function(){ var t=EL.etat; if(!t||t.tour!==moi||t.etape!=='decider'||t.pouvoir) return false; if(c==='defausse') jouer({type:'jeter'}).then(function(ok){ if(!ok) saSync(EL.etat,moi); }); else if(mienne) jouer({type:'echanger',i:Number(c.split(':')[1])}); else saRetour(sc,D); return true; };
-    if(D.quoi==='tenue'||!suite()){ if(D.quoi==='pioche'){ var n=0, h=setInterval(function(){ if(suite()||++n>40) clearInterval(h); },60); } else suite(); } return;
+    saAideVue(); if(D.quoi==='tenue'||!suite()){ if(D.quoi==='pioche'){ var n=0, h=setInterval(function(){ if(suite()||++n>40) clearInterval(h); },60); } else suite(); } return;
   }
   var ref=D.ref, a=ref.split(':'), slot={j:a[0],i:Number(a[1])}, cc=et.mains[slot.j]&&et.mains[slot.j][slot.i], aMoi=slot.j===moi; saRetour(sc,D); if(!cc) return;
   var b=c&&c!=='defausse'?{j:c.split(':')[0],i:Number(c.split(':')[1])}:null;
@@ -356,6 +356,13 @@ function saAfficher(box){
 }
 /* on quitte la table : la toile retourne au menu */
 function saFermer(){ var sc=N3.sSalle, b=document.getElementById('enligne'), f=b&&b.querySelector('.sa-fond'); if(sc) n3Finir(sc); if(f) f.parentNode.removeChild(f); if(b) b.classList.remove('salle','sa-attend'); SA.doigt=SA.attente=SA.loupe=null; try{ if(mn3Ouvert()&&MN3.neuf&&!MN3.fini) n3Prendre(MN3,'mn3-c'); else apresRender3D(); }catch(e){} }
+/* les premières fois, un doigt montre le geste : de la pioche vers soi, puis sur sa carte */
+function saAide(){
+  var sc=N3.sSalle, n=0, a, b; try{ n=Number(localStorage.getItem('coq:sa:aide'))||0; }catch(e){} if(n>=3||!sc||sc.tel===null||!sc.w||!(sc.jouable||sc.decide)||SA.doigt) return ''; saCamera(sc,sc.temps||0);
+  a=saEcran(sc,sc.jouable?saTasMemo(sc,Math.max(0,(SA.tas||1)-1),.5).p:saDevant(sc,sc.tel?0:.44,sc.tel?-.285:-.32,2.75,1).p); b=sc.jouable?{x:sc.w*(sc.tel?.5:.72),y:sc.h*.64}:saEcran(sc,saPoseSlot(sc.moi,1,Math.max(2,sc.moi.n||4),false).p);
+  return '<div class="sa-main" aria-hidden="true" style="left:'+Math.round(a.x)+'px;top:'+Math.round(a.y)+'px;--dx:'+Math.round(b.x-a.x)+'px;--dy:'+Math.round(b.y-a.y)+'px"><svg viewBox="0 0 48 60" width="44" height="55"><path d="M17 4a5 5 0 0 1 10 0v21l1-1a4.6 4.6 0 0 1 8 2l.6 1a4.4 4.4 0 0 1 7.4 3v11c0 9-6.6 17-17 17-8 0-12-3.600-15.500-10L4.600 35a4.700 4.700 0 0 1 7.600-5.200L17 35z" fill="#FFF6E4" stroke="#141A36" stroke-width="2.600" stroke-linejoin="round"/></svg></div>';
+}
+function saAideVue(){ try{ var n=Number(localStorage.getItem('coq:sa:aide'))||0; if(n<3) localStorage.setItem('coq:sa:aide',n+1); }catch(e){} }
 /* la fin de manche : on laisse voir les cartes se retourner avant le tableau des points */
 function saBilanPret(et){ if(!document.getElementById('enligne').classList.contains('salle')||saEtat()!=='prete') return true; var c=et.manche+et.phase; if(SA.bil!==c){ SA.bil=c; SA.bilT=Date.now()+1500+et.joueurs.length*430+900; setTimeout(renderEL,SA.bilT-Date.now()+30); } return Date.now()>=SA.bilT; }
 /* pour les tests */
