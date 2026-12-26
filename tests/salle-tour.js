@@ -1,0 +1,9 @@
+// un tour complet, avec les doigts : regarder ses cartes, piocher en glissant, poser, voir jouer un robot
+module.exports=async({page,photo,pas,W,H})=>{
+const ou=q=>page.evaluate(q=>__salle.ou(q),q), et=()=>page.evaluate(()=>{ const e=__salle.el().etat; return {ph:e.phase,tour:e.tour,et:e.etape,pv:e.pouvoir&&e.pouvoir.type+' '+e.pouvoir.par,tenue:e.tenue&&e.tenue.r+e.tenue.s,moi:(e.mains.moi||[]).map(c=>c&&c.r+(c.s||'')),j:e.journal.slice(-2).map(x=>x.t)}; });
+const tape=async p=>{ await page.mouse.move(p.x,p.y); await page.mouse.down(); await page.waitForTimeout(40); await page.mouse.up(); await page.waitForTimeout(60); };
+const glisse=async(a,b,n,ph)=>{ await page.mouse.move(a.x,a.y); await page.mouse.down(); for(let i=1;i<=n;i++){ await page.mouse.move(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n); await page.waitForTimeout(16); await pas(.05); if(ph&&i===Math.round(n*.6)) await photo(ph); } await page.mouse.up(); await page.waitForTimeout(80); };
+await pas(1.5); console.log(JSON.stringify(await et())); await tape(await ou('moi:0')); await pas(.4); await tape(await ou('moi:2')); await pas(1.2); await photo('vues'); await page.waitForTimeout(5600); await pas(1); await page.waitForTimeout(2500); await pas(1); console.log(JSON.stringify(await et())); await photo('jeu');
+/* on attend son tour */
+for(let k=0;k<40;k++){ const e=await et(); if(e.ph==='jeu'&&e.tour==='moi'&&e.et==='debut'&&!e.pv) break; if(k===1) await photo('robot'); await page.waitForTimeout(600); await pas(.5); } await pas(1.2); console.log(JSON.stringify(await et())); await photo('amoi');
+await glisse(await ou('pioche'),{x:W*.42,y:H*.62},12,'glisse'); await pas(.6); const e2=await et(); console.log(JSON.stringify(e2)); if(e2.et==='decider'){ await photo('tenue'); await glisse(await ou('tenue'),await ou('moi:1'),10,'vers'); await pas(.8); } console.log(JSON.stringify(await et())); await photo('pose'); };

@@ -3751,37 +3751,10 @@ body.en-menu3d{overflow:hidden}
 .mn3-retour{width:100%;margin:0 0 14px}
 
 /* ============================================================
-   LA NOUVELLE 3D dans les pages : la roue, la machine, les tirages
-   (body.n3-on : la nouvelle 3D est chargée et voulue)
+   LA NOUVELLE 3D dans les pages
    ============================================================ */
 canvas.n3-c,canvas.n3-photo{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
 canvas.n3-photo{pointer-events:none}
-body.n3-on .roue-boite{width:100%;height:clamp(300px,calc(100dvh - 372px),540px);aspect-ratio:auto;margin:0 auto 16px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 18px 44px rgba(4,6,24,.5);animation:none}
-body.n3-on .roue-boite .roue-svg,body.n3-on .roue-boite .roue-amp,body.n3-on .roue-boite .roue-fleche,body.n3-on .roue-boite .roue-flash{opacity:0!important}
-/* le nom est gravé sur le socle : le grand titre s'efface (il reste pour les lecteurs d'écran) */
-body.n3-on .folk:has(> .roue-boite) > .folk-tete .folk-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body.n3-on .folk:has(> .roue-boite) > .folk-tete{margin-bottom:10px}
-body.n3-on .fen-tir .roue-boite{height:clamp(320px,calc(100dvh - 420px),460px)}
-@media (min-width:900px){
-  /* le bouton colle à la roue, quelle que soit la hauteur de la colonne d'à côté */
-  body.n3-on .folk:has(> .roue-boite){--hr:clamp(320px,calc(100dvh - 330px),720px)}
-  body.n3-on .folk:has(> .roue-boite) > .roue-boite{width:100%;height:var(--hr);margin-top:0}
-  body.n3-on .folk:has(> .roue-boite) > .btn-tourner{grid-row:2 / span 12;align-self:start;margin-top:calc(var(--hr) + 18px)}
-}
-/* petit écran : le bouton « Tourner » reste toujours sous le pouce, sans faire défiler */
-@media (max-width:899px){ body.n3-on .folk:has(> .roue-boite) > .btn-tourner:not(:disabled){position:sticky;bottom:calc(var(--nav,56px) + 12px);z-index:6} }
-/* roue pleine : le bouton éteint ne dépasse plus derrière « Tirer les rôles » */
-body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled:not(.roule){display:none}
-/* la machine : le rouleau de l'interface reste là, invisible, c'est lui qui décide */
-.mach3d{position:relative;width:100%;height:clamp(230px,calc(100dvh - 362px),440px);margin:6px auto 14px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 38%,#F6BE85 52%,#5B3C86 62%,#141A4E 100%);box-shadow:0 0 0 1px rgba(255,214,150,.22),0 14px 34px rgba(4,6,24,.45)}
-.mach3d.trio{height:clamp(270px,calc(100dvh - 284px),560px)}
-.mach3d+.slot,.n3-trio .slot{position:absolute!important;left:0;top:0;width:260px;height:64px!important;margin:0!important;padding:0!important;opacity:0!important;pointer-events:none;overflow:hidden;z-index:-1;animation:none!important}
-.mach3d+.slot *,.n3-trio .slot *{animation:none!important}
-.n3-trio{position:relative;display:block;margin:0}
-.n3-trio .t3{all:unset;display:block}
-.n3-trio .t3-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.n3-trio .t3-ex{margin:6px 0 0;text-align:center}
-.n3-hote{position:absolute;inset:0;touch-action:none}
 /* fruits défendus : photos dans la liste, vrai objet 3D dans la fiche */
 .fruit-vue{position:relative;border-radius:22px;overflow:hidden}
 .fruit-vue,.fruit-vue canvas{touch-action:pan-y;cursor:grab}
@@ -3812,6 +3785,132 @@ body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled
 #splash.attend .jouer{position:relative;pointer-events:none}
 #splash.attend .jouer .j-rond{display:inline-block;width:.86em;height:.86em;margin-left:.5em;vertical-align:-.1em;border-radius:50%;border:.14em solid currentColor;border-right-color:transparent;animation:j-rond .8s linear infinite}
 @keyframes j-rond{to{transform:rotate(1turn)}}
+
+/* ============================================================
+   LA ROUE ET LES MACHINES, SIMPLES ET NETTES (nette.js)
+   Rien que des images fixes et des déplacements : la carte graphique les fait sans effort.
+   ============================================================ */
+.roue-boite,body[data-theme] .roue-boite{position:relative;width:min(100%,460px,calc(100dvh - 345px));min-width:min(100%,300px);aspect-ratio:1;height:auto;margin:16px auto 10px;padding:0;overflow:visible;background:radial-gradient(circle,rgba(255,180,84,.24) 30%,rgba(255,150,90,.08) 56%,transparent 70%);border-radius:50%;box-shadow:none}
+canvas.roue-svg,body[data-theme] canvas.roue-svg{position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;filter:none;will-change:transform;display:block}
+.rn-cadre,.rn-amp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.rn-amp{opacity:0;animation:rn-amp 1.8s steps(1,end) infinite}
+.rn-amp.b{animation-delay:-.9s}
+@keyframes rn-amp{0%{opacity:1}50%,100%{opacity:0}}
+.roue-boite.elance .rn-amp{animation-duration:.36s}
+.roue-boite.elance .rn-amp.b{animation-delay:-.18s}
+.roue-boite.secoue .rn-amp{animation-duration:.24s}
+.roue-boite.secoue .rn-amp.b{animation-delay:-.12s}
+/* l'aiguille : l'image fait 1,2 sur 5 ; elle claque quand la roue tourne */
+.rn-aiguille{position:absolute;left:38%;top:-10%;width:24%;height:24%;display:block;pointer-events:none;transform-origin:50% 57%}
+.roue-boite.elance .rn-aiguille{animation:rn-claque .13s linear infinite}
+@keyframes rn-claque{0%,100%{transform:none}35%{transform:rotate(-13deg)}}
+.roue-boite .roue-fleche{display:none}
+.roue-boite.rn-sans{box-shadow:inset 0 0 0 18px #C98A2C}
+.roue-boite.rn-sans .roue-fleche{display:block}
+.roue-boite.rn-sans .rn-amp,.roue-boite.rn-sans .rn-aiguille,.roue-boite.rn-sans .rn-cadre{display:none}
+.roue-boite .roue-flash{inset:8%}
+/* le grand titre répète l'onglet : il s'efface (il reste pour les lecteurs d'écran) */
+.folk:has(> .roue-boite) > .folk-tete .folk-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.folk:has(> .roue-boite) > .folk-tete{margin-bottom:6px}
+.fen-tir .roue-boite,body[data-theme] .fen-tir .roue-boite{width:min(100%,420px,calc(100dvh - 380px));margin-top:14px}
+@media (min-width:900px){
+  .folk:has(> .roue-boite){--hr:clamp(320px,calc(100dvh - 344px),680px)}
+  .folk:has(> .roue-boite) > .roue-boite,body[data-theme] .folk:has(> .roue-boite) > .roue-boite{width:min(100%,var(--hr));height:auto;margin-top:0;justify-self:center}
+  .folk:has(> .roue-boite) > .btn-tourner{grid-row:2 / span 12;align-self:start;margin-top:calc(min(var(--hr),46vw) + 14px)}
+}
+/* petit écran : « Tourner » reste sous le pouce */
+@media (max-width:899px){ .folk:has(> .roue-boite) > .btn-tourner{position:sticky;bottom:calc(var(--nav,56px) + 12px);z-index:6} }
+.folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled:not(.roule){display:none}
+
+/* ---------- la machine : un cadre de noyer et de laiton, un ruban d'ivoire ---------- */
+.slot,body[data-theme] .slot{position:relative;box-sizing:border-box;max-width:380px;margin:20px 50px 24px 0;padding:0;border:34px solid transparent;border-image:var(--rn-cadre) 124 / 34px;background:none;box-shadow:none;border-radius:0;overflow:visible;--ho:192px}
+@media (min-width:470px){ .slot,body[data-theme] .slot{margin-left:auto;margin-right:auto;left:-20px} }
+.sl-fen,body[data-theme] .sl-fen{height:192px;margin:-5px;border-radius:7px;background:#F6E9CE;box-shadow:inset 0 0 0 1px rgba(90,46,10,.5)}
+.sl-r,body[data-theme] .sl-r{font-family:"Bricolage Grotesque",var(--disp);font-weight:800;font-variation-settings:"wdth" 78;text-transform:uppercase;font-size:25px;letter-spacing:.005em;color:#141D4A;box-shadow:inset 0 1px 0 rgba(120,78,24,.35)}
+.sl-r>span:last-child,body[data-theme] .sl-r>span:last-child{color:#141D4A;text-shadow:none;overflow:hidden;text-overflow:ellipsis}
+.sl-r.elu,body[data-theme] .sl-r.elu{font-size:28px;background:linear-gradient(180deg,#FFF3CE,#FFE7A6)}
+/* un nom de pouvoir n'est jamais coupé : il passe sur deux lignes */
+.sl-r.pv,body[data-theme] .sl-r.pv{font-size:20px;line-height:1.04;padding:0 20px 0 22px;gap:10px;justify-content:flex-start}
+.sl-r.pv>span:last-child,body[data-theme] .sl-r.pv>span:last-child{white-space:normal;text-overflow:clip;text-wrap:balance}
+.sl-r.pv.elu,body[data-theme] .sl-r.pv.elu{font-size:22px}
+.sl-r.pale{opacity:.55;filter:none}
+.slot.tourne .sl-r{opacity:1}
+/* l'arrondi du rouleau : sombre en haut et en bas */
+.sl-fen::before,body[data-theme] .sl-fen::before{height:42%;background:linear-gradient(180deg,rgba(44,18,4,.80),rgba(60,26,6,.34) 42%,rgba(90,46,14,0))}
+.sl-fen::after,body[data-theme] .sl-fen::after{height:42%;background:linear-gradient(0deg,rgba(44,18,4,.84),rgba(60,26,6,.36) 42%,rgba(90,46,14,0))}
+.sl-viseur,body[data-theme] .sl-viseur{left:-5px;right:-5px;top:59px;height:64px;border:0;border-radius:0;box-shadow:inset 0 2px 0 rgba(201,138,44,.85),inset 0 -2px 0 rgba(201,138,44,.85);z-index:3}
+.sl-viseur::before,.sl-viseur::after,body[data-theme] .sl-viseur::before,body[data-theme] .sl-viseur::after{border-width:12px 0 12px 19px;border-color:transparent;border-style:solid;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.sl-viseur::before,body[data-theme] .sl-viseur::before{left:-9px;border-left-color:#E0202A}
+.sl-viseur::after,body[data-theme] .sl-viseur::after{right:-9px;border-width:12px 19px 12px 0;border-right-color:#E0202A}
+.slot.fini .sl-viseur,body[data-theme] .slot.fini .sl-viseur{box-shadow:inset 0 0 0 3px #F0B33A,inset 0 0 22px rgba(255,190,60,.55)}
+.sl-ampoules{left:2px;right:2px;top:-25px;z-index:3}
+.sl-ampoules i,body[data-theme] .sl-ampoules i{width:9px;height:9px;background:radial-gradient(circle at 36% 30%,#FFFDF0,#FFDF9A 42%,#E39A32 82%);box-shadow:0 0 8px 1px rgba(255,190,90,.75);opacity:.9}
+/* le levier : le pied et la tige, puis la boule ; il s'abaisse quand ça tourne */
+.slot:not(.mini)::before{content:"";position:absolute;right:-78px;top:50%;width:40px;height:168px;margin-top:-84px;background:var(--rn-pied) 50% 50%/40px 40px no-repeat,linear-gradient(90deg,#6E7686,#F4F7FC 38%,#A9B1C0 62%,#5C6373) 50% 0/8px 84px no-repeat}
+.slot:not(.mini)::after{content:"";position:absolute;right:-79px;top:50%;width:42px;height:42px;margin-top:-104px;background:var(--rn-boule) 50%/contain no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+.slot.tourne:not(.mini)::before{animation:rn-tige 1s cubic-bezier(.45,0,.3,1)}
+.slot.tourne:not(.mini)::after{animation:rn-boule 1s cubic-bezier(.45,0,.3,1)}
+@keyframes rn-tige{38%,52%{transform:scaleY(-.92)}}
+@keyframes rn-boule{38%,52%{transform:translateY(158px)}}
+.slot.flash,body[data-theme] .slot.flash{animation:rn-flash .7s ease-out}
+@keyframes rn-flash{0%{filter:brightness(1.7)}100%{filter:none}}
+.slot.mini,body[data-theme] .slot.mini{max-width:none;margin:8px 0 2px;left:0;border-width:22px;border-image-width:22px;border-radius:0;padding:0}
+.slot.mini .sl-fen{height:64px}
+.slot.mini .sl-fen::before,.slot.mini .sl-fen::after{display:block;height:34%;opacity:.7}
+.slot.mini .sl-viseur,body[data-theme] .slot.mini .sl-viseur{top:-5px}
+.slot.mini .sl-ampoules{display:none}
+@media (prefers-reduced-motion:reduce){ .rn-amp{animation:none;opacity:.7} .rn-aiguille,.slot::before,.slot::after{animation:none!important} }
+/* les trois tirages tiennent sur un écran de téléphone */
+.t3s,body[data-theme] .t3s{gap:8px;margin-bottom:12px}
+.t3s .t3,body[data-theme] .t3s .t3{padding:8px 12px 10px}
+.t3s .t3-e{font-size:19px}
+.t3s .t3-t,body[data-theme] .t3s .t3-t{font-size:16px;line-height:1.2}
+.t3s .t3-s{display:none}
+.t3s .slot.mini,body[data-theme] .t3s .slot.mini{margin:5px 0 0}
+@media (max-height:720px) and (max-width:899px){ .t3s .slot.mini,body[data-theme] .t3s .slot.mini{border-width:15px;border-image-width:15px} .t3s .t3,body[data-theme] .t3s .t3{padding:6px 10px 8px} }
+.fen-tir .btn-tourner,body[data-theme] .fen-tir .btn-tourner{display:block;width:100%;margin-left:auto;margin-right:auto}
+
+/* ============================================================
+   LA TABLE DE JEU EN 3D, plein écran (neuf-salle.js)
+   ============================================================ */
+#enligne.salle{overflow:hidden;padding:0;background:linear-gradient(180deg,#8E63B8 0%,#E58A9C 14%,#F6BE85 20%,#1B3B4A 34%,#0A2A2E 100%)}
+.sa-fond{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sa-fond canvas{touch-action:none}
+#enligne.salle .el-page{position:absolute;inset:0;pointer-events:none;z-index:2}
+#enligne.salle .el-page button,#enligne.salle .el-page .el-fen,#enligne.salle .el-page .ch-panneau,#enligne.salle .el-page .sa-vu,#enligne.salle .el-page .el-folkbar{pointer-events:auto}
+#enligne.salle .el-in{max-width:none;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 6px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
+#enligne.salle .el-tete{min-height:44px;gap:8px}
+#enligne.salle .el-x,#enligne.salle .el-folkbtn{background:rgba(14,18,44,.62);border:1px solid rgba(255,226,170,.28);color:#FFF6E4;border-radius:999px;min-width:44px;height:44px;padding:0 12px;box-shadow:0 3px 10px rgba(4,6,24,.35);margin:0}
+#enligne.salle .el-x{font-size:24px;line-height:1}
+#enligne.salle .el-titre{color:#FFF6E4;text-shadow:0 1px 6px rgba(20,8,40,.75);font-size:16px;line-height:1.15}
+#enligne.salle .el-titre b{color:#FFE09A}
+#enligne.salle .el-titre small{display:block;font-size:12.5px;font-weight:600;opacity:.92}
+#enligne.salle .el-folkbar{padding:4px 0 0}
+#enligne.salle .el-folkbar span{background:rgba(14,18,44,.72);border-color:rgba(255,190,110,.45);color:#FFF3DC}
+.sa-bas{margin-top:auto;display:grid;gap:7px;width:100%;max-width:560px;align-self:center}
+.sa-der{justify-self:center;max-width:100%;padding:5px 13px;border-radius:999px;background:rgba(12,14,38,.58);color:#F4E9D6;font-weight:600;font-size:13px;line-height:1.3;text-align:center;text-wrap:balance}
+.sa-der.jl-coq{color:#FFD87A}.sa-der.jl-colle{color:#8FF0D2}.sa-der.jl-rate{color:#FFA79B}
+.sa-pied{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:20px;background:rgba(14,18,46,.86);border:1px solid rgba(255,226,170,.22);box-shadow:0 8px 24px rgba(4,6,24,.45)}
+.sa-pied.mien{border-color:#F0B33A;box-shadow:0 0 0 1px #F0B33A,0 8px 24px rgba(4,6,24,.45)}
+.sa-moi{flex:none;display:grid;gap:1px;padding:5px 11px;border-radius:13px;background:color-mix(in srgb,var(--jc) 30%,#141A40);border:1px solid color-mix(in srgb,var(--jc) 70%,transparent);text-align:center;line-height:1.15}
+.sa-moi b{font-size:14px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-moi span{font-size:12.5px;font-weight:700;color:#FFE7B4;font-variant-numeric:tabular-nums}
+.sa-dit{flex:1;min-width:0;font-size:14.5px;line-height:1.32;color:#F1E9DB}
+.sa-dit b{color:#FFD27A}
+.sa-dit small{opacity:.82}
+#enligne.salle .el-actions{margin:0;justify-content:center}
+#enligne.salle .el-actions .el-btn{flex:0 1 auto;background:rgba(20,26,64,.92)}
+#enligne.salle .el-fig{background:rgba(20,26,64,.94)}
+.sa-vu{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:5;max-width:460px;margin:0 auto;display:grid;gap:4px;padding:14px 16px;border-radius:20px;background:rgba(14,18,46,.95);border:1px solid #F0B33A;text-align:center;box-shadow:0 10px 30px rgba(4,6,24,.55)}
+.sa-vu b{font-size:17px;color:#FFF3DC}.sa-vu span{font-size:14px;color:#E5DCCB}
+.sa-dresse{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;font-weight:700;font-size:17px;color:#FFF3DC;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sa-dresse i{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,243,220,.3);border-top-color:#F0B33A;animation:sa-tour .9s linear infinite}
+@keyframes sa-tour{to{transform:rotate(360deg)}}
+@media (min-width:900px){ #enligne.salle .el-in{padding:14px 22px 16px} .sa-pied{padding:11px 18px 11px 12px} .sa-dit{font-size:15.5px} }
+@media (max-height:480px){ .sa-der{display:none} #enligne.salle .el-in{padding-bottom:6px} .sa-bas{max-width:430px;align-self:flex-end} }
+@media (prefers-reduced-motion:reduce){ .sa-dresse i{animation-duration:3s} }
+/* les robots, à l'accueil du jeu en ligne */
+.el-seg [data-el-robots]{min-height:46px}
 
 
 /* ============================================================
@@ -10827,41 +10926,7 @@ function regleDe(cle){
 }
 
 /* ---------- la roue, en SVG ---------- */
-function roueSVG(angle,gagnante){
-  var n=ROUE.length, pas=360/n, R=50, r=13;
-  var parts='', labels='';
-  for(var i=0;i<n;i++){
-    var a0=(i*pas-90)*Math.PI/180, a1=((i+1)*pas-90)*Math.PI/180;
-    var x0=50+R*Math.cos(a0), y0=50+R*Math.sin(a0);
-    var x1=50+R*Math.cos(a1), y1=50+R*Math.sin(a1);
-    var brille=(gagnante===i)?' class="gagnant"':'';
-    parts+='<path d="M50,50 L'+x0.toFixed(2)+','+y0.toFixed(2)
-      +' A'+R+','+R+' 0 0 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+ROUE[i].c+'"'
-      +brille+'/>';
-    var am=((i+0.5)*pas-90)*Math.PI/180;
-    var rl=n>20?0.77:0.68, lx=50+(R*rl)*Math.cos(am), ly=50+(R*rl)*Math.sin(am);
-    labels+='<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-size="'+(n>20?6:7.5)+'" '
-      +'text-anchor="middle" dominant-baseline="central">'+ROUE[i].emo+'</text>';
-  }
-  /* les ampoules du pourtour, comme une roue de fête foraine */
-  var ampoules='';
-  for(var k=0;k<24;k++){
-    var ak=(k*15-90)*Math.PI/180;
-    ampoules+='<circle cx="'+(50+56*Math.cos(ak)).toFixed(2)+'" '
-      +'cy="'+(50+56*Math.sin(ak)).toFixed(2)+'" r="2.1" class="amp a'+(k%3)+'"/>';
-  }
-  return '<div class="roue-boite" id="roueboite">'
-    +'<svg class="roue-amp" viewBox="0 0 100 100">'+ampoules+'</svg>'
-    +'<svg class="roue-svg" viewBox="0 0 100 100" id="roue" '
-      +'style="transform:rotate('+angle+'deg)">'
-      +'<g>'+parts+labels+'</g>'
-      +'<circle cx="50" cy="50" r="'+r+'" fill="#0B0720" stroke="#fff" stroke-width="1.4"/>'
-      +'<text x="50" y="50" font-size="11" text-anchor="middle" '
-      +'dominant-baseline="central">\u{1F413}</text></svg>'
-    +'<div class="roue-fleche"></div>'
-    +'<div class="roue-flash" id="roueflash"></div>'
-    +'</div>';
-}
+function roueSVG(angle,gagnante){ return rnRoue(angle,gagnante); }
 
 /* ---------- l'onglet ---------- */
 function vueFolklore(){
@@ -11006,7 +11071,7 @@ function piocheFruits(i){
       var gagne=Math.random()<0.5, f=null;
       if(gagne){
         var pris=(q.fruits||[]).map(function(x){ return x.cle; });
-        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; }).map(function(x){ return x.cle; });
+        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0&&!(x.cle==='sube'&&(p.regles||[]).indexOf('echange')>=0); /* Pioche imposée : la Banane ne pourrait pas jouer */ }).map(function(x){ return x.cle; });
         var fr=fruitDe(tirerDuSac('fruits',libres)); if(fr){ sortirDuSac('fruits',fr.cle); f={cle:fr.cle,qui:act[i],util:0,revele:false}; q.fruits=(q.fruits||[]).concat(f); sauver(); }
       }
       b.classList.add('retourne'); retour(f?'badge':'clic');
@@ -11041,11 +11106,19 @@ function fruitPerso(mode){
       +'<p class="pr-texte">Seul '+esc(j.nom)+' regarde.</p><button class="btn p xl" style="width:100%;margin-top:14px" data-fq-voir="1">Afficher</button></div>'), $('[data-fq-voir]').onclick=montrer;
   }; });
 }
+/* Mangoustan troqueur : avec qui on échange son score à la fin de la manche */
+function choisirTroc(p,f){
+  modaleFruit('<h2>Avec qui tu échanges ?</h2><p class="aide" style="margin-bottom:12px">À la fin de la manche, vos deux scores sont échangés. Si cette personne coque, l’échange est annulé et tu gardes ton fruit.</p>'
+    +'<div class="pr-cibles">'+encoreEnJeu(p,D.limite).filter(function(id){ return id!==f.qui; }).map(function(id){ var a=joueur(D,id);
+      return '<button class="pr-cible" data-troc="'+id+'" style="--c:'+a.couleur+'">'+av(a,34)+'<span class="prc-n">'+esc(a.nom)+'</span></button>'; }).join('')+'</div>');
+  $$('[data-troc]').forEach(function(b){ b.onclick=function(){ f.cible=b.getAttribute('data-troc'); utiliserFruit(p,f); }; });
+}
 function utiliserFruit(p,f){
   var fr=fruitDe(f.cle);
+  if(f.cle==='kawa'&&!f.cible){ choisirTroc(p,f); return; }
   if(f.cle==='yomi'){ fermerModale(); toast(fr.emo+' La Pomme phénix marche toute seule : si tu tombes, tu reviens à '+Math.min(80,D.limite-20)); return; }
   f.util=(f.util||0)+1; f.revele=true; f.en=p.manches.length;
-  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':'');
+  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':f.cle==='kawa'?' Échange avec '+joueur(D,f.cible).nom+' à la fin de la manche.':'');
   /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
@@ -11455,6 +11528,7 @@ function sortirDuSac(g,c){
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
   if(!p) return true; if(c==='coqtard') return p.manches.length<3;
+  if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
   if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
 }
 /* la roue : un pouvoir de partie compatible avec ceux déjà là (exclu : celui qu'on vient de refuser) */
@@ -11899,6 +11973,10 @@ function effetsManche(p,act){
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
+  /* fruits : le Mangoustan troqueur échange deux scores de la manche ; si l'autre a coqué, rien ne bouge et le fruit est rendu */
+  (p.fruits||[]).forEach(function(f){ if(f.cle!=='kawa'||f.en!==p.manches.length||!f.util||!en(f.qui)||!en(f.cible)) return;
+    if(manche.coq===f.cible){ ef.push('\u{1F503} Mangoustan : '+nom(f.cible)+' a coqué, pas d’échange, '+nom(f.qui)+' garde son fruit'); f.util=0; delete f.en; delete f.cible; return; }
+    var a=Number(manche.scores[f.qui]), b=Number(manche.scores[f.cible]); manche.scores[f.qui]=b; manche.scores[f.cible]=a; ef.push('\u{1F503} Mangoustan : '+nom(f.qui)+' et '+nom(f.cible)+' échangent leurs scores'); });
   /* fruits : le Pitaya dragon enlève 10 points à la fin de la manche où il est utilisé */
   (p.fruits||[]).forEach(function(f){ if(f.cle==='ryu'&&f.en===p.manches.length&&en(f.qui)){ ajoute(f.qui,-10); ef.push('\u{1F409} Pitaya dragon : '+nom(f.qui)+' −10'); } });
   /* la Pomme phénix : celui qui l'a et qui devait tomber revient tout seul à 80 points, une fois */
@@ -13417,6 +13495,7 @@ function render(){
   }).join('');
   brancher();
   if(modeTable&&!$('#ov')) dessinerTable();
+  rnPoser();
   if(typeof apresRender3D==='function') apresRender3D();
 }
 function brancher(){
@@ -15149,7 +15228,7 @@ var TR_LOCAL={
     return function(){ clearInterval(t); window.removeEventListener('storage',ev); };
   }
 };
-function TR(){ return (elParam('local')||elLS('coq:el:mock')==='1')?TR_LOCAL:TR_SB; }
+function TR(){ return EL.robots?TR_ROBOTS:(elParam('local')||elLS('coq:el:mock')==='1')?TR_LOCAL:TR_SB; }
 
 /* ---------- état de l'écran ---------- */
 var EL={ouvert:false,code:null,etat:null,version:0,moi:null,stop:null,sel:null,envoi:false,
@@ -15176,10 +15255,10 @@ function fermerEnLigne(){
   quitterAppel(true);
   if(EL.chatStop) EL.chatStop(); EL.chatStop=null; EL.chat=[]; EL.chatMax=0; EL.nonLus=0; EL.chatOuvert=false;
   if(EL.sig){ EL.sig.fermer(); EL.sig=null; } EL.presents={};
-  if(EL.stop) EL.stop(); EL.stop=null; EL.code=null; EL.etat=null; EL.sel=null;
+  if(EL.stop) EL.stop(); EL.stop=null; EL.code=null; EL.etat=null; EL.sel=null; roArreter();
+  EL.ouvert=false; saFermer();
   var box=document.getElementById('enligne'); if(box){ box.hidden=true; box.innerHTML=''; }
   document.body.classList.remove('el-actif');
-  EL.ouvert=false;
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 }
 function recevoir(etat,version){
@@ -15270,10 +15349,11 @@ function renderEL(){
   else h=vueTableEL();
   var saisie=box.querySelector('[data-el-msg]'), garde=null;
   if(saisie) garde={v:saisie.value,f:document.activeElement===saisie,a:saisie.selectionStart,b:saisie.selectionEnd};
-  box.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL()+panneauChatEL();
+  var sal=saAfficher(box), pg=box.querySelector(':scope > .el-page'); if(!pg){ pg=document.createElement('div'); pg.className='el-page'; box.appendChild(pg); } if(sal&&saEnJeu()) h=vueSalleEL();
+  pg.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL()+panneauChatEL();
   if(garde){ var s2=box.querySelector('[data-el-msg]'); if(s2){ s2.value=garde.v; if(garde.f){ s2.focus(); try{ s2.setSelectionRange(garde.a,garde.b); }catch(e){} } } }
   var fil=box.querySelector('.ch-fil'); if(fil) fil.scrollTop=fil.scrollHeight;
-  if(typeof placerTable3D==='function') placerTable3D();
+  if(!sal&&typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
   if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
 }
@@ -15299,6 +15379,7 @@ function vueAccueilEL(){
     +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
     +'</div>'
     +'<div class="el-bloc"><button class="el-btn prim gros" data-el-creer>➕ Créer une table</button>'
+    +(!SA_ESSAI?'':'<div class="el-ou">ou jouer tout de suite contre des coqs robots</div><div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>')
     +'<div class="el-ou">ou rejoindre avec un code</div>'
     +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" value="'+esc(code)+'" autocapitalize="characters">'
     +'<button class="el-btn" data-el-rejoindre>Rejoindre</button></div></div>'
@@ -15404,6 +15485,17 @@ function vueTableEL(){
   h+=journalEL(et);
   return h;
 }
+/* la table en 3D prend tout l'écran : par-dessus, seulement l'utile */
+function vueSalleEL(){
+  var et=EL.etat, moi=EL.moi, mj=coqJ(et,moi), der=et.journal.length?et.journal[et.journal.length-1]:null, folk=bandeauFolk(et), monTour=et.phase==='jeu'&&et.tour===moi;
+  return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'Table <b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'
+    +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk aria-label="Les pouvoirs">\u{1F3A1}</button>':'')
+    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
+    +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
+    +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
+    +'<div class="sa-bas">'+(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')
+    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><b>'+esc(mj.nom)+'</b><span>'+mj.score+' pt'+(Math.abs(mj.score)>1?'s':'')+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]?' ★':'')+'</span></div><div class="sa-dit">'+statutEL(et)+'</div></div>'+actionsEL(et)+'</div>';
+}
 function bandeauFolk(et){
   if(et.regles.mode!=='folklore'||!et.folk) return '';
   var f=et.folk, moi=EL.moi, l=[];
@@ -15469,6 +15561,8 @@ function statutEL(et){
   if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…';
   var coqTxt=et.coq?' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour':'';
   if(et.tour===moi){
+    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche'+(et.coq?'':', ou tape deux fois sur la table pour coquer')+'.'+coqTxt;
+    if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes pour l’échanger, ou sur la défausse pour la jeter.'+coqTxt;
     if(et.etape==='debut') return t3pret()
       ?'<b>À toi.</b> Touche la pioche'+(et.coq?'':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
       :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':', ou toque sur la table pour coquer')+'.'+coqTxt;
@@ -15476,7 +15570,7 @@ function statutEL(et){
       ?'<b>Touche la défausse</b> pour jeter ta pioche, ou une de tes cartes pour l’échanger.'+coqTxt
       :'<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;
   }
-  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt+(t3pret()?'<br><small>Pour coller, touche directement la carte.</small>':'');
+  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt+(N3.sSalle?'<br><small>Pour coller, glisse ta carte sur la défausse.</small>':t3pret()?'<br><small>Pour coller, touche directement la carte.</small>':'');
 }
 function actionsEL(et){
   var moi=EL.moi, p=et.pouvoir, b=[];
@@ -15519,6 +15613,7 @@ function overlaysEL(){
   if(EL.vueRegles) return fenetreEL('<h2>\u{1F3A1} Les pouvoirs</h2>'+listeFolk((et.folk&&et.folk.roue)?['chaos'].concat(et.folk.roue):et.regles.partie,'partie',false)
     +listeFolk(et.folk?et.folk.manche:et.regles.manche,'manche',false)+'<button class="el-btn prim" data-el-fermerfolk>Fermer</button>');
   /* une carte regardée (dame, valet noir) */
+  if(et.vus&&et.vus[moi]&&N3.sSalle&&saEtat()==='prete') return '<div class="sa-vu"><b>'+(et.vus[moi][0].j===moi?'Ta carte n°'+(et.vus[moi][0].i+1):'Carte n°'+(et.vus[moi][0].i+1)+' de '+esc(coqNom(et,et.vus[moi][0].j)))+'</b><span>Retiens-la : tu ne la reverras pas.</span><button class="el-btn prim" data-el-vu>C’est retenu</button></div>';
   if(et.vus&&et.vus[moi]) return fenetreEL('<div class="el-lab">Tu regardes '
     +(et.vus[moi][0].j===moi?'ta carte n°'+(et.vus[moi][0].i+1):'la carte n°'+(et.vus[moi][0].i+1)+' de '+esc(coqNom(et,et.vus[moi][0].j)))+'</div>'
     +'<div class="el-vue">'+et.vus[moi].map(function(v){ return elCarte(v.c,'xl'); }).join('')+'</div>'
@@ -15529,7 +15624,7 @@ function overlaysEL(){
     if(c) return fenetreEL(choixEL(et,c),'folk');
   }
   if(et.phase==='depart'&&!et.prets[moi]&&(!t3pret()||!coqNbVues(et,moi))) return fenetreEL(departEL(et),'depart');
-  if(et.phase==='bilan'||et.phase==='finpartie') return fenetreEL(bilanEL(et),'bilan');
+  if((et.phase==='bilan'||et.phase==='finpartie')&&saBilanPret(et)) return fenetreEL(bilanEL(et),'bilan');
   return '';
 }
 function fenetreEL(contenu,cls){ return '<div class="el-fen '+(cls||'')+'"><div class="el-fen-in">'+contenu+'</div></div>'; }
@@ -15582,6 +15677,7 @@ function brancherEnLigne(box){
     if(d.elReessayer!==undefined){ EL.erreur=null; renderEL(); return; }
     if(d.elPrenom){ elLS('coq:el:nom',d.elPrenom); renderEL(); return; }
     if(d.elCreer!==undefined){ creerTable(); return; }
+    if(d.elRobots){ jouerRobots(Number(d.elRobots)); return; }
     if(d.elRejoindre!==undefined){ var ch=box.querySelector('[data-el-code]'); rejoindreTable(ch&&ch.value); return; }
     if(d.elRetour){ rejoindreTable(d.elRetour); return; }
     if(d.elPartager!==undefined){ partagerTable(); return; }
@@ -15716,7 +15812,7 @@ function departVisible(i){
 function majChronoDepart(){
   var c=document.querySelector('.el-chrono b'); var d=EL.depart;
   if(c&&d&&d.fin) c.textContent=Math.max(0,Math.ceil((d.fin-Date.now())/1000));
-  if(typeof placerTable3D==='function') placerTable3D();
+  if(N3.sSalle) saSync(EL.etat,EL.moi); else if(typeof placerTable3D==='function') placerTable3D();
 }
 function statutDepart(et){
   var n=coqNbVues(et,EL.moi), d=departEtat();
@@ -18683,76 +18779,9 @@ function animerCartesSplash(cartes,dt){
   });
 }
 var T3_ROUE=null;
-function monterRoue3D(){
-  var boite=document.getElementById('roueboite'), svg=document.getElementById('roue');
-  if(!boite||!svg||!t3pret()) return;
-  if(n3JeuxPrets()&&!mn3Ouvert()){ try{ n3MonterRoue(boite,svg); return; }catch(e){ if(window.console) console.warn('roue 3D',e); N3.jeuxOk=false; } }
-  if(themeApp()==='neon') return;
-  if(T3_ROUE&&!T3_ROUE.fini&&boite.contains(T3_ROUE.canvas)) { T3_ROUE.svg=svg; return; }
-  if(T3_ROUE&&!T3_ROUE.fini&&T3_ROUE.canvas){ boite.appendChild(T3_ROUE.canvas); T3_ROUE.svg=svg; majTexRoue(T3_ROUE,svg); return; }
-  var canvas=document.createElement('canvas'); canvas.className='roue3d';
-  boite.appendChild(canvas); boite.classList.add('roue-3d');
-  var sc={canvas:canvas,r:t3rendu(canvas,{alpha:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(35,1,0.1,30),svg:svg};
-  var S=sc.scene;
-  var disque=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.08,96),[
-    new THREE.MeshStandardMaterial({color:CAFE.laiton,metalness:.85,roughness:.3}),
-    new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.5}),
-    new THREE.MeshStandardMaterial({color:CAFE.bois})]);
-  disque.rotation.x=Math.PI/2;
-  var pivot=new THREE.Group(); pivot.add(disque); S.add(pivot);
-  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),themeApp()==='casino'?new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}):t3laiton()); S.add(jante);
-  var ampoules=[];
-  for(var k=0;k<24;k++){ var a=k/24*Math.PI*2;
-    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFF2D0',emissive:t3p().ampoule,emissiveIntensity:1}));
-    b.position.set(Math.cos(a)*1.13,Math.sin(a)*1.13,0.03); S.add(b); ampoules.push(b); }
-  var fleche=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.26,4),new THREE.MeshStandardMaterial({color:CAFE.terracotta,metalness:.3,roughness:.4}));
-  fleche.visible=false;
-  var moyeu=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.14,24),t3laiton()); moyeu.rotation.x=Math.PI/2; moyeu.position.z=0.06; S.add(moyeu);
-  S.add(new THREE.HemisphereLight('#FFE3B8','#2A140A',0.9));
-  var dl=new THREE.DirectionalLight('#FFF1D8',1.4); dl.position.set(-2,3,4); S.add(dl);
-  var pl=new THREE.PointLight('#FFB65C',1.2,8); pl.position.set(1.5,1.5,2); S.add(pl);
-  sc.disque=disque; sc.pivot=pivot;
-  majTexRoue(sc,svg);
-  sc.maj=function(dt,t){
-    var w=canvas.clientWidth||300, h=canvas.clientHeight||300; t3taille(sc,w,h);
-    sc.cam.position.set(0,-0.42,3.95); sc.cam.lookAt(0,0.06,0);
-    var ang=0;
-    try{ var m=getComputedStyle(sc.svg).transform; if(m&&m!=='none'){ var v=m.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number); ang=Math.atan2(v[1],v[0]); } }catch(e){}
-    pivot.rotation.z=-ang;
-    var vite=document.getElementById('roueboite'); var lance=vite&&/elance/.test(vite.className);
-    ampoules.forEach(function(b,i){ b.material.emissiveIntensity=0.4+((Math.floor(t*(lance?14:3))+i)%3===0?1.4:0.2); });
-  };
-  T3_ROUE=sc; t3boucle(sc);
-}
-function majTexRoue(sc,svg){
-  try{
-    var clone=svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('width','512'); clone.setAttribute('height','512');
-    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-    var P=t3p(), pal=P.roue, k=0, chemins=clone.querySelectorAll('path');
-    chemins.forEach(function(pth){ pth.setAttribute('fill',(P.vertRoue&&k===0)?P.vertRoue:pal[k%pal.length]); k++; });
-    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill',P.fond); c.setAttribute('stroke',P.rim); });
-    var txt=new XMLSerializer().serializeToString(clone);
-    var img=new Image();
-    img.onload=function(){
-      var c=document.createElement('canvas'); c.width=c.height=512; var x=c.getContext('2d');
-      x.fillStyle=CAFE.creme; x.fillRect(0,0,512,512); x.drawImage(img,0,0,512,512);
-      var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
-      /* le dessus du cylindre est vu de face après rotation : on aligne le 0° du SVG (en haut) */
-      t.center.set(.5,.5); t.rotation=0;
-      sc.disque.material[1].map=t; sc.disque.material[1].needsUpdate=true;
-      sc.cle=svg.innerHTML.length;
-    };
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);
-  }catch(e){}
-}
-
 /* ---------------- branchement général ---------------- */
 function apresRender3D(){
   if(!t3pret()) return;
-  document.body.classList.toggle('n3-on',n3JeuxPrets());
-  var tbo=!!document.getElementById('tb3d'); /* mode table ouvert : la toile est à lui */
-  if(document.getElementById('roueboite')&&!(tbo&&n3Pret())) monterRoue3D();
-  if(n3JeuxPrets()&&!tbo&&!mn3Ouvert()&&!document.querySelector('.mach3d')){ try{ n3HabillerMachines(); }catch(e){ if(window.console) console.warn('machine 3D',e); N3.jeuxOk=false; document.body.classList.remove('n3-on'); [].forEach.call(document.querySelectorAll('.mach3d'),function(b){ b.parentNode.removeChild(b); }); [].forEach.call(document.querySelectorAll('.n3-trio'),function(b){ b.classList.remove('n3-trio'); }); } }
   if(document.getElementById('fruitvue')) monterFruit3D();
   if(document.getElementById('tb3d')) monterTB3();
 }
@@ -18790,9 +18819,6 @@ function changerTheme(cle){
   if(T3_SPLASH){ if(T3_SPLASH.canvas.parentNode) T3_SPLASH.canvas.parentNode.removeChild(T3_SPLASH.canvas); t3detruire(T3_SPLASH); T3_SPLASH=null; }
   var sp=document.getElementById('splash'); if(sp) sp.classList.remove('sp-3d');
   try{ mn3Liberer(); }catch(e){}
-  /* la roue */
-  if(T3_ROUE){ if(T3_ROUE.canvas.parentNode) T3_ROUE.canvas.parentNode.removeChild(T3_ROUE.canvas); t3detruire(T3_ROUE); T3_ROUE=null; }
-  var rb=document.getElementById('roueboite'); if(rb) rb.classList.remove('roue-3d');
   if(t3pret()){ monterSplash3D(); apresRender3D(); }
   if(typeof EL!=='undefined'&&EL.ouvert) renderEL();
 }
@@ -19226,7 +19252,7 @@ if(/[?&]local=1/.test(location.search)) window.__coqPos=function(quoi){
 };
 
 /* ============================================================
-   FRUITS DÉFENDUS — 28 fruits, chacun avec son design 3D original
+   FRUITS DÉFENDUS — 34 fruits, chacun avec son design 3D original
    (forme, motif gravé, tige, lueur). Rendu three.js : une vignette
    par fruit (calculée une fois), et une vue 3D qui tourne quand on
    en ouvre un. Sans WebGL : l'emoji du fruit.
@@ -19287,7 +19313,20 @@ var FRUITS=[
   {cle:'yomi', emo:'\u{1F480}', nom:'Pomme phénix', util:1, pouvoir:'Seconde vie : si tu es éliminé, tu reviens tout seul à 80 points (une fois).',
    d:{forme:'oeuf', motif:'os', c1:'#ECE6D6', c2:'#2A2A2A', tige:'branche', lueur:'#9BFFDA'}},
   {cle:'haki', emo:'\u{1F451}', nom:'Figue sultane', util:1, pouvoir:'Domination : tous les autres te montrent une carte de leur choix.',
-   d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}}
+   d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}},
+  /* les six fruits validés par Wass le 26 décembre 2026 */
+  {cle:'futa', emo:'\u{23E9}', nom:'Nectarine double', util:1, pouvoir:'Double tour : tu joues deux tours de suite.',
+   d:{forme:'coeur', motif:'bandes', c1:'#FF6A3A', c2:'#FFC04A', tige:'feuille', brillant:true}},
+  {cle:'sube', emo:'\u{1F34C}', nom:'Banane glissante', util:2, pouvoir:'Glissade : à son prochain tour, un adversaire doit jeter la carte qu’il pioche, sans l’échanger.',
+   d:{forme:'goutte', motif:'pois', c1:'#FFD21E', c2:'#FFF3CC', tige:'branche', brillant:true}},
+  {cle:'hane', emo:'\u{1FA83}', nom:'Pamplemousse boomerang', util:2, pouvoir:'Retour à l’envoyeur : le prochain pouvoir lancé contre toi repart sur celui qui l’a lancé.',
+   d:{forme:'rond', motif:'rayons', c1:'#FF7A86', c2:'#FFB03A', tige:'feuille', brillant:true}},
+  {cle:'toge', emo:'\u{1F335}', nom:'Figue de Barbarie', util:1, pouvoir:'Épines : jusqu’à la fin de la manche, celui qui vise tes cartes avec un pouvoir pioche une carte de pénalité.',
+   d:{forme:'piques', motif:'ecailles', c1:'#5BB05A', c2:'#FFD98A', tige:'branche'}},
+  {cle:'yoru', emo:'\u{1F319}', nom:'Cassis couvre-feu', util:1, pouvoir:'Couvre-feu : personne ne peut coquer pendant un tour de table complet.',
+   d:{forme:'rond', motif:'nebuleuse', c1:'#1E1650', c2:'#8A7AE0', tige:'aucune', lueur:'#7A6AF0'}},
+  {cle:'kawa', emo:'\u{1F503}', nom:'Mangoustan troqueur', util:1, pouvoir:'Troc : à la fin de la manche, tu échanges ton score de la manche avec un joueur, sauf celui qui a coqué. L’app fait l’échange toute seule.',
+   d:{forme:'rond', motif:'bulles', c1:'#6A1A58', c2:'#F2B0B8', tige:'branche', brillant:true}}
 ];
 function fruitDe(cle){ for(var i=0;i<FRUITS.length;i++) if(FRUITS[i].cle===cle) return FRUITS[i]; return null; }
 
@@ -19680,7 +19719,7 @@ function ecrTiroir(){ var z=document.getElementById('tiroir'); return !!z&&z.cla
    même ciel que les images. Si quoi que ce soit manque, l'app garde
    l'ancienne 3D : rien ne casse.
    ============================================================ */
-var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.75906426.webp", "ciel-tel.webp": "3d/ciel-tel.0ee7e1df.webp", "fr-ame.bin": "3d/fr-ame.c94ed3b7.bin", "fr-bari.bin": "3d/fr-bari.529725d1.bin", "fr-doku.bin": "3d/fr-doku.d99ac159.bin", "fr-fusen.bin": "3d/fr-fusen.cc96ab5b.bin", "fr-goro.bin": "3d/fr-goro.3d58756a.bin", "fr-gura.bin": "3d/fr-gura.d97348a1.bin", "fr-haki.bin": "3d/fr-haki.0ced096b.bin", "fr-hebi.bin": "3d/fr-hebi.92f1e80d.bin", "fr-hie.bin": "3d/fr-hie.1b4c1259.bin", "fr-ishi.bin": "3d/fr-ishi.412a9c16.bin", "fr-jiki.bin": "3d/fr-jiki.3c520609.bin", "fr-kage.bin": "3d/fr-kage.edcc3efe.bin", "fr-kaze.bin": "3d/fr-kaze.b01ef2fd.bin", "fr-kenbun.bin": "3d/fr-kenbun.1b7443b0.bin", "fr-mane.bin": "3d/fr-mane.e142cf42.bin", "fr-memo.bin": "3d/fr-memo.fb0a0488.bin", "fr-mera.bin": "3d/fr-mera.088574d9.bin", "fr-mitsu.bin": "3d/fr-mitsu.28ea85a4.bin", "fr-moku.bin": "3d/fr-moku.1267f07b.bin", "fr-nami.bin": "3d/fr-nami.087bac90.bin", "fr-ope.bin": "3d/fr-ope.765c3858.bin", "fr-pika.bin": "3d/fr-pika.6afe1b08.bin", "fr-ryu.bin": "3d/fr-ryu.85ff7829.bin", "fr-suke.bin": "3d/fr-suke.ebf06c30.bin", "fr-toki.bin": "3d/fr-toki.d9c7061b.bin", "fr-tori.bin": "3d/fr-tori.3ff90688.bin", "fr-yami.bin": "3d/fr-yami.73010fa1.bin", "fr-yomi.bin": "3d/fr-yomi.dcc6fed7.bin", "fv-ame.webp": "3d/fv-ame.08b6dcdb.webp", "fv-bari.webp": "3d/fv-bari.7f9fd7c2.webp", "fv-doku.webp": "3d/fv-doku.a1408dc5.webp", "fv-fusen.webp": "3d/fv-fusen.11f91c2a.webp", "fv-goro.webp": "3d/fv-goro.0f253d6f.webp", "fv-gura.webp": "3d/fv-gura.c4811f21.webp", "fv-haki.webp": "3d/fv-haki.9d5e591e.webp", "fv-hebi.webp": "3d/fv-hebi.1fa1f675.webp", "fv-hie.webp": "3d/fv-hie.f5bd1983.webp", "fv-ishi.webp": "3d/fv-ishi.cb89f56e.webp", "fv-jiki.webp": "3d/fv-jiki.368f0f72.webp", "fv-kage.webp": "3d/fv-kage.fbb724d5.webp", "fv-kaze.webp": "3d/fv-kaze.c30558e0.webp", "fv-kenbun.webp": "3d/fv-kenbun.335fd530.webp", "fv-mane.webp": "3d/fv-mane.b1617f94.webp", "fv-memo.webp": "3d/fv-memo.c6ce1df9.webp", "fv-mera.webp": "3d/fv-mera.9a81c5bc.webp", "fv-mitsu.webp": "3d/fv-mitsu.4b2d3a22.webp", "fv-moku.webp": "3d/fv-moku.45214bb2.webp", "fv-nami.webp": "3d/fv-nami.8b8676de.webp", "fv-ope.webp": "3d/fv-ope.04c539bb.webp", "fv-pika.webp": "3d/fv-pika.1c7f9dc3.webp", "fv-ryu.webp": "3d/fv-ryu.74f9024c.webp", "fv-suke.webp": "3d/fv-suke.2da6c6f1.webp", "fv-toki.webp": "3d/fv-toki.f84ea38e.webp", "fv-tori.webp": "3d/fv-tori.f3e9079f.webp", "fv-yami.webp": "3d/fv-yami.fda28b39.webp", "fv-yomi.webp": "3d/fv-yomi.4ee1507d.webp", "grain.webp": "3d/grain.a1f869d7.webp", "jeux.bin": "3d/jeux.00c58b9d.bin", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
+var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.75906426.webp", "ciel-tel.webp": "3d/ciel-tel.166ddb75.webp", "figures.webp": "3d/figures.7c9cd2f4.webp", "fr-ame.bin": "3d/fr-ame.c94ed3b7.bin", "fr-bari.bin": "3d/fr-bari.529725d1.bin", "fr-doku.bin": "3d/fr-doku.d99ac159.bin", "fr-fusen.bin": "3d/fr-fusen.cc96ab5b.bin", "fr-futa.bin": "3d/fr-futa.41125a7b.bin", "fr-goro.bin": "3d/fr-goro.3d58756a.bin", "fr-gura.bin": "3d/fr-gura.d97348a1.bin", "fr-haki.bin": "3d/fr-haki.0ced096b.bin", "fr-hane.bin": "3d/fr-hane.9fbb492b.bin", "fr-hebi.bin": "3d/fr-hebi.92f1e80d.bin", "fr-hie.bin": "3d/fr-hie.1b4c1259.bin", "fr-ishi.bin": "3d/fr-ishi.412a9c16.bin", "fr-jiki.bin": "3d/fr-jiki.3c520609.bin", "fr-kage.bin": "3d/fr-kage.edcc3efe.bin", "fr-kawa.bin": "3d/fr-kawa.d550cb11.bin", "fr-kaze.bin": "3d/fr-kaze.b01ef2fd.bin", "fr-kenbun.bin": "3d/fr-kenbun.1b7443b0.bin", "fr-mane.bin": "3d/fr-mane.e142cf42.bin", "fr-memo.bin": "3d/fr-memo.fb0a0488.bin", "fr-mera.bin": "3d/fr-mera.088574d9.bin", "fr-mitsu.bin": "3d/fr-mitsu.28ea85a4.bin", "fr-moku.bin": "3d/fr-moku.1267f07b.bin", "fr-nami.bin": "3d/fr-nami.087bac90.bin", "fr-ope.bin": "3d/fr-ope.765c3858.bin", "fr-pika.bin": "3d/fr-pika.6afe1b08.bin", "fr-ryu.bin": "3d/fr-ryu.85ff7829.bin", "fr-sube.bin": "3d/fr-sube.5caa93b1.bin", "fr-suke.bin": "3d/fr-suke.ebf06c30.bin", "fr-toge.bin": "3d/fr-toge.8a21f21e.bin", "fr-toki.bin": "3d/fr-toki.d9c7061b.bin", "fr-tori.bin": "3d/fr-tori.3ff90688.bin", "fr-yami.bin": "3d/fr-yami.73010fa1.bin", "fr-yomi.bin": "3d/fr-yomi.dcc6fed7.bin", "fr-yoru.bin": "3d/fr-yoru.106a7635.bin", "fv-ame.webp": "3d/fv-ame.08b6dcdb.webp", "fv-bari.webp": "3d/fv-bari.7f9fd7c2.webp", "fv-doku.webp": "3d/fv-doku.a1408dc5.webp", "fv-fusen.webp": "3d/fv-fusen.11f91c2a.webp", "fv-futa.webp": "3d/fv-futa.abc67f08.webp", "fv-goro.webp": "3d/fv-goro.0f253d6f.webp", "fv-gura.webp": "3d/fv-gura.c4811f21.webp", "fv-haki.webp": "3d/fv-haki.9d5e591e.webp", "fv-hane.webp": "3d/fv-hane.b0f443ef.webp", "fv-hebi.webp": "3d/fv-hebi.1fa1f675.webp", "fv-hie.webp": "3d/fv-hie.f5bd1983.webp", "fv-ishi.webp": "3d/fv-ishi.cb89f56e.webp", "fv-jiki.webp": "3d/fv-jiki.368f0f72.webp", "fv-kage.webp": "3d/fv-kage.fbb724d5.webp", "fv-kawa.webp": "3d/fv-kawa.0c27fed6.webp", "fv-kaze.webp": "3d/fv-kaze.c30558e0.webp", "fv-kenbun.webp": "3d/fv-kenbun.335fd530.webp", "fv-mane.webp": "3d/fv-mane.b1617f94.webp", "fv-memo.webp": "3d/fv-memo.c6ce1df9.webp", "fv-mera.webp": "3d/fv-mera.9a81c5bc.webp", "fv-mitsu.webp": "3d/fv-mitsu.4b2d3a22.webp", "fv-moku.webp": "3d/fv-moku.45214bb2.webp", "fv-nami.webp": "3d/fv-nami.8b8676de.webp", "fv-ope.webp": "3d/fv-ope.04c539bb.webp", "fv-pika.webp": "3d/fv-pika.1c7f9dc3.webp", "fv-ryu.webp": "3d/fv-ryu.74f9024c.webp", "fv-sube.webp": "3d/fv-sube.2d853a8f.webp", "fv-suke.webp": "3d/fv-suke.2da6c6f1.webp", "fv-toge.webp": "3d/fv-toge.e9eb91b4.webp", "fv-toki.webp": "3d/fv-toki.f84ea38e.webp", "fv-tori.webp": "3d/fv-tori.f3e9079f.webp", "fv-yami.webp": "3d/fv-yami.fda28b39.webp", "fv-yomi.webp": "3d/fv-yomi.4ee1507d.webp", "fv-yoru.webp": "3d/fv-yoru.e5883d0e.webp", "grain.webp": "3d/grain.a1f869d7.webp", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "rn-aiguille.webp": "3d/rn-aiguille.d0a225ef.webp", "rn-amp-a.webp": "3d/rn-amp-a.563a0406.webp", "rn-amp-b.webp": "3d/rn-amp-b.d828d5ad.webp", "rn-boule.webp": "3d/rn-boule.cf4ea96d.webp", "rn-cadre-m.webp": "3d/rn-cadre-m.110cfe3e.webp", "rn-cadre.webp": "3d/rn-cadre.0e028637.webp", "rn-pied.webp": "3d/rn-pied.a2c5e4ed.webp", "salle.bin": "3d/salle.17d7939e.bin", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
 function n3Voulu(){ try{ return localStorage.getItem('coq:3dneuve')!=='0'; }catch(e){ return true; } }
 function n3Regler(oui){ try{ localStorage.setItem('coq:3dneuve',oui?'1':'0'); }catch(e){} }
 function n3Pret(){ return N3.etat==='ok'&&n3Voulu(); }
@@ -19693,7 +19732,7 @@ function n3Charger(){
     N3.etat='charge';
     Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp')])
       .then(function(){ return new Promise(function(o,x){ (function f(){ try{ if(n3GrainTranche()) setTimeout(f,12); else o(); }catch(e){ x(e); } })(); }); })
-      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,900); setTimeout(n3ChargerTable,1800); }).catch(non);
+      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerTable,1800); }).catch(non);
   });
 }
 function n3Image(n){ return new Promise(function(o,x){ var i=new Image(); i.onload=function(){ N3.img[n.split('.')[0]]=i; if(i.decode) i.decode().then(o,o); else o(); }; i.onerror=function(){ x(new Error(n)); }; i.src=N3_FI[n]||'3d/'+n; }); }
@@ -19727,6 +19766,8 @@ function n3Fondre(l){
   var r=new THREE.BufferGeometry(); r.setIndex(new B(I,1)); r.setAttribute('position',new B(P,3)); r.setAttribute('normal',new B(N,4,true)); r.setAttribute('aC',new B(C,4,true)); r.setAttribute('aM',new B(M,4,true)); r.computeBoundingSphere(); return r;
 }
 /* un mot en lettres d'ivoire cerclées d'or, hauteur de police 1, centré */
+/* un mot sculpté, à la taille voulue sans dépasser une largeur (plaques des colonnes du mode table) */
+function n3MotMesh(t,taille,large,mat){ var q=n3Mot(t), k=Math.min(taille,large/q.l), m=new THREE.Mesh(q.g,mat); m.scale.setScalar(k); return m; }
 function n3Mot(s){
   s=String(s).toUpperCase(); var L=0, l=[]; s.split('').forEach(function(c){ if(c===' '){ L+=.2; return; } if(!N3.f['g_'+c]){ c=c.normalize?c.normalize('NFD').charAt(0):'-'; if(!N3.f['g_'+c]) c='-'; } l.push({c:c,x:L}); L+=N3.av[c]; });
   if(!l.length) return {g:new THREE.BufferGeometry(),l:.01}; return {g:n3Fondre(l.map(function(o){ return {g:n3Geo('g_'+o.c),m:new THREE.Matrix4().makeTranslation(o.x-L/2,-N3.cap/2,0)}; })),l:L};
@@ -19891,7 +19932,7 @@ function n3Toile(){
 function n3Lache(sc){ try{ if(sc.neuf&&sc.r.getContext().isContextLost()){ n3Perdre(sc.toile); if(sc.menu) sc.perdu=true; return true; } }catch(e){} return false; }
 function n3Perdre(R){ if(R.perdu) return; R.perdu=true; var t=Date.now(), l=N3.pertes=(N3.pertes||[]).filter(function(x){ return t-x<60000; }); l.push(t); if(l.length>3) N3.etat='lourd'; }
 function n3Prendre(sc,cls){
-  var R=sc.toile; if(R.hote&&R.hote!==sc&&!R.hote.fini) n3Photo(R.hote); if(R.canvas.parentNode!==sc.boite) sc.boite.appendChild(R.canvas); if(cls) R.canvas.className=cls; if(sc.photo&&sc.photo.parentNode) sc.photo.parentNode.removeChild(sc.photo); R.hote=sc; sc.cadreSale=true; sc.w=0;
+  var R=sc.toile; if(R.hote&&R.hote!==sc&&!R.hote.fini) n3Photo(R.hote); if(R.canvas.parentNode!==sc.boite) sc.boite.appendChild(R.canvas); if(cls) R.canvas.className=cls; if(sc.photo&&sc.photo.parentNode) sc.photo.parentNode.removeChild(sc.photo); R.hote=sc; sc.cadreSale=true; sc.w=0; sc.im=0;
 }
 function n3Photo(sc){
   if(!sc.boite||!sc.boite.isConnected||sc.menu||!sc.w) return; try{ var c=sc.photo||(sc.photo=document.createElement('canvas')), v=sc.toile.canvas; n3Rendre(sc); c.width=v.width; c.height=v.height; c.getContext('2d').drawImage(v,0,0); c.className=v.className+' n3-photo'; sc.boite.appendChild(c); }catch(e){}
@@ -19918,13 +19959,14 @@ function n3Rendre(sc){
   /* les reflets suivent le jour, mais pas à chaque image : au plus quand ça se voit, puis une fois posé */
   var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
-  if(sc.qual>2||sc.im%2){ /* le reflet dans la mer : une image sur deux suffit */
+  if(sc.sansReflet){ r.setRenderTarget(P.ref); r.clear(); }
+  else if(sc.im<3||sc.im%[4,3,2,1][sc.qual]===0){ /* le reflet dans la mer : une image sur deux ou trois suffit */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
   }
   sc.uMer.tR.value=P.ref.texture;
-  if(sc.qual>=2&&sc.im%2) r.shadowMap.needsUpdate=true; sc.cle.castShadow=sc.qual>=2;
+  if(sc.im<3||sc.im%[10,5,3,2][sc.qual]===0) r.shadowMap.needsUpdate=true; /* couper les ombres obligerait à tout recompiler : on les rafraîchit juste moins souvent */
   r.setRenderTarget(P.im); r.clear(); r.render(S,C);
   if(sc.qual>=1){ P.quad.material=P.flou; var f=P.flou.uniforms, w=P.a.width, h=P.a.height;
     f.t.value=P.im.texture; f.s.value=2.2; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.s.value=0; f.t.value=P.a.texture; f.d.value.set(0,1/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam);
@@ -19945,24 +19987,34 @@ function n3PasCiel(sc,dt,T){
   sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(sc.lent?9:.7)); var a=Math.max(0,Math.min(1,Math.pow(sc.aube,1.1)*1.06)), u=sc.uCiel; u.t.value=sc.uMer.t.value=T; u.a.value=a;
   sc.cle.intensity=.95+1.2*a; sc.rives.forEach(function(d,i){ d.intensity=d.userData.i*(i<2?.22+.78*a:1.5-.5*a); }); sc.contre.intensity=1.2*a; sc.coq.matiere.userData.u.uSo.value=.15+.85*a;
 }
-window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return !!N3.jeuxOk; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
+window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return N3.etat==='ok'; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
 
 /* ============================================================
-   LA CADENCE : l'image s'adapte à l'appareil
-   On part du niveau qui allait bien la dernière fois ; on baisse dès que ça
-   peine, on remonte quand il reste de la marge.
+   LA CADENCE : l'image s'adapte à l'appareil, sans jamais devenir floue
+   Quand ça peine, on enlève d'abord des effets (reflets, ombres), puis on passe
+   à 30 images par seconde. La netteté, elle, ne descend pas : une image nette à
+   30 vaut mieux qu'une image en gros pixels à 60.
    ============================================================ */
-function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
-function n3Retenir(q){ try{ localStorage.setItem('coq:3dq',q); }catch(e){} }
+function n3Tactile(){ return matchMedia('(pointer:coarse)').matches; }
+function n3Net(q){ return Math.min(window.devicePixelRatio||1,(n3Tactile()?[2,2,2,2.25]:[1,1.25,1.5,2])[q]); }
+function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq2'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
+function n3Retenir(q){ try{ localStorage.setItem('coq:3dq2',q); }catch(e){} }
+/* le temps à laisser entre deux images */
+function n3Pas(sc,calme){ return calme||sc.trente?30:12.5; }
 function n3Cadence(sc,brut,libre){
-  if(brut>300||window.__tb3Patient) return; var c=sc.cad; c.n++; c.s+=brut; if(c.n<40) return; var m=c.s/c.n, b=m<18.4?(c.b||0)+1:0; sc.cad={n:0,s:0,b:b}; if(sc.temps<1.2) return;
-  if(m>24){
-    var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet la qualité */
-    if(E&&m>31.5&&m<35.5&&Math.abs(m-E.m)<1.8){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
+  if(brut>300||window.__tb3Patient||sc.temps<1.5) return; var c=sc.cad; if(!c.l) c=sc.cad={l:[],b:0,f:0}; c.l.push(brut); if(c.l.length<45) return;
+  /* la médiane : un à-coup isolé (chargement, page redessinée) ne compte pas */
+  var m=c.l.sort(function(a,b){ return a-b; })[22]; c.l=[]; N3.mesure={q:sc.qual,ms:Math.round(m*10)/10,t:!!sc.trente}; try{ localStorage.setItem('coq:3dm',JSON.stringify(N3.mesure)); }catch(e){}
+  if(sc.trente){ return m>70?'lourd':undefined; }
+  if(m>23){
+    c.b=0; var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet les effets */
+    if(E&&m>31&&m<36&&Math.abs(m-E.m)<2){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
     if(sc.bride&&m<38) return;
-    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else if(m>95) return 'lourd';
-  } else if(b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; sc.cad.b=0; sc.cadreSale=true; n3Retenir(sc.qual); }
+    if(++c.f<2) return; c.f=0; /* deux mesures de suite, sinon on ne touche à rien */
+    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else sc.trente=true;
+  } else { c.f=0; if(m<18.4&&++c.b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; c.b=0; sc.cadreSale=true; n3Retenir(sc.qual); } }
 }
+function n3MesureTexte(){ var m=N3.mesure; if(!m) try{ m=JSON.parse(localStorage.getItem('coq:3dm')||'null'); }catch(e){} if(!m) return ''; return 'Mesuré sur cet appareil : '+Math.min(60,Math.round(1000/m.ms))+' images par seconde, effets '+m.q+' sur 3'; }
 /* ---------- les programmes de la carte graphique ----------
    tous compilés en parallèle ; on attend sans rien bloquer, puis on les branche un par un.
    La fonction rend « true » tant qu'il reste à faire. */
@@ -20093,14 +20145,9 @@ function n3Cartes(sc,c){
 function n3Gabian(){ var g=new THREE.Group(), M=g.mat=n3Matiere({}); M.side=THREE.DoubleSide; g.add(new THREE.Mesh(n3Geo('gab_corps'),M)); g.ailes=[-1,1].map(function(s){ var m=new THREE.Mesh(n3Geo('gab_aile'),M); m.scale.z=s; g.add(m); return m; }); return g; }
 
 /* ============================================================
-   LA ROUE, LA MACHINE ET LES TIRAGES, NOUVELLE 3D
-   Le tirage lui-même reste dans l'interface (ui.js) : ici on regarde où en
-   est la roue ou le rouleau, et on le montre en 3D. Une seule vérité.
+   LES PETITES SCÈNES : un objet dans une boîte de la page (fruits, table de jeu)
+   La roue et les machines, elles, sont des images (nette.js).
    ============================================================ */
-function n3ChargerJeux(){
-  if(N3.jeux) return N3.jeux; return N3.jeux=n3Paquet('jeux.bin').then(function(){ N3.jeuxOk=true; try{ apresRender3D(); }catch(e){} return true; },function(e){ if(window.console) console.info('nouvelle 3D : jeux absents',e&&e.message||e); return false; });
-}
-function n3JeuxPrets(){ return n3Pret()&&!!N3.jeuxOk; }
 /* une petite scène dans une boîte de la page : ciel, mer, soleil, et ce qu'on y pose */
 function n3Scene(boite,o){
   var sc=tb3Base(boite); sc.jeu=true; sc.debout=true; sc.base={}; sc.bulles=[]; sc.t0=0; sc.cad3=o; sc.aube=sc.aubeV=mn3Heure(); n3Cadre(sc,.5);
@@ -20118,17 +20165,17 @@ function n3Boucle(sc){
   var der=performance.now(); requestAnimationFrame(function f(t){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!sc.boite.isConnected){ sc.perduT=(sc.perduT||0)+t-der; der=t; if(sc.perduT>30000) n3Finir(sc); return; } sc.perduT=0;
-    if(sc.toile.perdu){ var b=sc.boite; n3Finir(sc); try{ apresRender3D(); }catch(e){} return; }
-    if(sc.toile.hote!==sc||!sc.vu||document.hidden||ecrTiroir()||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif; if(brut<(calme?30:12.5)) return; der=t;
-    if(!calme&&n3Cadence(sc,brut,true)==='lourd'){ N3.etat='lourd'; n3Finir(sc); try{ render(); }catch(e){} return; }
-    try{ n3PasScene(sc,Math.min(.06,brut/1000)); n3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('nouvelle 3D',e); N3.etat='non'; n3Finir(sc); try{ render(); }catch(x){} }
+    if(sc.toile.perdu){ var sal=sc.salle; n3Finir(sc); try{ if(sal) renderEL(); else apresRender3D(); }catch(e){} return; }
+    if(sc.toile.hote!==sc||!sc.vu||document.hidden||(!sc.salle&&(ecrTiroir()||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)))){ der=t; return; }
+    var brut=t-der, calme=sc.temps>sc.actif; if(brut<n3Pas(sc,calme)) return; der=t;
+    if(!calme&&n3Cadence(sc,brut,true)==='lourd'){ N3.etat='lourd'; n3Finir(sc); try{ if(sc.salle) renderEL(); else render(); }catch(e){} return; }
+    try{ n3PasScene(sc,Math.min(.06,brut/1000)); n3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('nouvelle 3D',e); N3.etat='non'; n3Finir(sc); try{ if(sc.salle) renderEL(); else render(); }catch(x){} }
   });
 }
 function n3PasScene(sc,dt){
-  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; var q3=sc.boite.getBoundingClientRect(); if(q3.width>10&&q3.height>10) n3Cadre(sc,q3.width/q3.height>1.12?2:.5); n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); n3Camera(sc,T);
+  sc.temps+=dt; var T=sc.temps; if(sc.cadreSale||!sc.dist){ sc.cadreSale=false; var q3=sc.boite.getBoundingClientRect(); if(q3.width>10&&q3.height>10) n3Cadre(sc,q3.width/q3.height>1.12?2:.5); if(sc.cadre3){ sc.dist=1; sc.cadre3(); } else n3Cadrer(sc); } n3PasCiel(sc,dt,T); if(sc.pas3) sc.pas3(dt,T); if(sc.coq.visible) tb3PasCoq(sc,dt,T); if(sc.apres3) sc.apres3(dt,T); tb3PasParticules(sc,dt); if(sc.camera3) sc.camera3(T); else n3Camera(sc,T);
 }
-function n3Finir(sc){ if(!sc||sc.fini) return; sc.fini=true; try{ sc.obs.disconnect(); sc.io.disconnect(); }catch(e){} n3Vider(sc); if(N3.sRoue===sc) N3.sRoue=null; if(N3.sMach===sc) N3.sMach=null; }
+function n3Finir(sc){ if(!sc||sc.fini) return; sc.fini=true; try{ sc.obs.disconnect(); sc.io.disconnect(); }catch(e){} n3Vider(sc); if(N3.sFruit===sc) N3.sFruit=null; if(N3.sSalle===sc) N3.sSalle=null; }
 /* la boîte de la page a été redessinée : la scène déménage */
 function n3Loger(sc,boite){ if(sc.boite===boite&&sc.toile.hote===sc) return; try{ sc.obs.disconnect(); sc.obs.observe(boite); sc.io.disconnect(); sc.io.observe(boite); }catch(e){} sc.vu=true; sc.boite=boite; if(sc.toile.hote===sc) sc.toile.hote=null; n3Prendre(sc,'n3-c'); }
 /* un perchoir pour le coq, comme une colonne */
@@ -20148,120 +20195,6 @@ function n3Nappe(m,nu,nv,f,c,mat,ferme){
   for(i=0;i<nu-1;i++) for(j=0;j<(ferme?nv:nv-1);j++){ var k=b+i*nv+j, k2=b+i*nv+(j+1)%nv; m.I.push(k,k2,k+nv,k2,k2+nv,k+nv); } m.n+=nu*nv;
 }
 var N3_TONS=['#C8261F','#EDA31A','#0F7A66','#22327C','#E0587A','#5E3FAE','#D9661A','#1F8FA8'], N3_EMAIL=[90,0,255,128], N3_OR=[33,255,0,64];
-
-/* ============================================================
-   LA ROUE DU FOLKLORE
-   ============================================================ */
-/* les quartiers bombés, les ailettes d'or et les cercles des médaillons */
-function n3Quartiers(n){
-  var m=n3Moule(), R=2, Q=[.66,.70,.80,1.1,1.45,1.8,R-.06,R-.02], K=n>24?7:Math.min(15,Math.round(220/n)), or=n3Rvb('#FFC34D'), i, L=n3Medaille(n);
-  for(i=0;i<n;i++) (function(i){
-    var a0=2*Math.PI*i/n+.012, a1=2*Math.PI*(i+1)/n-.012, c=n3Rvb(N3_TONS[(i===n-1&&n%8===1)?3:i%8]);
-    n3Nappe(m,Q.length,K,function(q,j){ var r=Q[q], a=a0+(a1-a0)*j/(K-1), s=(a-(a0+a1)/2)/((a1-a0)/2), b=Math.max(0,Math.min(1,(r-.66)/.06))*Math.max(0,Math.min(1,(R-.02-r)/.06)); return [r*Math.sin(a),r*Math.cos(a),.05+.05*(1-Math.pow(s,4))*Math.sqrt(b)+.02*(1-s*s)*b,1-.34*Math.pow(Math.abs(s),6)-.25*(1-b)]; },c,N3_EMAIL);
-    var am=2*Math.PI*(i+1)/n, sa=Math.sin(am), ca=Math.cos(am); n3Nappe(m,2,4,function(q,j){ var r=q?R-.01:.69, x=[-.010,-.007,.007,.010][j], z=[.02,.128,.128,.02][j]; return [r*sa+x*ca,r*ca-x*sa,z,.8]; },or,N3_OR);
-    var ac=2*Math.PI*(i+.5)/n, X=L.r*Math.sin(ac), Y=L.r*Math.cos(ac), pr=[[.94,-.03],[1.10,-.02],[1.147,.004],[1.074,.022],[.97,.012]]; n3Nappe(m,5,24,function(q,j){ var t=j/24*2*Math.PI, r=pr[q][0]*L.t; return [X+r*Math.cos(t),Y+r*Math.sin(t),.125+pr[q][1]*L.t/.136,.9]; },or,N3_OR,true);
-  })(i); return n3Couler(m);
-}
-function n3Medaille(n){ var t=Math.min(.29,.415*2*Math.PI*1.58/n); return {t:t,r:Math.min(1.60,1.84-t)}; }
-/* les emojis dans leurs médaillons d'ivoire : une seule image, un seul dessin */
-function n3Emojis(liste){
-  var n=liste.length, L=n3Medaille(n), G=Math.ceil(Math.sqrt(n)), c=document.createElement('canvas'), k=n>16?128:256; c.width=c.height=G*k; var x=c.getContext('2d'); x.fillStyle='#FFF3DC'; x.fillRect(0,0,c.width,c.height); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#000'; x.font=Math.round(k*.60)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  var P=[],U=[],I=[],N=[]; liste.forEach(function(e,i){ var gx=i%G, gy=Math.floor(i/G), a=2*Math.PI*(i+.5)/n, sa=Math.sin(a), ca=Math.cos(a), X=L.r*sa, Y=L.r*ca, b=P.length/3; x.save(); x.beginPath(); x.rect(gx*k,gy*k,k,k); x.clip(); x.fillText(e,(gx+.5)*k,(gy+.54)*k); x.restore();
-    P.push(X,Y,.137); N.push(0,0,1); U.push((gx+.5)/G,1-(gy+.5)/G); for(var j=0;j<32;j++){ var t=j/32*2*Math.PI, u=Math.cos(t), v=Math.sin(t); P.push(X+(u*ca+v*sa)*L.t,Y+(-u*sa+v*ca)*L.t,.125); N.push((u*ca+v*sa)*.25,(-u*sa+v*ca)*.25,.94); U.push((gx+.5+u*.49)/G,1-(gy+.5-v*.49)/G); I.push(b,b+1+j,b+1+(j+1)%32); } });
-  var g=new THREE.BufferGeometry(), F=THREE.Float32BufferAttribute; g.setAttribute('position',new F(P,3)); g.setAttribute('normal',new F(N,3)); g.setAttribute('uv',new F(U,2)); g.setIndex(I); var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
-  return new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:'#C9C2B8',map:t,roughness:.42,clearcoat:.5,clearcoatRoughness:.10,envMapIntensity:.7}));
-}
-/* ampoules : sens 1 = une sur deux, qui courent quand ça tourne */
-function n3Ampoules(geo,n){ return new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:{q:{value:0},v:{value:0},t:{value:0},n:{value:n}},vertexShader:'uniform float n;varying float k;void main(){k=floor(mod(atan(position.x,position.y)/6.28318*n+n,n));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying float k;uniform float q,v,t;void main(){float a=step(abs(mod(k,2.)-q),.5),b=smoothstep(.55,.0,abs(fract(k/8.-t*1.6)-.5)*2.);float l=mix(mix(1.3,6.5,a),mix(.8,9.,b),v);gl_FragColor=vec4(vec3(1.,.70,.36)*l,1.);}'})); }
-function n3MonterRoue(boite,svg){
-  var liste=ROUE.map(function(r){ return r.emo; }), cle=liste.join(''), sc=N3.sRoue; if(sc&&(sc.fini||sc.toile.perdu||sc.cleR!==cle)){ if(!sc.fini) n3Finir(sc); sc=null; }
-  if(!sc){
-    var I=N3.info.roue, y0=2.2; sc=N3.sRoue=n3Scene(boite,{y:5.98,h:8.75,l:5.5,p:.030,g:y0,pied:1.42}); sc.cleR=cle; var g=sc.g, M=n3Matiere({mer:true}), O=n3Matiere({}), f=new THREE.Mesh(n3Geo('ro_fixe'),M); f.castShadow=f.receiveShadow=true; g.add(f); g.add(new THREE.Mesh(n3Geo('ro_neon'),n3Lumiere('#F5B841',4)));
-    var C=new THREE.Group(); C.position.y=I.zc; g.add(C); var D3=sc.disque=new THREE.Group(); C.add(D3); var q=new THREE.Mesh(n3Quartiers(liste.length),O); q.receiveShadow=true; D3.add(q); D3.add(new THREE.Mesh(n3Geo('ro_fond'),O)); D3.add(sc.emo=n3Emojis(liste)); C.add(sc.amp=n3Ampoules(n3Geo('ro_ampoules'),32));
-    var P=sc.aig=new THREE.Group(); P.position.set(I.aig[0],I.aig[2],-I.aig[1]); g.add(P); var a=new THREE.Mesh(n3Geo('ro_aiguille'),O); a.castShadow=true; P.add(a);
-    /* le coq d'or du moyeu : le même coq, coulé en or et presque à plat */
-    var cq=n3Coq(sc,true); cq.position.set(-.03,-.36,.20); cq.scale.set(.60,.60,.22); C.add(cq); sc.or3=cq;
-    /* le quartier gagnant s'allume */
-    sc.gag=new THREE.Mesh(new THREE.RingGeometry(.70,1.98,24,1,0,1),new THREE.MeshBasicMaterial({color:'#FFB23E',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.gag.position.z=.16; D3.add(sc.gag);
-    n3Perchoir(sc,y0+I.top,1.42); sc.ang=0; sc.vit=0; sc.fin3=9; sc.pas3=function(dt,T){ n3PasRoue(sc,dt,T); }; sc.apres3=function(dt,T){ var v=Math.min(1,Math.abs(sc.vit)/9), k=sc.coq; k.rotation.z=Math.sin(T*9)*.10*v; k.tete.rotation.y+=Math.sin(T*13)*.5*v; if(v>.55){ k.ailes[0].rotation.x-=v*.5+Math.sin(T*24)*.35*v; k.ailes[1].rotation.x+=v*.5+Math.sin(T*24)*.35*v; } };
-  }
-  sc.svg=svg; n3Loger(sc,boite);
-}
-function n3PasRoue(sc,dt,T){
-  var a=sc.ang, n=ROUE.length, pas=2*Math.PI/n; try{ var m=getComputedStyle(sc.svg).transform; if(m&&m!=='none'){ var v=m.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number); a=Math.atan2(v[1],v[0]); } }catch(e){} if(window.__n3Ang!==undefined) a=window.__n3Ang;
-  var d=a-sc.ang; d-=Math.round(d/(2*Math.PI))*2*Math.PI; sc.ang=a; sc.disque.rotation.z=-a; var w=d/Math.max(dt,.004); sc.vit+=(w-sc.vit)*Math.min(1,dt*14); var vi=Math.min(1,Math.abs(sc.vit)/7), b=sc.boite, tourne=/elance/.test(b.className), ecl=/secoue/.test(b.className);
-  /* l'aiguille claque sur chaque ailette */
-  var k=Math.floor(((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/pas); if(k!==sc.k3){ if(sc.k3!==undefined&&Math.abs(sc.vit)>.05) sc.claque=(sc.vit>=0?1:-1)*(.16+.20*vi); sc.k3=k; } sc.claque=(sc.claque||0)*Math.pow(.0009,dt); sc.aig.rotation.z=sc.claque;
-  var u=sc.amp.material.uniforms; u.v.value+=((tourne?1:0)-u.v.value)*Math.min(1,dt*5); u.t.value=T; u.q.value=Math.floor(T*(ecl||sc.fin3<2.4?7:1.8))%2; if(tourne||ecl||Math.abs(sc.vit)>.05) sc.actif=T+3;
-  if(sc.tournait&&!tourne){ sc.fin3=0; var g=Math.floor((((-a)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/pas); sc.gag.geometry.dispose(); sc.gag.geometry=new THREE.RingGeometry(.70,1.98,20,1,Math.PI/2-(g+1)*pas+.012,pas-.024); n3Gerbe(sc,new THREE.Vector3(0,2.2+N3.info.roue.zc+1.9,.6),46,1.1,['#FFD25A','#FFF0C0','#FF9A4A']); sc.coqE.chant=.01; sc.coqE.peur=0; } sc.tournait=tourne;
-  sc.fin3+=dt; if(sc.fin3>2.6&&sc.coqE.chant) sc.coqE.chant=0; sc.gag.material.opacity=sc.fin3<3.2?(.55+.45*Math.sin(T*15))*Math.max(0,1-sc.fin3/3.2)*.75:0; sc.zoom3=1-.05*tb3Doux(Math.min(1,vi*1.3)); sc.sec3=sc.fin3<.35?Math.sin(T*70)*.05*(1-sc.fin3/.35):0;
-}
-
-/* ============================================================
-   LES MACHINES : un vrai rouleau qui tourne derrière sa vitre.
-   Le rouleau de l'interface (.slot) fait foi : on lit où il en est et
-   on tourne le cylindre pareil. Une fenêtre pour un tirage, trois pour les rôles.
-   ============================================================ */
-function n3LireRangees(b){ return [].map.call(b.children,function(r){ var e=r.querySelector('.sl-pe'), a=r.querySelector('.av'), t=r.querySelectorAll('span'), n=t.length?t[t.length-1].textContent:r.textContent; return {e:e?e.textContent:'',a:a?a.textContent:'',c:(r.style.getPropertyValue('--c')||(a&&a.style.backgroundColor)||'#F5B841').trim(),n:n}; }); }
-/* le ruban d'ivoire : une ligne par nom */
-function n3Ruban(l,centre,mx){
-  var H=Math.min(144,Math.floor(Math.min(mx||8192,8192)/Math.max(1,l.length))), W=Math.round(H*4.8), c=document.createElement('canvas'), k=H/144; c.width=W; c.height=H*l.length; var x=c.getContext('2d'); x.fillStyle='#F7EBD2'; x.fillRect(0,0,W,c.height); x.textBaseline='middle';
-  l.forEach(function(r,i){ var y=i*H, m=y+H/2; x.fillStyle='rgba(120,78,24,.55)'; x.fillRect(0,y,W,2*k); x.fillStyle='rgba(255,252,240,.9)'; x.fillRect(0,y+2*k,W,2*k);
-    var n=r.n.toUpperCase(), tl=66*k, gap=22*k, ic=(r.a||r.e)?84*k:0, mt=W-(ic?ic+gap:0)-112*k; var pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif'; x.font='800 condensed '+tl+'px '+pol; var w=x.measureText(n).width; if(w>mt){ tl*=Math.max(.52,mt/w); x.font='800 condensed '+tl+'px '+pol; w=Math.min(mt,x.measureText(n).width); }
-    var X=centre?(W-w-(ic?ic+gap:0))/2:54*k; if(r.a){ x.fillStyle=r.c; x.beginPath(); x.arc(X+ic/2,m,ic/2,0,7); x.fill(); x.lineWidth=4*k; x.strokeStyle='#B9802A'; x.stroke(); x.fillStyle='#0B0F1E'; x.textAlign='center'; x.save(); x.font='800 '+46*k+'px "Bricolage Grotesque",Arial,sans-serif'; x.fillText(r.a,X+ic/2,m+3*k); x.restore(); } else if(r.e){ x.textAlign='center'; x.save(); x.font=70*k+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText(r.e,X+ic/2,m+4*k); x.restore(); }
-    x.fillStyle='#141D4A'; x.textAlign='left'; x.fillText(n,X+(ic?ic+gap:0),m+3*k,mt); });
-  var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.wrapT=THREE.RepeatWrapping; return t;
-}
-function n3Rouleau(l,rayon,pas){
-  var n=40, P=[],H=[],U=[],I=[],i; for(i=0;i<n;i++){ var t=-1.3+2.6*i/(n-1); [-1,1].forEach(function(s){ P.push(s*l/2,-rayon*Math.sin(t),rayon*Math.cos(t)); H.push(t*rayon/pas,Math.cos(t)); U.push(s*.5+.5); }); if(i<n-1){ var k=i*2; I.push(k,k+2,k+1,k+1,k+2,k+3); } }
-  var g=new THREE.BufferGeometry(), F=THREE.Float32BufferAttribute; g.setAttribute('position',new F(P,3)); g.setAttribute('aH',new F(H,2)); g.setAttribute('aV',new F(U,1)); g.setIndex(I); g.computeBoundingSphere();
-  return new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{tex:{value:null},n:{value:1},d:{value:0},v:{value:0},lum:{value:1},gg:{value:0}},vertexShader:'attribute vec2 aH;attribute float aV;varying vec3 u;void main(){u=vec3(aV,aH);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    /* le flou de vitesse : on regarde le ruban à plusieurs endroits */
-    fragmentShader:'precision highp float;uniform sampler2D tex;uniform float n,d,v,lum,gg;varying vec3 u;void main(){vec3 c=vec3(0.);for(int i=0;i<7;i++){float o=(float(i)/6.-.5)*v;c+=texture2D(tex,vec2(u.x,1.-(u.y+d+o+.5)/n)).rgb;}c/=7.;float s=smoothstep(.50,.98,u.z),b=smoothstep(0.,.035,u.x)*smoothstep(1.,.965,u.x);float el=smoothstep(.5,.0,abs(u.y));c*=mix(.16,1.,s)*mix(.55,1.,b)*vec3(1.05,.99,.90)*lum*1.02;c*=mix(vec3(1.),vec3(1.16,1.0,.66),el*gg);gl_FragColor=vec4(c,1.);}'}));
-}
-var N3_MACH={ma:{l:2.40,r:1.02,pas:.50,z:[1.92],zt:-.28,h:1.52,cad:{y:4.92,h:6.55,l:4.7,p:.036,g:2.4,pied:1.95}},mb:{l:2.14,r:.62,pas:.50,z:[3.02,1.90,.78],zt:.12,h:.58,cad:{y:5.02,h:7.2,l:4.5,p:.036,g:2.2,pied:1.9}}};
-function n3MotMesh(t,taille,large,mat){ var q=n3Mot(t), k=Math.min(taille,large/q.l), m=new THREE.Mesh(q.g,mat); m.scale.setScalar(k); return m; }
-function n3MonterMachine(boite,genre,slots,titre,noms){
-  var cle=genre+titre+noms.join(), sc=N3.sMach; if(sc&&(sc.fini||sc.toile.perdu||sc.cleM!==cle)){ if(!sc.fini) n3Finir(sc); sc=null; }
-  if(!sc){
-    var K=N3_MACH[genre], I=N3.info[genre]; sc=N3.sMach=n3Scene(boite,Object.assign({},K.cad)); sc.cleM=cle; sc.genre=genre; var g=sc.g, M=n3Matiere({mer:true}), O=n3Matiere({}), f=new THREE.Mesh(n3Geo(genre+'_fixe'),M); f.castShadow=f.receiveShadow=true; g.add(f); g.add(new THREE.Mesh(n3Geo(genre+'_creux'),O)); sc.fl=new THREE.Mesh(n3Geo(genre+'_fleches'),n3Matiere({})); g.add(sc.fl);
-    sc.a1=new THREE.Mesh(n3Geo(genre+'_amp1'),n3Lumiere('#FFD08A',5)); sc.a2=new THREE.Mesh(n3Geo(genre+'_amp2'),n3Lumiere('#FFD08A',2)); g.add(sc.a1); g.add(sc.a2);
-    var B=sc.bras=new THREE.Group(); B.position.set(I.bras[0],I.bras[2],-I.bras[1]); B.rotation.x=I.inc; sc.inc=I.inc; var bm=new THREE.Mesh(n3Geo(genre+'_bras'),O); bm.castShadow=true; B.add(bm); g.add(B);
-    sc.rl=K.z.map(function(z,i){ var r=n3Rouleau(K.l,K.r,K.pas); r.position.set(0,z,K.zt); g.add(r);
-      var v=new THREE.Mesh(new THREE.PlaneGeometry(K.l+.06,K.h),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{a:sc.uCiel.a},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float a;void main(){float x=u.x+u.y*.22;float s=smoothstep(.10,.14,x)*smoothstep(.30,.26,x)*.10+smoothstep(.33,.345,x)*smoothstep(.385,.37,x)*.07+smoothstep(.80,.95,u.y)*.05;gl_FragColor=vec4(vec3(1.,.93,.86)*s*mix(.5,1.,a),1.);}'})); v.position.set(0,z,.808); v.renderOrder=3; g.add(v); return r; });
-    var T=n3Matiere({}), t=n3MotMesh(titre,genre==='ma'?.50:.36,genre==='ma'?2.1:2.05,T); t.position.set(0,genre==='ma'?3.12:4.24,.80); g.add(t); T.userData.u.uEc.value=.06;
-    if(genre==='mb') noms.forEach(function(n,i){ if(!n) return; var q=n3MotMesh(n,.185,1.7,T); q.position.set(0,K.z[i]+.625,.862); g.add(q); });
-    var or=sc.or3=n3Coq(sc,true); or.position.set(-.03,I.h-.02,-.05); or.rotation.y=-.9; or.scale.setScalar(genre==='ma'?.95:.85); g.add(or); sc.coq.visible=false; sc.fin3=9; sc.tir=9; sc.pas3=function(dt,T){ n3PasMachine(sc,dt,T); };
-  }
-  sc.slots=slots.map(function(s){ var b=s&&s.querySelector('.sl-bande'), o={s:s,b:b,sale:true}; if(b&&window.MutationObserver){ o.mo=new MutationObserver(function(){ o.sale=true; }); o.mo.observe(b,{childList:true}); } return o; }); n3Loger(sc,boite);
-}
-function n3PasMachine(sc,dt,T){
-  var tourne=false, fini=false, mx=sc.r.capabilities.maxTextureSize; sc.slots.forEach(function(o,i){
-    var R=sc.rl[i]; if(!R) return; if(!o.b){ R.visible=!!R.material.uniforms.tex.value; return; } var u=R.material.uniforms, c=o.s.className, mini=/mini/.test(c); if(/tourne/.test(c)) tourne=true; if(/fini/.test(c)) fini=true;
-    if(o.sale&&o.b.children.length){ o.sale=false; if(u.tex.value) u.tex.value.dispose(); var l=n3LireRangees(o.b); u.tex.value=n3Ruban(l,mini||!!l[0].a,mx); u.n.value=l.length; o.d=undefined; }
-    var ty=0; try{ var m=getComputedStyle(o.b).transform; if(m&&m!=='none') ty=Number(m.match(/matrix\(([^)]+)\)/)[1].split(',')[5]); }catch(e){} if(o.essai!==undefined) ty=-o.essai*RANGEE; var d=-ty/RANGEE+(mini?0:1), w=o.d===undefined?0:d-o.d; o.d=d; u.d.value=d; u.v.value+=(Math.min(1.6,Math.abs(w)*.8)-u.v.value)*Math.min(1,dt*20); u.gg.value+=((/fini/.test(c)?.55+.35*Math.sin(T*6):0)-u.gg.value)*Math.min(1,dt*6); u.lum.value=.62+.42*sc.uCiel.a.value+(tourne?.05*Math.sin(T*40):0); });
-  if(tourne&&!sc.tournait) sc.tir=0; if(!tourne&&sc.tournait){ sc.fin3=0; n3Gerbe(sc,new THREE.Vector3(0,sc.g.position.y+(sc.genre==='ma'?1.9:2.6),1.),42,.9,['#FFD25A','#FFF0C0','#FF9A4A']); } sc.tournait=tourne; sc.tir+=dt; sc.fin3+=dt; if(tourne||sc.fin3<4) sc.actif=T+2;
-  /* le levier : on tire, il remonte en vibrant */
-  var t=sc.tir, b=t<.28?tb3Doux(t/.28):t<1.6?Math.exp(-(t-.28)*3.2)*Math.cos((t-.28)*9):0; sc.bras.rotation.x=sc.inc+1.15*b;
-  var q=tourne||sc.fin3<2.2?Math.floor(T*(tourne?9:5))%2:Math.floor(T*1.4)%2; sc.a1.material.color.copy(sc.a1.material.userData.c).multiplyScalar(q?6.5:1.2); sc.a2.material.color.copy(sc.a2.material.userData.c).multiplyScalar(q?1.2:6.5);
-  sc.fl.material.userData.u.uEc.value=.2+(fini?.5+.5*Math.sin(T*8):.15*Math.sin(T*3)); sc.or3.rotation.y=-.9+(tourne?0:0)+Math.sin(T*.5)*.12+(sc.fin3<1.4?tb3Doux(sc.fin3/1.4)*6.283:0); sc.sec3=tourne?Math.sin(T*63)*.012:0; sc.zoom3=1-(tourne?.03*tb3Doux(Math.min(1,sc.tir)):0);
-}
-/* chercher les machines de la page et les habiller */
-function n3HabillerMachines(){
-  var fen=[].slice.call(document.querySelectorAll('.fen-tir')), hote=fen.length?fen[fen.length-1]:document.getElementById('app'); if(!hote) return false;
-  var trio=hote.querySelector('.t3s'), s=trio?null:hote.querySelector('.slot'); if(!trio&&!s){ if(N3.sMach&&!N3.sMach.fini&&!document.querySelector('.slot')) n3Finir(N3.sMach); return false; }
-  var b=document.createElement('div'); b.className='mach3d'+(trio?' trio':''); b.setAttribute('aria-hidden','true');
-  if(trio){
-    var L=[].slice.call(trio.querySelectorAll('.t3')), slots=[null,null,null], noms=['','',''], ordre=['Qui commence','Qui distribue','Qui note'];
-    L.forEach(function(x,k){ var t=x.querySelector('.t3-t').textContent.trim(), i=ordre.indexOf(t); if(i<0||slots[i]) i=slots.indexOf(null); slots[i]=x.querySelector('.slot'); noms[i]=t; });
-    /* un rôle déjà attribué (le vainqueur commence) garde sa fenêtre, avec son nom */
-    if(tirage&&tirage.auto&&tirage.auto.length&&!slots[0]&&tirage.roles.commence){ noms[0]='Qui commence'; var f=document.createElement('div'); f.className='slot fini mini'; f.innerHTML='<div class="sl-fen"><div class="sl-bande">'+rangeeNom(tirage.roles.commence)+'</div></div>'; trio.appendChild(f); slots[0]=f; }
-    trio.parentNode.insertBefore(b,trio); trio.classList.add('n3-trio'); n3MonterMachine(b,'mb',slots,'Tirage au sort',noms);
-  } else {
-    var r=s.querySelector('.sl-r'), t=r&&r.querySelector('.av')?'Tirage':/r[oô]le/i.test((hote.querySelector('h2')||{}).textContent||'')?'Rôles':r&&r.classList.contains('pv')?'Pouvoirs':'Tirage'; s.parentNode.insertBefore(b,s); n3MonterMachine(b,'ma',[s],t,[]);
-  } return true;
-}
 
 /* ============================================================
    LA TABLE DES SCORES, NOUVELLE 3D
@@ -20402,6 +20335,447 @@ function n3VueFruit(){
   var b=document.getElementById('fruitvue'); if(!b||!n3Pret()) return false; var cle=b.getAttribute('data-fruit'); if(!N3_FI['fr-'+cle+'.bin']||N3.fruitNon) return false;
   if(!N3.info['fr_'+cle]){ n3ChargerFruit(cle).then(function(ok){ if(!ok) N3.fruitNon=true; var v=document.getElementById('fruitvue'); if(v&&v.getAttribute('data-fruit')===cle) monterFruit3D(); if(!ok) setTimeout(function(){ N3.fruitNon=false; },20000); }); return true; }
   try{ n3MonterFruit(b,cle); return true; }catch(e){ if(window.console) console.warn('fruit 3D',e); N3.fruitNon=true; if(N3.sFruit) n3Finir(N3.sFruit); return false; }
+}
+
+/* ============================================================
+   LA TABLE DE JEU EN 3D (jeu en ligne)
+   Une table ovale de noyer au-dessus de l'eau, au Vieux-Port. Chacun a ses
+   cartes debout sur un chevalet ; les adversaires sont des coqs perchés sur
+   leur colonne, ils prennent les cartes avec le bec.
+   Les règles restent dans coqmoteur.js et les clics dans enligne.js : ici on
+   montre l'état de la table et on traduit les gestes. Formes : 3d/salle.bin
+   (sculptées par refonte3d/salle.py), figures : 3d/figures.webp.
+   ============================================================ */
+/* la nouvelle table est en préparation : elle ne s'ouvre qu'avec ?salle=1 tant que Wass ne l'a pas vue */
+var SA_ESSAI=/[?&]salle=1/.test(location.search);
+var SA={W:.45,H:.65,E:.009,Y:2.1,p:null,ok:false,non:!SA_ESSAI,t0:0,doigt:null,attente:null,NC:7,NL:8,DOS:54};
+var SA_INC=.628; /* penchant des cartes sur leur chevalet */
+
+/* ---------- chargement ---------- */
+function n3ChargerSalle(){
+  return SA.p||(SA.p=n3Charger().then(function(ok){ if(!ok) throw new Error('nouvelle 3D absente'); return Promise.all([n3Paquet('salle.bin'),n3Image('figures.webp'),saPolice()]); }).then(saDessiner).then(function(){ SA.ok=true; if(EL.ouvert) renderEL(); return true; },function(e){ SA.non=true; if(window.console) console.info('table de jeu 3D absente',e&&e.message||e); if(EL.ouvert) renderEL(); return false; }));
+}
+function saPolice(){ return new Promise(function(ok){ var f=false; function fin(){ if(!f){ f=true; ok(); } } setTimeout(fin,1600); try{ document.fonts.load('800 60px "Bricolage Grotesque"').then(fin,fin); }catch(e){ fin(); } }); }
+/* « prete », « attente » (elle arrive) ou « non » : dans ce cas l'ancienne table prend la place */
+function saEtat(){
+  if(!n3Voulu()||SA.non||N3.etat==='non'||N3.etat==='lourd'||T3.etat==='non') return 'non'; if(SA.ok&&n3Pret()) return 'prete';
+  if(!SA.t0){ SA.t0=Date.now(); setTimeout(function(){ if(EL.ouvert&&!SA.ok) renderEL(); },10100); } n3ChargerSalle(); return Date.now()-SA.t0>10000?'non':'attente';
+}
+
+/* ---------- le jeu de cartes : toutes les faces dans une seule image ---------- */
+function saCase(c){ if(!c) return SA.DOS; if(c.r==='J') return 52; if(c.r==='E') return 53; return COQ_RANGS.indexOf(c.r)*4+['\u2660','\u2665','\u2666','\u2663'].indexOf(c.s); }
+function saSigne(x,s,X,Y,t){ /* pique, coeur, carreau, trèfle, dessinés au trait : pareils sur tous les téléphones */
+  x.save(); x.translate(X,Y); x.scale(t/100,t/100); x.beginPath();
+  if(s==='\u2665'){ x.moveTo(0,46); x.bezierCurveTo(-60,4,-50,-46,-24,-46); x.bezierCurveTo(-8,-46,0,-34,0,-24); x.bezierCurveTo(0,-34,8,-46,24,-46); x.bezierCurveTo(50,-46,60,4,0,46); }
+  else if(s==='\u2666'){ x.moveTo(0,-52); x.quadraticCurveTo(14,-20,38,0); x.quadraticCurveTo(14,20,0,52); x.quadraticCurveTo(-14,20,-38,0); x.quadraticCurveTo(-14,-20,0,-52); }
+  else if(s==='\u2660'){ x.moveTo(0,-50); x.bezierCurveTo(12,-26,46,-10,46,16); x.bezierCurveTo(46,38,18,40,6,24); x.quadraticCurveTo(8,42,20,50); x.lineTo(-20,50); x.quadraticCurveTo(-8,42,-6,24); x.bezierCurveTo(-18,40,-46,38,-46,16); x.bezierCurveTo(-46,-10,-12,-26,0,-50); }
+  else if(s==='\u2663'){ x.arc(0,-24,22,0,7); x.moveTo(46,12); x.arc(24,12,22,0,7); x.moveTo(-2,12); x.arc(-24,12,22,0,7); x.moveTo(-8,-8); x.lineTo(8,-8); x.quadraticCurveTo(6,36,20,50); x.lineTo(-20,50); x.quadraticCurveTo(-6,36,-8,-8); }
+  else { for(var k=0;k<10;k++){ var r=k%2?21:50, a=-Math.PI/2+k*Math.PI/5; x[k?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a)); } x.closePath(); }
+  x.fill(); x.restore();
+}
+function saRond(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
+function saFace(x,i){ /* une face dans une case de 292 x 422 */
+  var w=292, h=422, g, fig=N3.img.figures, r=i<52?COQ_RANGS[i>>2]:i===52?'J':i===53?'E':'', s=i<52?['\u2660','\u2665','\u2666','\u2663'][i&3]:'', rouge=(i&3)===1||(i&3)===2, c=i===52?'#7A2BC4':i===53?'#C98200':rouge?'#CE1126':'#161B38', pol='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif';
+  g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#FFFDF6'); g.addColorStop(1,'#F5EAD3'); x.fillStyle=g; x.fillRect(0,0,w,h);
+  if(i===54){ x.save(); saRond(x,9,9,w-18,h-18,20); x.clip(); x.drawImage(fig,8*280,0,280,416,7,7,w-14,h-14); x.restore(); return; }
+  var k=r==='V'||r==='D'||r==='R'?({V:0,D:2,R:4}[r]+(rouge?1:0)):i===52?6:i===53?7:-1;
+  function coin(){ var X=39, n=r==='J'?'J':r; x.fillStyle=c; x.textAlign='center'; x.textBaseline='middle'; if(i===53){ saSigne(x,'*',X,50,62); return; } x.font='800 condensed '+(n==='10'?64:76)+'px '+pol; x.save(); x.translate(X,48); if(n==='10') x.scale(.82,1); x.fillText(n,0,0); x.restore(); if(s) saSigne(x,s,X,106,44); else if(i===52) saSigne(x,'*',X,104,38); }
+  if(k>=0){
+    x.save(); saRond(x,13,13,w-26,h-26,22); x.clip(); x.drawImage(fig,k*280,0,280,416,10,5,w-20,h-10); x.restore(); x.strokeStyle='#C99A3C'; x.lineWidth=3; saRond(x,13,13,w-26,h-26,22); x.stroke();
+    [0,1].forEach(function(b){ x.save(); if(b){ x.translate(w,h); x.rotate(Math.PI); } x.fillStyle='#FFFBF0'; x.beginPath(); x.moveTo(0,0); x.lineTo(78,0); x.lineTo(78,112); x.quadraticCurveTo(78,142,48,142); x.lineTo(0,142); x.closePath(); x.fill(); x.strokeStyle='#C99A3C'; x.lineWidth=3; x.beginPath(); x.moveTo(78,13); x.lineTo(78,112); x.quadraticCurveTo(78,142,48,142); x.lineTo(13,142); x.stroke(); coin(); x.restore(); }); return;
+  }
+  x.strokeStyle='rgba(201,154,60,.55)'; x.lineWidth=2.4; saRond(x,10,10,w-20,h-20,20); x.stroke();
+  [0,1].forEach(function(b){ x.save(); if(b){ x.translate(w,h); x.rotate(Math.PI); } coin(); x.restore(); });
+  var n=r==='A'?1:Number(r), pts=PIPS[n]||[]; g=x.createLinearGradient(0,60,0,h-60); g.addColorStop(0,rouge?'#E8243A':'#2C3560'); g.addColorStop(1,rouge?'#B00C1E':'#0D1026'); x.fillStyle=g;
+  if(n===1){ x.save(); x.strokeStyle='rgba(201,154,60,.7)'; x.lineWidth=3; for(var a=0;a<24;a++){ x.beginPath(); x.moveTo(w/2+82*Math.cos(a*Math.PI/12),h/2+82*Math.sin(a*Math.PI/12)); x.lineTo(w/2+(a%2?94:104)*Math.cos(a*Math.PI/12),h/2+(a%2?94:104)*Math.sin(a*Math.PI/12)); x.stroke(); } x.restore(); saSigne(x,s,w/2,h/2,128); return; }
+  pts.forEach(function(p){ var X=w*(.5+(p[0]-.5)*(n>3?.88:.8)), Y=h*(.5+(p[1]-.5)*(n>8?1.13:1.02)); x.save(); x.translate(X,Y); if(p[1]>.55) x.rotate(Math.PI); saSigne(x,s,0,0,n>8?47:n>6?52:62); x.restore(); });
+}
+function saDessiner(){
+  var c=document.createElement('canvas'), x, i=0; c.width=SA.NC*292; c.height=SA.NL*422; x=c.getContext('2d'); x.fillStyle='#FBF4E4'; x.fillRect(0,0,c.width,c.height);
+  return new Promise(function(ok,non){ (function tranche(){ try{ for(var k=0;k<5&&i<55;k++,i++){ x.save(); x.translate((i%SA.NC)*292,Math.floor(i/SA.NC)*422); x.beginPath(); x.rect(0,0,292,422); x.clip(); saFace(x,i); x.restore(); } }catch(e){ return non(e); }
+    if(i<55) setTimeout(tranche,0); else { var t=N3.tex.cartes=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.flipY=false; t.anisotropy=8; t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; ok(); } })(); });
+}
+/* une carte aux coins ronds : dessus, dessous et tranche ; toutes les cartes de la table se dessinent d'un coup */
+function saGeoCarte(){
+  var W=SA.W/2, H=SA.H/2, r=.036, z=SA.E/2, B=[], P=[], N=[], U=[], C=[], I=[], k, i, n; [[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].forEach(function(q){ for(i=0;i<6;i++){ var a=(q[2]+i/5)*Math.PI/2; B.push([q[0]*(W-r)+r*Math.cos(a),q[1]*(H-r)+r*Math.sin(a),Math.cos(a),Math.sin(a)]); } }); n=B.length;
+  for(k=0;k<2;k++){ var b=P.length/3, s=k?-1:1; P.push(0,0,s*z); N.push(0,0,s); U.push(.5,.5); C.push(k); B.forEach(function(p){ P.push(p[0],p[1],s*z); N.push(0,0,s); U.push(.5+s*p[0]/SA.W,.5+p[1]/SA.H); C.push(k); }); for(i=0;i<n;i++){ var j=(i+1)%n; if(k) I.push(b,b+1+j,b+1+i); else I.push(b,b+1+i,b+1+j); } }
+  var e=P.length/3; B.forEach(function(p){ [z,-z].forEach(function(h){ P.push(p[0],p[1],h); N.push(p[2],p[3],0); U.push(.5,.5); C.push(2); }); }); for(i=0;i<n;i++){ var q=(i+1)%n; I.push(e+i*2,e+i*2+1,e+q*2,e+q*2,e+i*2+1,e+q*2+1); }
+  var g=new THREE.BufferGeometry(), F=THREE.Float32BufferAttribute; g.setAttribute('position',new F(P,3)); g.setAttribute('normal',new F(N,3)); g.setAttribute('uv',new F(U,2)); g.setAttribute('aCote',new F(C,1)); g.setIndex(I); return g;
+}
+function saMatCarte(){
+  var m=new THREE.MeshPhysicalMaterial({color:'#EFEAE2',roughness:.52,metalness:0,clearcoat:.22,clearcoatRoughness:.24,envMapIntensity:.34,specularIntensity:.45}), u={tCa:{value:N3.tex.cartes}};
+  m.onBeforeCompile=function(s){ s.uniforms.tCa=u.tCa; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCote,aFace;attribute vec4 aLum;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUc=uv;vCo=aCote;vFa=aFace;vLu=aLum;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCa;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <map_fragment>','if(vCo<1.5){float id=vCo<.5?floor(vFa+.5):54.;vec2 ce=vec2(mod(id,7.),floor(id/7.+.01));diffuseColor.rgb*=textureGrad(tCa,(ce+vec2(clamp(vUc.x,.004,.996),1.-clamp(vUc.y,.004,.996)))/vec2(7.,8.),dFdx(vec2(vUc.x,-vUc.y))/vec2(7.,8.),dFdy(vec2(vUc.x,-vUc.y))/vec2(7.,8.)).rgb;}else diffuseColor.rgb*=vec3(.93,.86,.70);')
+      .replace('#include <emissivemap_fragment>','if(vLu.a>0.){vec2 bo=min(vUc,1.-vUc)*vec2(.45,.65);float b=vCo<1.5?1.-smoothstep(.0,.045,min(bo.x,bo.y)):1.;totalEmissiveRadiance+=vLu.rgb*vLu.a*(.10+1.9*b)+diffuseColor.rgb*vLu.a*.12;}'); };
+  m.customProgramCacheKey=function(){ return 'sacarte'; }; return m;
+}
+
+/* ---------- le plan de table : téléphone debout ou écran large, de 1 à 7 adversaires ---------- */
+/* chaque place : chevalet x, z, tourné de a, à l'échelle e ; colonne du coq X, Z, échelle S */
+var SA_TEL={1:[[0,-2.75,0,1,0,-4.75,.92]],2:[[-1.08,-2.55,.20,.86,-1.18,-4.55,.80],[1.08,-2.55,-.20,.86,1.18,-4.55,.80]],3:[[-1.16,-1.62,.46,.80,-1.78,-3.35,.68],[0,-3.02,0,.80,0,-4.75,.72],[1.16,-1.62,-.46,.80,1.78,-3.35,.68]]};
+var SA_PC={1:[[0,-1.95,0,1.05,0,-3.95,1.0]],2:[[-1.75,-1.75,.24,1,-1.95,-3.85,.95],[1.75,-1.75,-.24,1,1.95,-3.85,.95]],3:[[-2.75,-.72,.62,1,-4.35,-2.35,.95],[0,-2.05,0,1,0,-3.95,.95],[2.75,-.72,-.62,1,4.35,-2.35,.95]]};
+function saPlaces(sc,n){
+  var T=sc.tel?SA_TEL:SA_PC; if(T[n]) return T[n]; var l=[], k, f, a, e;
+  for(k=0;k<n;k++){ f=n>1?k/(n-1)*2-1:0; a=f*1.42; if(sc.tel){ e=n>5?.46:n>4?.54:.62; l.push([1.62*Math.sin(a)*(n>4?1:.96),-.55-2.65*Math.cos(a)*(.9+.1*Math.abs(f)),-f*.62,e,1.98*Math.sin(a),-1.75-3.15*Math.cos(a*.9),n>5?.40:n>4?.46:.54]); } else { e=n>5?.70:n>4?.82:.92; l.push([3.45*Math.sin(a),-.05-2.15*Math.cos(a),-f*.80,e,5.1*Math.sin(a),-.9-3.1*Math.cos(a),n>5?.62:n>4?.72:.82]); } }
+  return l;
+}
+function saQ(){ return new THREE.Quaternion(); }
+var SA_X=null, SA_YY=null, SA_ZZ=null;
+function saAxes(){ if(SA_X) return; SA_X=new THREE.Vector3(1,0,0); SA_YY=new THREE.Vector3(0,1,0); SA_ZZ=new THREE.Vector3(0,0,1); SA.demi=saQ().setFromAxisAngle(SA_YY,Math.PI); }
+/* une carte sur un chevalet */
+function saPoseSlot(ch,i,n,face,haut){
+  var pas=n>4?1.94/n:.488, dx=(i-(n-1)/2)*pas, e=ch.e, h=(haut||0), y=.288+h*Math.cos(SA_INC), z=-.157-h*Math.sin(SA_INC)+(n>4?i*.012:0), c=Math.cos(ch.a), s=Math.sin(ch.a), q=saQ().setFromAxisAngle(SA_YY,ch.a).multiply(saQ().setFromAxisAngle(SA_X,-SA_INC)); if(!face) q.multiply(SA.demi);
+  return {p:new THREE.Vector3(ch.x+(dx*c+z*s)*e,SA.Y+y*e,ch.z+(-dx*s+z*c)*e),q:q,s:e};
+}
+/* une carte dans le sabot : côté pioche (-1) ou défausse (1), k-ième de la pile */
+function saPoseTas(sc,cote,k,ep,dx,dy,r,face){
+  var S=N3.info.salle.sabot, i=S.inc, e=sc.sabotE, zn=.0-.012+SA.E/2+k*ep, y=S.uy+(dy||0), q=saQ().setFromAxisAngle(SA_X,-(Math.PI/2-i)); q.multiply(saQ().setFromAxisAngle(SA_ZZ,r||0)); if(!face) q.multiply(SA.demi);
+  return {p:new THREE.Vector3((cote*S.ux+(dx||0))*e,SA.Y+(.055+(y+S.h/2)*Math.sin(i)+zn*Math.cos(i))*e,sc.sabotZ+(-(y*Math.cos(i))+zn*Math.sin(i))*e),q:q,s:e};
+}
+
+/* ---------- la scène ---------- */
+function saScene(boite){
+  saAxes(); var sc=n3Scene(boite,{y:SA.Y,h:6,l:5,p:.3,g:SA.Y,pied:.01}), g=sc.g, i; sc.salle=sc.sansReflet=true; sc.pil[0].z=0; N3.sSalle=sc; sc.c={}; sc.adv={}; sc.bul=[]; sc.on=[]; sc.sec=0; sc.tel=null; sc.sabotZ=0; sc.sabotE=1;
+  var s=sc.cle.shadow.camera; s.left=-5.4; s.right=5.4; s.top=5; s.bottom=-5; s.updateProjectionMatrix(); sc.cle.position.set(-4.6,SA.Y+9.4,5.2); sc.cle.shadow.mapSize.set(2048,2048);
+  sc.lampe={value:new THREE.Vector4(0,0,0,0)}; sc.matB=n3Matiere({lampe:sc.lampe}); sc.matC=n3Matiere({mer:true});
+  function pose(nom,m,om){ var o=new THREE.Mesh(n3Geo(nom),m||sc.matB); o.receiveShadow=true; o.castShadow=om!==false; g.add(o); return o; }
+  sc.tables={tel:pose('sa_table_tel'),pc:pose('sa_table_pc')}; sc.sabot=pose('sa_sabot'); sc.lant=new THREE.Group(); g.add(sc.lant); var l=pose('sa_lanterne'); sc.lant.add(l); sc.flamme=new THREE.Mesh(n3Geo('sa_lanterne_e'),n3FruitLueur()); sc.lant.add(sc.flamme); sc.verreL=new THREE.Mesh(n3Geo('sa_lanterne_v'),n3FruitVerre(sc)); sc.verreL.renderOrder=3; sc.lant.add(sc.verreL);
+  sc.moi=saChevalet(sc); /* mon chevalet */
+  /* toutes les cartes en un seul dessin */
+  var N=130, geo=saGeoCarte(), M=sc.cartes3=new THREE.InstancedMesh(geo,saMatCarte(),N); geo.setAttribute('aFace',new THREE.InstancedBufferAttribute(new Float32Array(N).fill(54),1)); geo.setAttribute('aLum',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.castShadow=M.receiveShadow=true; M.count=0; sc.monde.add(M);
+  /* l'onde du toc toc, le halo de la défausse */
+  sc.onde=new THREE.Mesh(new THREE.RingGeometry(.90,1,72),new THREE.MeshBasicMaterial({color:'#FFC45A',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.onde.rotation.x=-Math.PI/2; sc.onde.position.y=.02; g.add(sc.onde);
+  sc.hal=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo('#FFC45A'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.hal.scale.set(1.5,1.5,1); g.add(sc.hal);
+  sc.cadre3=function(){ saCadre(sc); }; sc.camera3=function(T){ saCamera(sc,T); }; sc.pas3=function(dt,T){ saPas(sc,dt,T); }; return sc;
+}
+function saChevalet(sc,coul){ var G=new THREE.Group(), m=new THREE.Mesh(n3Geo('sa_chevalet'),sc.matB), n=new THREE.Mesh(n3Geo('sa_neon'),n3Lumiere(coul||'#FFC45A',1)); m.castShadow=m.receiveShadow=true; G.add(m); G.add(n); sc.g.add(G); return {G:G,neon:n,x:0,z:0,a:0,e:1,feu:0}; }
+function saPlacer(ch,p){ ch.x=p[0]; ch.z=p[1]; ch.a=p[2]; ch.e=p[3]; ch.G.position.set(p[0],0,p[1]); ch.G.rotation.y=p[2]; ch.G.scale.setScalar(p[3]); }
+/* un adversaire : sa colonne à son nom, son coq, son écharpe */
+function saAdversaire(sc,j,k){
+  var G=new THREE.Group(), A={id:j.id,G:G,k:k,r0:k*2.1+.7,e:{}}, m=new THREE.Mesh(n3Geo('col_corps'),sc.matC); m.receiveShadow=true; G.add(m); A.neon=new THREE.Mesh(n3Geo('col_neon'),n3Lumiere(j.coul,2)); A.gelee=new THREE.Mesh(n3Geo('col_gelee'),n3Lumiere(j.coul,.4)); G.add(A.neon); G.add(A.gelee);
+  var q=n3Mot(j.nom), t=Math.min(.30,1.36/q.l); A.nom=new THREE.Mesh(q.g,n3Matiere({})); A.nom.material.userData.u.uEc.value=.10; A.nom.scale.setScalar(t); A.nom.position.set(0,.615,MN3_P/2+.034); G.add(A.nom);
+  A.face=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.22),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})); A.face.position.set(0,.366,MN3_P/2+.03); G.add(A.face);
+  var q3=A.coq=n3Coq(sc), d=N3.f.coq_corps, P=d.piv, ix={}; d.noms.forEach(function(n,i){ ix[n]=i; }); n3Robe(q3,k); q3.scale.setScalar(1.36); q3.position.y=1.27; G.add(q3);
+  var me=n3Matiere({}); me.userData.u.uTe.value.set(n3Franc(j.coul)); var ec=new THREE.Mesh(n3Geo('sa_echarpe'),me), pc=P[ix.cou]; ec.position.set(-pc[0],-pc[1],-pc[2]); q3.cou.add(ec);
+  var pt=P[ix.tete], cr=A.cour=new THREE.Mesh(n3Geo('sa_couronne'),sc.matB); cr.scale.setScalar(.60); cr.position.set(.222-pt[0],1.085-pt[1],-pt[2]); cr.rotation.z=-.10; cr.visible=false; q3.tete.add(cr);
+  var et=A.etoile=new THREE.Mesh(n3Geo('sa_etoile'),sc.matB); et.visible=false; et.position.y=3.35; et.scale.setScalar(1.5); G.add(et);
+  sc.g.add(G); A.ch=saChevalet(sc,j.coul); return A;
+}
+function saAdvPlacer(sc,A,p){ A.S=p[6]; A.x=p[4]; A.z=p[5]; A.haut=sc.tel?(Math.abs(p[0])<.3?1.12:.92):.62; A.G.position.set(p[4],A.haut-1.26*p[6],p[5]); A.G.scale.setScalar(p[6]); A.G.rotation.y=Math.atan2(-p[4],7.5-p[5])*.55; saPlacer(A.ch,p); }
+function saEcrire(A,txt,vif){
+  if(A.txt===txt+vif) return; A.txt=txt+vif; var t=A.toile; if(!t){ t=A.toile=document.createElement('canvas'); t.width=720; t.height=106; A.tex=new THREE.CanvasTexture(t); A.tex.colorSpace=THREE.SRGBColorSpace; A.tex.anisotropy=8; A.face.material.map=A.tex; A.face.material.needsUpdate=true; }
+  var x=t.getContext('2d'); x.clearRect(0,0,720,106); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=vif?'#FFD98A':'#F6E9D0'; x.font='700 84px "Atkinson Hyperlegible","Segoe UI",sans-serif'; x.fillText(txt,360,56); A.tex.needsUpdate=true;
+}
+/* ---------- la caméra : assis à sa place ---------- */
+function saCadre(sc){
+  tb3Tailles(sc); var r=sc.w/sc.h, tel=r<1.08; sc.cam.aspect=r; if(sc.tel!==tel){ sc.tel=tel; sc.planN=-1; }
+  sc.tables.tel.visible=tel; sc.tables.pc.visible=!tel; sc.sabotZ=tel?-.02:.18; sc.sabotE=tel?1.04:1.08; sc.sabot.position.z=sc.sabotZ; sc.sabot.scale.setScalar(sc.sabotE); sc.lant.position.set(tel?-1.38:-2.35,0,tel?-.38:-.30); sc.lant.scale.setScalar(tel?.78:.95); sc.hal.position.set(.345,.45,sc.sabotZ);
+  saPlacer(sc.moi,tel?[0,3.18,0,1]:[0,2.42,0,1.08]);
+  /* quatre cartes doivent tenir en largeur : on élargit le champ sur les écrans très étroits */
+  var f=tel?2*Math.atan(Math.max(.470,1.075/(4.62*r)))*180/Math.PI:40; sc.cam.fov=Math.min(66,f); sc.vue3=tel?{y:3.02,z:7.25,p:.352}:{y:3.0,z:7.35,p:.330}; sc.cam.near=.3; sc.cam.updateProjectionMatrix(); if(EL.etat) saSync(EL.etat,EL.moi);
+}
+function saCamera(sc,T){
+  var C=sc.cam, v=sc.vue3, l=sc.lent?0:1, k=sc.sec; sc.sec*=.86; C.position.set(Math.sin(T*.21)*.05*l+(sc.px||0)*.12+(k>.002?Math.sin(T*71)*k*.08:0),SA.Y+v.y+Math.sin(T*.17+1)*.025*l+(k>.002?Math.sin(T*57)*k*.06:0),v.z); var p=v.p+(sc.py||0)*.02; C.lookAt(C.position.x*.35,C.position.y-Math.tan(p)*10,C.position.z-10); C.clearViewOffset(); C.updateProjectionMatrix(); C.updateMatrixWorld(true);
+}
+/* plusieurs cartes côte à côte devant mes yeux, sans qu'elles se touchent : k-ième sur n, taille voulue m */
+function saRang(k,n,m,y){ var sc=N3.sSalle, C=sc.cam, d=2.65, L=Math.tan(C.fov*Math.PI/360)*d*C.aspect, s=Math.min(m,2*L*.94/(n*SA.W*1.07)); return [(k-(n-1)/2)*SA.W*1.07*s/L,y,d,s,-.10]; }
+/* une place devant mes yeux : x, y de -1 à 1 dans l'image, d : distance */
+function saDevant(sc,x,y,d,s,inc){
+  var C=sc.cam, t=Math.tan(C.fov*Math.PI/360)*d, p=new THREE.Vector3(x*t*C.aspect,y*t,-d).applyMatrix4(C.matrixWorld), q=C.quaternion.clone(); if(inc) q.multiply(saQ().setFromAxisAngle(SA_X,inc)); return {p:p,q:q,s:s};
+}
+
+/* ============================================================
+   L'ÉTAT DE LA PARTIE -> LES CARTES À LEUR PLACE
+   ============================================================ */
+function saSync(et,moi){
+  var sc=N3.sSalle; if(!sc||sc.fini||!et||sc.tel===null) return; var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length, vus={}, fin=et.phase==='bilan'||et.phase==='finpartie', b=fin&&et.bilan||null;
+  /* on commence après moi : le tour de table se lit dans l'ordre */
+  var im=et.joueurs.map(function(j){ return j.id; }).indexOf(moi); if(im>=0) autres=et.joueurs.slice(im+1).concat(et.joueurs.slice(0,im));
+  var cle=autres.map(function(j){ return j.id+j.nom+j.coul; }).join()+sc.tel; if(sc.planN!==cle){ sc.planN=cle; var pl=saPlaces(sc,n), g={}; autres.forEach(function(j,k){ var A=sc.adv[j.id]||saAdversaire(sc,j,k); g[j.id]=A; saAdvPlacer(sc,A,pl[k]); }); Object.keys(sc.adv).forEach(function(id){ if(!g[id]){ sc.g.remove(sc.adv[id].G); sc.g.remove(sc.adv[id].ch.G); } }); sc.adv=g; }
+  var montre=et.vus&&et.vus[moi], ech=et.echange&&et.echange.u||[], dep=et.phase==='depart', d=EL.depart;
+  /* l'heure de retourner les cartes, joueur après joueur */
+  if(fin&&!sc.revele){ sc.revele={t:sc.temps,m:et.manche}; } else if(!fin) sc.revele=null;
+  function poser(c,P,o){
+    var e=sc.c[c.u]; if(!e){ var q=saPoseTas(sc,-1,SA.tas||1,.0068,0,0,0,false); e=sc.c[c.u]={u:c.u,p:q.p,q:q.q,s:q.s,fc:SA.DOS,l:[0,0,0,0]}; if(SA.attente&&o.tenue){ e.p=SA.attente.p.clone(); e.q=SA.attente.q.clone(); e.s=SA.attente.s; } }
+    vus[c.u]=1; e.slot=o.slot||null; e.lieu=o.lieu; e.sel=o.sel||0; e.flotte=!!o.flotte; e.cam=o.cam||null; e.z=o.z||0;
+    var face=o.face?saCase(c):SA.DOS; if(face!==SA.DOS) e.fc=face; e.cache=face===SA.DOS;
+    var cl=o.cle||[P.p.x,P.p.y,P.p.z,P.s,P.q.x,P.q.y,P.q.z].map(function(v){ return v.toFixed(3); }).join(); if(e.cle!==cl){ var di=e.p.distanceTo(P.p); e.cle=cl; e.a={t:-(o.retard||0),d:o.duree||Math.min(.62,.26+di*.075),p:e.p.clone(),q:e.q.clone(),s:e.s,arc:o.arc===undefined?Math.min(.55,di*.13):o.arc}; e.but=P; if(o.son&&di>.3) saSon(o.son,(o.retard||0)*1000); }
+  }
+  et.joueurs.forEach(function(j){
+    var m=fin&&b&&b.mains&&b.mains[j.id]||et.mains[j.id]||[], ch=j.id===moi?sc.moi:sc.adv[j.id]&&sc.adv[j.id].ch, k=im<0?0:autres.indexOf(j)+1; if(!ch) return; ch.n=m.length;
+    var ord=0; m.forEach(function(c,i){ if(!c) return; ord++; var ref=j.id+':'+i, o={slot:ref,lieu:'main',son:'carte'}, P;
+      if(montre&&montre.some(function(v){ return v.j===j.id&&v.i===i; })){ var nm=montre.length, im2=montre.map(function(v){ return v.j+v.i; }).indexOf(j.id+i); o.cam=saRang(im2,nm,sc.tel?1.72:1.5,.05); o.face=true; o.cle='vu'+ref+sc.tel; o.flotte=true; P=saDevant(sc,o.cam[0],o.cam[1],o.cam[2],o.cam[3],o.cam[4]); }
+      else if(dep&&j.id===moi&&departVisible(i)){ var ch2=d.choix.slice().sort(), q=ch2.indexOf(i), nq=ch2.length; o.cam=saRang(q,nq,sc.tel?1.5:1.3,.02); o.face=true; o.cle='dep'+ref+sc.tel; P=saDevant(sc,o.cam[0],o.cam[1],o.cam[2],o.cam[3],o.cam[4]); }
+      else { var sel=dep&&j.id===moi&&d&&d.manche===et.manche&&!d.fait&&d.choix.indexOf(i)>=0||EL.sel&&(EL.sel.slot1&&EL.sel.slot1.j===j.id&&EL.sel.slot1.i===i||EL.sel.slot&&EL.sel.slot.j===j.id&&EL.sel.slot.i===i); o.sel=sel?1:0; o.face=fin; if(fin) o.retard=Math.max(0,.25+k*.42+ord*.09-(sc.temps-sc.revele.t)); P=saPoseSlot(ch,i,m.length,fin,sel?.17:0); if(fin){ o.arc=.22; o.duree=.5; o.son='flip'; } }
+      o.vise=cibleSlot(j.id,i); poser(c,P,o); var e=sc.c[c.u]; e.cible=o.vise; e.ech=ech.indexOf(c.u)>=0; });
+  });
+  /* la carte tenue */
+  if(et.phase==='jeu'&&et.tenue){ if(et.tour===moi){ var w=[0,sc.tel?-.13:-.16,sc.tel?2.75:3.1,sc.tel?1.42:1.35,-.16]; poser(et.tenue,saDevant(sc,w[0],w[1],w[2],w[3],w[4]),{lieu:'tenue',tenue:true,face:true,cam:w,cle:'tenue'+sc.tel,flotte:true,son:'carte'}); SA.attente=null; }
+    else { var A=sc.adv[et.tour]; if(A) poser(et.tenue,saPoseBec(sc,A),{lieu:'bec',tenue:true,cle:'bec'+et.tour+sc.tel,duree:.55,arc:.35,son:'carte'}); } }
+  /* la défausse : les dernières cartes, un peu de travers */
+  var dd=et.defausse||[], K=7, i0=Math.max(0,dd.length-K); dd.slice(i0).forEach(function(c,i){ var h=t3hasard(c.u), h2=t3hasard(c.u+7); poser(c,saPoseTas(sc,1,i+Math.min(6,i0*.3),.0105,(h-.5)*.05,(h2-.5)*.05,(h-.5)*.34,true),{lieu:'defausse',face:true,cle:'d'+c.u+i+sc.tel+sc.sabotZ,arc:.38,son:'pose',z:i}); });
+  sc.dessus=dd.length?dd[dd.length-1].u:0;
+  Object.keys(sc.c).forEach(function(u){ if(!vus[u]) delete sc.c[u]; });
+  SA.tas=Math.min(40,et.pioche?et.pioche.length:0); sc.jouable=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir; sc.decide=et.phase==='jeu'&&et.tour===moi&&et.etape==='decider'&&!et.pouvoir;
+  /* colonnes, couronne, étoiles, lumières */
+  sc.moi.feu=et.phase==='jeu'&&et.tour===moi?1:0; var mj=coqJ(et,moi); if(mj) sc.moi.neon.material.userData.c.set(mj.coul);
+  autres.forEach(function(j){ var A=sc.adv[j.id]; if(!A) return; A.ch.feu=et.phase==='jeu'&&et.tour===j.id?1:0; A.cour.visible=!!(et.coq&&et.coq.par===j.id); A.etoile.visible=!!et.bloques[j.id]; A.mort=!!j.elimine; A.pret=dep&&!!et.prets[j.id]; saEcrire(A,j.elimine?'éliminé':dep&&et.prets[j.id]?'prêt':j.score+(Math.abs(j.score)>1?' points':' point'),A.ch.feu); });
+  saEvenements(sc,et,moi); sc.actif=sc.temps+6;
+}
+/* le bec du coq : là où il tient une carte */
+function saPoseBec(sc,A){ A.G.updateMatrixWorld(true); var v=new THREE.Vector3(.62,1.02,.02), a=A.G.rotation.y+(A.coq.rotation.y||0); v.multiplyScalar(1.36); v.applyAxisAngle(SA_YY,A.coq.rotation.y); v.y+=1.27; v.applyMatrix4(A.G.matrixWorld); v.z+=.18; return {p:v,q:saQ().setFromAxisAngle(SA_YY,A.G.rotation.y*.6).multiply(saQ().setFromAxisAngle(SA_X,-.30)).multiply(SA.demi),s:A.ch.e}; }
+
+/* ---------- ce qui vient de se passer : on lit le journal de la partie ---------- */
+function saEvenements(sc,et,moi){
+  var l=et.journal||[], der=l.length?l[l.length-1].h:0, pre=sc.jh===undefined; if(pre){ sc.jh=der; sc.jn=l.length; return; }
+  l.filter(function(x){ return x.h>sc.jh; }).slice(-4).forEach(function(x,k){ setTimeout(function(){ if(sc.fini) return;
+    var qui=null; et.joueurs.forEach(function(j){ if(x.t.indexOf(j.nom)>=0&&(!qui||x.t.indexOf(j.nom)<x.t.indexOf(qui.nom))) qui=j; }); var A=qui&&sc.adv[qui.id];
+    if(x.ty==='coq') saToc(sc,et.coq?et.coq.par:qui&&qui.id);
+    else if(x.ty==='colle'){ saTexte(sc,'COLLÉ !','#7FE3C6',saLieu(sc,'defausse'),1.1); n3Gerbe(sc,saLieu(sc,'defausse'),34,.62,['#7FE3C6','#FFF0C0','#FFD25A']); if(A) A.e.joie=1; saSon('colle'); }
+    else if(x.ty==='rate'){ saTexte(sc,'RATÉ','#FF7A66',saLieu(sc,'defausse'),1.1); sc.sec=.5; if(A) A.e.honte=1; saSon('rate'); }
+    else if(x.ty==='etoile'){ if(A) A.e.joie=0; }
+    else if(x.ty==='pouvoir'){ sc.eclat=1; if(A) A.e.joie=.6; }
+    else if(x.ty==='manche'&&/gagne/.test(x.t)&&A) A.e.chant=.01;
+  },k*260); }); sc.jh=der;
+}
+function saLieu(sc,q){ if(q==='defausse'){ var p=saPoseTas(sc,1,8,.0068,0,0,0,true).p; return p; } var A=sc.adv[q]; if(A) return new THREE.Vector3(A.x,SA.Y+A.haut+1.9*A.S*1.0,A.z+.4); return new THREE.Vector3(sc.moi.x,SA.Y+.7,sc.moi.z); }
+function saToc(sc,id){ sc.tocs=[0,.19,.38]; sc.tocT=0; sc.tocQ=id; saSon('toc'); var A=sc.adv[id]; if(A){ A.e.pique=1; A.e.chant=.01; } var p=A?saLieu(sc,id):saDevant(sc,0,.12,5.2,1).p; setTimeout(function(){ if(sc.fini) return; saTexte(sc,'COQ !','#FFD36B',p,A?1.5:2.0,2.4); n3Gerbe(sc,p,60,1.0,['#FFD25A','#FFF0C0','#FF9A4A']); },420); }
+function saTexte(sc,t,c,p,taille,duree){ var b=n3Bulle(sc,t,c,taille); b.position.copy(p); sc.monde.add(b); sc.bul.push({g:b,t:0,d:duree||1.5,y:p.y}); sc.actif=sc.temps+3; }
+var SA_SONS={carte:function(){ souffle(.10,.10); note(900,.03,'triangle',.02); },pose:function(){ souffle(.05,.12); note(190,.05,'triangle',.07); },flip:function(){ souffle(.06,.08); },colle:function(){ note(660,.1,'triangle',.1); note(990,.14,'triangle',.09,.07); },rate:function(){ glisse(330,140,.26,'sawtooth',.08); },toc:function(){ SONS.toc(); }};
+function saSon(n,retard){ if(typeof sonOk!=='undefined'&&!sonOk) return; if(SA.muet&&Date.now()<SA.muet&&n!=='toc') return; SA.muet=n==='toc'?0:Date.now()+45; setTimeout(function(){ try{ reveillerAudio(); if(audio) SA_SONS[n](); }catch(e){} },retard||0); }
+
+/* ============================================================
+   LE MOUVEMENT : appelé à chaque image
+   ============================================================ */
+function saDoux(t){ return t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2; }
+function saPas(sc,dt,T){
+  var et=EL.etat, D=SA.doigt, n=0, M=sc.cartes3, G=M.geometry, fa=G.attributes.aFace.array, lu=G.attributes.aLum.array, m4=sc.m4b||(sc.m4b=new THREE.Matrix4()), sv=sc.svb||(sc.svb=new THREE.Vector3()), vp=sc.vpb||(sc.vpb=new THREE.Vector3()), k, i; if(!et) return;
+  function pousser(p,q,s,fc,l0,l1,l2,l3){ if(n>=M.instanceMatrix.count) return; m4.compose(p,q,sv.set(s,s,s)); M.setMatrixAt(n,m4); fa[n]=fc; lu[n*4]=l0; lu[n*4+1]=l1; lu[n*4+2]=l2; lu[n*4+3]=l3; n++; }
+  /* la pioche : un vrai paquet, la carte du dessus respire quand c'est à moi */
+  var pul=.5+.5*Math.sin(T*4.2); for(i=0;i<(SA.tas||0);i++){ var h=t3hasard(i*3+1), P=saTasMemo(sc,i,h), der=i===SA.tas-1&&sc.jouable&&!(D&&D.quoi==='pioche'&&D.actif); if(der){ vp.copy(P.p); vp.y+=.030+.045*pul; vp.z+=.02; pousser(vp,P.q,P.s,SA.DOS,1,.72,.22,.35+.5*pul); } else pousser(P.p,P.q,P.s,SA.DOS,0,0,0,0); }
+  for(k in sc.c){ var e=sc.c[k], a=e.a, u;
+    if(e.cam&&e.but){ var w=saDevant(sc,e.cam[0],e.cam[1],e.cam[2],e.cam[3],e.cam[4]); e.but.p.copy(w.p); e.but.q.copy(w.q); }
+    if(D&&D.actif&&D.u===e.u){ /* sous le doigt : elle suit, et se penche avec la vitesse */
+      var c=saDevant(sc,D.nx,D.ny+.05,D.prof,D.ech,-.16); e.p.lerp(c.p,Math.min(1,dt*22)); var qz=saQ().setFromAxisAngle(SA_ZZ,Math.max(-.5,Math.min(.5,-D.vx*.10))); c.q.multiply(qz); if(e.cache) c.q.multiply(SA.demi); e.q.slerp(c.q,Math.min(1,dt*14)); e.s+=(D.ech-e.s)*Math.min(1,dt*12); e.a=null; }
+    else if(a){ a.t+=dt; if(a.t>=0){ u=Math.min(1,a.t/a.d); var z=saDoux(u); e.p.lerpVectors(a.p,e.but.p,z); e.p.y+=Math.sin(Math.PI*z)*a.arc; e.q.slerpQuaternions(a.q,e.but.q,z); e.s=a.s+(e.but.s-a.s)*z; if(u>=1){ e.a=null; if(e.cache) e.fc=SA.DOS; } } }
+    else if(e.but){ if(e.cam){ e.p.copy(e.but.p); e.q.copy(e.but.q); } else { e.p.lerp(e.but.p,Math.min(1,dt*12)); e.q.slerp(e.but.q,Math.min(1,dt*12)); } e.s=e.but.s; if(e.cache) e.fc=SA.DOS; }
+    vp.copy(e.p); if(e.flotte&&!a) vp.y+=Math.sin(T*2.1)*.018*(sc.lent?0:1); var l=e.l, but=0, r=1,g=.72,bl=.2;
+    if(e.sel) but=1; else if(e.cible){ but=.42+.34*pul; if(!e.a&&!sc.lent) vp.y+=.012+.012*Math.sin(T*4.2+(e.u%5)); } else if(e.ech){ but=.35+.2*pul; r=.8; g=.85; bl=1; } if(D&&D.actif&&D.cible&&D.cible===e.slot) { but=1.3; r=.5; g=1; bl=.75; }
+    l[0]+=(r-l[0])*.2; l[1]+=(g-l[1])*.2; l[2]+=(bl-l[2])*.2; l[3]+=(but-l[3])*Math.min(1,dt*10); pousser(vp,e.q,e.s,e.fc,l[0],l[1],l[2],l[3]>.01?l[3]:0);
+  }
+  /* la carte qu'on tire de la pioche, avant que la table réponde */
+  if(SA.attente){ var A2=SA.attente; if(D&&D.actif&&D.quoi==='pioche'){ var c2=saDevant(sc,D.nx,D.ny+.05,D.prof,D.ech,-.16); c2.q.multiply(SA.demi); A2.p.lerp(c2.p,Math.min(1,dt*22)); A2.q.slerp(c2.q,Math.min(1,dt*10)); A2.s+=(D.ech-A2.s)*Math.min(1,dt*10); } pousser(A2.p,A2.q,A2.s,SA.DOS,0,0,0,0); if((A2.t+=dt)>4) SA.attente=null; }
+  M.count=n; M.instanceMatrix.needsUpdate=true; G.attributes.aFace.needsUpdate=true; G.attributes.aLum.needsUpdate=true;
+  /* lumières : le chevalet de celui qui joue, la lanterne */
+  [sc.moi].concat(Object.keys(sc.adv).map(function(id){ return sc.adv[id].ch; })).forEach(function(c){ c.lu=(c.lu||0)+(c.feu-(c.lu||0))*Math.min(1,dt*6); c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar(.18+c.lu*(3.2+1.6*Math.sin(T*4.2))); });
+  var fl=1+.10*Math.sin(T*11)+.06*Math.sin(T*17+1), nu=1-sc.uCiel.a.value; sc.flamme.material.uniforms.f.value=2.0*fl; sc.flamme.scale.set(1,1+.05*Math.sin(T*9),1); sc.lampe.value.set(sc.lant.position.x,SA.Y+.30,sc.lant.position.z,(.55+1.5*nu)*fl);
+  var hb=sc.decide||(D&&D.actif&&D.cible==='defausse'); sc.hal.material.opacity+=((hb?(D&&D.cible==='defausse'?.75:.30+.12*pul):0)-sc.hal.material.opacity)*Math.min(1,dt*8);
+  /* toc toc : la table tremble, une onde part */
+  if(sc.tocs){ sc.tocT+=dt; while(sc.tocs.length&&sc.tocT>=sc.tocs[0]){ sc.tocs.shift(); sc.sec=1; sc.ondeT=0; var A3=sc.adv[sc.tocQ]; sc.onde.position.set(A3?A3.ch.x:sc.moi.x,.02,A3?A3.ch.z:sc.moi.z-1.2); } if(!sc.tocs.length&&sc.tocT>1.4) sc.tocs=null; }
+  if(sc.ondeT!==undefined&&sc.ondeT<1){ sc.ondeT+=dt*1.25; sc.onde.scale.setScalar(.2+sc.ondeT*4.2); sc.onde.material.opacity=.9*Math.pow(1-Math.min(1,sc.ondeT),2); }
+  Object.keys(sc.adv).forEach(function(id){ saPasCoq(sc,sc.adv[id],dt,T); });
+  for(i=sc.bul.length-1;i>=0;i--){ var B=sc.bul[i]; B.t+=dt; var v=B.t/B.d; if(v>=1){ sc.monde.remove(B.g); B.g.material.dispose(); sc.bul.splice(i,1); continue; } B.g.quaternion.copy(sc.cam.quaternion); B.g.position.y=B.y+.30*saDoux(Math.min(1,B.t*2.2))+.10*B.t; B.g.material.opacity=v<.14?Math.sin(v/.14*Math.PI*.5)*1.08:v>.78?1-(v-.78)/.22:1; sc.actif=T+1; }
+  if(D||SA.attente||(et.phase==='jeu'&&et.tour===EL.moi)) sc.actif=Math.max(sc.actif,T+1.5);
+}
+function saTasMemo(sc,i,h){ var c=sc.tasM||(sc.tasM={}), k=i+'|'+sc.tel+sc.sabotZ; return c[k]||(c[k]=saPoseTas(sc,-1,i,.0068,(h-.5)*.012,(t3hasard(i+90)-.5)*.012,(h-.5)*.05,false)); }
+/* un coq adverse : il respire, regarde le jeu, pioche du bec, toque et chante */
+function saPasCoq(sc,A,dt,T){
+  var q=A.coq, E=A.e, t=T+A.r0*3, ac=A.ch.feu, et=EL.etat, tient=et&&et.phase==='jeu'&&et.tour===A.id&&et.tenue?1:0; E.act=(E.act||0)+(ac-(E.act||0))*Math.min(1,dt*4); E.tient=(E.tient||0)+(tient-(E.tient||0))*Math.min(1,dt*5);
+  ['joie','honte','pique'].forEach(function(k){ if(E[k]>0) E[k]=Math.max(0,E[k]-dt*(k==='pique'?1.7:.62)); });
+  var ch=0; if(E.chant>0){ E.chant+=dt; ch=E.chant<2.2?Math.sin(Math.min(1,E.chant/2.0)*Math.PI):0; if(E.chant>2.6) E.chant=0; }
+  var pic=E.pique>0?Math.abs(Math.sin((1-E.pique)*Math.PI*3)):0, jo=E.joie||0, ho=E.honte||0, bat=jo>.02?Math.sin(T*24)*jo:0, vers=Math.atan2(-A.x*.25,1)*0;
+  /* de trois quarts, tourné vers la table ; quand c'est à lui il se penche sur ses cartes */
+  var cap=-Math.PI/2+(A.x>0?-.62:A.x<0?.62:.62)+Math.sin(t*.31)*.10-E.act*.10*(A.x>0?-1:1); q.rotation.y+=(cap-q.rotation.y)*Math.min(1,dt*4); q.position.y=1.27+Math.abs(Math.sin(jo*Math.PI*3))*.28*jo;
+  q.ailes[0].rotation.x=-jo*.9-bat*.7-ch*.35-pic*.25; q.ailes[1].rotation.x=jo*.9+bat*.7+ch*.35+pic*.25;
+  q.cou.rotation.z=ch*.5-pic*.95-E.act*.16-ho*.55+Math.sin(t*1.7)*.03; q.cou.scale.y=1+ch*.16; q.tete.rotation.z=ch*.42+pic*.2+E.act*.05-E.tient*.10; q.tete.rotation.y=(Math.sin(t*.9)*.30*(Math.sin(t*.31)>0?1:.25)+(ho>.05?Math.sin(T*16)*.35*ho:0))*(1-E.tient);
+  q.bec.rotation.z=-ch*(.55+.12*Math.sin(T*30))-E.tient*.10; q.corps.rotation.z=ch*.14-E.act*.05+Math.sin(t*1.2)*.012; q.queue.rotation.z=Math.sin(t*1.3)*.04-ch*.15; q.barb.forEach(function(b){ b.rotation.z=Math.sin(t*4)*.07+ch*.3+pic*.4; });
+  var o={temps:t,coqE:{chant:E.chant||0}}; n3FinCoq(o,q,t); if(A.mort){ q.visible=false; } else q.visible=true;
+  A.lu=(A.lu===undefined?0:A.lu)+(ac-(A.lu||0))*Math.min(1,dt*5); A.neon.material.color.copy(A.neon.material.userData.c).multiplyScalar(A.mort?.15:1.1+A.lu*(2.6+1.2*Math.sin(T*4.2))); A.gelee.material.color.copy(A.gelee.material.userData.c).multiplyScalar(A.mort?.05:.20+A.lu*.5);
+  if(A.etoile.visible){ A.etoile.rotation.y=T*1.8; A.etoile.position.y=3.35+Math.sin(T*2.2)*.05; } if(jo>.05||ch>.05||pic>.05) sc.actif=T+1;
+}
+
+/* ============================================================
+   LES GESTES
+   Glisser de la pioche vers soi : piocher. Poser la carte tenue sur une des
+   siennes : échanger ; sur la défausse : jeter. Glisser une carte sur la
+   défausse : coller. Deux tapes sur la table : coquer. Toucher marche aussi.
+   ============================================================ */
+function saEcran(sc,p){ var v=sc.v3.copy(p).project(sc.cam); return {x:(v.x+1)/2*sc.w,y:(1-v.y)/2*sc.h,z:v.z}; }
+/* la carte touchée : on lance un rayon, avec un peu de tolérance pour le doigt */
+function saViser(sc,X,Y,saufU){
+  var ray=sc.ray, inv=sc.invb||(sc.invb=new THREE.Matrix4()), o=new THREE.Vector3(), d=new THREE.Vector3(), l=[], k, m=new THREE.Matrix4(); ray.setFromCamera({x:X/sc.w*2-1,y:1-Y/sc.h*2},sc.cam);
+  function essai(p,q,s,quoi,tol,bonus){ m.compose(p,q,sc.un.set(s,s,s)); inv.copy(m).invert(); o.copy(ray.ray.origin).applyMatrix4(inv); d.copy(ray.ray.direction).transformDirection(inv); if(Math.abs(d.z)<.02) return; var t=-o.z/d.z; if(t<0) return; var x=Math.abs(o.x+d.x*t)-SA.W/2, y=Math.abs(o.y+d.y*t)-SA.H/2, hors=Math.max(0,x,y), di=p.distanceTo(sc.cam.position), px=di*Math.tan(sc.cam.fov*Math.PI/360)*2/sc.h/s; if(hors>tol*px) return; l.push(Object.assign({hors:hors/px,di:di-(bonus||0)},quoi)); }
+  for(k in sc.c){ var e=sc.c[k]; if(e.u===saufU) continue; if(e.lieu==='main') essai(e.p,e.q,e.s,{quoi:'slot',ref:e.slot,u:e.u},11); else if(e.lieu==='tenue') essai(e.p,e.q,e.s,{quoi:'tenue',u:e.u},6,2); else if(e.lieu==='defausse'&&e.u===sc.dessus) essai(e.p,e.q,e.s*1.15,{quoi:'defausse'},16); }
+  var P=saTasMemo(sc,Math.max(0,(SA.tas||1)-1),.5); essai(P.p,P.q,P.s*1.15,{quoi:'pioche'},16); if(!sc.dessus){ var Q=saPoseTas(sc,1,0,0,0,0,0,true); essai(Q.p,Q.q,Q.s*1.15,{quoi:'defausse'},16); }
+  /* le coq compte pour son joueur */
+  Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id], p=saEcran(sc,new THREE.Vector3(A.x,SA.Y+A.haut+.85*A.S,A.z)), h=saEcran(sc,new THREE.Vector3(A.x,SA.Y+A.haut+1.9*A.S,A.z)), r=Math.abs(h.y-p.y)*.72; if(Math.abs(X-p.x)<r&&Math.abs(Y-p.y)<r*1.5) l.push({quoi:'coq',id:id,hors:3,di:60}); });
+  l.sort(function(a,b){ return Math.round(a.hors/3)-Math.round(b.hors/3)||a.di-b.di; }); return l[0]||{quoi:'table'};
+}
+/* où tombe la carte qu'on lâche : on regarde le doigt et le centre de la carte, le plus proche gagne */
+function saDepot(sc,D){
+  var P=[[D.x,D.y],[D.x,D.y-D.h*.52]], best=null, k, e; function loin(p){ return Math.min.apply(null,P.map(function(q){ return Math.hypot(p.x-q[0],p.y-q[1]); })); }
+  for(k in sc.c){ e=sc.c[k]; if(e.u===D.u||e.lieu!=='main') continue; var d=loin(saEcran(sc,e.p)); if(d<sc.w*(sc.tel?.17:.055)&&(!best||d<best.d)) best={ref:e.slot,d:d}; }
+  /* jeter ne se rattrape pas : il faut être vraiment sur la défausse, et avoir bougé pour de bon */
+  var dd=loin(saEcran(sc,saLieu(sc,'defausse'))), R=sc.w*(sc.tel?.135:.055); if(dd<R&&Math.hypot(D.x-D.x0,D.y-D.y0)>28&&(!best||dd<best.d)) return 'defausse'; return best?best.ref:null;
+}
+function saGestes(boite){
+  if(boite.__salle) return; boite.__salle=true;
+  function lieu(e){ var r=boite.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  function moiSlot(ref){ return ref&&ref.indexOf(EL.moi+':')===0; }
+  boite.addEventListener('pointerdown',function(e){ var sc=N3.sSalle; if(!sc||sc.fini||SA.doigt||!EL.etat) return; var p=lieu(e), v=saViser(sc,p.x,p.y); SA.doigt={id:e.pointerId,x:p.x,y:p.y,x0:p.x,y0:p.y,t:performance.now(),v:v,quoi:v.quoi,ref:v.ref,u:v.u,vx:0,h:sc.h*.15,nx:0,ny:0,prof:sc.tel?2.9:3.3,ech:sc.tel?1.12:1.05}; try{ boite.setPointerCapture(e.pointerId); }catch(x){} sc.actif=sc.temps+6; });
+  boite.addEventListener('pointermove',function(e){
+    var sc=N3.sSalle, D=SA.doigt, p=lieu(e); if(!sc||sc.fini) return; if(e.pointerType==='mouse'&&!D){ sc.px=p.x/sc.w*2-1; sc.py=p.y/sc.h*2-1; var v=saViser(sc,p.x,p.y); boite.style.cursor=v.quoi==='table'?'':'pointer'; return; }
+    if(!D||D.id!==e.pointerId) return; D.vx=D.vx*.7+(p.x-D.x)*.3; D.x=p.x; D.y=p.y; D.nx=p.x/sc.w*2-1; D.ny=1-(p.y-D.h*.35)/sc.h*2; sc.actif=sc.temps+6;
+    if(!D.actif&&Math.hypot(p.x-D.x0,p.y-D.y0)>10) saDebutGlisse(sc,D);
+    if(D.actif) D.cible=saDepot(sc,D);
+  });
+  function fin(e){ var sc=N3.sSalle, D=SA.doigt; if(!D||D.id!==e.pointerId) return; SA.doigt=null; if(!sc||sc.fini) return; if(e.type==='pointercancel'){ saRetour(sc,D); return; } if(D.actif) saLacher(sc,D); else saTape(sc,D); }
+  boite.addEventListener('pointerup',fin); boite.addEventListener('pointercancel',fin); boite.addEventListener('pointerleave',function(){ var sc=N3.sSalle; if(sc){ sc.px*=.5; sc.py*=.5; } });
+}
+function saDebutGlisse(sc,D){
+  var et=EL.etat, p=et.pouvoir, moi=EL.moi;
+  if(D.quoi==='pioche'){ if(!sc.jouable){ if(!D.dit&&et.phase==='jeu'){ D.dit=1; toucherPioche(); } return; } var P=saTasMemo(sc,Math.max(0,SA.tas-1),.5); SA.attente={p:P.p.clone(),q:P.q.clone(),s:P.s,t:0}; D.actif=true; saSon('carte'); jouer({type:'piocher'}).then(function(ok){ if(!ok) SA.attente=null; }); return; }
+  if(D.quoi==='tenue'&&sc.decide){ D.actif=true; return; }
+  if(D.quoi==='slot'){ if(et.phase!=='jeu'&&et.phase!=='depart') return; var mien=D.ref.indexOf(moi+':')===0; if(et.phase==='depart'&&(!mien||departVisible(Number(D.ref.split(':')[1])))) return; if(et.vus&&et.vus[moi]) return; D.actif=true; saSon('carte'); }
+}
+function saRetour(sc,D){ if(SA.attente&&D.quoi==='pioche') return; var e=sc.c[D.u]; if(e){ e.cle=null; } saSync(EL.etat,EL.moi); }
+/* la carte est lâchée */
+function saLacher(sc,D){
+  var et=EL.etat, moi=EL.moi, c=saDepot(sc,D), p=et.pouvoir, mienne=c&&c!=='defausse'&&c.indexOf(moi+':')===0;
+  if(D.quoi==='pioche'||D.quoi==='tenue'){
+    var suite=function(){ var t=EL.etat; if(!t||t.tour!==moi||t.etape!=='decider'||t.pouvoir) return false; if(c==='defausse') jouer({type:'jeter'}).then(function(ok){ if(!ok) saSync(EL.etat,moi); }); else if(mienne) jouer({type:'echanger',i:Number(c.split(':')[1])}); else saRetour(sc,D); return true; };
+    if(D.quoi==='tenue'||!suite()){ if(D.quoi==='pioche'){ var n=0, h=setInterval(function(){ if(suite()||++n>40) clearInterval(h); },60); } else suite(); } return;
+  }
+  var ref=D.ref, a=ref.split(':'), slot={j:a[0],i:Number(a[1])}, cc=et.mains[slot.j]&&et.mains[slot.j][slot.i], aMoi=slot.j===moi; saRetour(sc,D); if(!cc) return;
+  var b=c&&c!=='defausse'?{j:c.split(':')[0],i:Number(c.split(':')[1])}:null;
+  if(p&&p.par===moi&&(p.type==='valetnoir'||p.type==='valetrouge')&&b&&b.j!==slot.j){ EL.sel=null; jouer({type:'pouvoir',slot1:slot,slot2:b}); return; }
+  if(EL.sel&&EL.sel.mode==='donner'&&aMoi&&b&&b.j===EL.sel.slot.j){ toucherSlot(ref); return; }
+  if(c==='defausse'&&et.phase==='jeu'){ if(p){ toast('Attends la fin du pouvoir en cours.'); return; } if(aMoi) jouer({type:'coller',slot:slot,uid:cc.u}); else { EL.sel={mode:'donner',slot:slot,uid:cc.u}; renderEL(); } return; }
+  if(aMoi&&b&&b.j===moi&&b.i!==slot.i&&(et.phase==='jeu'||et.phase==='depart')){ jouer({type:'ranger',de:slot.i,vers:b.i}); }
+}
+/* une simple tape : comme avant */
+function saTape(sc,D){
+  var v=D.v, et=EL.etat, m=performance.now(), p=et.pouvoir; if(v.quoi!=='table') sc.tapT=0;
+  if(v.quoi==='slot'){ toucherSlot(v.ref); return; } if(v.quoi==='pioche'){ toucherPioche(); return; } if(v.quoi==='defausse'){ toucherDefausse(); return; } if(v.quoi==='tenue') return;
+  if(v.quoi==='coq'&&p&&p.par===EL.moi&&(p.type==='roinoir'||p.type==='etoile')){ EL.sel=null; jouer({type:'pouvoir',cible:v.id}); return; }
+  if(sc.tapT&&m-sc.tapT<430){ sc.tapT=0; toquerTable(); return; } sc.tapT=m; if(EL.sel){ EL.sel=null; renderEL(); }
+}
+
+/* ============================================================
+   DANS LA PAGE
+   ============================================================ */
+/* la boîte de la 3D ne bouge jamais : la page se redessine par-dessus */
+function saFond(box){ var f=box.querySelector(':scope > .sa-fond'); if(!f){ f=document.createElement('div'); f.className='sa-fond'; box.insertBefore(f,box.firstChild); } return f; }
+function saEnJeu(){ return !!(EL.ouvert&&EL.etat&&EL.code&&EL.etat.phase!=='salon'&&coqJ(EL.etat,EL.moi)); }
+function saAfficher(box){
+  var f=box.querySelector(':scope > .sa-fond'); if(!saEnJeu()||saEtat()==='non'){ if(f){ f.parentNode.removeChild(f); if(N3.sSalle){ n3Finir(N3.sSalle); } } box.classList.remove('salle','sa-attend'); return false; }
+  f=saFond(box); box.classList.add('salle'); box.classList.toggle('sa-attend',saEtat()!=='prete'); if(saEtat()!=='prete') return true;
+  try{ var sc=N3.sSalle; if(sc&&(sc.fini||sc.toile.perdu)){ if(!sc.fini) n3Finir(sc); sc=null; } if(!sc) sc=saScene(f); saGestes(f); n3Loger(sc,f); if(sc.tel===null) saCadre(sc); else saSync(EL.etat,EL.moi); }catch(e){ if(window.console) console.warn('table de jeu 3D',e); SA.non=true; if(N3.sSalle) n3Finir(N3.sSalle); box.classList.remove('salle','sa-attend'); if(f.parentNode) f.parentNode.removeChild(f); setTimeout(renderEL,0); return false; } return true;
+}
+/* on quitte la table : la toile retourne au menu */
+function saFermer(){ var sc=N3.sSalle, b=document.getElementById('enligne'), f=b&&b.querySelector('.sa-fond'); if(sc) n3Finir(sc); if(f) f.parentNode.removeChild(f); if(b) b.classList.remove('salle','sa-attend'); SA.doigt=SA.attente=null; try{ if(mn3Ouvert()&&MN3.neuf&&!MN3.fini) n3Prendre(MN3,'mn3-c'); else apresRender3D(); }catch(e){} }
+/* la fin de manche : on laisse voir les cartes se retourner avant le tableau des points */
+function saBilanPret(et){ if(!document.getElementById('enligne').classList.contains('salle')||saEtat()!=='prete') return true; var c=et.manche+et.phase; if(SA.bil!==c){ SA.bil=c; SA.bilT=Date.now()+1500+et.joueurs.length*430+900; setTimeout(renderEL,SA.bilT-Date.now()+30); } return Date.now()>=SA.bilT; }
+/* pour les tests */
+if(/[?&]local=1/.test(location.search)) window.__salle={sa:SA,ouvrir:function(){ ouvrirEnLigne(); },robots:function(n){ jouerRobots(n); },rejoindre:function(c){ return rejoindreTable(c); },el:function(){ return EL; },dormir:function(){ RO.l={}; RO.minuteurs.forEach(clearTimeout); },jouer:function(id,x){ return id===EL.moi?jouer(x):roJouer(id,x); },mettre:function(f){ var e=coqClone(EL.etat); f(e); EL.etat=e; EL.version++; renderEL(); },etat:saEtat,scene:function(){ return N3.sSalle; },pas:function(s,f){ f=f||30; for(var i=0;i<s*f;i++) n3PasScene(N3.sSalle,1/f); },rendre:function(){ n3Rendre(N3.sSalle); },ou:function(q){ var sc=N3.sSalle, r=sc.boite.getBoundingClientRect(), p; if(q==='pioche') p=saTasMemo(sc,Math.max(0,SA.tas-1),.5).p; else if(q==='defausse') p=saLieu(sc,'defausse'); else for(var k in sc.c) if(sc.c[k].slot===q||sc.c[k].lieu===q) p=sc.c[k].p; if(!p) return null; var v=saEcran(sc,p); return {x:r.left+v.x,y:r.top+v.y}; }};
+
+/* ============================================================
+   LES COQS ROBOTS : jouer seul, sans réseau
+   Même moteur et mêmes règles que le jeu en ligne. Un robot ne triche pas : il
+   ne se sert que des cartes qu'il a le droit d'avoir vues, et il lui arrive
+   d'oublier. Pas d'XP ni de statistiques avec eux.
+   ============================================================ */
+var RO={l:{},minuteurs:[],coup:0};
+var RO_NOMS=['Marius','Fanny','César','Zoé','Titin','Rose','Bastien'];
+/* la table reste dans ce téléphone */
+var TR_ROBOTS={ lire:function(){ return Promise.resolve(EL.etat?{etat:EL.etat,version:EL.version}:null); }, creer:function(){ return Promise.resolve(true); },
+  ecrire:function(code,v,etat){ RO.sale=true; setTimeout(roReflechir,0); return Promise.resolve(v+1); }, ecouter:function(){ return function(){}; }, chatLire:function(){ return Promise.resolve([]); }, chatEcrire:function(){ return Promise.resolve([]); }, signal:function(){ return {envoyer:function(){},fermer:function(){}}; } };
+function jouerRobots(n){
+  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom), noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
+  for(var k=0;k<n;k++){ var id='robot'+k, r=agirCoq(et,id,{type:'rejoindre',nom:noms[k]}); if(r.ok){ et=r.etat; RO.l[id]={sur:.80+.06*(k%3),vu:{},tours:0}; } }
+  var d=agirCoq(et,EL.moi,{type:'demarrer'}); if(d.ok) et=d.etat; if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=et; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; SA.bil=null; renderEL(); roReflechir();
+}
+function roArreter(){ RO.minuteurs.forEach(clearTimeout); RO.minuteurs=[]; RO.l={}; EL.robots=false; }
+function roPlus(f,ms){ var c=RO.coup, t=setTimeout(function(){ if(!EL.robots||!EL.ouvert||c!==RO.coup) return; if(document.hidden){ roPlus(f,600); return; } f(); },ms); RO.minuteurs.push(t); if(RO.minuteurs.length>60) RO.minuteurs.splice(0,30); }
+/* un robot joue un coup : le même chemin que pour un joueur */
+function roJouer(id,a){ if(!EL.etat) return false; var r=agirCoq(EL.etat,id,a,Date.now()); if(!r.ok) return false; var av=EL.etat; EL.etat=r.etat; EL.version++; signaux(av,r.etat); roVoir(av,r.etat); renderEL(); setTimeout(roReflechir,0); return true; }
+/* ce que chaque robot sait : les cartes regardées, et celles qui ont bougé sous ses yeux restent connues */
+function roVoir(a,b){ Object.keys(RO.l).forEach(function(id){ var R=RO.l[id]; if(b.manche!==a.manche) R.vu={}; }); }
+function roConnait(id,c){ var v=RO.l[id].vu[c.u]; return v?c:null; }
+function roMain(et,id){ return (et.mains[id]||[]).map(function(c,i){ return c?{i:i,c:c,k:!!RO.l[id].vu[c.u],p:coqPoints(c,et)}:null; }).filter(Boolean); }
+/* il compte sa main : ce qu'il ne connaît pas vaut 6,5 en moyenne */
+function roTotal(et,id){ return roMain(et,id).reduce(function(s,x){ return s+(x.k?x.p:6.5); },0); }
+function roReflechir(){
+  var et=EL.etat; if(!EL.robots||!et||!EL.ouvert) return; var ids=Object.keys(RO.l), cle=EL.version+et.phase+et.tour+et.etape+(et.pouvoir?et.pouvoir.type:''); if(RO.cle===cle) return; RO.cle=cle; RO.coup++;
+  if(et.phase==='choix'){ var ch=et.choix.filter(function(c){ return !c.fait&&RO.l[c.par]; })[0]; if(ch) roPlus(function(){ var au=coqActifs(et).filter(function(x){ return x!==ch.par; }); roJouer(ch.par,ch.type==='temoin'?{type:'choisir',valeur:COQ_RANGS[coqHasard(13)]}:{type:'choisir',cible:au[coqHasard(au.length)]}); },900); return; }
+  if(et.phase==='depart'){ ids.filter(function(id){ return et.mains[id]&&!et.prets[id]; }).slice(0,1).forEach(function(id){ roPlus(function(){ var m=roMain(EL.etat,id), n=coqNbVues(EL.etat,id); RO.l[id].vu={}; coqMelanger(m.slice()).slice(0,n).forEach(function(x){ RO.l[id].vu[x.c.u]=1; }); roJouer(id,{type:'pret'}); },700+Math.random()*900); }); return; }
+  if(et.phase!=='jeu') return;
+  /* quelqu'un peut coller ? le plus rapide y va, mais il laisse sa chance au joueur */
+  roColler(et,ids); var q=et.pouvoir?et.pouvoir.par:et.tour; if(!RO.l[q]) return;
+  if(et.pouvoir){ roPlus(function(){ roPouvoir(q); },1100+Math.random()*700); return; }
+  if(et.etape==='debut') roPlus(function(){ roDebut(q); },1250+Math.random()*900); else if(et.etape==='decider') roPlus(function(){ roDecider(q); },1150+Math.random()*800);
+}
+function roDebut(id){
+  var et=EL.etat; if(et.phase!=='jeu'||et.tour!==id||et.etape!=='debut'||et.pouvoir) return; var R=RO.l[id], m=roMain(et,id), t=roTotal(et,id), inc=m.filter(function(x){ return !x.k; }).length; R.tours++;
+  /* il coque s'il se croit devant : peu de points, et presque tout connu */
+  if(!et.coq&&!(coqA(et,'coqtard')&&et.manche<4)&&R.tours>1&&inc<=1&&t<=(m.length<=2?5:6.5)+Math.random()*1.5) roJouer(id,{type:'coquer'}); else roJouer(id,{type:'piocher'}); }
+function roDecider(id){
+  var et=EL.etat; if(et.phase!=='jeu'||et.tour!==id||et.etape!=='decider'||et.pouvoir||!et.tenue) return; var c=et.tenue, p=coqPoints(c,et), m=roMain(et,id), pire=null, pv=coqPouvoirDe(et,c), force=coqA(et,'echange');
+  m.forEach(function(x){ var v=x.k?x.p:6.5; if(!pire||v>pire.v||(v===pire.v&&!x.k)) pire={x:x,v:v}; }); var gain=pire?pire.v-p:-9;
+  if(pire&&(force||gain>=(pv?4.5:1.6)||(gain>.5&&!pire.x.k&&!pv))){ RO.l[id].vu[c.u]=1; delete RO.l[id].vu[pire.x.c.u]; roJouer(id,{type:'echanger',i:pire.x.i}); } else roJouer(id,{type:'jeter'});
+}
+function roPouvoir(id){
+  var et=EL.etat, p=et.pouvoir; if(!p||p.par!==id) return; var R=RO.l[id], moi=roMain(et,id), adv=coqActifs(et).filter(function(x){ return x!==id&&!coqIntouchable(et,x)&&(et.mains[x]||[]).some(Boolean); }), hasard=function(l){ return l[coqHasard(l.length)]; }, passe=function(){ roJouer(id,{type:'pouvoir',passer:true}); };
+  if(et.vus&&et.vus[id]){ et.vus[id].forEach(function(v){ R.vu[v.c.u]=1; }); roPlus(function(){ roJouer(id,{type:'vu'}); },900); return; }
+  if(p.type==='joker'){ var inc=moi.filter(function(x){ return !x.k; }).length; roJouer(id,{type:'pouvoir',figure:inc?{r:'D',c:'r'}:adv.length?{r:'R',c:'n'}:{r:'R',c:'r'}}); return; }
+  if(p.type==='damerouge'||p.type==='damenoire'){ var x=moi.filter(function(q){ return !q.k; })[0]; if(!x) return p.type==='damenoire'&&adv.length?roVise(id,hasard(adv)):passe(); if(roJouer(id,{type:'pouvoir',slot:{j:id,i:x.i}})){ R.vu[x.c.u]=1; roPlus(function(){ roJouer(id,{type:'vu'}); },1000); } return; }
+  if(p.type==='roinoir'||p.type==='etoile'){ if(!adv.length) return passe(); var b=adv.slice().sort(function(a,c){ return et.mains[a].filter(Boolean).length-et.mains[c].filter(Boolean).length||coqJ(et,a).score-coqJ(et,c).score; })[0]; if(!roJouer(id,{type:'pouvoir',cible:Math.random()<.7?b:hasard(adv)})) passe(); return; }
+  if(p.type==='valetnoir'||p.type==='valetrouge'){ var g=moi.filter(function(q){ return !coqIntouchable(et,id)&&(q.k?q.p>=8:Math.random()<.45); }).sort(function(a,c){ return (c.k?c.p:6.5)-(a.k?a.p:6.5); })[0]; if(!g||!adv.length) return passe(); var v=hasard(adv), sl=et.mains[v].map(function(c,i){ return c?i:-1; }).filter(function(i){ return i>=0; }), i2=hasard(sl), prise=et.mains[v][i2]; if(roJouer(id,{type:'pouvoir',slot1:{j:id,i:g.i},slot2:{j:v,i:i2}})){ if(p.type==='valetnoir'){ R.vu[prise.u]=1; roPlus(function(){ roJouer(id,{type:'vu'}); },1000); } } else passe(); return; }
+  passe();
+}
+function roVise(id,v){ var et=EL.etat, l=et.mains[v].map(function(c,i){ return c?i:-1; }).filter(function(i){ return i>=0; }), i=l[coqHasard(l.length)]; if(i===undefined||!roJouer(id,{type:'pouvoir',slot:{j:v,i:i}})) roJouer(id,{type:'pouvoir',passer:true}); else roPlus(function(){ roJouer(id,{type:'vu'}); },1000); }
+/* coller une carte de même valeur, si on la connaît */
+function roColler(et,ids){
+  var d=coqDessus(et); if(!d||et.pouvoir||et.interdit) return; coqMelanger(ids.slice()).some(function(id){ if(!et.mains[id]) return false; var x=roMain(et,id).filter(function(q){ return q.k&&q.p>0&&!coqCollable(et,q.c,d); })[0]; if(!x||Math.random()>RO.l[id].sur*.82) return false; var u=x.c.u, du=d.u;
+    roPlusLibre(function(){ var e=EL.etat; if(!e||e.phase!=='jeu'||e.pouvoir||e.interdit) return; var t=coqDessus(e), i=(e.mains[id]||[]).map(function(c){ return c?c.u:0; }).indexOf(u); if(!t||t.u!==du||i<0||!coqFenetreOuverte(e,t,Date.now())) return; roJouer(id,{type:'coller',slot:{j:id,i:i},uid:u}); },1500+Math.random()*1500); return true; });
+}
+function roPlusLibre(f,ms){ var t=setTimeout(function(){ if(EL.robots&&EL.ouvert&&!document.hidden) f(); },ms); RO.minuteurs.push(t); }
+
+/* ============================================================
+   LA ROUE ET LES MACHINES, SIMPLES ET NETTES
+   Le décor (jante d'or, moyeu, aiguille, cadre) est une image rendue une fois
+   pour toutes ; le disque est dessiné une fois puis tourne tout seul.
+   Aucun moteur 3D : le téléphone n'a rien à calculer.
+   ============================================================ */
+var RN={disque:null,cle:'',U:1040/4.1}; /* U : pixels pour une unité ; le disque fait 2 de rayon */
+function rnFichier(n){ return N3_FI['rn-'+n+'.webp']||'3d/rn-'+n+'.webp'; }
+(function(){ try{ var s=document.documentElement.style; [['cadre','cadre-m'],['boule','boule'],['pied','pied']].forEach(function(p){ s.setProperty('--rn-'+p[0],'url("'+rnFichier(p[1])+'")'); }); }catch(e){} })();
+/* les images arrivent en avance : la roue s'affiche d'un coup */
+setTimeout(function(){ ['cadre','amp-a','amp-b','aiguille','cadre-m','boule','pied'].forEach(function(n){ var i=new Image(); i.decoding='async'; i.src=rnFichier(n); }); },1500);
+document.addEventListener('error',function(e){ var i=e.target; if(i&&i.classList&&i.classList.contains('rn-cadre')&&i.parentNode) i.parentNode.classList.add('rn-sans'); },true);
+
+var RN_TONS=['#D42A22','#F0A41C','#0F8470','#263C9C','#E65A82','#6A46C2','#E4701E','#2196B0'];
+function rnMel(c,k){ /* k<0 : plus sombre, k>0 : plus clair */ var n=parseInt(c.slice(1),16), f=k<0?0:255, a=Math.abs(k); return 'rgb('+[n>>16,n>>8&255,n&255].map(function(v){ return Math.round(v+(f-v)*a); }).join()+')'; }
+function rnDisque(){
+  var n=ROUE.length, cle=ROUE.map(function(r){ return r.emo; }).join(''); if(RN.disque&&RN.cle===cle) return RN.disque;
+  var S=1040, U=RN.U, c=document.createElement('canvas'), x, i, a0, a1, pas=2*Math.PI/n, g; c.width=c.height=S; x=c.getContext('2d'); x.translate(S/2,S/2);
+  for(i=0;i<n;i++){ a0=i*pas-Math.PI/2; a1=a0+pas; var t=RN_TONS[(i===n-1&&n%8===1)?3:i%8]; g=x.createRadialGradient(0,0,.6*U,0,0,2.03*U); g.addColorStop(0,rnMel(t,-.55)); g.addColorStop(.28,rnMel(t,-.22)); g.addColorStop(.62,rnMel(t,.06)); g.addColorStop(.88,t); g.addColorStop(1,rnMel(t,-.30)); x.fillStyle=g; x.beginPath(); x.moveTo(0,0); x.arc(0,0,2.03*U,a0,a1+.004); x.closePath(); x.fill(); }
+  /* chaque quartier est un peu bombé */
+  if(x.createConicGradient){ g=x.createConicGradient(-Math.PI/2,0,0); for(i=0;i<n;i++) [[0,'rgba(0,0,0,.34)'],[.16,'rgba(0,0,0,.04)'],[.36,'rgba(255,255,255,.17)'],[.60,'rgba(255,255,255,0)'],[.999,'rgba(0,0,0,.34)']].forEach(function(s){ g.addColorStop((i+s[0])/n,s[1]); }); x.fillStyle=g; x.beginPath(); x.arc(0,0,2.03*U,0,7); x.fill(); }
+  for(i=0;i<n;i++){ x.save(); x.rotate(i*pas); [[7.5,'rgba(30,10,0,.55)'],[4.6,'#D9962E'],[1.5,'#FFEBB4']].forEach(function(l){ x.strokeStyle=l[1]; x.lineWidth=l[0]; x.beginPath(); x.moveTo(0,-.66*U); x.lineTo(0,-2.02*U); x.stroke(); });
+    var y=-1.945*U, r=9.5; g=x.createRadialGradient(-3,y-3,1,0,y,r); g.addColorStop(0,'#FFF6D8'); g.addColorStop(.45,'#F0B347'); g.addColorStop(1,'#7A3E0C'); x.fillStyle=g; x.beginPath(); x.arc(0,y,r,0,7); x.fill(); x.restore(); }
+  var re=1.66, T=Math.min(98,re*U*pas*.80); x.textAlign='center'; x.textBaseline='middle'; x.font=Math.round(T)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=9; x.shadowOffsetY=3;
+  ROUE.forEach(function(q,k){ x.save(); x.rotate((k+.5)*pas); x.fillStyle='#fff'; x.fillText(q.emo,0,-re*U+T*.05); x.restore(); });
+  RN.cle=cle; return RN.disque=c;
+}
+/* pose le disque dans la page, et éclaire le quartier gagnant */
+function rnPoser(){
+  var c=document.getElementById('roue'); if(!c||!c.getContext||c.__fait) return; c.__fait=true; var x=c.getContext('2d'), S=c.width, d=rnDisque(), g=parseInt(c.getAttribute('data-g'),10), n=ROUE.length, pas=2*Math.PI/n, U=RN.U; x.drawImage(d,0,0,S,S);
+  if(g>=0){ var a=g*pas-Math.PI/2; x.translate(S/2,S/2); x.fillStyle='rgba(8,4,24,.44)'; x.beginPath(); x.moveTo(0,0); x.arc(0,0,2.03*U,a+pas,a+2*Math.PI); x.closePath(); x.fill(); x.save(); x.beginPath(); x.moveTo(0,0); x.arc(0,0,2.03*U,a,a+pas); x.closePath(); x.strokeStyle='#FFE27A'; x.shadowColor='#FFB23E'; x.shadowBlur=34; x.lineWidth=7; x.stroke(); x.stroke(); x.restore(); }
+}
+function rnRoue(angle,gagnante){
+  return '<div class="roue-boite" id="roueboite"><canvas class="roue-svg" id="roue" width="1040" height="1040" role="img" aria-label="Roue du folklore" data-g="'+(gagnante==null?-1:gagnante)+'" style="transform:rotate('+angle+'deg)"></canvas>'
+    +'<img class="rn-cadre" src="'+rnFichier('cadre')+'" alt=""><img class="rn-amp a" src="'+rnFichier('amp-a')+'" alt=""><img class="rn-amp b" src="'+rnFichier('amp-b')+'" alt=""><img class="rn-aiguille" src="'+rnFichier('aiguille')+'" alt=""><div class="roue-fleche"></div><div class="roue-flash" id="roueflash"></div></div>';
 }
 
 /* ============================================================
@@ -20977,10 +21351,10 @@ function tb3Post(sc){
 }
 function tb3Tailles(sc){
   var w=Math.max(2,sc.canvas.clientWidth), h=Math.max(2,sc.canvas.clientHeight), q=sc.qual;
-  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2,2.5]:[1,1.25,1.6,2])[q]);
+  var d=sc.neuf?n3Net(q):Math.min(window.devicePixelRatio||1,[1,1.25,1.6,2][q]);
   var cl=[w,h,d,q].join(); if(sc.w===w&&sc.h===h&&sc.d===d&&(!sc.neuf||sc.toile.taille===cl)) return false; if(sc.neuf) sc.toile.taille=cl;
   sc.w=w; sc.h=h; sc.d=d; sc.r.setPixelRatio(d); sc.r.setSize(w,h,false);
-  var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=[.3,.36,.5,.6][q];
+  var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=(sc.neuf?[.24,.30,.40,.50]:[.3,.36,.5,.6])[q]; if(sc.neuf){ var ms=q>1?4:2; if(P.im.samples!==ms){ P.im.samples=ms; P.im.dispose(); } }
   P.im.setSize(W,H); P.ref.setSize(Math.round(W*k),Math.round(H*k)); P.a.setSize(W>>2,H>>2); P.b.setSize(W>>2,H>>2);
   sc.uMer.res.value.set(W,H); sc.cam.aspect=w/h; return true;
 }
@@ -21288,7 +21662,7 @@ function tb3Boucle(sc){
     if(!document.body.contains(sc.neuf?sc.boite:sc.canvas)){ absent+=t-der; der=t; if(absent>120000) tb3Detruire(sc); return; } absent=0;
     if(sc.neuf&&sc.toile.perdu){ tb3Detruire(sc); monterTB3(); return; } /* la carte graphique a lâché : on refait la scène */
     if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)||ecrTiroir()){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<(calme?30:12.5)) return; der=t;
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<n3Pas(sc,calme)) return; der=t;
     if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum)==='lourd'){ tb3Abandon(sc); return; } }
     else if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
     try{ tb3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(!n3Lache(sc)) tb3Abandon(sc); }
@@ -21932,7 +22306,7 @@ function mn3Boucle(sc){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!sc.montre||(sc.neuf&&sc.toile.hote!==sc)||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov,#tiroir.ouvert')){ der=t; return; }
     if(sc.perdu){ var v=MN3_MODES[sc.av].k; mn3Fermer({sec:true}); mn3Detruire(sc); mn3Ouvrir({vers:v}); return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(brut<(calme?30:12.5)) return; der=t;
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(brut<n3Pas(sc,calme)) return; der=t;
     if(sc.neuf){ if(!calme&&!sc.choix&&n3Cadence(sc,brut,!sc.main)==='lourd'){ mn3Abandon(sc); return; } }
     else if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
     try{ mn3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('menu 3D',e); mn3Abandon(sc); }
@@ -21996,7 +22370,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
 
 /* ---------- le réglage et l'entrée depuis le menu classique ---------- */
 function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les cinq colonnes sur la mer après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
-function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; return bloc('<div class="switch"><span>Nouveaux graphismes 3D<br><span style="font-size:12.5px;color:var(--dim2)">bois verni, laiton, verre et vrai coq à plumes ; à couper si ton appareil chauffe</span></span><button class="tog '+(n3Voulu()?'on':'')+'" data-neuf3d-regler="1" aria-label="Nouveaux graphismes 3D"><i></i></button></div>'); }
+function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; return bloc('<div class="switch"><span>Nouveaux graphismes 3D<br><span style="font-size:12.5px;color:var(--dim2)">bois verni, laiton, verre et vrai coq à plumes ; à couper si ton appareil chauffe'+(n3MesureTexte()?'<br>'+n3MesureTexte():'')+'</span></span><button class="tog '+(n3Voulu()?'on':'')+'" data-neuf3d-regler="1" aria-label="Nouveaux graphismes 3D"><i></i></button></div>'); }
 function boutonMenu3D(){ return mn3Voulu()&&mn3Possible()&&t3pret()?'<button class="btn mn3-retour" data-menu3d-ouvrir="1">Voir le menu en 3D</button>':''; }
 
 /* banc d'essai */

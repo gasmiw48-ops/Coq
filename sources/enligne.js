@@ -114,7 +114,7 @@ var TR_LOCAL={
     return function(){ clearInterval(t); window.removeEventListener('storage',ev); };
   }
 };
-function TR(){ return (elParam('local')||elLS('coq:el:mock')==='1')?TR_LOCAL:TR_SB; }
+function TR(){ return EL.robots?TR_ROBOTS:(elParam('local')||elLS('coq:el:mock')==='1')?TR_LOCAL:TR_SB; }
 
 /* ---------- état de l'écran ---------- */
 var EL={ouvert:false,code:null,etat:null,version:0,moi:null,stop:null,sel:null,envoi:false,
@@ -141,10 +141,10 @@ function fermerEnLigne(){
   quitterAppel(true);
   if(EL.chatStop) EL.chatStop(); EL.chatStop=null; EL.chat=[]; EL.chatMax=0; EL.nonLus=0; EL.chatOuvert=false;
   if(EL.sig){ EL.sig.fermer(); EL.sig=null; } EL.presents={};
-  if(EL.stop) EL.stop(); EL.stop=null; EL.code=null; EL.etat=null; EL.sel=null;
+  if(EL.stop) EL.stop(); EL.stop=null; EL.code=null; EL.etat=null; EL.sel=null; roArreter();
+  EL.ouvert=false; saFermer();
   var box=document.getElementById('enligne'); if(box){ box.hidden=true; box.innerHTML=''; }
   document.body.classList.remove('el-actif');
-  EL.ouvert=false;
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
 }
 function recevoir(etat,version){
@@ -235,10 +235,11 @@ function renderEL(){
   else h=vueTableEL();
   var saisie=box.querySelector('[data-el-msg]'), garde=null;
   if(saisie) garde={v:saisie.value,f:document.activeElement===saisie,a:saisie.selectionStart,b:saisie.selectionEnd};
-  box.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL()+panneauChatEL();
+  var sal=saAfficher(box), pg=box.querySelector(':scope > .el-page'); if(!pg){ pg=document.createElement('div'); pg.className='el-page'; box.appendChild(pg); } if(sal&&saEnJeu()) h=vueSalleEL();
+  pg.innerHTML='<div class="el-in">'+h+'</div>'+overlaysEL()+panneauChatEL();
   if(garde){ var s2=box.querySelector('[data-el-msg]'); if(s2){ s2.value=garde.v; if(garde.f){ s2.focus(); try{ s2.setSelectionRange(garde.a,garde.b); }catch(e){} } } }
   var fil=box.querySelector('.ch-fil'); if(fil) fil.scrollTop=fil.scrollHeight;
-  if(typeof placerTable3D==='function') placerTable3D();
+  if(!sal&&typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
   if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
 }
@@ -264,6 +265,7 @@ function vueAccueilEL(){
     +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
     +'</div>'
     +'<div class="el-bloc"><button class="el-btn prim gros" data-el-creer>➕ Créer une table</button>'
+    +(!SA_ESSAI?'':'<div class="el-ou">ou jouer tout de suite contre des coqs robots</div><div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>')
     +'<div class="el-ou">ou rejoindre avec un code</div>'
     +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" value="'+esc(code)+'" autocapitalize="characters">'
     +'<button class="el-btn" data-el-rejoindre>Rejoindre</button></div></div>'
@@ -369,6 +371,17 @@ function vueTableEL(){
   h+=journalEL(et);
   return h;
 }
+/* la table en 3D prend tout l'écran : par-dessus, seulement l'utile */
+function vueSalleEL(){
+  var et=EL.etat, moi=EL.moi, mj=coqJ(et,moi), der=et.journal.length?et.journal[et.journal.length-1]:null, folk=bandeauFolk(et), monTour=et.phase==='jeu'&&et.tour===moi;
+  return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'Table <b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'
+    +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk aria-label="Les pouvoirs">\u{1F3A1}</button>':'')
+    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
+    +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
+    +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
+    +'<div class="sa-bas">'+(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')
+    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><b>'+esc(mj.nom)+'</b><span>'+mj.score+' pt'+(Math.abs(mj.score)>1?'s':'')+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]?' ★':'')+'</span></div><div class="sa-dit">'+statutEL(et)+'</div></div>'+actionsEL(et)+'</div>';
+}
 function bandeauFolk(et){
   if(et.regles.mode!=='folklore'||!et.folk) return '';
   var f=et.folk, moi=EL.moi, l=[];
@@ -434,6 +447,8 @@ function statutEL(et){
   if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…';
   var coqTxt=et.coq?' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour':'';
   if(et.tour===moi){
+    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche'+(et.coq?'':', ou tape deux fois sur la table pour coquer')+'.'+coqTxt;
+    if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes pour l’échanger, ou sur la défausse pour la jeter.'+coqTxt;
     if(et.etape==='debut') return t3pret()
       ?'<b>À toi.</b> Touche la pioche'+(et.coq?'':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
       :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':', ou toque sur la table pour coquer')+'.'+coqTxt;
@@ -441,7 +456,7 @@ function statutEL(et){
       ?'<b>Touche la défausse</b> pour jeter ta pioche, ou une de tes cartes pour l’échanger.'+coqTxt
       :'<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;
   }
-  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt+(t3pret()?'<br><small>Pour coller, touche directement la carte.</small>':'');
+  return 'C’est à <b>'+esc(coqNom(et,et.tour))+'</b> de jouer.'+coqTxt+(N3.sSalle?'<br><small>Pour coller, glisse ta carte sur la défausse.</small>':t3pret()?'<br><small>Pour coller, touche directement la carte.</small>':'');
 }
 function actionsEL(et){
   var moi=EL.moi, p=et.pouvoir, b=[];
@@ -484,6 +499,7 @@ function overlaysEL(){
   if(EL.vueRegles) return fenetreEL('<h2>\u{1F3A1} Les pouvoirs</h2>'+listeFolk((et.folk&&et.folk.roue)?['chaos'].concat(et.folk.roue):et.regles.partie,'partie',false)
     +listeFolk(et.folk?et.folk.manche:et.regles.manche,'manche',false)+'<button class="el-btn prim" data-el-fermerfolk>Fermer</button>');
   /* une carte regardée (dame, valet noir) */
+  if(et.vus&&et.vus[moi]&&N3.sSalle&&saEtat()==='prete') return '<div class="sa-vu"><b>'+(et.vus[moi][0].j===moi?'Ta carte n°'+(et.vus[moi][0].i+1):'Carte n°'+(et.vus[moi][0].i+1)+' de '+esc(coqNom(et,et.vus[moi][0].j)))+'</b><span>Retiens-la : tu ne la reverras pas.</span><button class="el-btn prim" data-el-vu>C’est retenu</button></div>';
   if(et.vus&&et.vus[moi]) return fenetreEL('<div class="el-lab">Tu regardes '
     +(et.vus[moi][0].j===moi?'ta carte n°'+(et.vus[moi][0].i+1):'la carte n°'+(et.vus[moi][0].i+1)+' de '+esc(coqNom(et,et.vus[moi][0].j)))+'</div>'
     +'<div class="el-vue">'+et.vus[moi].map(function(v){ return elCarte(v.c,'xl'); }).join('')+'</div>'
@@ -494,7 +510,7 @@ function overlaysEL(){
     if(c) return fenetreEL(choixEL(et,c),'folk');
   }
   if(et.phase==='depart'&&!et.prets[moi]&&(!t3pret()||!coqNbVues(et,moi))) return fenetreEL(departEL(et),'depart');
-  if(et.phase==='bilan'||et.phase==='finpartie') return fenetreEL(bilanEL(et),'bilan');
+  if((et.phase==='bilan'||et.phase==='finpartie')&&saBilanPret(et)) return fenetreEL(bilanEL(et),'bilan');
   return '';
 }
 function fenetreEL(contenu,cls){ return '<div class="el-fen '+(cls||'')+'"><div class="el-fen-in">'+contenu+'</div></div>'; }
@@ -547,6 +563,7 @@ function brancherEnLigne(box){
     if(d.elReessayer!==undefined){ EL.erreur=null; renderEL(); return; }
     if(d.elPrenom){ elLS('coq:el:nom',d.elPrenom); renderEL(); return; }
     if(d.elCreer!==undefined){ creerTable(); return; }
+    if(d.elRobots){ jouerRobots(Number(d.elRobots)); return; }
     if(d.elRejoindre!==undefined){ var ch=box.querySelector('[data-el-code]'); rejoindreTable(ch&&ch.value); return; }
     if(d.elRetour){ rejoindreTable(d.elRetour); return; }
     if(d.elPartager!==undefined){ partagerTable(); return; }
@@ -681,7 +698,7 @@ function departVisible(i){
 function majChronoDepart(){
   var c=document.querySelector('.el-chrono b'); var d=EL.depart;
   if(c&&d&&d.fin) c.textContent=Math.max(0,Math.ceil((d.fin-Date.now())/1000));
-  if(typeof placerTable3D==='function') placerTable3D();
+  if(N3.sSalle) saSync(EL.etat,EL.moi); else if(typeof placerTable3D==='function') placerTable3D();
 }
 function statutDepart(et){
   var n=coqNbVues(et,EL.moi), d=departEtat();

@@ -367,3 +367,85 @@ def fr_haki():  # figue sultane : turban, aigrette et rubis
     for j,(a,L) in enumerate(((1.45,.98),(1.75,.80),(1.18,.80))): plume3(f,(0,-.78,1.05),(math.cos(a),.10,math.sin(a)),L,.13,['#F4F0E4','#E8DCC0','#E8DCC0'][j],['#FFFFFF','#FFF3D0','#FFF3D0'][j],0,.45)
     P=cb([(.62,-.10,.62),(.92,-.16,.30),(.98,-.20,-.10),(1.10,-.22,-.45)],24); f.a(tube(P,np.interp(np.linspace(0,1,24),[0,.3,1],[.13,.16,.09]),12,.45),'#F6EBD2',.55,0,.2); f.os(tube([P[-1]+[0,0,.02],P[-1]+[.01,0,-.05]],[.10,.085],12,.45))
     return f
+# ---------- les six fruits validés par Wass le 26 décembre 2026 ----------
+def fleche3(f,P,r,c='#FFC34D'):  # une flèche d'or qui suit une courbe
+    P=np.asarray(P,float); f.os(tube(P[:-1],r,12),c); d=nrm(P[-1]-P[-3]); f.os(pose(rev([(1e-3,-.01),(r*2.7,0),(r*2.75,r*.5),(1e-3,r*5.2)],22),P[-2],d),c)
+@fruit
+def fr_futa():  # nectarine double : deux nectarines collées, qui rejouent
+    f=Fr()
+    for s in (-1,1):
+        g=globe(76,50,lambda d,A,E:d*(1-.080*np.exp(-(np.abs(np.mod(A+PI/2+PI,TAU)-PI)/.14)**1.5)*np.sin(E)**.4-.10*np.exp(-(E/.30)**2))[:,None]*[.80,.78,.80]); g=rot(g,y=s*.20,z=s*.34); d=g.V/.8; n=br(d,2.6,3+s); k=ss(-.35,.75,d[:,2]*.55-d[:,1]*.30+s*d[:,0]*.25+.55*(n-.45)); c=mx('#FFC04A','#F0382E',k); c=mx(c,'#B3101E',ss(.72,1.,k)*.55); f.a(dep(g,s*.50,0,-.05+.05*s),c,.10,0,1.,4)
+        oeil2(f,(s*.50+.18*s-.13,-.70,.12+.05*s),(s*.10-.06,-1,.10),.115,e=1.2); oeil2(f,(s*.50+.18*s+.13,-.70,.12+.05*s),(s*.10+.06,-1,.10),.115,e=1.2); f.a(tube(cb([(s*.66-.11,-.735,-.10+.05*s),(s*.66,-.755,-.165+.05*s),(s*.66+.11,-.735,-.10+.05*s)],12),.020,8),'#6A0A14',.3,0,.6)
+    for s in (-1,1): f.a(tube(cb([(s*.44,0,.62),(s*.34,0,.86),(s*.10,0,1.04),(0,0,1.12)],16),.045,9),'#6A4420',.5,0,.5)
+    f.a(boule(.075,(0,0,1.12),14,10),'#6A4420',.5,0,.5); f.fe((0,0,1.12),(-.95,-.35,.25),.2,1.,L=.70,l=.25); f.fe((0,0,1.12),(.95,-.35,.25),-.2,1.,L=.70,l=.25)
+    for a0 in (.42,PI+.42): t=np.linspace(a0,a0+2.05,44); fleche3(f,np.stack([1.56*np.cos(t),0*t+.42,.06+1.38*np.sin(t)],-1),.060)   # la flèche « on rejoue » fait le tour
+    return f
+@fruit
+def fr_sube():  # banane glissante : la peau s'ouvre, la flaque brille
+    f=Fr(); P=cb([(.30,0,-.62),(.10,0,-.20),(.02,0,.30),(.16,0,.82),(.44,0,1.22)],60); t=np.linspace(0,1,60); R=np.interp(t,[0,.08,.5,.88,1],[.20,.27,.29,.20,.05]); S=tube(P,(R[:,None]*(1+.035*np.cos(5*np.linspace(0,TAU,40,endpoint=False)))[None]),40); f.a(S,mx('#FFF1C2','#FFE08A',br(S.V,5.,2)),.38,0,.5); f.a(boule((.055,.055,.05),P[-1]+[.02,0,.02],10,8),'#6A4A1E',.6,0,.2)
+    for i in range(4):  # quatre pans de peau
+        a=-PI/2+.55+i*PI/2; u=np.array([math.cos(a),math.sin(a),0]); Q=cb([np.array([.27,0,-.50])+u*.20,np.array([.24,0,-.18])+u*.46,np.array([.24,0,-.36])+u*.92,np.array([.24,0,-.86])+u*1.22],26); T=nrm(np.gradient(Q,axis=0)); v=np.array([-u[1],u[0],0]); N=np.cross(T,v); w=np.interp(np.linspace(0,1,26),[0,.25,.7,1],[.20,.27,.20,.02]); y=np.linspace(-1,1,9)
+        V=(Q[:,None]+v*(w[:,None]*y)[...,None]+N[:,None]*(-.10*(w[:,None]/.27)*(1-y**2))[...,None]).reshape(-1,3); V2=(Q[:,None]+v*(w[:,None]*y*.97)[...,None]+N[:,None]*(.030-.10*(w[:,None]/.27)*(1-y**2))[...,None]).reshape(-1,3); q=grille(26,9,False); tt=np.repeat(np.linspace(0,1,26),9); f.a(Su(V,q),mx(mx('#FFD21E','#FFB400',br(V,3.,4)),'#7A5A1A',ss(.90,1.,tt)),.18,0,1.,4); f.a(Su(V2,q[:,::-1]),'#FFE58C',.42,0,.3)
+    f.a(rot(boule((.12,.12,.16),(0,0,0),14,10),x=0).copie(boule((.12,.12,.16),(.30,0,-.80),14,10).V),mx('#FFD21E','#8A8A2A',.35),.3,0,.6)
+    r=np.linspace(0,1,14); A=np.linspace(0,TAU,90,endpoint=False); L=1.36*(1+.10*np.sin(3*A+.6)+.06*np.sin(5*A)); X=.18+(r[:,None]*L*np.cos(A)).ravel(); Y=(r[:,None]*L*.92*np.sin(A)).ravel(); Z=-1.02+.065*np.sqrt(np.clip(1-r**6,0,1))[:,None]*np.ones(90); f.a(Su(np.c_[X,Y,Z.ravel()],grille(14,90)),mx('#48C8F4','#D4F6FF',np.repeat(r,90)**3*.6),.02,0,1.); f.a(Su(np.c_[X,Y,np.full(len(X),-1.045)],grille(14,90)),'#2A7AA8',.2,0,1.)
+    for i in range(5): b=i*TAU/5+.3; f.a(pose(plaque(np.array([(math.cos(PI/2+k*PI/5)*(.115 if k%2==0 else .050),math.sin(PI/2+k*PI/5)*(.115 if k%2==0 else .050)) for k in range(10)]),.040,.012),(.40+.55*math.cos(b),.42*math.sin(b),1.36+.10*math.sin(b)),(.2*math.cos(b),-1,.1)),'#FFC22E',.15,.4,1.,2)
+    for s in (-1,1): oeil2(f,(.055+s*.105,-.275,.50),(s*.10,-1,.08),.085,e=1.35)
+    f.a(boule((.055,.03,.075),(.055,-.285,.27),12,9),'#7A1420',.3,0,.6); return f
+@fruit
+def fr_hane():  # pamplemousse boomerang : la moitié rose, et le boomerang qui revient
+    f=Fr(); n=80; g=globe(n,40,lambda d,A,E:1-.012*ss(.5,.8,br(d,16.,3,2))); V=g.V.copy(); V[:,1]=np.where(V[:,1]<-.12,-.12,V[:,1]); f.a(g.copie(V),mx('#FFB03A','#FF8A3E',br(g.d,3.,2)),.26,0,1.,4); y=-.125
+    def rd(r0,r1,c,z,ru=.3,ve=.8): r=np.linspace(r0,r1,4); A=np.linspace(0,TAU,96,endpoint=False); f.a(Su(np.c_[(r[:,None]*np.cos(A)).ravel(),np.full(4*96,z),(r[:,None]*np.sin(A)).ravel()],grille(4,96)),c,ru,0,ve)
+    rd(.0001,.985,'#FFE9C8',y-.004,.5,.3)
+    for i in range(11):  # les quartiers roses, gonflés et brillants
+        a0=TAU*i/11+.035; a1=TAU*(i+1)/11-.035; q=np.linspace(0,1,12); w=np.linspace(0,1,9); r=.10+.78*q; A=a0+(a1-a0)*w; e=.085*np.sqrt(np.clip(np.sin(PI*np.clip(q,.001,.999))[:,None]**.7*np.sin(PI*np.clip(w,.001,.999))[None]**.8,0,1)); p=.5*(a0+a1); s=(A[None]-p)*(r[:,None])*.96; U=np.stack([r[:,None]*np.cos(p)*1.0-s*np.sin(p),y-.004-e,r[:,None]*np.sin(p)+s*np.cos(p)],-1).reshape(-1,3); f.a(Su(U,grille(12,9,False)),mx('#E8284A','#FF7A86',.25+.75*br(U*[1,1,1],9.,3)),.06,0,1.,4)
+    f.a(pose(rev([(1e-3,.03),(.085,.02),(.10,0)],24),(0,y-.01,0),(0,-1,0)),'#FFF0D8',.4,0,.5)
+    t=np.linspace(-1,1,44); P=np.stack([1.18*t,-.62+.30*np.abs(t)**2-.05,-.62+.62*np.abs(t)**1.5+.10*t],-1); w=np.interp(np.abs(t),[0,.75,.94,1],[.185,.165,.13,.02]); S=tube(P,w,16,.30,haut=(0,-1.,.25)); k=np.abs(np.r_[np.repeat(t,16),-1,1]); c=mx('#A8481A','#7A2C0E',br(S.V*[2,8,8],1.,3)); c=np.where((np.abs(k-.62)<.075)[:,None],hx('#FFF2D8'),c); c=np.where((np.abs(k-.40)<.045)[:,None],hx('#12A08A'),c); c=np.where((k>.82)[:,None],hx('#E0202E'),c); f.a(S,c,.22,0,1.,1)
+    for a0,a1 in ((-.10,1.05),(PI-.10,PI+1.05)):
+        for j,r in enumerate((1.20,1.31,1.42)): a=np.linspace(a0+.10*j,a1-.16*j,34); f.l(tube(np.stack([r*np.cos(a),0*a-.42,-.25+r*.80*np.sin(a)],-1),.024*np.linspace(1,.08,34)**.8+.002,7),['#FFF0B8','#FF9AB0','#8FF0E0'][j],1.0)
+    f.fe((.05,.10,.98),(.75,-.35,.55),.2,1.,L=.60,l=.22); tige(f,(0,.12,.96),.16,.05,.04); return f
+@fruit
+def fr_toge():  # figue de barbarie : la raquette, les fruits rouges et les épines d'or
+    f=Fr(); s=globe(72,50,lambda d,A,E:np.stack([d[:,0]*(.86+.06*d[:,2]),d[:,1]*.30,d[:,2]*1.10],-1)); f.a(s,mx('#2E7A3A','#8CCB5A',.45+.35*s.d[:,2]+.5*(br(s.d,3.,2)-.5)),.34,0,.6,4)
+    def epines(c,n,L=.20,k=3):
+        c=np.asarray(c,float); n=nrm(np.asarray(n,float)); f.a(pose(boule((.036,.036,.018),(0,0,0),10,7),c,n),'#F2E3B0',.6,0,.2)
+        for i in range(k): a=i*TAU/k+c[0]*9; u=nrm(n+.42*(repere(n)@np.array([math.cos(a),math.sin(a),0]))); f.os(pose(rev([(.0115,0),(.008,L*.5),(1e-3,L)],6),c,u),'#FFDf8A',.2)
+    for i in range(-2,3):
+        for j in range(-3,4):
+            x=.29*i+(.145 if j%2 else 0); z=.255*j; 
+            if (x/.84)**2+(z/1.08)**2>.80 or (abs(x)<.36 and -.30<z<.34): continue
+            y=-.30*math.sqrt(max(0,1-(x/.86)**2-(z/1.1)**2)); epines((x,y,z),(x*.5,-1,z*.35),.21,3)
+    for x,z,g,e in ((-.52,1.00,.42,.92),(.02,1.24,.0,1.10),(.56,.98,-.44,.94),(.92,.40,-1.05,.72)):  # les fruits
+        u=np.array([-math.sin(g),0,math.cos(g)]); b=globe(40,28,lambda d,A,E:np.stack([d[:,0]*.235,d[:,1]*.225,d[:,2]*.33-.05*np.exp(-(E/.45)**2)],-1)); b=rot(b,y=-g); f.a(dep(b,x,-.02,z,e),mx('#C8143A','#FF7A2E',ss(-.6,.9,-b.d[:,2]+.6*(br(b.d,3.,4)-.4))),.14,0,1.,4); o=np.array([x,-.02,z])
+        for q in range(9): a=q*2.4; h=-.18+.05*q; r=.225*math.sqrt(max(.05,1-(h/.33)**2)); p=rot(Su(np.array([[r*math.cos(a),r*math.sin(a),h]]),np.zeros((1,3),int)),y=-g).V[0]*e+o; p[1]<.05 and epines(p,p-o,.115,2)
+        if e>1: 
+            for q in range(9): a=TAU*q/9; F=feuille(.24,.085,.40,.25,10,.012,bout=.9); f.a(axe(F,o+u*.30*e+[.03*math.cos(a),.03*math.sin(a),0],(math.cos(a),math.sin(a),.95)),mx('#FF5AA8','#FFE24A',ss(.0,.8,1-F.t)),.35,0,.5,5)
+    for s_ in (-1,1): oeil2(f,(s_*.17,-.285,.10),(s_*.06,-1,.02),.115,e=1.05); f.a(tube(cb([(s_*.05,-.385,.215),(s_*.17,-.40,.275),(s_*.30,-.365,.31)],10),.028*(1-.4*np.abs(np.linspace(-1,1,10))**2),8),'#14401E',.4,0,.4)
+    f.a(tube(cb([(-.11,-.305,-.13),(0,-.32,-.085),(.11,-.305,-.13)],12),.020,8),'#14401E',.4,0,.4); return f
+@fruit
+def fr_yoru():  # cassis couvre-feu : il dort, bonnet sur la tête, la lune veille
+    f=Fr(); s=globe(80,54,r=(.92,.90,.90)); f.a(s,mx(mx('#0C0A26','#3A2A86',.35+.5*s.d[:,2]*.6+.6*(br(s.d,2.6,2)-.4)),'#8A7AE0',ss(.62,.9,br(s.d,2.,6))*.25),.10,0,1.,4)
+    for i in range(7): a=i*TAU/7; f.a(axe(feuille(.26,.09,.3,.3,8,.02,bout=.6),(.10*math.cos(a),.10*math.sin(a)-.0,-.86),(math.cos(a),math.sin(a),-.75)),'#4A3A1E',.7,0,.1)
+    for x in (-1,1):  # paupières closes
+        a=np.linspace(PI+.25,TAU-.25,18); P=np.stack([x*.30+.150*np.cos(a),0*a-.90,.02+.095*np.sin(a)],-1); P[:,1]=-np.sqrt(np.clip(1-(P[:,0]/.92)**2-(P[:,2]/.90)**2,0,1))*.90-.012; f.a(tube(P,.022,8),'#EDE6FF',.3,0,.6)
+        for q in (3,8,14): f.a(tube([P[q],P[q]+[(q-8.5)*.007,-.02,-.055]],[.013,.004],6),'#EDE6FF',.3,0,.5)
+        f.a(boule((.085,.03,.055),(x*.50,-.755,-.16),12,9),'#E05A9A',.5,0,.2)
+    f.a(boule((.045,.03,.055),(0,-.905,-.20),12,9),'#2A0E3A',.3,0,.5)
+    u=.20; P=cb([(0,0,.52),(.02,.02,.96),(.26,.06,1.36),(.66,.0,1.40),(.94,-.10,1.08)],60); t=np.linspace(0,1,60); R=np.interp(t,[0,.10,.35,.7,1],[.80,.70,.42,.20,.06]); k=36; S=tube(P,R[:,None]*(1+.03*np.cos(9*np.linspace(0,TAU,k,endpoint=False)+3)[None]),k); st=np.cos(S.t*34)>0; f.a(S,mx('#2C4FD0','#F2ECFF',st*1.),.75,0,.1)
+    A=np.linspace(0,TAU,33); 
+    for i in range(30): a=TAU*i/30; f.a(boule(.110,(.80*math.cos(a),.785*math.sin(a),.50+.02*math.sin(5*a)),10,7),mx('#E6DEFA','#FFFFFF',.5+.5*math.sin(i*2.1)),.9,0,0)
+    for i in range(16): d=fib(16)[i]; f.a(boule(.085,np.array([.96,-.10,.98])+d*.075,9,7),'#FFFFFF',.9,0,0)
+    a=np.linspace(-1.95,1.95,40); L=np.r_[np.stack([.40*np.cos(a),.40*np.sin(a)],-1),np.stack([-.10+.34*np.cos(a[::-1]*.80)*.82+.02,.355*np.sin(a[::-1]*.995)],-1)]; f.a(pose(rot(plaque(L*[-1,1],.11,.030),z=.35),(-1.02,-.35,.98),(.15,-1,.05)),'#FFC83A',.16,.55,1.,2)
+    for x,z,e in ((-1.30,.40,.075),(-.72,1.42,.060),(1.28,.62,.065),(1.18,-.42,.055)): f.l(pose(plaque(np.array([(math.cos(q*PI/4)*(e if q%2==0 else e*.30),math.sin(q*PI/4)*(e if q%2==0 else e*.30)) for q in range(8)]),.012,.003),(x,-.45,z),(0,-1,0)),'#FFF0B0',1.1)
+    return f
+@fruit
+def fr_kawa():  # mangoustan troqueur : la coque s'ouvre, les flèches échangent
+    f=Fr(); lim=lambda A:1.36+.03*np.sin(6*A)
+    def co(d,A,E): e=lim(A)+(PI-lim(A))*(E/PI); D=np.stack([np.sin(e)*np.cos(A),np.sin(e)*np.sin(A),np.cos(e)],-1); return D*[.95,.95,.86]
+    s=globe(72,36,co); f.a(s,mx('#3A0C38','#8A2A66',.35+.5*br(s.V,2.6,3)+.2*s.V[:,2]),.20,0,1.,4); A=np.linspace(0,TAU,73); e=lim(A); V=np.concatenate([np.stack([r*.95*np.sin(e)*np.cos(A),r*.95*np.sin(e)*np.sin(A),.86*np.cos(e)+h],-1) for r,h in ((1.,0),(.985,.03),(.90,.045),(.80,.02),(.74,-.10))]); f.a(Su(V,grille(5,73,False)),mx('#A83A5A','#F2B0B8',np.repeat([0,.3,.8,1.,.6],73)),.35,0,.6)
+    for i in range(6):  # les quartiers blancs
+        a=TAU*i/6+.2; b=globe(30,22,lambda d,A_,E:np.stack([d[:,0]*.325*(1+.22*d[:,2]*0),d[:,1]*.245*(1-.25*d[:,0]),d[:,2]*.40],-1)); f.a(dep(rot(b,z=a),.40*math.cos(a),.40*math.sin(a),.24),mx('#EFE6DA','#FFFFFF',.55+.45*b.d[:,2]),.10,0,1.)
+    H=np.array([0,.04,1.16]); g=globe(60,26,lambda d,A_,E:(lambda q:np.stack([np.sin(q)*np.cos(A_)*.90,np.sin(q)*np.sin(A_)*.90,np.cos(q)*.80-.42],-1))(E/PI*1.22)); g=rot(g,y=-.22); f.a(dep(g,*H),mx('#3A0C38','#8A2A66',.35+.5*br(g.V,2.6,5)),.20,0,1.,4); g2=globe(60,20,lambda d,A_,E:(lambda q:np.stack([np.sin(q)*np.cos(A_)*.82,np.sin(q)*np.sin(A_)*.82,np.cos(q)*.70-.42],-1))(E/PI*1.24)); g2=rot(g2,y=-.22); f.a(dep(Su(g2.V,g2.F[:,::-1]),*H),'#D8788A',.5,0,.2)
+    tp=H+rot(Su(np.array([[0,0,.38]]),np.zeros((1,3),int)),y=-.22).V[0]; f.a(tube(cb([tp,tp+[-.05,0,.14],tp+[-.03,0,.26]],10),.055,9),'#6A4A22',.5,0,.4)
+    for i in range(4): a=PI/4+i*PI/2; f.a(axe(feuille(.36,.17,.25,.10,14,.026,bout=.62),tp+[.03*math.cos(a),.03*math.sin(a),0],(math.cos(a),math.sin(a),-.12)),mx('#3FAE45','#B8D85A',feuille(.36,.17,.25,.10,14,.026,bout=.62).t*.7),.34,0,.7,5)
+    for sx in (1,-1): t=np.linspace(-.95,.95,40); fleche3(f,np.stack([sx*(.42+1.02*np.cos(t)),0*t-.10,.52+sx*-.92*np.sin(t)],-1),.062,'#FFC34D' if sx>0 else '#4FD8C6')   # une descend, l'autre monte
+    return f

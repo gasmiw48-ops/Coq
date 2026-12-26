@@ -19,7 +19,7 @@ function n3Charger(){
     N3.etat='charge';
     Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp')])
       .then(function(){ return new Promise(function(o,x){ (function f(){ try{ if(n3GrainTranche()) setTimeout(f,12); else o(); }catch(e){ x(e); } })(); }); })
-      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,900); setTimeout(n3ChargerTable,1800); }).catch(non);
+      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerTable,1800); }).catch(non);
   });
 }
 function n3Image(n){ return new Promise(function(o,x){ var i=new Image(); i.onload=function(){ N3.img[n.split('.')[0]]=i; if(i.decode) i.decode().then(o,o); else o(); }; i.onerror=function(){ x(new Error(n)); }; i.src=N3_FI[n]||'3d/'+n; }); }
@@ -53,6 +53,8 @@ function n3Fondre(l){
   var r=new THREE.BufferGeometry(); r.setIndex(new B(I,1)); r.setAttribute('position',new B(P,3)); r.setAttribute('normal',new B(N,4,true)); r.setAttribute('aC',new B(C,4,true)); r.setAttribute('aM',new B(M,4,true)); r.computeBoundingSphere(); return r;
 }
 /* un mot en lettres d'ivoire cerclées d'or, hauteur de police 1, centré */
+/* un mot sculpté, à la taille voulue sans dépasser une largeur (plaques des colonnes du mode table) */
+function n3MotMesh(t,taille,large,mat){ var q=n3Mot(t), k=Math.min(taille,large/q.l), m=new THREE.Mesh(q.g,mat); m.scale.setScalar(k); return m; }
 function n3Mot(s){
   s=String(s).toUpperCase(); var L=0, l=[]; s.split('').forEach(function(c){ if(c===' '){ L+=.2; return; } if(!N3.f['g_'+c]){ c=c.normalize?c.normalize('NFD').charAt(0):'-'; if(!N3.f['g_'+c]) c='-'; } l.push({c:c,x:L}); L+=N3.av[c]; });
   if(!l.length) return {g:new THREE.BufferGeometry(),l:.01}; return {g:n3Fondre(l.map(function(o){ return {g:n3Geo('g_'+o.c),m:new THREE.Matrix4().makeTranslation(o.x-L/2,-N3.cap/2,0)}; })),l:L};
@@ -217,7 +219,7 @@ function n3Toile(){
 function n3Lache(sc){ try{ if(sc.neuf&&sc.r.getContext().isContextLost()){ n3Perdre(sc.toile); if(sc.menu) sc.perdu=true; return true; } }catch(e){} return false; }
 function n3Perdre(R){ if(R.perdu) return; R.perdu=true; var t=Date.now(), l=N3.pertes=(N3.pertes||[]).filter(function(x){ return t-x<60000; }); l.push(t); if(l.length>3) N3.etat='lourd'; }
 function n3Prendre(sc,cls){
-  var R=sc.toile; if(R.hote&&R.hote!==sc&&!R.hote.fini) n3Photo(R.hote); if(R.canvas.parentNode!==sc.boite) sc.boite.appendChild(R.canvas); if(cls) R.canvas.className=cls; if(sc.photo&&sc.photo.parentNode) sc.photo.parentNode.removeChild(sc.photo); R.hote=sc; sc.cadreSale=true; sc.w=0;
+  var R=sc.toile; if(R.hote&&R.hote!==sc&&!R.hote.fini) n3Photo(R.hote); if(R.canvas.parentNode!==sc.boite) sc.boite.appendChild(R.canvas); if(cls) R.canvas.className=cls; if(sc.photo&&sc.photo.parentNode) sc.photo.parentNode.removeChild(sc.photo); R.hote=sc; sc.cadreSale=true; sc.w=0; sc.im=0;
 }
 function n3Photo(sc){
   if(!sc.boite||!sc.boite.isConnected||sc.menu||!sc.w) return; try{ var c=sc.photo||(sc.photo=document.createElement('canvas')), v=sc.toile.canvas; n3Rendre(sc); c.width=v.width; c.height=v.height; c.getContext('2d').drawImage(v,0,0); c.className=v.className+' n3-photo'; sc.boite.appendChild(c); }catch(e){}
@@ -244,13 +246,14 @@ function n3Rendre(sc){
   /* les reflets suivent le jour, mais pas à chaque image : au plus quand ça se voit, puis une fois posé */
   var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
-  if(sc.qual>2||sc.im%2){ /* le reflet dans la mer : une image sur deux suffit */
+  if(sc.sansReflet){ r.setRenderTarget(P.ref); r.clear(); }
+  else if(sc.im<3||sc.im%[4,3,2,1][sc.qual]===0){ /* le reflet dans la mer : une image sur deux ou trois suffit */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
   }
   sc.uMer.tR.value=P.ref.texture;
-  if(sc.qual>=2&&sc.im%2) r.shadowMap.needsUpdate=true; sc.cle.castShadow=sc.qual>=2;
+  if(sc.im<3||sc.im%[10,5,3,2][sc.qual]===0) r.shadowMap.needsUpdate=true; /* couper les ombres obligerait à tout recompiler : on les rafraîchit juste moins souvent */
   r.setRenderTarget(P.im); r.clear(); r.render(S,C);
   if(sc.qual>=1){ P.quad.material=P.flou; var f=P.flou.uniforms, w=P.a.width, h=P.a.height;
     f.t.value=P.im.texture; f.s.value=2.2; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.s.value=0; f.t.value=P.a.texture; f.d.value.set(0,1/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam);
@@ -271,24 +274,34 @@ function n3PasCiel(sc,dt,T){
   sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(sc.lent?9:.7)); var a=Math.max(0,Math.min(1,Math.pow(sc.aube,1.1)*1.06)), u=sc.uCiel; u.t.value=sc.uMer.t.value=T; u.a.value=a;
   sc.cle.intensity=.95+1.2*a; sc.rives.forEach(function(d,i){ d.intensity=d.userData.i*(i<2?.22+.78*a:1.5-.5*a); }); sc.contre.intensity=1.2*a; sc.coq.matiere.userData.u.uSo.value=.15+.85*a;
 }
-window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return !!N3.jeuxOk; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
+window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return N3.etat==='ok'; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
 
 /* ============================================================
-   LA CADENCE : l'image s'adapte à l'appareil
-   On part du niveau qui allait bien la dernière fois ; on baisse dès que ça
-   peine, on remonte quand il reste de la marge.
+   LA CADENCE : l'image s'adapte à l'appareil, sans jamais devenir floue
+   Quand ça peine, on enlève d'abord des effets (reflets, ombres), puis on passe
+   à 30 images par seconde. La netteté, elle, ne descend pas : une image nette à
+   30 vaut mieux qu'une image en gros pixels à 60.
    ============================================================ */
-function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
-function n3Retenir(q){ try{ localStorage.setItem('coq:3dq',q); }catch(e){} }
+function n3Tactile(){ return matchMedia('(pointer:coarse)').matches; }
+function n3Net(q){ return Math.min(window.devicePixelRatio||1,(n3Tactile()?[2,2,2,2.25]:[1,1.25,1.5,2])[q]); }
+function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq2'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
+function n3Retenir(q){ try{ localStorage.setItem('coq:3dq2',q); }catch(e){} }
+/* le temps à laisser entre deux images */
+function n3Pas(sc,calme){ return calme||sc.trente?30:12.5; }
 function n3Cadence(sc,brut,libre){
-  if(brut>300||window.__tb3Patient) return; var c=sc.cad; c.n++; c.s+=brut; if(c.n<40) return; var m=c.s/c.n, b=m<18.4?(c.b||0)+1:0; sc.cad={n:0,s:0,b:b}; if(sc.temps<1.2) return;
-  if(m>24){
-    var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet la qualité */
-    if(E&&m>31.5&&m<35.5&&Math.abs(m-E.m)<1.8){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
+  if(brut>300||window.__tb3Patient||sc.temps<1.5) return; var c=sc.cad; if(!c.l) c=sc.cad={l:[],b:0,f:0}; c.l.push(brut); if(c.l.length<45) return;
+  /* la médiane : un à-coup isolé (chargement, page redessinée) ne compte pas */
+  var m=c.l.sort(function(a,b){ return a-b; })[22]; c.l=[]; N3.mesure={q:sc.qual,ms:Math.round(m*10)/10,t:!!sc.trente}; try{ localStorage.setItem('coq:3dm',JSON.stringify(N3.mesure)); }catch(e){}
+  if(sc.trente){ return m>70?'lourd':undefined; }
+  if(m>23){
+    c.b=0; var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet les effets */
+    if(E&&m>31&&m<36&&Math.abs(m-E.m)<2){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
     if(sc.bride&&m<38) return;
-    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else if(m>95) return 'lourd';
-  } else if(b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; sc.cad.b=0; sc.cadreSale=true; n3Retenir(sc.qual); }
+    if(++c.f<2) return; c.f=0; /* deux mesures de suite, sinon on ne touche à rien */
+    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else sc.trente=true;
+  } else { c.f=0; if(m<18.4&&++c.b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; c.b=0; sc.cadreSale=true; n3Retenir(sc.qual); } }
 }
+function n3MesureTexte(){ var m=N3.mesure; if(!m) try{ m=JSON.parse(localStorage.getItem('coq:3dm')||'null'); }catch(e){} if(!m) return ''; return 'Mesuré sur cet appareil : '+Math.min(60,Math.round(1000/m.ms))+' images par seconde, effets '+m.q+' sur 3'; }
 /* ---------- les programmes de la carte graphique ----------
    tous compilés en parallèle ; on attend sans rien bloquer, puis on les branche un par un.
    La fonction rend « true » tant qu'il reste à faire. */

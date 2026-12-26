@@ -1,0 +1,2 @@
+// au départ, puis à moi de jouer, puis une carte tenue
+module.exports=async({page,photo,pas})=>{ await pas(2); await photo('depart'); const r=await page.evaluate(()=>{ const s=__salle.scene(), i=s.r.info; return {cartes:Object.keys(s.c).length,adv:Object.keys(s.adv).length,prog:i.programs.length,appels:i.render.calls,tri:i.render.triangles,geo:i.memory.geometries,tex:i.memory.textures}; }); console.log(JSON.stringify(r)); };

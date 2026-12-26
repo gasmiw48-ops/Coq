@@ -1,5 +1,5 @@
 /* ============================================================
-   FRUITS DÉFENDUS — 28 fruits, chacun avec son design 3D original
+   FRUITS DÉFENDUS — 34 fruits, chacun avec son design 3D original
    (forme, motif gravé, tige, lueur). Rendu three.js : une vignette
    par fruit (calculée une fois), et une vue 3D qui tourne quand on
    en ouvre un. Sans WebGL : l'emoji du fruit.
@@ -60,7 +60,20 @@ var FRUITS=[
   {cle:'yomi', emo:'\u{1F480}', nom:'Pomme phénix', util:1, pouvoir:'Seconde vie : si tu es éliminé, tu reviens tout seul à 80 points (une fois).',
    d:{forme:'oeuf', motif:'os', c1:'#ECE6D6', c2:'#2A2A2A', tige:'branche', lueur:'#9BFFDA'}},
   {cle:'haki', emo:'\u{1F451}', nom:'Figue sultane', util:1, pouvoir:'Domination : tous les autres te montrent une carte de leur choix.',
-   d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}}
+   d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}},
+  /* les six fruits validés par Wass le 26 décembre 2026 */
+  {cle:'futa', emo:'\u{23E9}', nom:'Nectarine double', util:1, pouvoir:'Double tour : tu joues deux tours de suite.',
+   d:{forme:'coeur', motif:'bandes', c1:'#FF6A3A', c2:'#FFC04A', tige:'feuille', brillant:true}},
+  {cle:'sube', emo:'\u{1F34C}', nom:'Banane glissante', util:2, pouvoir:'Glissade : à son prochain tour, un adversaire doit jeter la carte qu’il pioche, sans l’échanger.',
+   d:{forme:'goutte', motif:'pois', c1:'#FFD21E', c2:'#FFF3CC', tige:'branche', brillant:true}},
+  {cle:'hane', emo:'\u{1FA83}', nom:'Pamplemousse boomerang', util:2, pouvoir:'Retour à l’envoyeur : le prochain pouvoir lancé contre toi repart sur celui qui l’a lancé.',
+   d:{forme:'rond', motif:'rayons', c1:'#FF7A86', c2:'#FFB03A', tige:'feuille', brillant:true}},
+  {cle:'toge', emo:'\u{1F335}', nom:'Figue de Barbarie', util:1, pouvoir:'Épines : jusqu’à la fin de la manche, celui qui vise tes cartes avec un pouvoir pioche une carte de pénalité.',
+   d:{forme:'piques', motif:'ecailles', c1:'#5BB05A', c2:'#FFD98A', tige:'branche'}},
+  {cle:'yoru', emo:'\u{1F319}', nom:'Cassis couvre-feu', util:1, pouvoir:'Couvre-feu : personne ne peut coquer pendant un tour de table complet.',
+   d:{forme:'rond', motif:'nebuleuse', c1:'#1E1650', c2:'#8A7AE0', tige:'aucune', lueur:'#7A6AF0'}},
+  {cle:'kawa', emo:'\u{1F503}', nom:'Mangoustan troqueur', util:1, pouvoir:'Troc : à la fin de la manche, tu échanges ton score de la manche avec un joueur, sauf celui qui a coqué. L’app fait l’échange toute seule.',
+   d:{forme:'rond', motif:'bulles', c1:'#6A1A58', c2:'#F2B0B8', tige:'branche', brillant:true}}
 ];
 function fruitDe(cle){ for(var i=0;i<FRUITS.length;i++) if(FRUITS[i].cle===cle) return FRUITS[i]; return null; }
 

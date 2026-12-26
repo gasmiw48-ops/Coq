@@ -444,76 +444,9 @@ function animerCartesSplash(cartes,dt){
   });
 }
 var T3_ROUE=null;
-function monterRoue3D(){
-  var boite=document.getElementById('roueboite'), svg=document.getElementById('roue');
-  if(!boite||!svg||!t3pret()) return;
-  if(n3JeuxPrets()&&!mn3Ouvert()){ try{ n3MonterRoue(boite,svg); return; }catch(e){ if(window.console) console.warn('roue 3D',e); N3.jeuxOk=false; } }
-  if(themeApp()==='neon') return;
-  if(T3_ROUE&&!T3_ROUE.fini&&boite.contains(T3_ROUE.canvas)) { T3_ROUE.svg=svg; return; }
-  if(T3_ROUE&&!T3_ROUE.fini&&T3_ROUE.canvas){ boite.appendChild(T3_ROUE.canvas); T3_ROUE.svg=svg; majTexRoue(T3_ROUE,svg); return; }
-  var canvas=document.createElement('canvas'); canvas.className='roue3d';
-  boite.appendChild(canvas); boite.classList.add('roue-3d');
-  var sc={canvas:canvas,r:t3rendu(canvas,{alpha:true}),scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(35,1,0.1,30),svg:svg};
-  var S=sc.scene;
-  var disque=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.08,96),[
-    new THREE.MeshStandardMaterial({color:CAFE.laiton,metalness:.85,roughness:.3}),
-    new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.5}),
-    new THREE.MeshStandardMaterial({color:CAFE.bois})]);
-  disque.rotation.x=Math.PI/2;
-  var pivot=new THREE.Group(); pivot.add(disque); S.add(pivot);
-  var jante=new THREE.Mesh(new THREE.TorusGeometry(1.04,0.06,16,96),themeApp()==='casino'?new THREE.MeshStandardMaterial({map:texBois(),color:'#7A2E1C',roughness:.35}):t3laiton()); S.add(jante);
-  var ampoules=[];
-  for(var k=0;k<24;k++){ var a=k/24*Math.PI*2;
-    var b=new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8),new THREE.MeshStandardMaterial({color:'#FFF2D0',emissive:t3p().ampoule,emissiveIntensity:1}));
-    b.position.set(Math.cos(a)*1.13,Math.sin(a)*1.13,0.03); S.add(b); ampoules.push(b); }
-  var fleche=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.26,4),new THREE.MeshStandardMaterial({color:CAFE.terracotta,metalness:.3,roughness:.4}));
-  fleche.visible=false;
-  var moyeu=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.14,0.14,24),t3laiton()); moyeu.rotation.x=Math.PI/2; moyeu.position.z=0.06; S.add(moyeu);
-  S.add(new THREE.HemisphereLight('#FFE3B8','#2A140A',0.9));
-  var dl=new THREE.DirectionalLight('#FFF1D8',1.4); dl.position.set(-2,3,4); S.add(dl);
-  var pl=new THREE.PointLight('#FFB65C',1.2,8); pl.position.set(1.5,1.5,2); S.add(pl);
-  sc.disque=disque; sc.pivot=pivot;
-  majTexRoue(sc,svg);
-  sc.maj=function(dt,t){
-    var w=canvas.clientWidth||300, h=canvas.clientHeight||300; t3taille(sc,w,h);
-    sc.cam.position.set(0,-0.42,3.95); sc.cam.lookAt(0,0.06,0);
-    var ang=0;
-    try{ var m=getComputedStyle(sc.svg).transform; if(m&&m!=='none'){ var v=m.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number); ang=Math.atan2(v[1],v[0]); } }catch(e){}
-    pivot.rotation.z=-ang;
-    var vite=document.getElementById('roueboite'); var lance=vite&&/elance/.test(vite.className);
-    ampoules.forEach(function(b,i){ b.material.emissiveIntensity=0.4+((Math.floor(t*(lance?14:3))+i)%3===0?1.4:0.2); });
-  };
-  T3_ROUE=sc; t3boucle(sc);
-}
-function majTexRoue(sc,svg){
-  try{
-    var clone=svg.cloneNode(true); clone.removeAttribute('style'); clone.setAttribute('width','512'); clone.setAttribute('height','512');
-    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-    var P=t3p(), pal=P.roue, k=0, chemins=clone.querySelectorAll('path');
-    chemins.forEach(function(pth){ pth.setAttribute('fill',(P.vertRoue&&k===0)?P.vertRoue:pal[k%pal.length]); k++; });
-    clone.querySelectorAll('circle').forEach(function(c){ c.setAttribute('fill',P.fond); c.setAttribute('stroke',P.rim); });
-    var txt=new XMLSerializer().serializeToString(clone);
-    var img=new Image();
-    img.onload=function(){
-      var c=document.createElement('canvas'); c.width=c.height=512; var x=c.getContext('2d');
-      x.fillStyle=CAFE.creme; x.fillRect(0,0,512,512); x.drawImage(img,0,0,512,512);
-      var t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
-      /* le dessus du cylindre est vu de face après rotation : on aligne le 0° du SVG (en haut) */
-      t.center.set(.5,.5); t.rotation=0;
-      sc.disque.material[1].map=t; sc.disque.material[1].needsUpdate=true;
-      sc.cle=svg.innerHTML.length;
-    };
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);
-  }catch(e){}
-}
-
 /* ---------------- branchement général ---------------- */
 function apresRender3D(){
   if(!t3pret()) return;
-  document.body.classList.toggle('n3-on',n3JeuxPrets());
-  var tbo=!!document.getElementById('tb3d'); /* mode table ouvert : la toile est à lui */
-  if(document.getElementById('roueboite')&&!(tbo&&n3Pret())) monterRoue3D();
-  if(n3JeuxPrets()&&!tbo&&!mn3Ouvert()&&!document.querySelector('.mach3d')){ try{ n3HabillerMachines(); }catch(e){ if(window.console) console.warn('machine 3D',e); N3.jeuxOk=false; document.body.classList.remove('n3-on'); [].forEach.call(document.querySelectorAll('.mach3d'),function(b){ b.parentNode.removeChild(b); }); [].forEach.call(document.querySelectorAll('.n3-trio'),function(b){ b.classList.remove('n3-trio'); }); } }
   if(document.getElementById('fruitvue')) monterFruit3D();
   if(document.getElementById('tb3d')) monterTB3();
 }
@@ -551,9 +484,6 @@ function changerTheme(cle){
   if(T3_SPLASH){ if(T3_SPLASH.canvas.parentNode) T3_SPLASH.canvas.parentNode.removeChild(T3_SPLASH.canvas); t3detruire(T3_SPLASH); T3_SPLASH=null; }
   var sp=document.getElementById('splash'); if(sp) sp.classList.remove('sp-3d');
   try{ mn3Liberer(); }catch(e){}
-  /* la roue */
-  if(T3_ROUE){ if(T3_ROUE.canvas.parentNode) T3_ROUE.canvas.parentNode.removeChild(T3_ROUE.canvas); t3detruire(T3_ROUE); T3_ROUE=null; }
-  var rb=document.getElementById('roueboite'); if(rb) rb.classList.remove('roue-3d');
   if(t3pret()){ monterSplash3D(); apresRender3D(); }
   if(typeof EL!=='undefined'&&EL.ouvert) renderEL();
 }

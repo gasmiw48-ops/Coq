@@ -571,10 +571,10 @@ function tb3Post(sc){
 }
 function tb3Tailles(sc){
   var w=Math.max(2,sc.canvas.clientWidth), h=Math.max(2,sc.canvas.clientHeight), q=sc.qual;
-  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2,2.5]:[1,1.25,1.6,2])[q]);
+  var d=sc.neuf?n3Net(q):Math.min(window.devicePixelRatio||1,[1,1.25,1.6,2][q]);
   var cl=[w,h,d,q].join(); if(sc.w===w&&sc.h===h&&sc.d===d&&(!sc.neuf||sc.toile.taille===cl)) return false; if(sc.neuf) sc.toile.taille=cl;
   sc.w=w; sc.h=h; sc.d=d; sc.r.setPixelRatio(d); sc.r.setSize(w,h,false);
-  var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=[.3,.36,.5,.6][q];
+  var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=(sc.neuf?[.24,.30,.40,.50]:[.3,.36,.5,.6])[q]; if(sc.neuf){ var ms=q>1?4:2; if(P.im.samples!==ms){ P.im.samples=ms; P.im.dispose(); } }
   P.im.setSize(W,H); P.ref.setSize(Math.round(W*k),Math.round(H*k)); P.a.setSize(W>>2,H>>2); P.b.setSize(W>>2,H>>2);
   sc.uMer.res.value.set(W,H); sc.cam.aspect=w/h; return true;
 }
@@ -882,7 +882,7 @@ function tb3Boucle(sc){
     if(!document.body.contains(sc.neuf?sc.boite:sc.canvas)){ absent+=t-der; der=t; if(absent>120000) tb3Detruire(sc); return; } absent=0;
     if(sc.neuf&&sc.toile.perdu){ tb3Detruire(sc); monterTB3(); return; } /* la carte graphique a lâché : on refait la scène */
     if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)||ecrTiroir()){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<(calme?30:12.5)) return; der=t;
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<n3Pas(sc,calme)) return; der=t;
     if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum)==='lourd'){ tb3Abandon(sc); return; } }
     else if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
     try{ tb3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(!n3Lache(sc)) tb3Abandon(sc); }

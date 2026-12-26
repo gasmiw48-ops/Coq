@@ -1,0 +1,83 @@
+/* ============================================================
+   LA ROUE ET LES MACHINES, SIMPLES ET NETTES (nette.js)
+   Rien que des images fixes et des déplacements : la carte graphique les fait sans effort.
+   ============================================================ */
+.roue-boite,body[data-theme] .roue-boite{position:relative;width:min(100%,460px,calc(100dvh - 345px));min-width:min(100%,300px);aspect-ratio:1;height:auto;margin:16px auto 10px;padding:0;overflow:visible;background:radial-gradient(circle,rgba(255,180,84,.24) 30%,rgba(255,150,90,.08) 56%,transparent 70%);border-radius:50%;box-shadow:none}
+canvas.roue-svg,body[data-theme] canvas.roue-svg{position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;filter:none;will-change:transform;display:block}
+.rn-cadre,.rn-amp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.rn-amp{opacity:0;animation:rn-amp 1.8s steps(1,end) infinite}
+.rn-amp.b{animation-delay:-.9s}
+@keyframes rn-amp{0%{opacity:1}50%,100%{opacity:0}}
+.roue-boite.elance .rn-amp{animation-duration:.36s}
+.roue-boite.elance .rn-amp.b{animation-delay:-.18s}
+.roue-boite.secoue .rn-amp{animation-duration:.24s}
+.roue-boite.secoue .rn-amp.b{animation-delay:-.12s}
+/* l'aiguille : l'image fait 1,2 sur 5 ; elle claque quand la roue tourne */
+.rn-aiguille{position:absolute;left:38%;top:-10%;width:24%;height:24%;display:block;pointer-events:none;transform-origin:50% 57%}
+.roue-boite.elance .rn-aiguille{animation:rn-claque .13s linear infinite}
+@keyframes rn-claque{0%,100%{transform:none}35%{transform:rotate(-13deg)}}
+.roue-boite .roue-fleche{display:none}
+.roue-boite.rn-sans{box-shadow:inset 0 0 0 18px #C98A2C}
+.roue-boite.rn-sans .roue-fleche{display:block}
+.roue-boite.rn-sans .rn-amp,.roue-boite.rn-sans .rn-aiguille,.roue-boite.rn-sans .rn-cadre{display:none}
+.roue-boite .roue-flash{inset:8%}
+/* le grand titre répète l'onglet : il s'efface (il reste pour les lecteurs d'écran) */
+.folk:has(> .roue-boite) > .folk-tete .folk-titre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.folk:has(> .roue-boite) > .folk-tete{margin-bottom:6px}
+.fen-tir .roue-boite,body[data-theme] .fen-tir .roue-boite{width:min(100%,420px,calc(100dvh - 380px));margin-top:14px}
+@media (min-width:900px){
+  .folk:has(> .roue-boite){--hr:clamp(320px,calc(100dvh - 344px),680px)}
+  .folk:has(> .roue-boite) > .roue-boite,body[data-theme] .folk:has(> .roue-boite) > .roue-boite{width:min(100%,var(--hr));height:auto;margin-top:0;justify-self:center}
+  .folk:has(> .roue-boite) > .btn-tourner{grid-row:2 / span 12;align-self:start;margin-top:calc(min(var(--hr),46vw) + 14px)}
+}
+/* petit écran : « Tourner » reste sous le pouce */
+@media (max-width:899px){ .folk:has(> .roue-boite) > .btn-tourner{position:sticky;bottom:calc(var(--nav,56px) + 12px);z-index:6} }
+.folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled:not(.roule){display:none}
+
+/* ---------- la machine : un cadre de noyer et de laiton, un ruban d'ivoire ---------- */
+.slot,body[data-theme] .slot{position:relative;box-sizing:border-box;max-width:380px;margin:20px 50px 24px 0;padding:0;border:34px solid transparent;border-image:var(--rn-cadre) 124 / 34px;background:none;box-shadow:none;border-radius:0;overflow:visible;--ho:192px}
+@media (min-width:470px){ .slot,body[data-theme] .slot{margin-left:auto;margin-right:auto;left:-20px} }
+.sl-fen,body[data-theme] .sl-fen{height:192px;margin:-5px;border-radius:7px;background:#F6E9CE;box-shadow:inset 0 0 0 1px rgba(90,46,10,.5)}
+.sl-r,body[data-theme] .sl-r{font-family:"Bricolage Grotesque",var(--disp);font-weight:800;font-variation-settings:"wdth" 78;text-transform:uppercase;font-size:25px;letter-spacing:.005em;color:#141D4A;box-shadow:inset 0 1px 0 rgba(120,78,24,.35)}
+.sl-r>span:last-child,body[data-theme] .sl-r>span:last-child{color:#141D4A;text-shadow:none;overflow:hidden;text-overflow:ellipsis}
+.sl-r.elu,body[data-theme] .sl-r.elu{font-size:28px;background:linear-gradient(180deg,#FFF3CE,#FFE7A6)}
+/* un nom de pouvoir n'est jamais coupé : il passe sur deux lignes */
+.sl-r.pv,body[data-theme] .sl-r.pv{font-size:20px;line-height:1.04;padding:0 20px 0 22px;gap:10px;justify-content:flex-start}
+.sl-r.pv>span:last-child,body[data-theme] .sl-r.pv>span:last-child{white-space:normal;text-overflow:clip;text-wrap:balance}
+.sl-r.pv.elu,body[data-theme] .sl-r.pv.elu{font-size:22px}
+.sl-r.pale{opacity:.55;filter:none}
+.slot.tourne .sl-r{opacity:1}
+/* l'arrondi du rouleau : sombre en haut et en bas */
+.sl-fen::before,body[data-theme] .sl-fen::before{height:42%;background:linear-gradient(180deg,rgba(44,18,4,.80),rgba(60,26,6,.34) 42%,rgba(90,46,14,0))}
+.sl-fen::after,body[data-theme] .sl-fen::after{height:42%;background:linear-gradient(0deg,rgba(44,18,4,.84),rgba(60,26,6,.36) 42%,rgba(90,46,14,0))}
+.sl-viseur,body[data-theme] .sl-viseur{left:-5px;right:-5px;top:59px;height:64px;border:0;border-radius:0;box-shadow:inset 0 2px 0 rgba(201,138,44,.85),inset 0 -2px 0 rgba(201,138,44,.85);z-index:3}
+.sl-viseur::before,.sl-viseur::after,body[data-theme] .sl-viseur::before,body[data-theme] .sl-viseur::after{border-width:12px 0 12px 19px;border-color:transparent;border-style:solid;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.sl-viseur::before,body[data-theme] .sl-viseur::before{left:-9px;border-left-color:#E0202A}
+.sl-viseur::after,body[data-theme] .sl-viseur::after{right:-9px;border-width:12px 19px 12px 0;border-right-color:#E0202A}
+.slot.fini .sl-viseur,body[data-theme] .slot.fini .sl-viseur{box-shadow:inset 0 0 0 3px #F0B33A,inset 0 0 22px rgba(255,190,60,.55)}
+.sl-ampoules{left:2px;right:2px;top:-25px;z-index:3}
+.sl-ampoules i,body[data-theme] .sl-ampoules i{width:9px;height:9px;background:radial-gradient(circle at 36% 30%,#FFFDF0,#FFDF9A 42%,#E39A32 82%);box-shadow:0 0 8px 1px rgba(255,190,90,.75);opacity:.9}
+/* le levier : le pied et la tige, puis la boule ; il s'abaisse quand ça tourne */
+.slot:not(.mini)::before{content:"";position:absolute;right:-78px;top:50%;width:40px;height:168px;margin-top:-84px;background:var(--rn-pied) 50% 50%/40px 40px no-repeat,linear-gradient(90deg,#6E7686,#F4F7FC 38%,#A9B1C0 62%,#5C6373) 50% 0/8px 84px no-repeat}
+.slot:not(.mini)::after{content:"";position:absolute;right:-79px;top:50%;width:42px;height:42px;margin-top:-104px;background:var(--rn-boule) 50%/contain no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+.slot.tourne:not(.mini)::before{animation:rn-tige 1s cubic-bezier(.45,0,.3,1)}
+.slot.tourne:not(.mini)::after{animation:rn-boule 1s cubic-bezier(.45,0,.3,1)}
+@keyframes rn-tige{38%,52%{transform:scaleY(-.92)}}
+@keyframes rn-boule{38%,52%{transform:translateY(158px)}}
+.slot.flash,body[data-theme] .slot.flash{animation:rn-flash .7s ease-out}
+@keyframes rn-flash{0%{filter:brightness(1.7)}100%{filter:none}}
+.slot.mini,body[data-theme] .slot.mini{max-width:none;margin:8px 0 2px;left:0;border-width:22px;border-image-width:22px;border-radius:0;padding:0}
+.slot.mini .sl-fen{height:64px}
+.slot.mini .sl-fen::before,.slot.mini .sl-fen::after{display:block;height:34%;opacity:.7}
+.slot.mini .sl-viseur,body[data-theme] .slot.mini .sl-viseur{top:-5px}
+.slot.mini .sl-ampoules{display:none}
+@media (prefers-reduced-motion:reduce){ .rn-amp{animation:none;opacity:.7} .rn-aiguille,.slot::before,.slot::after{animation:none!important} }
+/* les trois tirages tiennent sur un écran de téléphone */
+.t3s,body[data-theme] .t3s{gap:8px;margin-bottom:12px}
+.t3s .t3,body[data-theme] .t3s .t3{padding:8px 12px 10px}
+.t3s .t3-e{font-size:19px}
+.t3s .t3-t,body[data-theme] .t3s .t3-t{font-size:16px;line-height:1.2}
+.t3s .t3-s{display:none}
+.t3s .slot.mini,body[data-theme] .t3s .slot.mini{margin:5px 0 0}
+@media (max-height:720px) and (max-width:899px){ .t3s .slot.mini,body[data-theme] .t3s .slot.mini{border-width:15px;border-image-width:15px} .t3s .t3,body[data-theme] .t3s .t3{padding:6px 10px 8px} }
+.fen-tir .btn-tourner,body[data-theme] .fen-tir .btn-tourner{display:block;width:100%;margin-left:auto;margin-right:auto}

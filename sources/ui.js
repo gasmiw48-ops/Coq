@@ -5460,41 +5460,7 @@ function regleDe(cle){
 }
 
 /* ---------- la roue, en SVG ---------- */
-function roueSVG(angle,gagnante){
-  var n=ROUE.length, pas=360/n, R=50, r=13;
-  var parts='', labels='';
-  for(var i=0;i<n;i++){
-    var a0=(i*pas-90)*Math.PI/180, a1=((i+1)*pas-90)*Math.PI/180;
-    var x0=50+R*Math.cos(a0), y0=50+R*Math.sin(a0);
-    var x1=50+R*Math.cos(a1), y1=50+R*Math.sin(a1);
-    var brille=(gagnante===i)?' class="gagnant"':'';
-    parts+='<path d="M50,50 L'+x0.toFixed(2)+','+y0.toFixed(2)
-      +' A'+R+','+R+' 0 0 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+ROUE[i].c+'"'
-      +brille+'/>';
-    var am=((i+0.5)*pas-90)*Math.PI/180;
-    var rl=n>20?0.77:0.68, lx=50+(R*rl)*Math.cos(am), ly=50+(R*rl)*Math.sin(am);
-    labels+='<text x="'+lx.toFixed(2)+'" y="'+ly.toFixed(2)+'" font-size="'+(n>20?6:7.5)+'" '
-      +'text-anchor="middle" dominant-baseline="central">'+ROUE[i].emo+'</text>';
-  }
-  /* les ampoules du pourtour, comme une roue de fête foraine */
-  var ampoules='';
-  for(var k=0;k<24;k++){
-    var ak=(k*15-90)*Math.PI/180;
-    ampoules+='<circle cx="'+(50+56*Math.cos(ak)).toFixed(2)+'" '
-      +'cy="'+(50+56*Math.sin(ak)).toFixed(2)+'" r="2.1" class="amp a'+(k%3)+'"/>';
-  }
-  return '<div class="roue-boite" id="roueboite">'
-    +'<svg class="roue-amp" viewBox="0 0 100 100">'+ampoules+'</svg>'
-    +'<svg class="roue-svg" viewBox="0 0 100 100" id="roue" '
-      +'style="transform:rotate('+angle+'deg)">'
-      +'<g>'+parts+labels+'</g>'
-      +'<circle cx="50" cy="50" r="'+r+'" fill="#0B0720" stroke="#fff" stroke-width="1.4"/>'
-      +'<text x="50" y="50" font-size="11" text-anchor="middle" '
-      +'dominant-baseline="central">\u{1F413}</text></svg>'
-    +'<div class="roue-fleche"></div>'
-    +'<div class="roue-flash" id="roueflash"></div>'
-    +'</div>';
-}
+function roueSVG(angle,gagnante){ return rnRoue(angle,gagnante); }
 
 /* ---------- l'onglet ---------- */
 function vueFolklore(){
@@ -5639,7 +5605,7 @@ function piocheFruits(i){
       var gagne=Math.random()<0.5, f=null;
       if(gagne){
         var pris=(q.fruits||[]).map(function(x){ return x.cle; });
-        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; }).map(function(x){ return x.cle; });
+        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0&&!(x.cle==='sube'&&(p.regles||[]).indexOf('echange')>=0); /* Pioche imposée : la Banane ne pourrait pas jouer */ }).map(function(x){ return x.cle; });
         var fr=fruitDe(tirerDuSac('fruits',libres)); if(fr){ sortirDuSac('fruits',fr.cle); f={cle:fr.cle,qui:act[i],util:0,revele:false}; q.fruits=(q.fruits||[]).concat(f); sauver(); }
       }
       b.classList.add('retourne'); retour(f?'badge':'clic');
@@ -5674,11 +5640,19 @@ function fruitPerso(mode){
       +'<p class="pr-texte">Seul '+esc(j.nom)+' regarde.</p><button class="btn p xl" style="width:100%;margin-top:14px" data-fq-voir="1">Afficher</button></div>'), $('[data-fq-voir]').onclick=montrer;
   }; });
 }
+/* Mangoustan troqueur : avec qui on échange son score à la fin de la manche */
+function choisirTroc(p,f){
+  modaleFruit('<h2>Avec qui tu échanges ?</h2><p class="aide" style="margin-bottom:12px">À la fin de la manche, vos deux scores sont échangés. Si cette personne coque, l’échange est annulé et tu gardes ton fruit.</p>'
+    +'<div class="pr-cibles">'+encoreEnJeu(p,D.limite).filter(function(id){ return id!==f.qui; }).map(function(id){ var a=joueur(D,id);
+      return '<button class="pr-cible" data-troc="'+id+'" style="--c:'+a.couleur+'">'+av(a,34)+'<span class="prc-n">'+esc(a.nom)+'</span></button>'; }).join('')+'</div>');
+  $$('[data-troc]').forEach(function(b){ b.onclick=function(){ f.cible=b.getAttribute('data-troc'); utiliserFruit(p,f); }; });
+}
 function utiliserFruit(p,f){
   var fr=fruitDe(f.cle);
+  if(f.cle==='kawa'&&!f.cible){ choisirTroc(p,f); return; }
   if(f.cle==='yomi'){ fermerModale(); toast(fr.emo+' La Pomme phénix marche toute seule : si tu tombes, tu reviens à '+Math.min(80,D.limite-20)); return; }
   f.util=(f.util||0)+1; f.revele=true; f.en=p.manches.length;
-  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':'');
+  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':f.cle==='kawa'?' Échange avec '+joueur(D,f.cible).nom+' à la fin de la manche.':'');
   /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
@@ -6088,6 +6062,7 @@ function sortirDuSac(g,c){
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
   if(!p) return true; if(c==='coqtard') return p.manches.length<3;
+  if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
   if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
 }
 /* la roue : un pouvoir de partie compatible avec ceux déjà là (exclu : celui qu'on vient de refuser) */
@@ -6532,6 +6507,10 @@ function effetsManche(p,act){
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
+  /* fruits : le Mangoustan troqueur échange deux scores de la manche ; si l'autre a coqué, rien ne bouge et le fruit est rendu */
+  (p.fruits||[]).forEach(function(f){ if(f.cle!=='kawa'||f.en!==p.manches.length||!f.util||!en(f.qui)||!en(f.cible)) return;
+    if(manche.coq===f.cible){ ef.push('\u{1F503} Mangoustan : '+nom(f.cible)+' a coqué, pas d’échange, '+nom(f.qui)+' garde son fruit'); f.util=0; delete f.en; delete f.cible; return; }
+    var a=Number(manche.scores[f.qui]), b=Number(manche.scores[f.cible]); manche.scores[f.qui]=b; manche.scores[f.cible]=a; ef.push('\u{1F503} Mangoustan : '+nom(f.qui)+' et '+nom(f.cible)+' échangent leurs scores'); });
   /* fruits : le Pitaya dragon enlève 10 points à la fin de la manche où il est utilisé */
   (p.fruits||[]).forEach(function(f){ if(f.cle==='ryu'&&f.en===p.manches.length&&en(f.qui)){ ajoute(f.qui,-10); ef.push('\u{1F409} Pitaya dragon : '+nom(f.qui)+' −10'); } });
   /* la Pomme phénix : celui qui l'a et qui devait tomber revient tout seul à 80 points, une fois */
@@ -8050,6 +8029,7 @@ function render(){
   }).join('');
   brancher();
   if(modeTable&&!$('#ov')) dessinerTable();
+  rnPoser();
   if(typeof apresRender3D==='function') apresRender3D();
 }
 function brancher(){
