@@ -245,7 +245,7 @@ function syncLiveRecu(p){
   if(HP.moi&&p.dire) dire(p.dire);
   if(p.arb&&typeof arbRecu==='function') arbRecu(p.arb);
   if(p.saisie&&typeof arbArreter==='function') arbArreter(false);
-  if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; render(); }
+  if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; if(typeof mn3Fermer==='function') mn3Fermer(); render(); }
   if(p.saisie){
     syncLive={valeurs:p.saisie,coq:p.coq,t:Date.now()};
     clearTimeout(syncLiveMin); syncLiveMin=setTimeout(function(){ syncLive=null; dessinerLive(); },20000);
@@ -278,7 +278,7 @@ function miroirInstantane(){
   var champs=[]; document.querySelectorAll('#app input,#modale input,#app select,#modale select').forEach(function(i,k){ champs.push(i.type==='checkbox'?(i.checked?'1':'0'):i.value); });
   var h=document.documentElement, max=Math.max(1,h.scrollHeight-window.innerHeight);
   return {app:$('#app').innerHTML,modale:$('#modale').innerHTML,nav:$('#nav').innerHTML,champs:champs,
-    amb:document.body.getAttribute('data-ambiance')||'',accueil:document.body.classList.contains('accueil'),
+    amb:document.body.getAttribute('data-ambiance')||'',accueil:document.body.classList.contains('accueil')||document.body.classList.contains('en-menu3d'),
     defile:Math.round(window.scrollY/max*1000)/1000,etat:miroirEtatLocal()};
 }
 function miroirEnvoyer(force){
@@ -325,6 +325,7 @@ function miroirDemander(){
 function miroirDemarrer(){
   if(!SYNC.code){ toast('Relie d’abord les appareils : Réglages → Téléphone ↔ PC'); vue='reglages'; render(); return; }
   fermerModale(); if(typeof modeTable!=='undefined'&&modeTable) quitterTable();
+  if(typeof mn3Fermer==='function') mn3Fermer({sec:true});
   MIROIR.actif=true; MIROIR.gel=false; MIROIR.dernier=null; miroirGelBadge();
   document.body.classList.add('en-miroir');
   miroirBarre('Connexion à l’autre appareil…');

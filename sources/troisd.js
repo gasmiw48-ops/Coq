@@ -524,6 +524,8 @@ function demarrer3D(){
     document.body.classList.toggle('t3-ok',!!ok);
     if(!ok) return;
     monterSplash3D(); apresRender3D();
+    /* le menu 3D se construit pendant que l'écran d'accueil s'affiche */
+    if(!window.__tb3Manuel) setTimeout(function(){ if(document.getElementById('splash')&&!EL.ouvert) mn3Preparer(); },700);
     if(EL&&EL.ouvert) renderEL();
     /* quand la police du jeu arrive, on redessine les cartes avec elle */
     try{ document.fonts.load('80px "Lilita One"').then(function(){
@@ -541,6 +543,7 @@ function changerTheme(cle){
   /* l'accueil */
   if(T3_SPLASH){ if(T3_SPLASH.canvas.parentNode) T3_SPLASH.canvas.parentNode.removeChild(T3_SPLASH.canvas); t3detruire(T3_SPLASH); T3_SPLASH=null; }
   var sp=document.getElementById('splash'); if(sp) sp.classList.remove('sp-3d');
+  try{ mn3Liberer(); }catch(e){}
   /* la roue */
   if(T3_ROUE){ if(T3_ROUE.canvas.parentNode) T3_ROUE.canvas.parentNode.removeChild(T3_ROUE.canvas); t3detruire(T3_ROUE); T3_ROUE=null; }
   var rb=document.getElementById('roueboite'); if(rb) rb.classList.remove('roue-3d');

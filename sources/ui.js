@@ -1292,6 +1292,7 @@ function contexteTable(){
 }
 function ouvrirTable(source){
   modeTable={source:source||'champ'};
+  if(typeof mn3Fermer==='function') mn3Fermer({sec:true});
   garderEcranAllume(true);
   try{
     var de=document.documentElement;
@@ -3760,6 +3761,7 @@ function vueReglages(){
   return reglagesSyncHTML()+reglagesBackupHTML()+reglagesInstallHTML()
     +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
       +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
+    +reglagesMenu3DHTML()
     +bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
       +'<p class="aide" style="margin-bottom:12px">Ouvert : <b style="color:var(--txt)">'
       +esc(D.nom)+'</b> · '+nbChamps+' championnat'+(nbChamps>1?'s':'')+' en tout.</p>'
@@ -7836,6 +7838,7 @@ function vueMenu(){
   return '<div class="mn">'
     +'<div class="mn-marque"><div class="mn-logo">LE C<em>O</em>Q</div>'
     +'<div class="mn-by">by <b>Wass</b></div></div>'
+    +boutonMenu3D()
     +reprise
     +(sauvegardeEnRetard()?'<button class="mn-rappel" data-sv-rappel="1">'
       +'<span>\u{1F4BE}</span><div><b>Pense à sauvegarder</b>'
@@ -8427,9 +8430,12 @@ function entrer(delai,cible){
   if(!avecToc) retour('choix');
   var sp=document.getElementById('splash');
   var live=partieLive();
-  vue=cible||((live&&!live.p.fait)?'partie':'menu');
+  /* après « Jouer », le menu en 3D (sinon le menu classique, ou la partie en cours) */
+  var en3d=avecToc&&!cible&&typeof mn3Voulu==='function'&&mn3Voulu()&&mn3Possible();
+  vue=cible||((live&&!live.p.fait&&!en3d)?'partie':'menu');
   render();
   if(!avecToc) retour('manche');
+  if(en3d&&sp){ entrerMenu3D(sp,delai); return; }
   if(sp) setTimeout(function(){
     sp.classList.add('sort');
     setTimeout(function(){
@@ -8437,6 +8443,21 @@ function entrer(delai,cible){
       if(document.body&&document.body.classList) document.body.classList.remove('accueil');
     },520);
   },avecToc?delai:0);
+}
+/* le menu 3D s'ouvre sous l'écran d'accueil, qui s'efface dessus. La 3D a
+   2,5 s pour arriver ; au-delà on n'attend plus : la partie en cours ou le menu classique */
+function entrerMenu3D(sp,delai){
+  var t0=Date.now();
+  function partir(ok){
+    if(!ok){ var live=partieLive(); if(live&&!live.p.fait){ vue='partie'; render(); } }
+    sp.classList.add('sort');
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); document.body.classList.remove('accueil'); },520);
+  }
+  (function voir(){
+    if(!sp.parentNode) return;
+    if(Date.now()-t0>=delai&&(t3pret()||T3.etat==='non'||Date.now()-t0>delai+2500)){ partir(mn3Ouvrir({intro:true})); return; }
+    setTimeout(voir,40);
+  })();
 }
 function demarrer(){
   chargerPrefsSon();
@@ -8496,7 +8517,7 @@ function retourAccueil(){
 }
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('[data-accueil]');
-  if(b){ e.preventDefault(); retourAccueil(); }
+  if(b){ e.preventDefault(); if(typeof mn3Ouvrir==='function'&&mn3Ouvrir({retour:true})) retour('clic'); else retourAccueil(); }
 });
 
 /* exposition pour les tests hors navigateur */
@@ -8513,6 +8534,8 @@ if(typeof document!=='undefined'&&document.getElementById){
 document.addEventListener('keydown',function(e){
   var cible=e.target, tape=cible&&(cible.tagName==='INPUT'||cible.tagName==='TEXTAREA'||cible.tagName==='SELECT'||cible.isContentEditable);
   if(e.metaKey||e.ctrlKey||e.altKey) return;
+  /* le menu 3D a ses propres touches (rien ne bouge derrière), sauf si une fenêtre est posée dessus */
+  if(typeof mn3Ouvert==='function'&&mn3Ouvert()&&!document.getElementById('splash')&&!document.querySelector('#modale .ov,#tiroir.ouvert')&&!(typeof EL!=='undefined'&&EL.ouvert)){ mn3Touche(e); return; }
   var clic=function(sel){ var b=document.querySelector(sel); if(b&&!b.disabled&&b.offsetParent!==null){ e.preventDefault(); b.click(); return true; } return false; };
   /* fenêtres posées par-dessus toute l'app : mes pouvoirs, arbitre, succès, cérémonie */
   var toutes=document.querySelectorAll('body>.fen-tir,body>.succes-ov,body>.cer-ov'), libre=toutes[toutes.length-1]||null;

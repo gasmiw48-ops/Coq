@@ -218,7 +218,7 @@ function tb3Mer(sc){
       +'void main(){vec2 p=vP.xz;float di=length(vP-cameraPosition);vec2 n=vec2(no(p*1.15+t*.28)-.5,no(p*1.15+9.-t*.24)-.5)*.7+vec2(no(p*3.4-t*.55)-.5,no(p*3.4+5.+t*.5)-.5)*.38;'
       +'float on=0.;for(int i=0;i<8;i++){vec2 e=p-imp[i].xy;float d=length(e),ag=t-imp[i].z;if(ag<0.||ag>5.)continue;float w=sin(d*7.-ag*11.)*exp(-d*.55)*exp(-ag*.95)*(1.-smoothstep(ag*2.4,ag*2.4+.5,d))*imp[i].w;n+=e/(d+.001)*w;on+=abs(w);}'
       +'vec3 V=normalize(cameraPosition-vP);vec2 uv=gl_FragCoord.xy/res+n*vec2(.016,.034)*clamp(9./di,.12,1.);'
-      +'vec3 r=texture2D(tR,clamp(uv,.002,.998)).rgb;float fr=.34+.66*pow(1.-max(V.y,0.),4.);vec3 c=mix(prof,r,fr);'
+      +'float gn=h21(gl_FragCoord.xy*.37);vec2 fl=vec2(.0007,.002)*(.55+.9*gn);vec3 r=(texture2D(tR,clamp(uv+fl,.002,.998)).rgb+texture2D(tR,clamp(uv-fl,.002,.998)).rgb+texture2D(tR,clamp(uv+vec2(-fl.x,fl.y)*2.1,.002,.998)).rgb+texture2D(tR,clamp(uv+vec2(fl.x,-fl.y)*2.1,.002,.998)).rgb)*.25;float fr=.34+.66*pow(1.-max(V.y,0.),4.);vec3 c=mix(prof,r,fr);'
       +'vec3 N=normalize(vec3(-n.x*.34,1.,-n.y*.34));vec3 H=normalize(V+dS);c+=sol*pow(max(dot(N,H),0.),260.)*2.4*smoothstep(.1,.5,a);c+=(hN+sol*a)*on*.12;'
       +'c=mix(c,r,smoothstep(26.,150.,di));gl_FragColor=vec4(c,1.);}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=-5; sc.scene.add(m); sc.mer=m;
@@ -272,6 +272,14 @@ function tb3Coq(){
   [1,-1].forEach(function(c){ var j=new THREE.Mesh(new THREE.CylinderGeometry(.017,.02,.24,8),jaune); j.position.set(.0,.13,c*.085); g.add(j); sph(.075,roux,-.0,.27,c*.085,1,1.1,.9);
     [-.5,0,.5].forEach(function(a){ var d=new THREE.Mesh(new THREE.CylinderGeometry(.011,.014,.12,6),jaune); d.rotation.set(0,-a,Math.PI/2); d.position.set(Math.cos(a)*.055,.012,c*.085+Math.sin(a)*.055); g.add(d); }); });
   g.scale.setScalar(1.12); return g;
+}
+
+/* moins de dessins pour la même image : dans chaque partie mobile, les morceaux d'une même matière n'en font plus qu'un */
+function tb3Compacter(g,garder){
+  var parties=[]; g.traverse(function(o){ if(o.isGroup) parties.push(o); });
+  parties.forEach(function(p){ var par={};
+    p.children.slice().forEach(function(m){ if(!m.isMesh||m.children.length||(garder&&garder.indexOf(m)>=0)) return; var k=m.material.color.getHexString()+m.material.roughness+m.material.metalness; (par[k]=par[k]||[]).push(m); });
+    Object.keys(par).forEach(function(k){ var l=par[k]; if(l.length<2) return; l.forEach(function(m){ m.updateMatrix(); }); var n=new THREE.Mesh(mn3Fondre(l.map(function(m){ return {g:m.geometry,m:m.matrix}; })),l[0].material); n.castShadow=l.some(function(m){ return m.castShadow; }); l.forEach(function(m){ p.remove(m); }); p.add(n); }); });
 }
 
 /* ============================================================
@@ -382,7 +390,7 @@ function tb3Colonne(sc,j,lim){
 function tb3Vers(sc,col,t,rapide){
   var d=t-col.vise; col.vise=t; col.duree=rapide?.01:Math.min(2.1,.65+Math.abs(d)/col.lim*2.6); col.depart=col.aff; col.tc=0; return d;
 }
-function tb3Sommet(col){ return TB3_S+col.sc.hp+TB3_COIF+col.coiffe.position.y-col.sc.hp; }
+function tb3Sommet(col){ return (col.sc.S||TB3_S)+TB3_COIF+col.coiffe.position.y; }
 /* la jauge à chaque image : le niveau monte comme un vrai liquide, penche quand la colonne bouge, bout quand ça chauffe */
 function tb3PasJauge(sc,c,dt,T){
   var u=c.matQ.uniforms, g=c.G.position, L=sc.lent, r=Math.max(0,c.aff/c.lim), but=c.mort?0:Math.min(1,r);
@@ -418,7 +426,7 @@ function tb3PasProjecteur(sc,dt,T){
   var m=sc.spot, c=sc.tour&&sc.cols[sc.tour]; if(c&&c.mort) c=null; sc.spotK+=((c?1:0)-sc.spotK)*Math.min(1,dt*(sc.lent?20:5));
   Object.keys(sc.cols).forEach(function(k){ var o=sc.cols[k]; o.tour=(o.tour||0)+((o===c?1:0)-(o.tour||0))*Math.min(1,dt*6); });
   m.visible=sc.spotK>.01; if(!m.visible) return; if(c) sc.actif=Math.max(sc.actif,sc.temps+1);
-  var h=TB3_S+sc.hp+(sc.rangs>1?1.05:3.4), l=3.5; if(c){ var p=c.G.position, e=sc.spotK<.06||sc.lent?1:Math.min(1,dt*7); m.position.x+=(p.x-m.position.x)*e; m.position.y+=(p.y+h/2-.1-m.position.y)*e; m.position.z+=(p.z-.15-m.position.z)*e; m.material.uniforms.c.value.set('#FFE2A8').lerp((sc.tmpS||(sc.tmpS=new THREE.Color())).set(c.j.c),.35); }
+  var h=(sc.S||TB3_S)+sc.hp+(sc.rangs>1?1.05:3.4), l=3.5; if(c){ var p=c.G.position, e=sc.spotK<.06||sc.lent?1:Math.min(1,dt*7); m.position.x+=(p.x-m.position.x)*e; m.position.y+=(p.y+h/2-.1-m.position.y)*e; m.position.z+=(p.z-.15-m.position.z)*e; m.material.uniforms.c.value.set('#FFE2A8').lerp((sc.tmpS||(sc.tmpS=new THREE.Color())).set(c.j.c),.35); }
   m.scale.set(l,h,1); m.rotation.y=sc.yaw*.8; m.material.uniforms.k.value=sc.spotK*(sc.lent?1:.9+.1*Math.sin(T*3.2));
 }
 
@@ -498,7 +506,7 @@ function tb3Son(nom){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) re
 /* ============================================================
    LA SCÈNE
    ============================================================ */
-function tb3Creer(boite){
+function tb3Base(boite){
   var canvas=document.createElement('canvas'); canvas.className='tb3-c neuf'; setTimeout(function(){ canvas.className='tb3-c'; },1000); canvas.setAttribute('aria-hidden','true'); boite.appendChild(canvas);
   var r=new THREE.WebGLRenderer({canvas:canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
   r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.NoToneMapping;
@@ -515,11 +523,16 @@ function tb3Creer(boite){
   sc.cle=new THREE.DirectionalLight('#FFF3DF',2.1); sc.cle.position.set(-4.5,8,9); sc.cle.castShadow=true; sc.cle.shadow.mapSize.set(1536,1536); sc.cle.shadow.bias=-.0006; sc.cle.shadow.normalBias=.02;
   sc.scene.add(sc.cle); sc.scene.add(sc.cle.target);
   sc.contre=new THREE.DirectionalLight(tb3pal().sol,0); sc.contre.position.set(3,2.4,-10); sc.scene.add(sc.contre);
-  tb3Geometries(sc);
   tb3Particules(sc); tb3Projecteur(sc);
-  sc.coq=tb3Coq(); sc.coq.visible=false; sc.coqE={vol:0,de:null,t:1,id:null,chant:0,y:0}; sc.monde.add(sc.coq);
+  sc.coq=tb3Coq(); tb3Compacter(sc.coq,sc.coq.barb); sc.coq.visible=false; sc.coqE={vol:0,de:null,t:1,id:null,chant:0,y:0}; sc.monde.add(sc.coq);
   /* le rendu : reflet, image, halo, composition */
   sc.post=tb3Post(sc);
+  return sc;
+}
+function tb3Creer(boite){
+  try{ mn3Liberer(); }catch(e){}   /* une seule grande scène à la fois */
+  var sc=tb3Base(boite), canvas=sc.canvas;
+  tb3Geometries(sc);
   tb3Gestes(sc);
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(canvas); }catch(e){}
   /* quand la vraie police arrive, on retaille les chiffres avec elle */
@@ -707,6 +720,12 @@ function tb3Confettis(sc,oui){
    UNE IMAGE
    ============================================================ */
 function tb3Doux(x){ return x<=0?0:x>=1?1:x*x*(3-2*x); }
+/* la lumière du jour glisse vers sc.aubeV (0 : pleine nuit, 1 : soleil levé) */
+function tb3PasCiel(sc,dt,T){
+  sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(sc.lent?9:.7));
+  var ele=-.095+Math.pow(sc.aube,1.15)*.2, az=.16, ds=sc.uCiel.dS.value.set(Math.sin(az)*Math.cos(ele),Math.sin(ele),-Math.cos(az)*Math.cos(ele));
+  sc.uCiel.t.value=sc.uMer.t.value=T; sc.uCiel.a.value=sc.uMer.a.value=Math.pow(sc.aube,1.35); sc.contre.position.copy(ds).multiplyScalar(12).setY(3); sc.contre.intensity=.25+sc.aube*2.8;
+}
 function tb3Pas(sc,dt){
   if(sc.ralenti>0){ sc.ralenti-=dt; dt*=.3; }
   sc.temps+=dt; var T=sc.temps, L=sc.lent;
@@ -714,9 +733,7 @@ function tb3Pas(sc,dt){
   var f=sc.file.filter(function(e){ return e.t<=T; }); if(f.length){ sc.file=sc.file.filter(function(e){ return e.t>T; }); f.sort(function(a,b){ return a.t-b.t; }).forEach(function(e){ try{ e.f(); }catch(x){} }); }
   /* filet de sécurité : quand plus rien n'est en attente, le chiffre affiché est toujours celui de la partie */
   if(!sc.file.length) Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.vise!==c.j.t){ c.promis=c.j.t; tb3Vers(sc,c,c.j.t,L); tb3A(sc,c.duree,function(){ tb3Statut(sc,c); }); } });
-  sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(L?9:.7));
-  var ele=-.095+Math.pow(sc.aube,1.15)*.2, az=.16, ds=sc.uCiel.dS.value.set(Math.sin(az)*Math.cos(ele),Math.sin(ele),-Math.cos(az)*Math.cos(ele));
-  sc.uCiel.t.value=sc.uMer.t.value=T; sc.uCiel.a.value=sc.uMer.a.value=Math.pow(sc.aube,1.35); sc.contre.position.copy(ds).multiplyScalar(12).setY(3); sc.contre.intensity=.25+sc.aube*2.8;
+  tb3PasCiel(sc,dt,T);
   Object.keys(sc.cols).forEach(function(k){ tb3PasColonne(sc,sc.cols[k],dt,T); });
   tb3PasCoq(sc,dt,T); tb3PasParticules(sc,dt); tb3PasProjecteur(sc,dt,T);
   /* bulles */
@@ -810,6 +827,13 @@ function tb3PasCartes(sc,dt){
     g.position.set(X+(1-a)*-.4+s*large*.55,Y-(1-a)*H*.75+s*H*.35+Math.sin(sc.temps*1.6+q.i)*.012,-z+a*.0-(1-a)*.8); g.scale.setScalar(e*(1-s*.7)); g.rotation.set(0,(1-tb3Doux((q.t-.35)/.8))*Math.PI+Math.sin(sc.temps*1.2+q.i)*.07,(k-(dl-1)/2)*-.035+s*-.5); });
   tb3Ranger(sc,false);
 }
+/* dans le reflet, on coupe tout au ras de l'eau : ce qui est encore sous la mer ne se reflète pas */
+function tb3Couper(sc,C){
+  var m=C.projectionMatrix, e=m.elements, p=sc.plan||(sc.plan=new THREE.Plane()), v=sc.v4||(sc.v4=new THREE.Vector4()), q=sc.q4||(sc.q4=new THREE.Vector4());
+  (sc.mProj||(sc.mProj=new THREE.Matrix4())).copy(m); C.matrixWorldInverse.copy(C.matrixWorld).invert();
+  p.normal.set(0,-1,0); p.constant=.015; p.applyMatrix4(C.matrixWorldInverse); v.set(p.normal.x,p.normal.y,p.normal.z,p.constant);
+  q.set((Math.sign(v.x)+e[8])/e[0],(Math.sign(v.y)+e[9])/e[5],-1,(1+e[10])/e[14]); v.multiplyScalar(2/v.dot(q)); e[2]=v.x; e[6]=v.y; e[10]=v.z+1-.003; e[14]=v.w;
+}
 function tb3Rendre(sc){
   var r=sc.r, S=sc.scene, C=sc.cam, P=sc.post, M=sc.monde, u=sc.uCiel; if(!sc.w||!sc.base) return;
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld);
@@ -817,7 +841,7 @@ function tb3Rendre(sc){
   sc.im=(sc.im||0)+1;
   if(sc.qual>0||sc.im%2){
     sc.mer.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
-    r.setRenderTarget(P.ref); r.clear(); r.render(S,C);
+    tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
   }
   sc.uMer.tR.value=P.ref.texture;
