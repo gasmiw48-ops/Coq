@@ -49,6 +49,8 @@ function sauver(){
   try{ if(typeof profilsApresSauver==='function') profilsApresSauver(); }catch(e){}
   try{ if(typeof majPouvoirsPerso==='function') majPouvoirsPerso(); }catch(e){}
   if(!D.id) D.id=uid();
+  if(typeof bandePossible==='function'&&bandePossible()) D.bande=bandeCode();
+  xpApresSauver();
   var corps;
   try{ corps=corpsSansDate(); }catch(e){ return; }
   if(corps===dernierEtat) return;
@@ -61,10 +63,10 @@ function sauver(){
   nuagePlanifier();
   syncPlanifier();
   bkpPlanifier();
-  verifierSucces();
 }
 /* écrit localement une version reçue, sans changer sa date ni la renvoyer */
 function ecrireLocal(){
+  xpApresSauver();
   try{ dernierEtat=corpsSansDate(); localStorage.setItem(CLE,JSON.stringify(D)); }catch(e){}
   majIndex();
 }
@@ -3301,7 +3303,7 @@ function dessinerSaisie(){
     if(e){ s.err=e; dessinerSaisie(); return; }
     s.p.joueurs=s.joueurs.slice();
     s.p.scores={}; s.joueurs.forEach(function(id){ s.p.scores[id]=Number(s.scores[id]); });
-    s.p.premier=s.premier; s.p.second=s.second; s.p.fait=true; s.p.live=false;
+    s.p.premier=s.premier; s.p.second=s.second; s.p.fait=true; s.p.live=false; s.p.fin=s.p.fin||Date.now();
     s.p.manches=s.p.manches||[]; s.p.elimines=[];
     sauver(); fermerModale(); render(); toast('Résultat enregistré.','ok');
   };
@@ -3758,7 +3760,7 @@ function vueReglages(){
             :'<button class="btn xs danger" data-supj2="'+j.id+'">Retirer</button>')+'</div>';
   }).join('');
   var nbChamps=lireListe().ids.length||1;
-  return reglagesSyncHTML()+reglagesBackupHTML()+reglagesInstallHTML()
+  return reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
     +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
       +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
     +reglagesMenu3DHTML()
@@ -4996,7 +4998,8 @@ function guideTrophees(){
       +'Tu les vois en bas du classement.')
     +'<div class="gd-trs">'+trophees+'</div>'
     +'<div class="gd-sst">L’XP et les niveaux</div>'
-    +gNote('On gagne de l’XP dans tous les modes : partie jouée 10, victoire 30, deuxième place 10, coq réussi 5, manche gagnée 2, badge 40. Ton profil te suit dans tous les championnats.')
+    +gNote('Chaque partie finie donne de l’XP, en championnat, en folklore, en partie libre et en tournoi. À la fin, un écran montre la note et le détail de chacun ; touche un joueur pour voir le sien.')
+    +xpBaremeHTML()+'<div class="gd-sst">Les 100 niveaux</div>'+gNote('Un nouveau titre tous les 5 niveaux. Le niveau 10 demande environ 1 800 XP, le 50 environ 34 000, le 100 environ 131 000.')+xpTitresHTML()
     +'<div class="gd-sst">Les '+BADGES.length+' badges</div>'
     +gNote('Une fois décroché, un badge est gagné pour toujours. Pour voir qui les a '
       +'et ce qu’il reste à prendre, va dans l’onglet <b>Profils</b>.')
@@ -5064,6 +5067,8 @@ function guideTournoi(){
 function guideDonnees(){
   var enLigne=nuageActif();
   return '<div class="gd-regles" style="margin-top:0">'
+      +'<div>\u{1F413} <span><b>Profils gardés en ligne</b> : les joueurs, leur XP, leurs niveaux et leurs badges sont rangés sur le serveur sous le code de la bande. '
+        +'Effacer les parties ou changer de téléphone ne les touche pas. Le code et le lien sont dans <b>Réglages</b> et en bas de <b>Profils</b> : ouvre le lien sur un autre appareil, tout le monde revient.</span></div>'
       +'<div>\u{1F5C2}️ <span><b>Plusieurs championnats</b> : touche le nom du championnat '
         +'en haut de l’écran (ou « Mes championnats » dans le menu latéral). Chacun a ses joueurs, '
         +'son classement, ses statistiques et ses tournois.</span></div>'
@@ -7329,6 +7334,7 @@ function ficheFolk(p){
   /* par joueur : manches gagnées et coqs, pour l'XP et les stats tous modes */
   f.det={}; p.joueurs.forEach(function(id){ var d={n:0,pts:0,mg:0,ct:0,cr:0};
     p.manches.forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null) return; v=Number(v); d.n++; d.pts+=v; if(v<=0) d.mg++; if(m.coq===id){ d.ct++; if(v<=0) d.cr++; } });
+    if(p.premier===id){ var xx=xpExploits(p,id,D.limite); if(xx) d.x=xx; }
     f.det[id]=d; });
   /* fruits défendus : qui l'avait, combien de fois utilisé */
   if(p.fruits&&p.fruits.length) f.fruits=p.fruits.map(function(x){ return {cle:x.cle,qui:nomDe(x.qui),util:x.util||0}; });
@@ -7868,7 +7874,7 @@ function vueProfils(){
       +'<p class="aide">Ajoute tes joueurs dans les réglages, '
       +'leurs profils se rempliront tout seuls.</p>'
       +'<button class="btn p" data-menu="reglages" style="margin-top:14px">'
-      +'Aller aux réglages</button></div>');
+      +'Aller aux réglages</button></div>')+(bandePossible()?bloc(bandeVideHTML('bande-in')):'');
 
   /* une fiche ouverte : on la montre, et on garde le retour sous la main */
   if(statsQui&&joueur(D,statsQui)){
@@ -7877,9 +7883,9 @@ function vueProfils(){
       +'‹ Tous les profils</button>'
       +(aJoue(statsQui)
         ? blocNiveau(statsQui)+blocUniversel(statsQui)+fichePerso(statsQui,true)
-        : statsUniverselles(statsQui).j ? profilSansChampionnat(statsQui) : profilVierge(statsQui));
+        : (statsUniverselles(statsQui).j||xpDe(statsQui).xp) ? profilSansChampionnat(statsQui) : profilVierge(statsQui));
   }
-  return trombinoscope()+murDesBadges();
+  return trombinoscope()+murDesBadges()+bandeHTML();
 }
 
 /* a-t-il de quoi remplir une fiche ? */
@@ -7908,6 +7914,7 @@ function trombinoscope(){
          +'<div class="pf-forme">'+s.forme.map(function(x){
             return '<i class="'+x+'"></i>'; }).join('')+'</div>'
         :u.j?'<div class="pf-pts">'+u.j+' partie'+(u.j>1?'s':'')+'</div><div class="pf-bil"><b>'+u.v+'</b> victoire'+(u.v>1?'s':'')+' en folklore et partie libre</div>'
+        :xpDe(s.id).xp?'<div class="pf-pts">'+xpMille(xpDe(s.id).xp)+' XP</div><div class="pf-bil">pas encore joué cette saison</div>'
         :'<div class="pf-pts fade">pas encore joué</div>'
          +'<div class="pf-bil">sa fiche attend sa première partie</div>')
       +'<div class="pf-bdg"><span class="pfb-j" style="width:'+pct+'%"></span></div>'
@@ -7925,7 +7932,7 @@ function profilSansChampionnat(id){
   var j=joueur(D,id), nv=niveauDe(xpDe(id).xp);
   return '<div class="st-tete" style="--o:'+j.couleur+'"><div class="st-halo"></div>'+av(j,62)
     +'<div class="st-nom">'+esc(j.nom)+'</div><div class="st-rang">'+nv.emoji+' '+esc(nv.titre)+'</div></div>'
-    +blocNiveau(id)+blocUniversel(id)
+    +blocNiveau(id)+(statsUniverselles(id).j?blocUniversel(id):'')
     +bloc('<p class="aide">Pas encore de partie de championnat cette saison : son classement, ses séries et ses moyennes se rempliront après la première.</p>')
     +murJoueur(id);
 }

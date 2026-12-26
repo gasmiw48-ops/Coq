@@ -151,7 +151,7 @@ function annulerDerniereManche(partie,limite){
     sortants.sort(function(a,b){ return cum[b]-cum[a]; });
     sortants.forEach(function(id){ hors.push(id); partie.elimines.push(id); });
   });
-  partie.premier=null; partie.second=null; partie.fait=false; partie.scores={};
+  partie.premier=null; partie.second=null; partie.fait=false; partie.scores={}; partie.fin=null;
   /* si l'annulation laisse malgre tout un seul survivant, la partie reste conclue */
   var restants=partie.joueurs.filter(function(id){ return hors.indexOf(id)<0; });
   if(restants.length===1&&partie.manches.length) conclure(partie,restants[0],lim);

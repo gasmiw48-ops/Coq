@@ -1,0 +1,58 @@
+// XP, niveaux, écran de fin et profils gardés en ligne
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'), http=require('http'), fs=require('fs'); const M=require('/home/claude/moteur.js');
+let f=0; const ok=(c,m)=>{ console.log((c?'✓ ':'✗ ')+m); if(!c) f++; };
+const h=(()=>{ let s=fs.readFileSync('/home/claude/coq/index.html','utf8'); const i=s.lastIndexOf('})();'); return s.slice(0,i)+'\nwindow.__ev=function(__s){ return eval(__s); };\n'+s.slice(i); })();
+(async()=>{
+ const srv=http.createServer((q,r)=>{ if(q.url.split('?')[0]==='/'){ r.setHeader('content-type','text/html; charset=utf-8'); r.end(h); } else { r.statusCode=404; r.end(); } }); await new Promise(z=>srv.listen(0,'127.0.0.1',z)); const URL0='http://127.0.0.1:'+srv.address().port+'/';
+ const nav=await chromium.launch(), db={}, err=[];
+ const appareil=async(d,ls={},o={})=>{ const c=await nav.newContext({viewport:{width:o.w||390,height:o.h||844}}); await c.route(/fonts\.|supabase|three|jsdelivr/,r=>r.abort());
+  await c.route(/coq_sync_(ecrire|lire|version)/,async r=>{ const H={'access-control-allow-origin':'*','access-control-allow-headers':'*'}; if(r.request().method()==='OPTIONS') return r.fulfill({status:204,headers:H});
+   const n=r.request().url().match(/coq_sync_(\w+)/)[1], b=JSON.parse(r.request().postData()||'{}'), x=db[b.p_code]; let rep; if(b.p_code.length<6||b.p_code.length>12) return r.fulfill({status:400,headers:H,body:'code invalide'});
+   if(n==='ecrire'){ db[b.p_code]={version:x?x.version+1:1,appareil:b.p_appareil,donnees:b.p_donnees}; rep=db[b.p_code].version; } else rep=x?[x]:[]; r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify(rep)}); });
+  const p=await c.newPage(); p.on('pageerror',e=>err.push(e.message));
+  await p.addInitScript(([e,l])=>{ if(!localStorage.getItem('pret')){ localStorage.setItem('pret','1'); if(e) localStorage.setItem('coq:championnat:v2',e); localStorage.setItem('coq:remise-20261225','t'); localStorage.setItem('coq:theme','aube'); localStorage.setItem('coq:theme-v2','1'); localStorage.setItem('coq:menu3d','0'); localStorage.setItem('coq:trash','0'); Object.keys(l).forEach(k=>localStorage.setItem(k,l[k])); } },[d?JSON.stringify(d):null,ls]);
+  await p.goto(URL0+(o.q||'')); await p.waitForTimeout(900); if(!o.q) await p.click('#bjouer').catch(()=>{}); await p.waitForTimeout(700); p.ev=s=>p.evaluate(x=>window.__ev(x),s); return p; };
+ const d=M.neuf(); ['Jazil','Momo','Samy'].forEach((n,i)=>d.joueurs.push({id:'j'+i,nom:n,couleur:M.COULEURS[i]}));
+ /* une vieille fiche où Jazil avait un autre identifiant, sans détail des manches */
+ d.folklore={partie:null,regles:[],historique:[{date:1000,regles:[],gagnant:'Jazil',manches:4,coqs:2,classement:[{id:'vieux',nom:'Jazil',total:20},{id:'j1',nom:'Momo',total:101}]}]};
+ const T=await appareil(d);
+ const xp=(p,n)=>p.ev('(function(){ var L=xpLire(), m=L.j[xpCle("'+n+'")]; XPT={}; return m?xpTotal(m):null; })()');
+ const niv=await T.ev('[1,2,10,50,100].map(function(n){ var s=0; for(var k=1;k<n;k++) s+=coutNiveau(k); return s+":"+niveauDe(s).n+(n>1?"/"+niveauDe(s-1).n:""); }).join(" ")'); ok(niv==='0:1 100:2/1 1800:10/9 34300:50/49 131175:100/99','niveaux 1, 2, 10, 50 et 100 : '+niv);
+ ok(await T.ev('niveauDe(999999).n===100&&niveauDe(999999).titre')==='Légende de Marseille','niveau 100 au maximum');
+ const x0=[await xp(T,'Jazil'),await xp(T,'Momo'),await xp(T,'Samy')]; ok(x0[0]===170&&x0[1]===40&&x0[2]===0,'vieille fiche rattachée par le prénom : Jazil '+x0[0]+' (victoire à 2 : 70, badge bronze 100), Momo '+x0[1]+', Samy '+x0[2]);
+ const onglet=async(p,v)=>{ await p.evaluate(v=>document.querySelector('#nav .onglet[data-vue="'+v+'"]').click(),v); await p.waitForTimeout(350); };
+ await onglet(T,'folklore'); await T.evaluate(()=>{ window.__FOLK__.reset(); window.__FOLK__.poser(['main5']); }); await T.waitForTimeout(300); await T.click('[data-folkstart]'); await T.waitForTimeout(500);
+ const noter=async(sc,coq)=>{ await T.evaluate(()=>document.querySelector('[data-folkmanche]').click()); await T.waitForTimeout(250); for(const k in sc){ const i=await T.$('[data-pts="'+k+'"]'); if(i) await i.fill(String(sc[k])); } if(coq) await T.evaluate(c=>document.querySelector('[data-coq="'+c+'"]').click(),coq); await T.evaluate(()=>document.querySelector('[data-ok-folk]').click()); await T.waitForTimeout(300); };
+ await noter({j0:60,j1:30,j2:0},'j2'); await noter({j0:50,j1:0,j2:12},'j1'); await noter({j1:80,j2:0},'j2');
+ ok(!await T.$('#fin'),'l’écran de fin laisse voir la victoire d’abord'); await T.waitForSelector('#fin',{timeout:4000}); await T.waitForTimeout(500); await T.screenshot({path:'/home/claude/sh/fin-1.png'}); await T.waitForTimeout(1500); await T.screenshot({path:'/home/claude/sh/fin-2.png'});
+ await T.waitForFunction(()=>document.querySelector('#fin.fini'),null,{timeout:9000}); await T.waitForTimeout(500); await T.screenshot({path:'/home/claude/sh/fin-3.png'});
+ const lire=()=>T.evaluate(()=>({l:[...document.querySelectorAll('.fn-gains li')].map(x=>x.innerText.replace(/\s+/g,' ')).join(' | '),t:document.querySelector('.fn-tot').innerText.replace(/\s+/g,' '),n:document.querySelector('.fn-nh').innerText.replace(/\s+/g,' '),m:document.querySelector('.fn-nb').innerText.replace(/\s+/g,' '),nom:document.querySelector('.fn-nom').textContent,j:[...document.querySelectorAll('.fn-j')].map(x=>x.innerText.replace(/\s+/g,' ')).join(' | ')}));
+ const s1=await lire(); ok(s1.nom==='Samy'&&/^Victoire à 3 joueurs \+100 \| 2 coqs réussis \+100 \| 2 manches gagnées \+40 \| Moins de 10 points par manche \+40 \| Aucun coq raté \+30 \| .*Badge .* \+100$/.test(s1.l)&&/\+410 XP/.test(s1.t),'Samy : '+s1.l+' = '+s1.t); ok(/Niveau 4/.test(s1.n)&&/3 niveaux de plus/.test(s1.m),'sa barre : '+s1.n+' / '+s1.m); console.log('   '+s1.j);
+ await T.click('.fn-j >> nth=1'); await T.waitForTimeout(150); await T.click('#fin .fn-scene'); await T.waitForTimeout(400); const s2=await lire(); ok(s2.nom==='Momo'&&/Deuxième place \+70 \| 1 coq réussi \+50 \| 1 manche gagnée \+20 \| Plus de 25 points par manche −20/.test(s2.l),'on touche Momo : '+s2.l+' = '+s2.t); await T.screenshot({path:'/home/claude/sh/fin-4.png'});
+ const large=await T.evaluate(()=>document.querySelector('#fin').scrollWidth-innerWidth); ok(large<=0,'rien ne dépasse à droite ('+large+')');
+ await T.click('.fn-pied [data-fin-x]'); await T.waitForTimeout(300); ok(!await T.$('#fin'),'« Continuer » ferme l’écran');
+ await T.evaluate(()=>document.querySelector('.xpp').scrollIntoView({block:'center'})); await T.waitForTimeout(200); await T.screenshot({path:'/home/claude/sh/fin-5.png'});
+ const x1=[await xp(T,'Jazil'),await xp(T,'Momo'),await xp(T,'Samy')]; ok(x1[0]===x0[0]+20&&x1[1]===x0[1]+120&&x1[2]===410,'l’XP monte : Jazil +'+(x1[0]-x0[0])+', Momo +'+(x1[1]-x0[1])+', Samy '+x1[2]);
+ /* annuler puis renoter */
+ await T.evaluate(()=>document.querySelector('[data-folkannuler]').click()); await T.waitForTimeout(200); await T.evaluate(()=>document.querySelector('[data-folkannul]').click()); await T.waitForTimeout(300); const x2=[await xp(T,'Jazil'),await xp(T,'Momo'),await xp(T,'Samy')]; ok(x2.join()===x0.join(),'dernière manche annulée : l’XP est retirée ('+x2.join(', ')+')');
+ await T.waitForTimeout(3200); await noter({j1:80,j2:0},'j2'); await T.waitForSelector('#fin',{timeout:4000}); await T.keyboard.press('Escape'); await T.waitForTimeout(200); ok(!await T.$('#fin')&&await xp(T,'Samy')===410,'renotée : comptée une seule fois, Échap ferme');
+ /* la bande */
+ await T.waitForTimeout(3000); const code=await T.ev('bandeCode()'), sv=db['XP'+code]; ok(!!sv&&Object.keys(sv.donnees.j).length===3&&Object.keys(sv.donnees.j.samy.p).length===1,'carnet envoyé sous le code '+code+' (version '+(sv&&sv.version)+')');
+ /* on efface la saison : les niveaux restent */
+ await T.ev('effacerSaison()'); await T.waitForTimeout(400); ok(await xp(T,'Samy')===410&&await T.ev('D.folklore.historique.length')===0,'saison effacée : Samy garde ses 410 XP');
+ await onglet(T,'profils'); await T.waitForTimeout(300); await T.screenshot({path:'/home/claude/sh/fin-6.png',fullPage:true});
+ await T.evaluate(()=>[...document.querySelectorAll('.pf-c')].find(x=>x.querySelector('.pf-n').textContent==='Samy').click()); await T.waitForTimeout(300); await T.evaluate(()=>{ const d=document.querySelector('.nv-bar'); if(d) d.open=true; }); await T.screenshot({path:'/home/claude/sh/fin-7.png',fullPage:true}); console.log('   fiche de Samy : '+(await T.evaluate(()=>document.querySelector('.nv-tete').innerText.replace(/\s+/g,' '))));
+ /* un téléphone vide retrouve tout avec le lien */
+ const V=await appareil(null,{},{q:'?bande='+code}); await V.waitForTimeout(1800); const pv=await V.evaluate(()=>[...document.querySelectorAll('.pf-c')].map(x=>x.innerText.replace(/\s+/g,' '))); ok(pv.length===3&&/Niveau 4/.test(pv.join())&&await xp(V,'Samy')===410,'téléphone vide, lien ouvert : '+pv.join(' | ').slice(0,160)); await V.screenshot({path:'/home/claude/sh/fin-8.png'}); ok(await V.evaluate(()=>location.search)===''&&await V.ev('bandeCode()')===code,'le lien est rangé, le code est le même');
+ /* … ou avec le code tapé à la main */
+ const W=await appareil(null); await onglet(W,'profils'); await W.screenshot({path:'/home/claude/sh/fin-9.png'}); await W.fill('#bande-in',code.slice(0,4).toLowerCase()+' '+code.slice(4)); await W.click('[data-bande-ok]'); await W.waitForTimeout(900); ok(await W.ev('D.joueurs.length')===3&&await xp(W,'Momo')===160,'code tapé à la main : 3 profils, Momo '+await xp(W,'Momo'));
+ /* ce téléphone joue une partie libre : l'autre la reçoit */
+ await onglet(W,'libre'); await W.click('text=Commencer sans tirage'); await W.waitForTimeout(700); const lb=async(sc,c)=>{ for(const k in sc){ const i=await W.$('[data-lb-pts="'+k+'"]'); if(i) await i.fill(String(sc[k])); } if(c) await W.evaluate(x=>document.querySelector('[data-lb-coq="'+x+'"]').click(),c); await W.evaluate(()=>document.querySelector('[data-lb-valider]').click()); await W.waitForTimeout(500); };
+ const ids=await W.ev('JSON.stringify(D.joueurs.map(function(j){ return [j.nom,j.id]; }))'); const I=Object.fromEntries(JSON.parse(ids));
+ await lb({[I.Jazil]:0,[I.Momo]:70,[I.Samy]:101},I.Jazil); await lb({[I.Jazil]:0,[I.Momo]:60},I.Jazil); await W.waitForSelector('#fin',{timeout:4000}); const jz=await xp(W,'Jazil'); await W.keyboard.press('Escape'); await W.waitForTimeout(3000); ok(jz>190,'partie libre sur le 2e téléphone : Jazil passe à '+jz);
+ await T.ev('bandeSync()'); await T.waitForTimeout(500); ok(await xp(T,'Jazil')===jz,'le 1er téléphone l’a reçue par la bande : Jazil '+await xp(T,'Jazil'));
+ /* supprimer cette partie retire son XP partout */
+ await W.evaluate(()=>{ const b=document.querySelector('[data-lb-voirclass]'); if(b) b.click(); }); const pid=await W.ev('D.libre.historique[0].id'); await W.ev('(function(){ var L=libreEtat(); L.partie=null; L.historique=[]; xpOublier("'+pid+'"); sauver(); })()'); await W.waitForTimeout(3200); await T.ev('bandeSync()'); await T.waitForTimeout(400); ok(await xp(W,'Momo')===160&&await xp(T,'Momo')===160,'partie supprimée : son XP part des deux côtés (Momo '+await xp(T,'Momo')+')');
+ /* remise à zéro voulue */
+ await T.ev('xpRemettreAZero()'); await T.waitForTimeout(1200); await W.ev('bandeSync()'); await W.waitForTimeout(500); ok(await xp(T,'Samy')===0&&await xp(W,'Samy')===0,'« Remettre tous les niveaux à zéro » : tout le monde à 0, partout'); await T.ev('sauver()'); ok(await xp(T,'Samy')===0,'les vieilles parties ne reviennent pas');
+ console.log(err,f?'ÉCHECS '+f:'TOUT EST BON'); await nav.close(); srv.close(); })().catch(e=>{ console.log('ECHEC',e.message.slice(0,600)); process.exit(1); });

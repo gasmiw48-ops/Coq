@@ -83,7 +83,7 @@ function syncAppliquer(d,silence){
   if(D&&d.id&&D.id&&d.id!==D.id){ try{ rangerChamp(D); }catch(e){} }
   /* les photos ne voyagent pas : on garde celles de cet appareil */
   if(D&&D.journees) d.journees.forEach(function(j){ var a=null; D.journees.forEach(function(x){ if(x.id===j.id) a=x; }); if(a&&a.photos&&a.photos.length) j.photos=a.photos; });
-  D=d; ecrireLocal(); syncLive=null;
+  D=d; ecrireLocal(); syncLive=null; if(d.bande) bandeSuivre(d.bande);
   var tape=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(!$('#ov')&&!tape) render(); else nuage.attente=true;
   if(!silence) toast('\u{1F4E1} Mis à jour depuis l’autre appareil','ok');
@@ -245,6 +245,7 @@ function syncLiveRecu(p){
   if(HP.moi&&p.dire) dire(p.dire);
   if(p.oreille&&typeof orRecu==='function') orRecu();
   if(p.arb&&typeof arbRecu==='function') arbRecu(p.arb);
+  if(p.fin) finRecu(p.fin);
   if(p.saisie&&typeof arbArreter==='function') arbArreter(false);
   if(p.vue&&syncSuivre()&&p.vue!==vue&&!$('#ov')){ syncVueRecue=p.vue; vue=p.vue; if(typeof mn3Fermer==='function') mn3Fermer(); render(); }
   if(p.saisie){
@@ -397,7 +398,8 @@ document.addEventListener('click',function(e){
 ['click','input','keydown','pointerdown'].forEach(function(t){
   document.addEventListener(t,function(e){
     if(!MIROIR.actif) return;
-    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz,#enc,#tb [data-enc]')) return;
+    if(e.target.closest&&e.target.closest('#miroirbarre,#arb-tb,#arb-fen,#arb-carte,#or-fen,#arb-buzz,#fin,#enc,#tb [data-enc]')) return;
+    if(t==='keydown'&&FIN.ouvert&&/^(Escape|Arrow)/.test(e.key)) return;
     if(t==='keydown'&&e.key==='Escape'&&!encFermer()) miroirArreter();
     if(t==='keydown'&&e.key===' '&&document.getElementById('arb-tb')) arbDemarrer();
     e.stopPropagation(); e.preventDefault();

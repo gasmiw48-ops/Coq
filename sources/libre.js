@@ -318,7 +318,7 @@ function brancherLibre(){
     if(!p.fait) montrerTrash(p,libreLim(p),function(id){ return (joueur(D,id)||{nom:'?'}).nom; },sortisL,function(id){ return (joueur(D,id)||{}).couleur; });
   }; });
   brancherRetirer();
-  $$('[data-lb-annuler]').forEach(function(b){ b.onclick=function(){ var p=libreEtat().partie; if(p){ annulerDerniereManche(p,libreLim(p)); sauver(); retour('clic'); render(); } }; });
+  $$('[data-lb-annuler]').forEach(function(b){ b.onclick=function(){ var p=libreEtat().partie; if(p){ annulerDerniereManche(p,libreLim(p)); if(!p.fait) libreEtat().historique=libreEtat().historique.filter(function(x){ return x.id!==p.id; }); sauver(); retour('clic'); render(); } }; });
   $$('[data-lb-abandon]').forEach(function(b){ b.onclick=function(){
     if(libreAbandon&&Date.now()-libreAbandon<4000){ libreEtat().partie=null; libreAbandon=0; sauver(); toast('Partie libre abandonnée.'); render(); return; }
     libreAbandon=Date.now(); render(); }; });
@@ -326,7 +326,7 @@ function brancherLibre(){
   $$('[data-lb-voirclass]').forEach(function(b){ b.onclick=function(){ libreEtat().partie=null; libreOnglet='classement'; render(); window.scrollTo(0,0); }; });
   $$('[data-lb-suppr]').forEach(function(b){ b.onclick=function(){
     if(libreAbandon&&Date.now()-libreAbandon<4000){ var L=libreEtat(), id=b.getAttribute('data-lb-suppr');
-      L.historique=L.historique.filter(function(p){ return p.id!==id; }); libreFiche=null; libreAbandon=0; libreOnglet='historique';
+      L.historique=L.historique.filter(function(p){ return p.id!==id; }); xpOublier(id); libreFiche=null; libreAbandon=0; libreOnglet='historique';
       sauver(); toast('Partie supprimée.'); render(); return; }
     libreAbandon=Date.now(); render(); }; });
 }

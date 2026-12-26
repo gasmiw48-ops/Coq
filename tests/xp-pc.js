@@ -1,0 +1,12 @@
+// l'écran de fin sur PC, télé, tablette et téléphone couché, avec une vraie partie à 5
+const ouvrir=require('./ouvrir.js'); const M=require('/home/claude/moteur.js');
+(async()=>{ const d=M.neuf(); ['Jazil','Momo','Samy','Wassim','Abderrahmane'].forEach((n,i)=>d.joueurs.push({id:'j'+i,nom:n,couleur:M.COULEURS[i]}));
+ const {nav,page}=await ouvrir('/home/claude/coq/index.html',{d,w:1920,h:1080,ls:{'coq:rapide':'0'}}); page.ev=s=>page.evaluate(x=>window.__ev(x),s); await page.click('#bjouer').catch(()=>{}); await page.waitForTimeout(500);
+ await page.ev(`(function(){ var L=xpLire(), k=['jazil','momo','samy','wassim','abderrahmane'], x=[9,30,3,60,1]; k.forEach(function(n,i){ for(var q=0;q<x[i];q++) L.j[n].p['v'+i+'_'+q]=['l',1000+q,5,1+q%4,2,1,3,8,90,'']; });
+  var p=journeeNeuve(D).parties[0], jr=journeeNeuve(D); jr.parties[0]=p; D.journees.push(jr); p.joueurs=['j0','j1','j2','j3','j4']; p.debut=Date.now()-47*60000;
+  [[12,0,22,31,8,'j1'],[0,14,30,9,21,'j0'],[25,3,18,0,16,'j2'],[31,0,12,4,40,'j1'],[14,0,9,11,18,'j1'],[20,18,0,45,2,'j3']].forEach(function(m){ ajouterManche(p,{j0:m[0],j1:m[1],j2:m[2],j3:m[3],j4:m[4]},m[5],100); });
+  while(!p.fait){ var sc={}, a=encoreEnJeu(p,100); a.forEach(function(i){ sc[i]=i==='j1'?0:28; }); ajouterManche(p,sc,'j1',100); } window.__pid=p.id; sauver(); render(); })()`);
+ await page.waitForSelector('#fin',{timeout:5000}); await page.waitForTimeout(2600); await page.screenshot({path:'/home/claude/sh/pc-1.png'}); await page.waitForFunction(()=>document.querySelector('#fin.fini'),null,{timeout:9000}); await page.waitForTimeout(500); await page.screenshot({path:'/home/claude/sh/pc-2.png'});
+ await page.waitForTimeout(5200); console.log('le PC passe tout seul au suivant :',await page.textContent('.fn-nom'));
+ for(const [n,w,h] of [['pc-3',1366,768],['pc-4',844,390],['pc-5',820,1180],['pc-6',375,667]]){ await page.setViewportSize({width:w,height:h}); await page.ev('finOuvrir(__pid,{qui:"momo"})'); await page.waitForTimeout(500); await page.screenshot({path:'/home/claude/sh/'+n+'.png'}); console.log(n,await page.evaluate(()=>{ const f=document.querySelector('#fin'), b=document.querySelector('.fn-niv').getBoundingClientRect(), c=document.querySelector('.fn-pied .btn').getBoundingClientRect(); return {deborde:f.scrollWidth-f.clientWidth,hauteur:f.scrollHeight+'/'+f.clientHeight,barreVisible:b.bottom<=c.top||c.top>f.clientHeight}; })); }
+ console.log(page.err); await nav.close(); })().catch(e=>{ console.log('ECHEC',e.message.slice(0,500)); process.exit(1); });
