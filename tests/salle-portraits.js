@@ -1,0 +1,6 @@
+// les images de l'accueil et du salon : la grande vue de la table, et le portrait des 8 coqs (n° = couleur du joueur)
+const fs=require('fs'); module.exports=async({page,pas,W,H})=>{ await page.addStyleTag({content:'.el-page{display:none!important}'}); await page.evaluate(()=>{ __salle.dormir(); __salle.mettre(e=>{ const C=(r,s,u,c)=>({r,s,u,c}); e.phase='jeu'; e.tour=(e.joueurs[2]||e.joueurs[1]).id; e.etape='debut'; e.pouvoir=null; e.vus={}; e.coq=null; e.joueurs.forEach((j,k)=>{ j.score=[12,4,31,18,25,40,8,16][k]; }); e.defausse=[C('8','♣',907,'n'),C('R','♥',908,'r')]; }); }); await pas(2);
+const photo=async(k)=>{ await page.evaluate(()=>{ __salle.pas(.001,1000); __salle.rendre(); }); fs.writeFileSync('/home/claude/sh/'+k+'.png',await page.screenshot()); };
+if(process.env.HERO){ await page.evaluate(()=>{ const s=__salle.scene(); s.vue3={y:2.05,z:7.9,p:.075}; s.cadre3=()=>{}; }); await pas(1.2); await photo('hero'); return; }
+await page.evaluate(()=>{ const s=__salle.scene(), e=__salle.el().etat; if(!s.port){ s.port=1; Object.values(s.adv).forEach(A=>{ s.g.remove(A.G); s.g.remove(A.ch.G); }); s.adv={}; s.planN=null; const C=e.joueurs.map(j=>j.coul); e.joueurs[1].coul=C[0]; } });
+for(let k=0;k<8;k++){ await page.evaluate(k=>{ __salle.portrait(k); },k); await pas(1.4); await page.evaluate(k=>__salle.portrait(k),k); await photo('coq-'+k); } };

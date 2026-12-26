@@ -246,42 +246,38 @@ function renderEL(){
 function majPastilleReseau(){
   var p=document.querySelector('.el-reseau'); if(p) p.className='el-reseau'+(EL.direct?' ok':'');
 }
+function boutonsRobots(){ return !SA_ESSAI?'':'<div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>'+(roGardee()?'<button class="el-btn" data-el-robots="suite">Reprendre ma partie</button>':''); }
 function vueErreurEL(){
-  return '<div class="el-tete"><button class="el-x" data-el-fermer>‹ Retour</button></div>'
-    +'<div class="el-carte-info"><div class="el-gros">\u{1F4E1}</div><h2>Le jeu en ligne ne s’ouvre pas ici</h2>'
-    +'<p>Dans Claude, la page n’a pas le droit de se connecter au serveur du jeu. Ouvre l’app sur son site :</p>'
-    +'<p class="el-lien">'+SITE_PUBLIC.replace('https://','')+'</p>'
-    +'<a class="el-btn prim" href="'+SITE_PUBLIC+'" target="_blank" rel="noopener">Ouvrir le site</a>'
-    +'<button class="el-btn" data-el-reessayer>Réessayer</button></div>';
+  var site=/vercel\.app$/.test(location.hostname), rob=SA_ESSAI?'<section class="ea-robots"><h2>En attendant, contre des robots</h2><p>Ça marche sans connexion.</p>'+boutonsRobots()+'</section>':'';
+  return '<div class="el-tete"><button class="el-x" data-el-fermer>‹ Retour</button></div><div class="el-carte-info">'
+    +(site?'<h2>Pas de connexion au serveur du jeu</h2><p>Vérifie ton réseau, puis réessaie.</p>'
+      :'<h2>Le jeu en ligne ne s’ouvre pas ici</h2><p>Dans Claude, la page n’a pas le droit de se connecter au serveur du jeu. Ouvre l’app sur son site :</p><p class="el-lien">'+SITE_PUBLIC.replace('https://','')+'</p><a class="el-btn prim" href="'+SITE_PUBLIC+'" target="_blank" rel="noopener">Ouvrir le site</a>')
+    +'<button class="el-btn'+(site?' prim':'')+'" data-el-reessayer>Réessayer</button>'+rob+'</div>';
 }
 function vueAccueilEL(){
+  if(n3Voulu()&&!SA.non) setTimeout(n3ChargerSalle,500); /* la table se prépare pendant qu'on choisit */
   var noms=[]; try{ noms=(D&&D.joueurs||[]).map(function(j){ return j.nom; }).slice(0,8); }catch(e){}
-  var code=EL.attenteCode||elParam('table')||'';
-  return '<div class="el-tete"><button class="el-x" data-el-fermer>‹ Retour</button><span class="el-titre">Jouer en ligne</span></div>'
-    +'<div class="el-hero"><div class="el-coq">\u{1F413}</div><h1>Le Coq en ligne</h1>'
-    +'<p>Chacun sur son téléphone, à la même table. 2 à 8 joueurs.</p></div>'
-    +'<div class="el-bloc"><label class="el-lab">Ton prénom</label>'
-    +'<input class="el-champ" data-el-nom maxlength="16" placeholder="Ex. Wass" value="'+esc(elNom())+'">'
-    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
-    +'</div>'
-    +'<div class="el-bloc"><button class="el-btn prim gros" data-el-creer>➕ Créer une table</button>'
-    +(!SA_ESSAI?'':'<div class="el-ou">ou jouer tout de suite contre des coqs robots</div><div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>')
-    +'<div class="el-ou">ou rejoindre avec un code</div>'
-    +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" value="'+esc(code)+'" autocapitalize="characters">'
-    +'<button class="el-btn" data-el-rejoindre>Rejoindre</button></div></div>'
-    +(elLS('coq:el:derniere')&&!code?'<button class="el-lienbtn" data-el-retour="'+esc(elLS('coq:el:derniere'))+'">Revenir à ma dernière table ('+esc(elLS('coq:el:derniere'))+')</button>':'');
+  var code=EL.attenteCode||elParam('table')||'', der=elLS('coq:el:derniere');
+  return '<div class="ea-hero"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>Jouer en ligne</h1><p>Chacun sur son téléphone, à la même table. De 2 à 8 joueurs.</p></div></div>'
+    +'<div class="ea-corps"><label class="el-lab" for="ea-nom">Ton prénom</label>'
+    +'<input class="el-champ" id="ea-nom" data-el-nom maxlength="16" autocomplete="off" placeholder="Ex. Wass" value="'+esc(elNom())+'">'
+    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce'+(n===elNom()?' on':'')+'" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
+    +'<button class="el-btn prim gros" data-el-creer>Créer une table</button>'
+    +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" aria-label="Code de la table" value="'+esc(code)+'" autocapitalize="characters" autocomplete="off"><button class="el-btn" data-el-rejoindre>Rejoindre avec un code</button></div>'
+    +(der&&der!=='ROBO'&&!code?'<button class="el-lienbtn" data-el-retour="'+esc(der)+'">Revenir à ma dernière table ('+esc(der)+')</button>':'')
+    +(!SA_ESSAI?'':'<section class="ea-robots"><h2>Contre des robots</h2><p>Pour t’entraîner quand tu es seul. Ça ne compte pas dans les stats.</p>'+boutonsRobots()+'</section>')
+    +'</div>';
 }
 function lienTable(){ return SITE_PUBLIC+'/?table='+EL.code; }
 function vueSalonEL(){
   var et=EL.etat, hote=et.hote===EL.moi, R=et.regles, folk=R.mode==='folklore';
-  var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Table</span>'
+  var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>'
     +'<div class="el-codebox"><span>Code de la table</span><b>'+EL.code+'</b>'
-    +'<button class="el-btn petit" data-el-partager>\u{1F4E4} Inviter</button></div>'
-    +'<div class="el-bloc"><div class="el-lab">Joueurs ('+et.joueurs.length+'/8)</div><div class="el-liste">'
-    +et.joueurs.map(function(j){ return '<div class="el-jr"><i style="background:'+j.coul+'"></i>'+esc(j.nom)
-      +(j.id===et.hote?' <small>\u{1F451} table</small>':'')+(j.id===EL.moi?' <small>toi</small>':'')+'</div>'; }).join('')
-    +'</div>'+(et.joueurs.length<2?'<p class="el-aide">Envoie le code à tes potes. Ils ouvrent l’app → Jouer en ligne → Rejoindre.</p>':'')+'</div>';
+    +'<button class="el-btn prim" data-el-partager>Inviter</button></div>'
+    +(et.joueurs.length<2?'<p class="el-aide">Envoie le code à tes potes. Ils ouvrent l’app, puis « Jouer en ligne » et « Rejoindre ».</p>':'')
+    +'<div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':j.id===et.hote?'l’hôte':'')+'</small></div>'; }).join('')
+    +(et.joueurs.length<8?'<div class="es-j libre"><span>+</span><b>Place libre</b><small></small></div>':'')+'</div>';
   h+='<div class="el-bloc"><div class="el-lab">Mode</div><div class="el-seg">'
     +'<button class="'+(!folk?'on':'')+'" '+(hote?'data-el-mode="classique"':'disabled')+'>\u{1F0CF} Classique</button>'
     +'<button class="'+(folk?'on':'')+'" '+(hote?'data-el-mode="folklore"':'disabled')+'>\u{1F3A1} Folklore</button></div>'
@@ -297,9 +293,9 @@ function vueSalonEL(){
       +'</div>';
   }
   h+='</div>';
+  h+='<div class="es-lancer">'+(hote?'<button class="el-btn prim gros" data-el-demarrer '+(et.joueurs.length<2?'disabled':'')+'>'+(et.joueurs.length<2?'Il manque un joueur':'Lancer la partie')+'</button>'
+    :'<p class="el-attente">'+esc(coqNom(et,et.hote))+' va lancer la partie…</p>')+'</div>';
   h+=blocAppel(false)+blocChatSalon();
-  h+=hote?'<button class="el-btn prim gros" data-el-demarrer '+(et.joueurs.length<2?'disabled':'')+'>Lancer la partie</button>'
-    :'<p class="el-attente">En attente que '+esc(coqNom(et,et.hote))+' lance la partie…</p>';
   return h;
 }
 function nbBoutons(cle,v,min,max,actif){
@@ -379,8 +375,8 @@ function vueSalleEL(){
     +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
     +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
     +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
-    +'<div class="sa-bas">'+(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')
-    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><b>'+esc(mj.nom)+'</b><span>'+mj.score+' pt'+(Math.abs(mj.score)>1?'s':'')+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]?' ★':'')+'</span></div><div class="sa-dit">'+statutEL(et)+'</div></div>'+actionsEL(et)+'</div>';
+    +(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')+(et.vus&&et.vus[moi]?'':'<div class="sa-bas">'
+    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><b>'+esc(mj.nom)+'</b><span>'+mj.score+' pt'+(Math.abs(mj.score)>1?'s':'')+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]?' ★':'')+'</span></div><div class="sa-dit">'+statutEL(et)+'</div></div>'+actionsEL(et)+'</div>');
 }
 function bandeauFolk(et){
   if(et.regles.mode!=='folklore'||!et.folk) return '';
@@ -422,6 +418,8 @@ function cibleSlot(j,i){
   return false;
 }
 function nomPouvoir(t){
+  if(N3.sSalle&&(t==='roinoir'||t==='etoile')) return t==='roinoir'?'<b>Roi noir.</b> Touche le coq de l’adversaire qui pioche une carte de plus.':'<b>Étoile.</b> Touche le coq du joueur qui ne jouera pas son prochain tour.';
+  if(N3.sSalle&&t.indexOf('valet')===0) return '<b>'+(t==='valetnoir'?'Valet noir':'Valet rouge')+'.</b> Glisse une carte sur celle d’un autre joueur pour les échanger'+(t==='valetrouge'?', à l’aveugle':'')+'.';
   return {damerouge:'Dame rouge : touche une de tes cartes pour la regarder.',
     damenoire:'Dame noire : touche n’importe quelle carte pour la regarder.',
     roinoir:'Roi noir : touche une carte de l’adversaire qui pioche une carte de plus.',
@@ -437,6 +435,7 @@ function statutEL(et){
     return c?'Tirage du folklore : '+esc(coqNom(et,c.par))+' fait son choix…':'';
   }
   if(et.phase==='depart') return statutDepart(et);
+  if(N3.sSalle&&(et.phase==='bilan'||et.phase==='finpartie')) return '<b>Fin de la manche.</b> Tout le monde montre ses cartes.';
   if(et.phase!=='jeu') return '';
   if(s&&s.mode==='coller') return '✋ Touche la carte à coller (la tienne, ou celle d’un adversaire).';
   if(s&&s.mode==='donner') return '✋ Tu colles la carte de <b>'+esc(coqNom(et,s.slot.j))+'</b> : touche une de tes cartes à lui donner. <small>(touche la table pour annuler)</small>';
@@ -445,10 +444,10 @@ function statutEL(et){
     return nomPouvoir(p.type);
   }
   if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…';
-  var coqTxt=et.coq?' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour':'';
+  var coqTxt=!et.coq?'':N3.sSalle?(et.coq.par===EL.moi?' Tu as coqué, dernier tour.':' '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour.'):' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour';
   if(et.tour===moi){
-    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche'+(et.coq?'':', ou tape deux fois sur la table pour coquer')+'.'+coqTxt;
-    if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes pour l’échanger, ou sur la défausse pour la jeter.'+coqTxt;
+    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche.'+(et.coq?coqTxt:' Pour coquer, tape deux fois sur la table.');
+    if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes ou sur la défausse.'+coqTxt;
     if(et.etape==='debut') return t3pret()
       ?'<b>À toi.</b> Touche la pioche'+(et.coq?'':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
       :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':', ou toque sur la table pour coquer')+'.'+coqTxt;
@@ -464,7 +463,7 @@ function actionsEL(et){
   if(p&&p.par===moi){
     if(p.type==='joker'){
       b.push('<div class="el-figs">'+[['V','n','Valet noir'],['V','r','Valet rouge'],['D','n','Dame noire'],['D','r','Dame rouge'],['R','n','Roi noir'],['R','r','Roi rouge']]
-        .map(function(f){ return '<button class="el-fig '+(f[1]==='r'?'rouge':'noir')+'" data-el-fig="'+f[0]+f[1]+'">'+f[2]+'</button>'; }).join('')+'</div>');
+        .map(function(f){ var i=saCase({r:f[0],s:f[1]==='r'?'\u2665':'\u2660'}); return '<button class="el-fig '+(f[1]==='r'?'rouge':'noir')+'" data-el-fig="'+f[0]+f[1]+'" style="--fig:'+(i%SA.NC)/(SA.NC-1)*100+'% '+Math.floor(i/SA.NC)/(SA.NL-1)*100+'%">'+f[2]+'</button>'; }).join('')+'</div>');
     }
     if((p.type==='roinoir'||p.type==='etoile')&&!t3pret()){
       b.push('<div class="el-figs">'+coqActifs(et).filter(function(id){ return (p.type==='etoile'||id!==moi)&&!(et.coq&&et.coq.par===id); })
@@ -534,15 +533,14 @@ function departEL(et){
 function bilanEL(et){
   var b=et.bilan||{}, fin=et.phase==='finpartie';
   var ids=Object.keys(b.totaux||{}).sort(function(x,y){ return (b.scores[x]-b.scores[y]); });
-  var t=fin?'<div class="el-gros">\u{1F3C6}</div><h2>'+esc(coqNom(et,et.gagnant))+' gagne la partie !</h2>'
+  var t=fin?'<img class="eb-roi" src="'+saPortrait(coqJ(et,et.gagnant)||et.joueurs[0])+'" alt=""><h2>'+esc(coqNom(et,et.gagnant))+' gagne la partie !</h2>'
     :'<h2>Fin de la manche '+et.manche+'</h2>';
   t+='<div class="el-bil">'+ids.map(function(id){
-    var j=coqJ(et,id);
-    return '<div class="el-bl'+(b.gagnants&&b.gagnants.indexOf(id)>=0?' gagne':'')+'"><div class="el-bl-h"><b style="color:'+j.coul+'">'+esc(j.nom)+'</b>'
-      +(b.coq===id?'<span>\u{1F413} '+(b.coqOk?'coq réussi':'coq raté')+'</span>':'')
-      +'<span class="el-bl-s">'+(b.scores[id]>0?'+':'')+b.scores[id]+' → <b>'+j.score+'</b>'+(j.elimine?' \u{1F480}':'')+'</span></div>'
-      +'<div class="el-bl-m">'+(b.mains[id]||[]).map(function(c){ return c?elCarte(c,'mini'):''; }).join('')
-      +'<span class="el-tot">= '+b.totaux[id]+'</span></div></div>';
+    var j=coqJ(et,id), g=b.gagnants&&b.gagnants.indexOf(id)>=0, v=b.scores[id];
+    return '<div class="eb-l'+(g?' gagne':'')+(j.elimine?' out':'')+'" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208">'
+      +'<div class="eb-m"><b>'+esc(j.nom)+'</b>'+(b.coq===id?'<i class="'+(b.coqOk?'ok':'ko')+'">'+(b.coqOk?'coq réussi':'coq raté')+'</i>':'')+(j.elimine?'<i class="ko">éliminé</i>':'')
+      +'<div class="eb-c">'+(b.mains[id]||[]).map(function(c){ return c?saMini(c):''; }).join('')+'<small>'+(b.totaux[id]===undefined?'':b.totaux[id])+'</small></div></div>'
+      +'<div class="eb-p"><b>'+(v>0?'+':'')+v+'</b><small>'+j.score+' en tout</small></div></div>';
   }).join('')+'</div>';
   if(b.notes&&b.notes.length) t+='<div class="el-notes">'+b.notes.map(function(n){ return '<div>'+esc(n)+'</div>'; }).join('')+'</div>';
   t+=fin?'<button class="el-btn prim" data-el-rejouer>Rejouer à cette table</button><button class="el-btn" data-el-quitter>Quitter</button>'
@@ -558,11 +556,12 @@ function brancherEnLigne(box){
     if(d.elFermer!==undefined){ fermerEnLigne(); return; }
     if(d.elQuitter!==undefined){
       if(et&&et.phase==='salon') jouer({type:'quitterSalon'});
-      elLS('coq:el:derniere',EL.code||''); fermerEnLigne(); return;
+      if(EL.robots) roGarder(); else elLS('coq:el:derniere',EL.code||''); fermerEnLigne(); return;
     }
     if(d.elReessayer!==undefined){ EL.erreur=null; renderEL(); return; }
     if(d.elPrenom){ elLS('coq:el:nom',d.elPrenom); renderEL(); return; }
     if(d.elCreer!==undefined){ creerTable(); return; }
+    if(d.elRobots==='suite'){ roReprendre(); return; }
     if(d.elRobots){ jouerRobots(Number(d.elRobots)); return; }
     if(d.elRejoindre!==undefined){ var ch=box.querySelector('[data-el-code]'); rejoindreTable(ch&&ch.value); return; }
     if(d.elRetour){ rejoindreTable(d.elRetour); return; }
