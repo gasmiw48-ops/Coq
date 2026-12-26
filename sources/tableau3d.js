@@ -390,7 +390,7 @@ function tb3Colonne(sc,j,lim){
 function tb3Vers(sc,col,t,rapide){
   var d=t-col.vise; col.vise=t; col.duree=rapide?.01:Math.min(2.1,.65+Math.abs(d)/col.lim*2.6); col.depart=col.aff; col.tc=0; return d;
 }
-function tb3Sommet(col){ return (col.sc.S||TB3_S)+TB3_COIF+col.coiffe.position.y; }
+function tb3Sommet(col){ return (col.sc.S||TB3_S)+(col.neuf?.283:TB3_COIF)+col.coiffe.position.y; }
 /* la jauge à chaque image : le niveau monte comme un vrai liquide, penche quand la colonne bouge, bout quand ça chauffe */
 function tb3PasJauge(sc,c,dt,T){
   var u=c.matQ.uniforms, g=c.G.position, L=sc.lent, r=Math.max(0,c.aff/c.lim), but=c.mort?0:Math.min(1,r);
@@ -518,6 +518,7 @@ function tb3Base(boite){
     m4:new THREE.Matrix4(),e:new THREE.Euler(),v3:new THREE.Vector3(),un:new THREE.Vector3(),ray:new THREE.Raycaster()};
   sc.quat=new THREE.Quaternion(); sc.qual=sc.q; sc.q=sc.quat;
   sc.scene.add(sc.monde);
+  if(n3Pret()) return n3Base(sc);
   tb3Ciel(sc); tb3Mer(sc); tb3Studio(sc);
   sc.scene.add(new THREE.HemisphereLight('#DDE4FF','#1A1420',.55));
   sc.cle=new THREE.DirectionalLight('#FFF3DF',2.1); sc.cle.position.set(-4.5,8,9); sc.cle.castShadow=true; sc.cle.shadow.mapSize.set(1536,1536); sc.cle.shadow.bias=-.0006; sc.cle.shadow.normalBias=.02;
@@ -562,7 +563,7 @@ function tb3Post(sc){
 }
 function tb3Tailles(sc){
   var w=Math.max(2,sc.canvas.clientWidth), h=Math.max(2,sc.canvas.clientHeight), q=sc.qual;
-  var d=Math.min(window.devicePixelRatio||1,[1,1.25,1.6,2][q]);
+  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2.2,2.5]:[1,1.25,1.6,2])[q]);
   if(sc.w===w&&sc.h===h&&sc.d===d) return false;
   sc.w=w; sc.h=h; sc.d=d; sc.r.setPixelRatio(d); sc.r.setSize(w,h,false);
   var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=[.3,.36,.5,.6][q];
@@ -722,6 +723,7 @@ function tb3Confettis(sc,oui){
 function tb3Doux(x){ return x<=0?0:x>=1?1:x*x*(3-2*x); }
 /* la lumière du jour glisse vers sc.aubeV (0 : pleine nuit, 1 : soleil levé) */
 function tb3PasCiel(sc,dt,T){
+  if(sc.neuf) return n3PasCiel(sc,dt,T);
   sc.aube+=(sc.aubeV-sc.aube)*Math.min(1,dt*(sc.lent?9:.7));
   var ele=-.095+Math.pow(sc.aube,1.15)*.2, az=.16, ds=sc.uCiel.dS.value.set(Math.sin(az)*Math.cos(ele),Math.sin(ele),-Math.cos(az)*Math.cos(ele));
   sc.uCiel.t.value=sc.uMer.t.value=T; sc.uCiel.a.value=sc.uMer.a.value=Math.pow(sc.aube,1.35); sc.contre.position.copy(ds).multiplyScalar(12).setY(3); sc.contre.intensity=.25+sc.aube*2.8;
@@ -770,7 +772,7 @@ function tb3PasCoq(sc,dt,T){
   /* une explosion à côté : il sursaute */
   E.peur=Math.max(0,(E.peur||0)-dt*.95); E.haut=E.peur>0?Math.sin((1-E.peur)*Math.PI)*.75:0;
   var but=sc.v3.set(p.x+c.J.position.x,p.y+tb3Sommet(c)+E.haut*.8,p.z), vol=0;
-  if(E.t<1){ E.t=Math.min(1,E.t+dt/1.35); var u=tb3Doux(E.t); q.position.lerpVectors(E.de,but,u); q.position.y+=Math.sin(E.t*Math.PI)*1.5; q.position.z+=Math.sin(E.t*Math.PI)*.8; vol=Math.sin(Math.min(1,E.t*1.12)*Math.PI);
+  if(E.t<1){ E.t=Math.min(1,E.t+dt/1.35); var u=tb3Doux(E.t); q.position.lerpVectors(E.de,but,u); q.position.y+=Math.sin(E.t*Math.PI)*(sc.neuf&&!sc.debout?.55:1.5); q.position.z+=Math.sin(E.t*Math.PI)*(sc.neuf?1.3:.8); vol=Math.sin(Math.min(1,E.t*1.12)*Math.PI);
     var dx=but.x-E.de.x; E.cap=dx>=0?.25:Math.PI-.25; if(E.t>=1) c.choc=.09; }
   else { q.position.copy(but); vol=E.haut; }
   var cap=vol>.25&&E.t<1?-E.cap:-.78+Math.sin(T*.35)*.22; var dr=cap-q.rotation.y; q.rotation.y+=dr*Math.min(1,dt*7);
@@ -835,6 +837,7 @@ function tb3Couper(sc,C){
   q.set((Math.sign(v.x)+e[8])/e[0],(Math.sign(v.y)+e[9])/e[5],-1,(1+e[10])/e[14]); v.multiplyScalar(2/v.dot(q)); e[2]=v.x; e[6]=v.y; e[10]=v.z+1-.003; e[14]=v.w;
 }
 function tb3Rendre(sc){
+  if(sc.neuf) return n3Rendre(sc);
   var r=sc.r, S=sc.scene, C=sc.cam, P=sc.post, M=sc.monde, u=sc.uCiel; if(!sc.w||!sc.base) return;
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld);
   /* 1. le monde à l'envers, vu dans l'eau */

@@ -4,6 +4,21 @@ def lire(p):
     with io.open(p, 'r', encoding='utf-8') as f:
         return f.read()
 
+# les fichiers de la nouvelle 3D : copiés avec une empreinte dans leur nom (sinon l'app installée garderait l'ancien)
+import os, hashlib, shutil, json as _json
+_src, _dst = '/home/claude/refonte3d/jeu', '/home/claude/coq/3d'
+if os.path.isdir(_src):
+    os.makedirs(_dst, exist_ok=True); _garde = set()
+    for _f in sorted(os.listdir(_src)):
+        _h = hashlib.sha1(open(_src+'/'+_f,'rb').read()).hexdigest()[:8]; _b, _e = _f.rsplit('.',1); _n = '%s.%s.%s' % (_b,_h,_e); _garde.add(_n)
+        if not os.path.exists(_dst+'/'+_n): shutil.copy(_src+'/'+_f, _dst+'/'+_n)
+    for _f in os.listdir(_dst):
+        if _f not in _garde: os.remove(_dst+'/'+_f)
+N3F = {}
+if os.path.isdir(_dst):
+    for _f in sorted(os.listdir(_dst)):
+        _p = _f.split('.'); N3F['%s.%s' % (_p[0],_p[-1])] = '3d/'+_f
+
 css = (lire('/home/claude/style.css') + u'\n' + lire('/home/claude/accueil.css')
        + u'\n' + lire('/home/claude/folklore.css') + u'\n' + lire('/home/claude/enligne.css') + u'\n' + lire('/home/claude/libre.css') + u'\n' + lire('/home/claude/themes.css') + u'\n' + lire('/home/claude/pc.css') + u'\n' + lire('/home/claude/aube.css') + u'\n' + lire('/home/claude/tableau3d.css') + u'\n' + lire('/home/claude/menu3d.css') + u'\n' + lire('/home/claude/ecoute.css') + u'\n' + lire('/home/claude/encadres.css') + u'\n' + lire('/home/claude/guide.css') + u'\n' + lire('/home/claude/xp.css') + u'\n' + lire('/home/claude/accueil-photo.css'))
 moteur = lire('/home/claude/moteur.js')
@@ -11,7 +26,7 @@ moteur = moteur[:moteur.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
 ui = lire('/home/claude/accueil-photo.js') + u'\n' + lire('/home/claude/ui.js')
 cm = lire('/home/claude/coqmoteur.js')
 cm = cm[:cm.index("if(typeof module!=='undefined'")].rstrip()+u'\n'
-ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/xp.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/guide.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu-oeufs.js') + u'\n' + lire('/home/claude/menu3d.js')
+ui = ui + u'\n' + lire('/home/claude/libre.js') + u'\n' + cm + u'\n' + lire('/home/claude/enligne.js') + u'\n' + lire('/home/claude/sync.js') + u'\n' + lire('/home/claude/extras.js') + u'\n' + lire('/home/claude/xp.js') + u'\n' + lire('/home/claude/ecoute.js') + u'\n' + lire('/home/claude/encadres.js') + u'\n' + lire('/home/claude/guide.js') + u'\n' + lire('/home/claude/troisd.js') + u'\n' + lire('/home/claude/table3d.js') + u'\n' + lire('/home/claude/fruits3d.js') + u'\n' + lire('/home/claude/neuf3d.js') + u'\n' + lire('/home/claude/neuf-menu.js') + u'\n' + lire('/home/claude/tableau3d.js') + u'\n' + lire('/home/claude/menu-oeufs.js') + u'\n' + lire('/home/claude/menu3d.js')
 decor = lire('/home/claude/decor.html')
 
 page = u'''<!DOCTYPE html>
@@ -86,6 +101,7 @@ if(window.addEventListener) window.addEventListener('unhandledrejection',functio
 </body>
 </html>
 '''
+ui = ui.replace('/*N3FICHIERS*/{}/*FIN*/', _json.dumps(N3F))
 page = page % (css, decor, moteur, ui)
 
 with io.open('/home/claude/championnat.html', 'w', encoding='utf-8') as f:

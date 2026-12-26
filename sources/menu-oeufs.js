@@ -22,16 +22,16 @@ function oeCreer(sc){
   var l=[], y0=-Math.cos(1.72)*.2+.2, r=Math.sin(1.72)*.155*(1-.13*Math.cos(1.72))+.002; for(i=0;i<32;i++){ var a=i/32*Math.PI*2; l.push(new THREE.Vector3(Math.sin(a)*r,y0+oeDent(a),Math.cos(a)*r)); }
   O.fis=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l,true,'catmullrom',.05),160,.0045,5,true),new THREE.MeshBasicMaterial({color:'#3A2412'})); O.nFis=O.fis.geometry.index.count; O.gros.add(O.bas); O.gros.add(O.haut); O.gros.add(O.fis); O.gros.visible=false; sc.monde.add(O.gros);
   /* les yeux fous */
-  O.yeux=[1,-1].map(function(c){ var y=new THREE.Group(), b=new THREE.Mesh(new THREE.SphereGeometry(.064,20,14),new THREE.MeshStandardMaterial({color:'#fff',roughness:.25})), n=new THREE.Mesh(new THREE.SphereGeometry(.024,12,10),new THREE.MeshBasicMaterial({color:'#0B0B10'})); y.add(b); y.add(n); y.n=n; y.position.set(.085,.06,c*.068); y.visible=false; sc.coq.tete.add(y); return y; });
+  O.yeux=[1,-1].map(function(c){ var y=new THREE.Group(), b=new THREE.Mesh(new THREE.SphereGeometry(.064,20,14),new THREE.MeshStandardMaterial({color:'#fff',roughness:.25})), n=new THREE.Mesh(new THREE.SphereGeometry(.024,12,10),new THREE.MeshBasicMaterial({color:'#0B0B10'})); y.add(b); y.add(n); y.n=n; if(sc.coq.neuf){ y.position.set(.083,.134,c*.063); y.scale.setScalar(.78); } else y.position.set(.085,.06,c*.068); y.visible=false; y.ech=y.scale.x; sc.coq.tete.add(y); return y; });
   /* les matières du coq, pour changer sa robe */
   O.mats=OE_ROBES[0].map(function(h){ var k=new THREE.Color(h).getHex(), l=[]; sc.coq.traverse(function(o){ if(o.isMesh&&o.material.color&&o.material.color.getHex()===k&&l.indexOf(o.material)<0) l.push(o.material); }); return l; });
 }
-function oeRobe(sc,k){ sc.oe.robe=k; sc.oe.mats.forEach(function(l,i){ l.forEach(function(m){ m.color.set(OE_ROBES[k][i]); }); }); }
+function oeRobe(sc,k){ sc.oe.robe=k; if(sc.coq.neuf){ n3Robe(sc.coq,k); return; } sc.oe.mats.forEach(function(l,i){ l.forEach(function(m){ m.color.set(OE_ROBES[k][i]); }); }); }
 function oeSommet(sc,c){ var p=c.G.position; return sc.oeV=(sc.oeV||new THREE.Vector3()).set(p.x+c.J.position.x,p.y+tb3Sommet(c),p.z); }
 /* tout remettre au calme : on ouvre une page, ou on rouvre le menu */
 function oeCalmer(sc,vider){
   var O=sc.oe; if(!O) return; if(O.etat){ O.etat=null; sc.coqPose=true; sc.coqE.chant=0; if(!sc.coq.visible) sc.coqE.id=null; }
-  O.n=0; O.gros.visible=false; O.yeux.forEach(function(y){ y.visible=false; }); sc.coq.scale.setScalar(1.3); sc.coq.rotation.x=sc.coq.rotation.z=0;
+  O.n=0; O.gros.visible=false; O.yeux.forEach(function(y){ y.visible=false; }); sc.coq.scale.setScalar(MN3_CQ); sc.coq.rotation.x=sc.coq.rotation.z=0;
   if(vider){ O.plumes=[]; O.im.count=0; }
 }
 function oeTourne(sc){ var O=sc.oe; if(!O||sc.lent||O.etat||!sc.coqPose) return; O.n++; O.calme=0; if(O.n>=4) oePlumes(sc,sc.coq.position,O.n-2,.35); if(O.n>=OE_SEUIL) oeFou(sc); }
@@ -58,12 +58,12 @@ function oeScene(sc,dt,T){
     var fin=2.3, A=sc.debout?1.15:2.7, u=Math.min(1,t/.35), g=t>fin?Math.min(1,(t-fin)/.75):0, a=t*(5.5+t*1.3), am=(1-tb3Doux(g*2));
     k=sc.oeW||(sc.oeW=new THREE.Vector3()); k.set(h.x+Math.sin(a)*A*am,h.y+(sc.debout?.45:-1)+Math.sin(a*2.3)*(sc.debout?.4:.28)*am,h.z+(sc.debout?.7:2)+Math.cos(a*1.4)*.5*am); q.position.lerpVectors(O.de,k,tb3Doux(u));
     if(g>0){ q.position.x+=Math.sin(T*71)*.06*g; q.position.y+=Math.sin(T*83)*.05*g; }
-    q.rotation.set(Math.sin(a*1.7)*.35*am,-1.05+(Math.cos(a)>0?0:-1.1)*am,Math.sin(a*2.1)*.5*am); q.scale.setScalar(1.3*(1+g*g*.55+Math.sin(T*24)*.03)); q.corps.scale.set(1,1+g*.25,1+g*.55);
+    q.rotation.set(Math.sin(a*1.7)*.35*am,-1.05+(Math.cos(a)>0?0:-1.1)*am,Math.sin(a*2.1)*.5*am); q.scale.setScalar(MN3_CQ*(1+g*g*.55+Math.sin(T*24)*.03)); q.corps.scale.set(1,1+g*.25,1+g*.55);
     var b=Math.sin(T*42); q.ailes[0].rotation.x=-1.2-b*.9; q.ailes[1].rotation.x=1.2+b*.9; q.bec.rotation.z=-.45-.3*Math.sin(T*31); q.cou.rotation.z=Math.sin(T*19)*.3*am; q.tete.rotation.y=0;
-    O.yeux.forEach(function(y){ y.scale.setScalar(1.15+g*.7); });
+    O.yeux.forEach(function(y){ y.scale.setScalar((1.15+g*.7)*y.ech); });
     if(Math.random()<dt*16) oePlumes(sc,q.position,1,.3);
     if(t>O.caq){ O.caq=t+Math.max(.09,.3-t*.09); mn3Son(g>0?'gonfle':'caquete',t); }
-    if(g>=1){ oePlumes(sc,q.position,O.max,1); O.boum=q.position.clone(); q.visible=false; q.corps.scale.set(1,1,1); q.rotation.set(0,0,0); q.scale.setScalar(1.3); O.yeux.forEach(function(y){ y.visible=false; y.scale.setScalar(1); }); sc.coqE.id=null; tb3Impact(sc,h.x,h.z,2.2); mn3Son('pouf'); vibrer([30,40,70]); O.etat='oeuf'; O.t=0; O.pas=0; O.sif=0; O.col=c.id; O.haut.position.set(0,0,0); O.haut.rotation.set(0,0,0); O.haut.visible=O.bas.visible=O.fis.visible=true; O.fis.geometry.setDrawRange(0,0); }
+    if(g>=1){ oePlumes(sc,q.position,O.max,1); O.boum=q.position.clone(); q.visible=false; q.corps.scale.set(1,1,1); q.rotation.set(0,0,0); q.scale.setScalar(MN3_CQ); O.yeux.forEach(function(y){ y.visible=false; y.scale.setScalar(y.ech); }); sc.coqE.id=null; tb3Impact(sc,h.x,h.z,2.2); mn3Son('pouf'); vibrer([30,40,70]); O.etat='oeuf'; O.t=0; O.pas=0; O.sif=0; O.col=c.id; O.haut.position.set(0,0,0); O.haut.rotation.set(0,0,0); O.haut.visible=O.bas.visible=O.fis.visible=true; O.fis.geometry.setDrawRange(0,0); }
     return;
   }
   c=sc.cols[O.col]; h=oeSommet(sc,c); var G=O.gros, S=2.7;
@@ -79,7 +79,7 @@ function oeScene(sc,dt,T){
   }
   /* éclot : la coquille saute, un autre coq grandit d'un coup et chante */
   G.position.set(h.x,h.y-.03,h.z); G.rotation.z=0; O.v.y-=4.6*dt; O.haut.position.addScaledVector(O.v,dt); O.haut.rotation.x+=dt*5; O.haut.rotation.z-=dt*6; k=Math.max(0,1-Math.max(0,t-.45)/.35); O.bas.visible=k>0; O.bas.scale.setScalar(Math.max(.01,k)); if(O.haut.position.y<-2.4) O.haut.visible=false;
-  var x=Math.min(1,t/.95), el=1-Math.pow(2,-9*x)*Math.cos(x*10.5); q.scale.setScalar(Math.max(.2,1.3*(.3+.7*el))); q.position.y+=.25*(1-x); q.ailes[0].rotation.x=-Math.sin(T*26)*.8*(1-x); q.ailes[1].rotation.x=Math.sin(T*26)*.8*(1-x);
+  var x=Math.min(1,t/.95), el=1-Math.pow(2,-9*x)*Math.cos(x*10.5); q.scale.setScalar(Math.max(.2,MN3_CQ*(.3+.7*el))); q.position.y+=.25*(1-x); q.ailes[0].rotation.x=-Math.sin(T*26)*.8*(1-x); q.ailes[1].rotation.x=Math.sin(T*26)*.8*(1-x);
   if(t>.9&&!O.pas){ O.pas=1; sc.coqE.chant=.01; mn3Son('chante'); }
-  if(t>2.9){ O.etat=null; O.n=0; G.visible=false; O.bas.scale.setScalar(1); q.scale.setScalar(1.3); sc.coqE.chant=0; sc.coqPose=true; }
+  if(t>2.9){ O.etat=null; O.n=0; G.visible=false; O.bas.scale.setScalar(1); q.scale.setScalar(MN3_CQ); sc.coqE.chant=0; sc.coqPose=true; }
 }

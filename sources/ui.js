@@ -3763,7 +3763,7 @@ function vueReglages(){
   return reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
     +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
       +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
-    +reglagesMenu3DHTML()
+    +reglagesMenu3DHTML()+reglagesNeuf3DHTML()
     +bloc('<h2 style="margin-bottom:6px">Mes championnats</h2>'
       +'<p class="aide" style="margin-bottom:12px">Ouvert : <b style="color:var(--txt)">'
       +esc(D.nom)+'</b> · '+nbChamps+' championnat'+(nbChamps>1?'s':'')+' en tout.</p>'
@@ -8426,7 +8426,8 @@ function entrerMenu3D(sp,delai){
   }
   (function voir(){
     if(!sp.parentNode) return;
-    if(Date.now()-t0>=delai&&(t3pret()||T3.etat==='non'||Date.now()-t0>delai+2500)){ partir(mn3Ouvrir({intro:true})); return; }
+    var att=T3.etat!=='non'&&n3Voulu()&&(N3.etat==='rien'||N3.etat==='charge')&&Date.now()-t0<delai+7000;
+    if(!att&&Date.now()-t0>=delai&&(t3pret()||T3.etat==='non'||Date.now()-t0>delai+2500)){ partir(mn3Ouvrir({intro:true})); return; }
     setTimeout(voir,40);
   })();
 }

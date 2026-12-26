@@ -1,0 +1,1 @@
+module.exports=async({page})=>{ console.log(await page.evaluate(()=>{ try{ document.getElementById('splash').remove(); const o=console.warn; let m=[]; console.warn=(...a)=>m.push(a.map(x=>x&&x.stack||String(x)).join(' ')); const ok=__MN3__.ouvrir({}); console.warn=o; return ok+' '+m.join('\n').slice(0,3000); }catch(e){ return 'E '+e.stack; } })); };

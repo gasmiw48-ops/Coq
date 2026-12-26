@@ -520,12 +520,14 @@ function policesCafe(){
 }
 function demarrer3D(){
   policesCafe();
+  if(n3Voulu()&&webglOk()) setTimeout(n3Charger,60);
   charger3D().then(function(ok){
     document.body.classList.toggle('t3-ok',!!ok);
     if(!ok) return;
     monterSplash3D(); apresRender3D();
     /* le menu 3D se construit pendant que l'écran d'accueil s'affiche */
-    if(!window.__tb3Manuel) setTimeout(function(){ if(document.getElementById('splash')&&!EL.ouvert) mn3Preparer(); },700);
+    /* la nouvelle 3D arrive en parallèle : on l'attend un peu, sinon l'ancienne prend la place */
+    if(!window.__tb3Manuel) setTimeout(function(){ var fait=false; function va(){ if(fait) return; fait=true; if(document.getElementById('splash')&&!EL.ouvert) mn3Preparer(); } if(n3Voulu()&&mn3Voulu()){ n3Charger().then(va); setTimeout(va,9000); } else va(); },700);
     if(EL&&EL.ouvert) renderEL();
     /* quand la police du jeu arrive, on redessine les cartes avec elle */
     try{ document.fonts.load('80px "Lilita One"').then(function(){

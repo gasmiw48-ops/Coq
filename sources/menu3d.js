@@ -10,6 +10,9 @@
    ============================================================ */
 var MN3=null, MN3_RATE=false;
 var MN3_L=2.02, MN3_H=1.02, MN3_P=1.66, MN3_S=MN3_H+.115, MN3_R=.76, MN3_RL=.69, MN3_HP=1.72, MN3_PAS=Math.PI*2/5;
+/* les mesures changent avec la nouvelle 3D (neuf3d.js) : bas et hauteur du verre, taille du coq */
+var MN3_CQ=1.3;
+function mn3Mesures(neuf){ MN3_S=neuf?1.195:MN3_H+.115; MN3_HP=neuf?1.45:1.72; MN3_CQ=neuf?1.85:1.3; }
 /* l'ordre autour du rond : le premier est devant quand rien n'est en cours.
    y et d : où la caméra plonge (hauteur de l'objet, distance) */
 var MN3_MODES=[
@@ -245,9 +248,10 @@ function mn3Colonne(sc,md,i){
   c.zone=new THREE.Mesh(new THREE.BoxGeometry(MN3_L+.1,MN3_S+MN3_HP+.5,MN3_P),new THREE.MeshBasicMaterial({visible:false})); c.zone.position.y=(MN3_S+MN3_HP+.5)/2; c.zone.userData.col=c; G.add(c.zone);
   sc.monde.add(G); return c;
 }
-function mn3Nommer(c){ var n=mn3Nom(c.md.n), h=Math.min(.4,(MN3_L-.3)/n.l); c.nom.geometry.dispose(); c.nom.geometry=n.g; c.nom.scale.setScalar(h); c.nomE=h; }
+function mn3Nommer(c){ if(c.neuf){ var q=n3Mot(c.md.n), k=Math.min(.40,(MN3_L-.60)/q.l); c.nom.geometry.dispose(); c.nom.geometry=q.g; c.nomB=c.nomE=k; c.nom.scale.setScalar(k); c.nom.position.set(0,.51,MN3_P/2+.034); return; } var n=mn3Nom(c.md.n), h=Math.min(.4,(MN3_L-.3)/n.l); c.nom.geometry.dispose(); c.nom.geometry=n.g; c.nom.scale.setScalar(h); c.nomE=h; }
 /* le panneau derrière le nom : filet de couleur, et une ligne d'info quand il y a la place */
 function mn3Face(sc,c){
+  if(c.neuf) return n3Face(sc,c);
   var W=808,H=408,t=c.toile, f=c.info||{}, large=!sc.debout, cle=[f.court,f.live,large].join('|'); if(c.faceCle===cle) return; c.faceCle=cle;
   if(!t){ t=c.toile=document.createElement('canvas'); t.width=W; t.height=H; }
   var x=t.getContext('2d'); x.clearRect(0,0,W,H); var gr=x.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(255,255,255,.12)'); gr.addColorStop(.55,'rgba(255,255,255,.02)'); gr.addColorStop(1,'rgba(0,0,0,.24)');
@@ -263,9 +267,9 @@ function mn3Face(sc,c){
    LA SCÈNE : préparée en petites étapes pendant l'écran d'accueil
    ============================================================ */
 function mn3Creer(boite){
-  var sc=tb3Base(boite); sc.canvas.className='mn3-c'; sc.menu=true; sc.S=MN3_S; sc.hp=MN3_HP; sc.ang=0; sc.angB=0; sc.angV=0; sc.av=0; sc.W=2; sc.D=1.6; sc.E=5; sc.bulles=[]; sc.sx=0; sc.sy=0; sc.mx=0; sc.my=0; sc.t0=-99; sc.coq.scale.setScalar(1.3); sc.aubeV=sc.aube=mn3Heure(); sc.rayon=null; sc.montre=false;
-  sc.etapes=[function(){ mn3Geometries(sc); }].concat(MN3_MODES.map(function(m,i){ return function(){ sc.cols[m.k]=mn3Colonne(sc,m,i); sc.ordre.push(m.k); }; })).concat([
-    function(){ sc.bateau=mn3Bateau(); sc.monde.add(sc.bateau); sc.gabians=[0,1,2,3].map(function(i){ var o=mn3Gabian(); o.userData={p:i*1.31,r:7+i*1.9,h:6.2+(i%3)*.9,v:.13+.03*(i%2)}; sc.scene.add(o); return o; }); mn3Donnees(sc); mn3Cadrer(sc); },
+  mn3Mesures(n3Pret()); var sc=tb3Base(boite); sc.canvas.className='mn3-c'; sc.menu=true; sc.S=MN3_S; sc.hp=MN3_HP; sc.ang=0; sc.angB=0; sc.angV=0; sc.av=0; sc.W=2; sc.D=1.6; sc.E=5; sc.bulles=[]; sc.sx=0; sc.sy=0; sc.mx=0; sc.my=0; sc.t0=-99; sc.coq.scale.setScalar(MN3_CQ); sc.aubeV=sc.aube=mn3Heure(); sc.rayon=null; sc.montre=false;
+  sc.etapes=[function(){ if(sc.neuf) sc.geo={liquide:tb3GeoLiquide(MN3_RL)}; else mn3Geometries(sc); }].concat(MN3_MODES.map(function(m,i){ return function(){ sc.cols[m.k]=sc.neuf?n3Colonne(sc,m,i):mn3Colonne(sc,m,i); sc.ordre.push(m.k); }; })).concat([
+    function(){ sc.bateau=mn3Bateau(); sc.monde.add(sc.bateau); sc.gabians=[0,1,2,3].map(function(i){ var o=sc.neuf?n3Gabian():mn3Gabian(); o.userData={p:i*1.31,r:7+i*1.9,h:6.2+(i%3)*.9,v:.13+.03*(i%2)}; sc.scene.add(o); return o; }); mn3Donnees(sc); mn3Cadrer(sc); },
     function(){ oeCreer(sc); },
     function(){ /* les programmes de la carte graphique se préparent sans bloquer */ try{ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); }catch(e){} },
     function(){ if(!window.__tb3Manuel){ mn3Pas(sc,.016); tb3Rendre(sc); } }]);
@@ -273,7 +277,7 @@ function mn3Creer(boite){
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(sc.canvas); }catch(e){}
   sc.canvas.addEventListener('webglcontextlost',function(){ if(!sc.fini) sc.perdu=true; });
   try{ Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"','Championnat'),document.fonts.load('700 40px "Atkinson Hyperlegible"')]).then(function(){
-    if(sc.fini) return; sc.etapes.push(function(){ Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; }); Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; mn3Nommer(c); c.faceCle=null; mn3Face(sc,c); }); if(sc.cols.partie) sc.cols.partie.obj.repeindre(); sc.cadreSale=true; }); mn3Etapes(sc); }); }catch(e){}
+    if(sc.fini) return; sc.etapes.push(function(){ Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; }); Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; mn3Nommer(c); c.faceCle=null; mn3Face(sc,c); }); if(sc.cols.partie) sc.cols.partie.obj.repeindre(); if(sc.neuf&&sc.cols.libre) sc.cols.libre.obj.repeindre(); sc.cadreSale=true; }); mn3Etapes(sc); }); }catch(e){}
   mn3Boucle(sc); return sc;
 }
 function mn3Etapes(sc){ if(sc.enEtape||sc.fini) return; sc.enEtape=true; (function f(){ if(sc.fini) return; var e=sc.etapes.shift(); if(!e){ sc.enEtape=false; sc.pret=true; return; } try{ e(); }catch(x){ mn3Rater(sc,x); return; } setTimeout(f,window.__tb3Manuel?0:24); })(); }
@@ -293,7 +297,7 @@ function mn3Donnees(sc){
 
 /* ---------- la place des colonnes et la caméra ----------
    vu de face, le rond devient une ellipse ; sur un écran debout le fond monte en gradins */
-function mn3Slot(sc,a){ var c=Math.cos(a), s=Math.sin(a); return {x:sc.W*s,y:.2+sc.E*(1-c)/2,z:sc.D*c,ry:-s*.2,av:tb3Doux((c-.4)/.6)}; }
+function mn3Slot(sc,a){ if(sc.neuf) return n3Slot(sc,a); var c=Math.cos(a), s=Math.sin(a); return {x:sc.W*s,y:.2+sc.E*(1-c)/2,z:sc.D*c,ry:-s*.2,av:tb3Doux((c-.4)/.6)}; }
 function mn3Cadrer(sc){
   tb3Tailles(sc);
   var el=document.getElementById('menu3d'), R=sc.canvas.getBoundingClientRect(), haut=0, bas=R.height, g=0;
@@ -301,9 +305,10 @@ function mn3Cadrer(sc){
   /* écran large : les deux boutons sont dans les coins, la scène peut monter entre eux */
   if(R.width>(bas-haut)*1.45) haut=Math.min(haut,8);
   var L=sc.libre={x:g,y:haut,w:Math.max(160,R.width-g),h:Math.max(140,bas-haut)}, a=tb3Doux((L.w/L.h-.6)/(1.75-.6)), debout=a<.35;
+  sc.k3=a; if(sc.neuf) n3Cadre(sc,R.width/R.height);
   sc.W=1.98+(4.55-1.98)*a; sc.D=1.7+(2.7-1.7)*a; sc.E=5.9+(1.7-5.9)*a; if(debout!==sc.debout){ sc.debout=debout; Object.keys(sc.cols).forEach(function(k){ mn3Face(sc,sc.cols[k]); }); }
-  var pts=[]; for(var i=0;i<5;i++){ var p=mn3Slot(sc,i*MN3_PAS); [-1,1].forEach(function(s){ [i?-.05:-.3,MN3_S+MN3_HP+TB3_COIF+(i?.12:1.35)].forEach(function(y){ pts.push(new THREE.Vector3(p.x+s*(MN3_L/2+.06),p.y+y,p.z+MN3_P/2)); }); }); }
-  sc.base=tb3Viser(sc,pts,debout?.06:.085,1); if(!sc.vue) sc.vue=Object.assign({},sc.base);
+  var pts=[]; for(var i=0;i<5;i++){ var p=mn3Slot(sc,i*MN3_PAS); [-1,1].forEach(function(s){ (sc.neuf?[i?-.05:-.25,MN3_S+MN3_HP+.285+(i?.30:2.28)]:[i?-.05:-.3,MN3_S+MN3_HP+TB3_COIF+(i?.12:1.35)]).forEach(function(y){ pts.push(new THREE.Vector3(p.x+s*(MN3_L/2+.06),p.y+y,p.z+MN3_P/2)); }); }); }
+  sc.base=tb3Viser(sc,pts,sc.neuf?(debout?.004:.03):debout?.06:.085,1); if(!sc.vue) sc.vue=Object.assign({},sc.base);
   var s=sc.cle.shadow.camera; s.left=-7; s.right=7; s.top=11; s.bottom=-6; s.near=1; s.far=34; s.updateProjectionMatrix();
 }
 
@@ -320,9 +325,10 @@ function mn3Pas(sc,dt){
   sc.tour=T-sc.t0>1.1||L?MN3_MODES[sc.av].k:null;
   if(V){ V.t+=dt; var k=Math.min(1,V.t/V.d); sc.cols[V.id].ev=k; if(k>V.voile&&!V.vu){ V.vu=true; mn3Voile(V.id); } if(k>=1&&!V.fin){ V.fin=true; mn3Arriver(sc); } }
   Object.keys(sc.cols).forEach(function(q){ mn3PasColonne(sc,sc.cols[q],dt,T); });
-  tb3PasCoq(sc,dt,T); oePas(sc,dt,T); tb3PasParticules(sc,dt); tb3PasProjecteur(sc,dt,T); sc.spot.material.uniforms.k.value*=.5-.3*sc.aube; if(sc.conf) tb3PasConfettis(sc,dt,T);
+  if(sc.neuf){ var ip=0; Object.keys(sc.cols).forEach(function(q){ var g=sc.cols[q].G; sc.pil[ip++].set(g.position.x,g.position.z,g.visible?.46*g.scale.x:0,0); }); }
+  tb3PasCoq(sc,dt,T); oePas(sc,dt,T); tb3PasParticules(sc,dt); tb3PasProjecteur(sc,dt,T); sc.spot.material.uniforms.k.value*=sc.neuf?.10*Math.max(0,1-sc.aube*1.4):.5-.3*sc.aube; if(sc.conf) tb3PasConfettis(sc,dt,T);
   /* la lumière de la colonne choisie éclaire ses voisines et l'eau */
-  var a=sc.cols[MN3_MODES[sc.av].k]; if(a){ sc.feu.color.lerp(sc.tmpC||(sc.tmpC=new THREE.Color()),0).set(a.md.c); sc.feu.position.set(a.G.position.x,a.G.position.y+MN3_S+MN3_HP*.55,a.G.position.z+1.5); sc.feu.distance=9; sc.feu.intensity+=((6-3.6*sc.aube)*a.av+a.ev*14-sc.feu.intensity)*Math.min(1,dt*5); }
+  var a=sc.cols[MN3_MODES[sc.av].k]; if(a){ sc.feu.color.lerp(sc.tmpC||(sc.tmpC=new THREE.Color()),0).set(a.md.c); sc.feu.position.set(a.G.position.x,a.G.position.y+MN3_S+MN3_HP*.55,a.G.position.z+1.5); sc.feu.distance=9; sc.feu.intensity+=(((6-3.6*sc.aube)*a.av+a.ev*14)*(sc.neuf?.35:1)-sc.feu.intensity)*Math.min(1,dt*5); }
   mn3PasDecor(sc,dt,T); mn3PasCamera(sc,dt,T);
 }
 function mn3PasColonne(sc,c,dt,T){
@@ -336,12 +342,13 @@ function mn3PasColonne(sc,c,dt,T){
   mn3PasVerre(sc,c,dt,T);
   c.obj.pas(dt,T+c.i*1.3,c.av,ev);
   /* choisi : le couvercle saute, l'objet monte et grossit */
-  var o=tb3Doux(ev*1.5), nv=c.niv*MN3_HP; c.obj.position.y=Math.max(.05,nv-.12+Math.sin(T*1.7+c.r0)*.02)+o*.75; c.obj.scale.setScalar(c.objE*(1+o*.38+c.survol*.03));
+  var o=tb3Doux(ev*1.5), nv=c.niv*MN3_HP; c.obj.position.y=(c.neuf?c.y0+(c.live?Math.max(0,nv-.20)+Math.sin(T*1.7+c.r0)*.015:0):Math.max(.05,nv-.12+Math.sin(T*1.7+c.r0)*.02))+o*.75; c.obj.scale.setScalar(c.objE*(1+o*.38+c.survol*.03));
   c.coiffe.position.y=MN3_HP+(ev>0?Math.pow(Math.min(1,ev*1.25),1.7)*5.2:c.live*.02*Math.abs(Math.sin(T*19))); c.coiffe.rotation.z=ev*1.1; c.coiffe.rotation.x=-ev*.7; c.soupape.visible=!(sc.coqE.id===c.id&&sc.coq.visible);
   c.matV.uniforms.o.value=1-tb3Doux((ev-.3)*2)*.75;
   c.matL.emissiveIntensity=.62+c.av*.75+c.survol*.6+ev*1.2+(c.live?.35+.35*Math.sin(T*4.4):0); c.matN.emissiveIntensity=.2+c.av*.34+c.survol*.25; c.matR.opacity=.2+.4*c.av+c.survol*.25;
   c.nom.scale.setScalar(c.nomE*(1+c.choc*.6)); c.choc*=Math.pow(.0005,dt);
   c.halo.material.opacity+=((.035+(.15-.08*sc.aube)*c.av+.16*c.survol+ev*.4+(c.live?.08*Math.sin(T*4.4):0))-c.halo.material.opacity)*Math.min(1,dt*5);
+  if(c.neuf) n3PasColonne(sc,c,dt,T);
 }
 /* le liquide : il penche quand la colonne bouge, il bout quand une partie est en cours */
 function mn3PasVerre(sc,c,dt,T){
@@ -370,7 +377,7 @@ function mn3PasCamera(sc,dt,T){
   else { var z=Math.min(1,dt*(sc.t0+2.6>T?1.9:3)); cl.forEach(function(q){ V[q]+=(B[q]-V[q])*z; }); }
   sc.sx+=(sc.mx-sc.sx)*Math.min(1,dt*3); sc.sy+=(sc.my-sc.sy)*Math.min(1,dt*3);
   if(!sc.main) sc.pit*=1-Math.min(1,dt*2.2);
-  var os=sc.lent||N?0:1, yaw=(Math.sin(T*.21)*.035+sc.sx*.075)*(N?1-Math.min(1,N.t/N.d):1)*(sc.lent?0:1), pit=Math.max(.02,V.pit+sc.pit+(Math.sin(T*.27+1)*.012-sc.sy*.03)*os), C=sc.cam, d=V.d;
+  var os=sc.lent||N?0:1, yaw=(Math.sin(T*.21)*.035+sc.sx*.075)*(N?1-Math.min(1,N.t/N.d):1)*(sc.lent?0:1), pit=Math.max(sc.neuf?-.02:.02,V.pit+sc.pit+(Math.sin(T*.27+1)*.012-sc.sy*.03)*os), C=sc.cam, d=V.d;
   C.position.set(V.x+Math.sin(yaw)*Math.cos(pit)*d,Math.max(.35,V.y+Math.sin(pit)*d),V.z+Math.cos(yaw)*Math.cos(pit)*d); C.lookAt(V.x,V.y,V.z);
   C.setViewOffset(sc.w,sc.h,Math.round(V.ox*10)/10,Math.round(V.oy*10)/10,sc.w,sc.h); C.updateMatrixWorld(true);
 }
@@ -416,7 +423,7 @@ function mn3Panneau(sc){
 function mn3Devant(sc){ for(var i=0;i<5;i++) if(sc.infos[MN3_MODES[i].k].live) return i; var d=null; try{ d=localStorage.getItem('coq:menu3d-der'); }catch(e){} return Math.max(0,mn3Rang(d)); }
 function mn3Ouvrir(o){
   o=o||{}; if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(mn3Ouvert()) return true;
-  if(MN3&&(MN3.theme!==themeApp()||MN3.perdu)) mn3Detruire(MN3);
+  if(MN3&&(MN3.theme!==themeApp()||MN3.perdu||!!MN3.neuf!==n3Pret())) mn3Detruire(MN3);
   var sc=MN3||mn3Preparer(); if(!sc) return false;
   try{ mn3Finir(sc); clearTimeout(sc.gc); mn3Donnees(sc); }catch(e){ mn3Rater(sc,e); return false; }
   var el=mn3Boite(), i=o.vers?Math.max(0,mn3Rang(o.vers)):mn3Devant(sc), intro=!!o.intro&&!sc.lent;
@@ -443,7 +450,10 @@ function mn3Detruire(sc){
   if(sc.canvas.parentNode) sc.canvas.parentNode.removeChild(sc.canvas);
 }
 /* l'appareil ne suit pas : on rend le menu classique, déjà prêt derrière */
-function mn3Abandon(sc){ MN3_RATE=true; if(sc.montre) mn3Fermer({sec:true}); mn3Detruire(sc); try{ if(vue!=='menu'){ vue='menu'; render(); } toast('Le menu 3D est trop lourd pour cet appareil : voici le menu normal'); }catch(e){} }
+function mn3Abandon(sc){
+  /* la nouvelle 3D est trop lourde ici : on repasse à l'ancienne sans quitter le menu */
+  if(sc.neuf){ var ou=MN3_MODES[sc.av].k, la=sc.montre; N3.etat='lourd'; mn3Fermer({sec:true}); mn3Detruire(sc); if(la&&mn3Ouvrir({vers:ou})){ toast('Graphismes allégés pour garder un menu fluide'); return; } }
+  MN3_RATE=true; if(sc.montre) mn3Fermer({sec:true}); mn3Detruire(sc); try{ if(vue!=='menu'){ vue='menu'; render(); } toast('Le menu 3D est trop lourd pour cet appareil : voici le menu normal'); }catch(e){} }
 function mn3Boucle(sc){
   var der=performance.now();
   requestAnimationFrame(function f(t){
@@ -451,7 +461,7 @@ function mn3Boucle(sc){
     if(!sc.montre||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov')){ der=t; return; }
     if(sc.perdu){ var v=MN3_MODES[sc.av].k; mn3Fermer({sec:true}); mn3Detruire(sc); mn3Ouvrir({vers:v}); return; }
     var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!sc.choix){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
+    if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
     try{ mn3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(window.console) console.warn('menu 3D',e); mn3Abandon(sc); }
   });
 }
@@ -483,6 +493,7 @@ document.addEventListener('click',function(e){
   var q=function(s){ return e.target.closest&&e.target.closest(s); }, b;
   if(b=q('[data-menu3d-ouvrir]')){ if(!mn3Ouvrir({retour:true})) toast('Le menu 3D n’est pas disponible ici'); return; }
   if(b=q('[data-menu3d-regler]')){ mn3Regler(!mn3Voulu()); if(mn3Voulu()) MN3_RATE=false; else mn3Liberer(); retour('choix'); render(); return; }
+  if(b=q('[data-neuf3d-regler]')){ n3Regler(!n3Voulu()); if(n3Voulu()) n3Charger(); try{ mn3Liberer(); }catch(x){} retour('choix'); render(); return; }
   if(!mn3Ouvert()) return;
   if(b=q('[data-mn3-mode]')){ mn3Choisir(b.getAttribute('data-mn3-mode')); return; }
   if(q('[data-mn3-ok]')){ mn3Choisir(MN3_MODES[MN3.av].k); return; }
@@ -512,6 +523,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
 
 /* ---------- le réglage et l'entrée depuis le menu classique ---------- */
 function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les cinq colonnes sur la mer après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
+function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; return bloc('<div class="switch"><span>Nouveaux graphismes 3D<br><span style="font-size:12.5px;color:var(--dim2)">bois verni, laiton, verre et vrai coq à plumes ; à couper si ton appareil chauffe</span></span><button class="tog '+(n3Voulu()?'on':'')+'" data-neuf3d-regler="1" aria-label="Nouveaux graphismes 3D"><i></i></button></div>'); }
 function boutonMenu3D(){ return mn3Voulu()&&mn3Possible()&&t3pret()?'<button class="btn mn3-retour" data-menu3d-ouvrir="1">Voir le menu en 3D</button>':''; }
 
 /* banc d'essai */
