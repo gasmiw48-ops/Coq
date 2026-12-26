@@ -54,10 +54,14 @@ function n3PasColScore(sc,c,dt,T){
   c.lampe.value.set(c.G.position.x,c.G.position.y+TB3_S+sc.hp-.10,c.G.position.z,c.mort?0:(1.7+c.pulse*1.2)*(1.3-.3*a)); c.plafond.material.color.copy(c.plafond.material.userData.c).multiplyScalar(c.mort?.1:2.2+c.pulse); c.halo.material.opacity*=.55;
   c.bern.position.y=-c.G.position.y; c.bern.visible=c.G.position.y>.35;
 }
+/* un bord sombre derrière les lettres : lisibles sur le ciel comme sur la fumée */
+function n3Contour(){
+  if(N3.matCt) return N3.matCt; var m=N3.matCt=new THREE.MeshBasicMaterial({color:'#060A20',transparent:true}); m.onBeforeCompile=function(s){ s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.xy+=normalize(normal.xy+vec2(1e-5))*step(.05,length(normal.xy))*.060;transformed.z-=.12;'); }; return m;
+}
 /* les textes qui s'envolent (+12, Coq réussi, Éliminé) : de vraies lettres, face à la caméra */
 function n3Bulle(sc,txt,coul,taille){
   var K=sc.matTx||(sc.matTx={}), m=K[coul]; if(!m){ m=K[coul]=n3Matiere({}); m.color.set({'#FF7A66':'#FF2A18','#7FE3C6':'#3BE0A8','#FFD36B':'#FFBE30','#FFE3B0':'#FFFFFF'}[coul]||coul); m.userData.u.uEc.value=.30; m.transparent=true; }
-  var q=n3Mot(String(txt).replace('\u2212','-').replace('\u2026','...')), H=Math.min(.44*(taille||1),2.7/q.l), g=new THREE.Group(), o=new THREE.Mesh(q.g,m); o.scale.setScalar(H); o.renderOrder=20; g.add(o); g.userData.l=q.l*H; g.quaternion.copy(sc.cam.quaternion);
+  var q=n3Mot(String(txt).replace('\u2212','-').replace('\u2026','...')), H=Math.min(.52*(taille||1),3/q.l), g=new THREE.Group(), o=new THREE.Group(), l=new THREE.Mesh(q.g,m), b=new THREE.Mesh(q.g,n3Contour()); o.scale.setScalar(H); b.renderOrder=19; l.renderOrder=20; b.onBeforeRender=function(R){ R.clearDepth(); }; o.add(b); o.add(l); g.add(o); g.userData.l=q.l*H; g.quaternion.copy(sc.cam.quaternion);
   g.material={map:{dispose:function(){}},dispose:function(){ q.g.dispose(); },set opacity(v){ o.scale.setScalar(Math.max(.001,H*v)); }}; return g;
 }
 /* le jus qui gicle brille comme un liquide, les étincelles éclairent, les éclats sont du verre */
