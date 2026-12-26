@@ -11,11 +11,11 @@ var COQ_FENETRE_EGALITE=1500;   /* « en cas d'égalité, le collage est validé
 
 /* pouvoirs de folklore jouables en ligne (ceux que l'app peut arbitrer seule) */
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
-  'roirouge','colleplus','petitemain','echange','coqfeu','chaos','noces','fievre'];
+  'roirouge','colleplus','petitemain','echange','chaos','noces','fievre'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
   'vendetta','miroir'];
 var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','aveugle1'],['troisvues','aveugle1'],
-  ['coqtard','coqdouble'],['coqtard','coqfeu'],['coqdouble','coqfeu'],['aveugle','melange'],['petitemain','troisvues']];
+  ['coqtard','coqdouble'],['aveugle','melange'],['petitemain','troisvues']];
 
 function coqClone(o){ return JSON.parse(JSON.stringify(o)); }
 function coqHasard(n){ return Math.floor(Math.random()*n); }
@@ -82,9 +82,19 @@ function coqTirerCarte(et){
     if(et.defausse.length<2) return null;
     var dessus=et.defausse.pop();
     et.pioche=coqMelanger(et.defausse); et.defausse=[dessus];
+    if(et.sait){ var rev={}; et.pioche.forEach(function(c){ rev[c.u]=1; }); Object.keys(et.sait).forEach(function(id){ et.sait[id]=et.sait[id].filter(function(u){ return !rev[u]; }); }); } /* remélangées, elles redeviennent inconnues */
     coqLog(et,'La défausse est remélangée dans la pioche.','info');
   }
   return et.pioche.pop();
+}
+/* ce que chaque joueur a vu de ses yeux dans la manche. Règlement : une étoile posée sans que
+   le joueur la connaisse (échange ou collage à l'aveugle) interdit un joueur de jouer.
+   Pas de liste (partie commencée avant cette règle) : on ne sait pas, l'étoile garde son rôle habituel. */
+function coqVoir(et,id,c){ var l=et.sait&&et.sait[id]; if(l&&c&&l.indexOf(c.u)<0) l.push(c.u); }
+function coqInconnue(et,id,c){ var l=et.sait&&et.sait[id]; return !!(l&&c&&l.indexOf(c.u)<0); }
+function coqEtoileSurprise(et,id,c,colle){
+  et.pouvoir={type:'etoile',par:id,carte:c,surprise:true}; if(colle){ et.pouvoir.colle=true; et.pouvoir.etapeAvant=et.etape; } else et.etape='pouvoir';
+  coqLog(et,'★ '+coqNom(et,id)+' a posé une étoile sans le savoir : il choisit qui ne jouera pas.','pouvoir');
 }
 function coqDessus(et){ return et.defausse.length?et.defausse[et.defausse.length-1]:null; }
 function coqDonnerCarte(et,id,n){
@@ -118,7 +128,7 @@ function coqLancerManche(et){
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
-  et.interdit=false; et.bilan=null; et.echange=null;
+  et.interdit=false; et.bilan=null; et.echange=null; et.sait={};
   et.phase=et.choix.length?'choix':'depart';
   et.etape=null; et.tour=null;
   coqLog(et,'Manche '+et.manche+' : '+coqNom(et,et.joueurs[et.donneur].id)+' distribue.','manche');
@@ -243,7 +253,7 @@ function coqDecompte(et){
   /* folklore */
   var f=et.folk||{};
   function plus(id,n,txt){ S[id]=(S[id]||0)+n; notes.push(txt); }
-  if(coq&&(coqA(et,'coqdouble')||coqA(et,'coqfeu'))){
+  if(coq&&(coqA(et,'coqdouble')||coqA(et,'coqfeu'))){ /* coqfeu : l'ancien nom du même pouvoir, pour les parties déjà commencées */
     if(coqOk) plus(coq,-5,'Coq à quitte ou double : '+coqNom(et,coq)+' enlève 5 points.');
     else plus(coq,10,'Coq à quitte ou double : '+coqNom(et,coq)+' prend 10 points de plus.');
   }
@@ -410,7 +420,8 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.phase!=='depart') return non('');
     if(!et.mains[moi]) return non('');
     et.prets[moi]=true;
-    if(et.folk&&et.folk.melange===moi){ coqMelanger(et.mains[moi]); coqLog(et,coqNom(et,moi)+' a mélangé sa main (le grand mélange).','folk'); }
+    if(Array.isArray(a.vues)){ et.sait=et.sait||{}; et.sait[moi]=[]; a.vues.slice(0,coqNbVues(et,moi)).forEach(function(i){ coqVoir(et,moi,et.mains[moi][i]); }); }
+    if(et.folk&&et.folk.melange===moi){ if(et.sait&&et.sait[moi]) et.sait[moi]=[]; coqMelanger(et.mains[moi]); coqLog(et,coqNom(et,moi)+' a mélangé sa main (le grand mélange).','folk'); }
     if(coqActifs(et).every(function(id){ return et.prets[id]; })) coqDebutJeu(et);
     return oui();
 
@@ -430,7 +441,7 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.pouvoir) return non('Un pouvoir est en cours.');
     var c=coqTirerCarte(et);
     if(!c){ coqLog(et,'Plus aucune carte à piocher : on compte les points.','manche'); coqDecompte(et); return oui(); }
-    et.tenue=c; et.etape='decider';
+    et.tenue=c; et.etape='decider'; coqVoir(et,moi,c);
     if(et.fenetre&&et.fenetre.ferme==null) et.fenetre.ferme=maintenant;
     return oui();
 
@@ -453,6 +464,7 @@ function agirCoq(et0,moi,a,maintenant){
     if(sortie){ coqPoser(et,sortie,moi); coqLog(et,coqNom(et,moi)+' garde sa pioche et jette '+coqNomCarte(sortie)+'.','jeu'); }
     else coqLog(et,coqNom(et,moi)+' garde sa pioche.','jeu');
     m[a.i]=et.tenue; et.tenue=null;
+    if(sortie&&sortie.r==='E'&&coqInconnue(et,moi,sortie)){ coqEtoileSurprise(et,moi,sortie); return oui(); }
     coqFinTour(et); return oui();
 
   case 'pouvoir':
@@ -523,14 +535,14 @@ function coqPouvoirAction(et,moi,a,oui,non){
   }
   if(type==='damerouge'){
     var s=a.slot; if(!slotOk(s)||s.j!==moi) return non('Touche une de tes cartes.');
-    et.vus[moi]=[{j:s.j,i:s.i,c:et.mains[s.j][s.i]}]; p.attendVu=true;
+    et.vus[moi]=[{j:s.j,i:s.i,c:et.mains[s.j][s.i]}]; p.attendVu=true; coqVoir(et,moi,et.mains[s.j][s.i]);
     coqLog(et,coqNom(et,moi)+' regarde une de ses cartes.','jeu');
     return oui();
   }
   if(type==='damenoire'){
     var s2=a.slot; if(!slotOk(s2)) return non(coqIntouchable(et,a.slot&&a.slot.j)?'Le coqueur est intouchable.':'Touche une carte.');
     if(s2.j!==moi&&coqProtege(et,s2.j,moi)){ coqFinPouvoir(et); return oui(); }
-    et.vus[moi]=[{j:s2.j,i:s2.i,c:et.mains[s2.j][s2.i]}]; p.attendVu=true;
+    et.vus[moi]=[{j:s2.j,i:s2.i,c:et.mains[s2.j][s2.i]}]; p.attendVu=true; coqVoir(et,moi,et.mains[s2.j][s2.i]);
     coqLog(et,coqNom(et,moi)+' regarde '+(s2.j===moi?'une de ses cartes':'une carte de '+coqNom(et,s2.j))+'.','jeu');
     return oui();
   }
@@ -563,7 +575,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
       +coqNom(et,s1.j)+' avec une de '+coqNom(et,s3.j)+'.','pouvoir');
     if(type==='valetnoir'&&(s1.j===moi||s3.j===moi)){
       var mien=s1.j===moi?s1:s3;
-      et.vus[moi]=[{j:moi,i:mien.i,c:et.mains[moi][mien.i]}]; p.attendVu=true; return oui();
+      et.vus[moi]=[{j:moi,i:mien.i,c:et.mains[moi][mien.i]}]; p.attendVu=true; coqVoir(et,moi,et.mains[moi][mien.i]); return oui();
     }
     coqFinPouvoir(et); return oui();
   }
@@ -600,6 +612,7 @@ function coqColler(et,moi,a,maintenant,oui,non){
   /* la fenêtre des figures reste celle de la carte d'origine */
   if(fenetreAvant&&(COQ_FIG[carte.r]||carte.r==='J')) et.fenetre=fenetreAvant;
   coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+(s.j!==moi?' de '+coqNom(et,s.j)+' et lui donne une carte':'')+' !','colle');
+  if(carte.r==='E'&&coqInconnue(et,moi,carte)){ coqEtoileSurprise(et,moi,carte,true); return oui(); }
   if(carte.r==='E'){ et.interdit=true; coqLog(et,'★ Étoile collée : plus de collage jusqu’à la prochaine carte jetée.','pouvoir'); return oui(); }
   var pv=coqPouvoirDe(et,carte);
   if(pv&&pv!=='etoile'){ et.pouvoir={type:pv,par:moi,carte:carte,colle:true,etapeAvant:et.etape}; }

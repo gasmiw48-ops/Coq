@@ -14,7 +14,7 @@ var SA_INC=.628; /* penchant des cartes sur leur chevalet */
 
 /* ---------- chargement ---------- */
 function n3ChargerSalle(){
-  return SA.p||(SA.p=n3Charger().then(function(ok){ if(!ok) throw new Error('nouvelle 3D absente'); return Promise.all([n3Paquet('salle.bin'),n3Image('figures.webp'),saPolice()]); }).then(saDessiner).then(function(){ SA.ok=true; if(EL.ouvert) renderEL(); return true; },function(e){ SA.non=true; if(window.console) console.info('table de jeu 3D absente',e&&e.message||e); if(EL.ouvert) renderEL(); return false; }));
+  return SA.p||(SA.p=n3Charger().then(function(ok){ if(!ok) throw new Error('nouvelle 3D absente'); return Promise.all([n3Paquet('salle.bin'),n3Leger(),n3Image('figures.webp'),saPolice()]); }).then(saDessiner).then(function(){ SA.ok=true; if(EL.ouvert) renderEL(); return true; },function(e){ SA.non=true; if(window.console) console.info('table de jeu 3D absente',e&&e.message||e); if(EL.ouvert) renderEL(); return false; }));
 }
 function saPolice(){ return new Promise(function(ok){ var f=false; function fin(){ if(!f){ f=true; ok(); } } setTimeout(fin,1600); try{ document.fonts.load('800 60px "Bricolage Grotesque"').then(fin,fin); }catch(e){ fin(); } }); }
 /* « prete », « attente » (elle arrive) ou « non » : dans ce cas l'ancienne table prend la place */
@@ -74,7 +74,7 @@ function saMatCarte(){
   var m=new THREE.MeshPhysicalMaterial({color:'#EFEAE2',roughness:.52,metalness:0,clearcoat:.22,clearcoatRoughness:.24,envMapIntensity:.34,specularIntensity:.45}), u={tCa:{value:N3.tex.cartes}};
   m.onBeforeCompile=function(s){ s.uniforms.tCa=u.tCa; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCote,aFace;attribute vec4 aLum;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUc=uv;vCo=aCote;vFa=aFace;vLu=aLum;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCa;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <map_fragment>','if(vCo<1.5){float id=vCo<.5?floor(vFa+.01):54.;vec2 ce=vec2(mod(id,7.),floor(id/7.+.01));diffuseColor.rgb*=textureGrad(tCa,(ce+vec2(clamp(vUc.x,.004,.996),1.-clamp(vUc.y,.004,.996)))/vec2(7.,8.),dFdx(vec2(vUc.x,-vUc.y))/vec2(7.,8.),dFdy(vec2(vUc.x,-vUc.y))/vec2(7.,8.)).rgb;}else diffuseColor.rgb*=vec3(.93,.86,.70);')
-      .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/receiveShadow/g,'(receiveShadow&&fract(vFa+.01)<.4)')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(abs(fract(vFa+.01)-.26)<.1){reflectedLight.directDiffuse*=.62;}reflectedLight.directSpecular*=.22;clearcoatSpecularDirect*=.22;').replace('#include <emissivemap_fragment>','if(vLu.a>0.){vec2 bo=min(vUc,1.-vUc)*vec2(.45,.65);float b=vCo<1.5?1.-smoothstep(.0,.045,min(bo.x,bo.y)):1.;totalEmissiveRadiance+=vLu.rgb*vLu.a*(.02+1.9*b)+diffuseColor.rgb*vLu.a*.20;}'); };
+      .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/receiveShadow/g,'(receiveShadow&&fract(vFa+.01)<.4)')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(abs(fract(vFa+.01)-.26)<.1){reflectedLight.directDiffuse*=.62;}reflectedLight.directSpecular*=.22;clearcoatSpecularDirect*=.22;').replace('#include <emissivemap_fragment>','if(vLu.a>0.){vec2 bo=min(vUc,1.-vUc)*vec2(.45,.65);float b=vCo<1.5?1.-smoothstep(.0,.045,min(bo.x,bo.y)):1.;totalEmissiveRadiance+=vLu.rgb*vLu.a*(.02+1.9*b)+diffuseColor.rgb*vLu.a*.20;}'); s.fragmentShader=n3Alleger(s.fragmentShader); };
   m.customProgramCacheKey=function(){ return 'sacarte'; }; return m;
 }
 
@@ -106,24 +106,24 @@ function saScene(boite){
   sc.tables={tel:pose('sa_table_tel'),pc:pose('sa_table_pc')}; sc.sabot=pose('sa_sabot'); sc.lant=new THREE.Group(); g.add(sc.lant); var l=pose('sa_lanterne'); sc.lant.add(l); sc.flamme=new THREE.Mesh(n3Geo('sa_lanterne_e'),n3FruitLueur()); sc.lant.add(sc.flamme); sc.verreL=new THREE.Mesh(n3Geo('sa_lanterne_v'),n3FruitVerre(sc)); sc.verreL.renderOrder=3; sc.lant.add(sc.verreL);
   sc.moi=saChevalet(sc); /* mon chevalet */
   /* toutes les cartes en un seul dessin */
-  var N=130, geo=saGeoCarte(), M=sc.cartes3=new THREE.InstancedMesh(geo,saMatCarte(),N); geo.setAttribute('aFace',new THREE.InstancedBufferAttribute(new Float32Array(N).fill(54),1)); geo.setAttribute('aLum',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.castShadow=M.receiveShadow=true; M.count=0; sc.monde.add(M);
+  var N=130, geo=saGeoCarte(), M=sc.cartes3=new THREE.InstancedMesh(geo,saMatCarte(),N); geo.setAttribute('aFace',new THREE.InstancedBufferAttribute(new Float32Array(N).fill(54),1)); geo.setAttribute('aLum',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.castShadow=M.receiveShadow=true; M.count=0; M.renderOrder=-4; sc.monde.add(M); /* les cartes d'abord, la table ensuite : on ne peint pas ce qu'elles cachent */ sc.tables.tel.renderOrder=sc.tables.pc.renderOrder=2;
   /* l'onde du toc toc, le halo de la défausse */
   sc.onde=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:saAnneau(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.onde.rotation.x=-Math.PI/2; sc.onde.position.y=.02; g.add(sc.onde);
   sc.hal=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo('#FFC45A'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.hal.scale.set(1.5,1.5,1); g.add(sc.hal);
   sc.cadre3=function(){ saCadre(sc); }; sc.camera3=function(T){ saCamera(sc,T); }; sc.pas3=function(dt,T){ saPas(sc,dt,T); }; return sc;
 }
 function saAnneau(){ if(SA.ann) return SA.ann; var c=document.createElement('canvas'), x=c.getContext('2d'), g; c.width=c.height=256; g=x.createRadialGradient(128,128,60,128,128,128); g.addColorStop(0,'rgba(255,190,80,0)'); g.addColorStop(.55,'rgba(255,190,80,.16)'); g.addColorStop(.80,'rgba(255,214,130,.75)'); g.addColorStop(.86,'rgba(255,244,214,1)'); g.addColorStop(.92,'rgba(255,200,100,.45)'); g.addColorStop(1,'rgba(255,190,80,0)'); x.fillStyle=g; x.fillRect(0,0,256,256); SA.ann=new THREE.CanvasTexture(c); SA.ann.colorSpace=THREE.SRGBColorSpace; return SA.ann; }
-function saChevalet(sc,coul){ var G=new THREE.Group(), m=new THREE.Mesh(n3Geo('sa_chevalet'),sc.matB), n=new THREE.Mesh(n3Geo('sa_neon'),n3Lumiere(coul||'#FFC45A',1)); m.castShadow=m.receiveShadow=true; G.add(m); G.add(n); sc.g.add(G); return {G:G,neon:n,x:0,z:0,a:0,e:1,feu:0}; }
+function saChevalet(sc,coul){ var G=new THREE.Group(), m=new THREE.Mesh(n3Geo('sa_chevalet'),sc.matB), n=new THREE.Mesh(n3Geo('sa_neon'),n3Lumiere(coul||'#FFC45A',1)); m.castShadow=m.receiveShadow=true; G.add(m); G.add(n); sc.g.add(G); return {G:G,m:m,neon:n,x:0,z:0,a:0,e:1,feu:0}; }
 function saPlacer(ch,p){ ch.x=p[0]; ch.z=p[1]; ch.a=p[2]; ch.e=p[3]; ch.G.position.set(p[0],0,p[1]); ch.G.rotation.y=p[2]; ch.G.scale.setScalar(p[3]); }
 /* la couleur d'un joueur donne son coq : le même plumage et la même écharpe sur tous les téléphones */
 function saNumero(j){ return Math.max(0,COQ_COULEURS.indexOf(j.coul)); }
 /* un adversaire : sa colonne à son nom, son coq, son écharpe */
 function saAdversaire(sc,j,k){
-  var G=new THREE.Group(), A={id:j.id,G:G,k:k,r0:k*2.1+.7,e:{}}, m=new THREE.Mesh(n3Geo('col_corps'),sc.matC); m.receiveShadow=true; G.add(m); A.neon=new THREE.Mesh(n3Geo('col_neon'),n3Lumiere(j.coul,2)); A.gelee=new THREE.Mesh(n3Geo('col_gelee'),n3Lumiere(j.coul,.4)); G.add(A.neon); G.add(A.gelee);
+  var G=new THREE.Group(), A={id:j.id,G:G,k:k,r0:k*2.1+.7,e:{}}, m=A.corps3=new THREE.Mesh(n3Geo('col_corps'),sc.matC); m.receiveShadow=true; m.renderOrder=4; G.add(m); A.neon=new THREE.Mesh(n3Geo('col_neon'),n3Lumiere(j.coul,2)); A.gelee=new THREE.Mesh(n3Geo('col_gelee'),n3Lumiere(j.coul,.4)); G.add(A.neon); G.add(A.gelee);
   var q=n3Mot(j.nom), t=Math.min(.30,1.36/q.l); A.nom=new THREE.Mesh(q.g,n3Matiere({})); A.nom.material.userData.u.uEc.value=.10; A.nom.scale.setScalar(t); A.nom.position.set(0,.615,MN3_P/2+.034); G.add(A.nom);
   A.face=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.22),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})); A.face.position.set(0,.366,MN3_P/2+.03); G.add(A.face);
   var q3=A.coq=n3Coq(sc), d=N3.f.coq_corps, P=d.piv, ix={}; d.noms.forEach(function(n,i){ ix[n]=i; }); n3Robe(q3,saNumero(j)); q3.scale.setScalar(1.36); q3.position.y=1.27; G.add(q3);
-  var me=n3Matiere({}); me.userData.u.uTe.value.set(n3Franc(j.coul)); var ec=new THREE.Mesh(n3Geo('sa_echarpe'),me), pc=P[ix.cou]; ec.position.set(-pc[0],-pc[1],-pc[2]); q3.cou.add(ec);
+  var me=n3Matiere({}); me.userData.u.uTe.value.set(n3Franc(j.coul)); var ec=A.echarpe=new THREE.Mesh(n3Geo('sa_echarpe'),me), pc=P[ix.cou]; ec.position.set(-pc[0],-pc[1],-pc[2]); q3.cou.add(ec);
   var pt=P[ix.tete], cr=A.cour=new THREE.Mesh(n3Geo('sa_couronne'),sc.matB); cr.scale.setScalar(.60); cr.position.set(.222-pt[0],1.085-pt[1],-pt[2]); cr.rotation.z=-.10; cr.visible=false; q3.tete.add(cr);
   var et=A.etoile=new THREE.Mesh(n3Geo('sa_etoile'),sc.matB); et.visible=false; et.position.y=3.35; et.scale.setScalar(1.5); G.add(et);
   sc.g.add(G); A.ch=saChevalet(sc,j.coul); return A;
@@ -139,7 +139,12 @@ function saCadre(sc){
   sc.tables.tel.visible=tel; sc.tables.pc.visible=!tel; sc.sabotZ=tel?.04:-.02; sc.sabotE=tel?1.16:1.08; sc.sabot.position.z=sc.sabotZ; sc.sabot.scale.setScalar(sc.sabotE); sc.lant.position.set(tel?-1.22:-2.05,0,tel?1.12:2.45); sc.lant.scale.setScalar(tel?.78:.80); sc.hal.position.set(.345,.45,sc.sabotZ);
   saPlacer(sc.moi,tel?[0,3.40,0,.95]:[0,2.02,0,1.0]);
   /* quatre cartes doivent tenir en largeur : on élargit le champ sur les écrans très étroits */
-  var f=tel?2*Math.atan(Math.max(.470,1.075/(4.62*r)))*180/Math.PI:2*Math.atan(Math.max(.384,.655/r))*180/Math.PI; sc.cam.fov=Math.min(68,f); sc.vue3=tel?{y:3.02,z:7.25,p:.352}:{y:2.45,z:7.35,p:.185}; sc.cam.near=.3; sc.cam.updateProjectionMatrix(); if(EL.etat) saSync(EL.etat,EL.moi);
+  var f=tel?2*Math.atan(Math.max(.470,1.075/(4.62*r)))*180/Math.PI:2*Math.atan(Math.max(.384,.655/r))*180/Math.PI; sc.cam.fov=Math.min(68,f); sc.vue3=tel?{y:3.02,z:7.25,p:.352}:{y:2.45,z:7.35,p:.185}; sc.cam.near=.3; sc.cam.updateProjectionMatrix(); if(EL.etat) saSync(EL.etat,EL.moi); saDetails(sc);
+}
+/* de loin, une forme se contente de moins de triangles : l'écart reste sous un demi-pixel de l'écran */
+function saDetails(sc){
+  var v=sc.vue3; if(!v||!sc.w) return; var H=sc.h*Math.min(sc.d||1,1.5)/(2*Math.tan(sc.cam.fov*Math.PI/360)); function px(x,y,z){ return H/Math.max(1.5,Math.hypot(x,y-v.y,z-v.z)); }
+  Object.keys(sc.adv).forEach(function(k){ var A=sc.adv[k], p; if(!A.S) return; p=px(A.x,A.haut+A.S,A.z)*A.S; n3Assortir(A.corps3,'col_corps',p); n3Assortir(A.coq.peau,'coq_corps',p*1.36); n3Assortir(A.echarpe,'sa_echarpe',p*1.36); n3Assortir(A.ch.m,'sa_chevalet',px(A.ch.x,.2,A.ch.z)*A.ch.e); });
 }
 function saCamera(sc,T){
   var C=sc.cam, v=sc.vue3, l=sc.lent?0:1, k=sc.sec; sc.sec*=.86; C.position.set(Math.sin(T*.21)*.05*l+(sc.px||0)*.12+(k>.002?Math.sin(T*71)*k*.08:0),SA.Y+v.y+Math.sin(T*.17+1)*.025*l+(k>.002?Math.sin(T*57)*k*.06:0),v.z); var p=v.p+(sc.py||0)*.02; C.lookAt(C.position.x*.35,C.position.y-Math.tan(p)*10,C.position.z-10); var dy=sc.tel?Math.round(Math.max(0,(sc.w<350?128:112)-.155*sc.h)):0; if(dy) C.setViewOffset(sc.w,sc.h,0,dy,sc.w,sc.h); else { C.clearViewOffset(); C.updateProjectionMatrix(); } C.updateMatrixWorld(true);
@@ -158,7 +163,7 @@ function saSync(et,moi){
   var sc=N3.sSalle; if(!sc||sc.fini||!et||sc.tel===null) return; var autres=et.joueurs.filter(function(j){ return j.id!==moi; }), n=autres.length, vus={}, fin=et.phase==='bilan'||et.phase==='finpartie', b=fin&&et.bilan||null;
   /* on commence après moi : le tour de table se lit dans l'ordre */
   var im=et.joueurs.map(function(j){ return j.id; }).indexOf(moi); if(im>=0) autres=et.joueurs.slice(im+1).concat(et.joueurs.slice(0,im));
-  var cle=autres.map(function(j){ return j.id+j.nom+j.coul; }).join()+sc.tel; if(sc.planN!==cle){ sc.planN=cle; var pl=saPlaces(sc,n), g={}; autres.forEach(function(j,k){ var A=sc.adv[j.id]||saAdversaire(sc,j,k); g[j.id]=A; saAdvPlacer(sc,A,pl[k]); }); Object.keys(sc.adv).forEach(function(id){ if(!g[id]){ sc.g.remove(sc.adv[id].G); sc.g.remove(sc.adv[id].ch.G); } }); sc.adv=g; }
+  var cle=autres.map(function(j){ return j.id+j.nom+j.coul; }).join()+sc.tel; if(sc.planN!==cle){ sc.planN=cle; var pl=saPlaces(sc,n), g={}; autres.forEach(function(j,k){ var A=sc.adv[j.id]||saAdversaire(sc,j,k); g[j.id]=A; saAdvPlacer(sc,A,pl[k]); }); Object.keys(sc.adv).forEach(function(id){ if(!g[id]){ sc.g.remove(sc.adv[id].G); sc.g.remove(sc.adv[id].ch.G); } }); sc.adv=g; saDetails(sc); }
   if(SA.loupe&&!saLoupePossible(et,moi)) SA.loupe=null;
   var montre=et.vus&&et.vus[moi], ech=et.echange&&et.echange.u||[], dep=et.phase==='depart', d=EL.depart;
   /* l'heure de retourner les cartes, joueur après joueur */
@@ -312,7 +317,7 @@ function saDebutGlisse(sc,D){
   var et=EL.etat, p=et.pouvoir, moi=EL.moi;
   if(D.quoi==='pioche'){ if(!sc.jouable){ if(!D.dit&&et.phase==='jeu'){ D.dit=1; toucherPioche(); } return; } var P=saTasMemo(sc,Math.max(0,SA.tas-1),.5); SA.attente={p:P.p.clone(),q:P.q.clone(),s:P.s,t:0}; D.actif=true; saSon('carte'); jouer({type:'piocher'}).then(function(ok){ if(!ok) SA.attente=null; }); return; }
   if(D.quoi==='tenue'&&sc.decide){ D.actif=true; return; }
-  if(D.quoi==='slot'){ if(et.phase!=='jeu'&&et.phase!=='depart') return; var mien=D.ref.indexOf(moi+':')===0; if(et.phase==='depart'&&(!mien||departVisible(Number(D.ref.split(':')[1])))) return; if(et.vus&&et.vus[moi]) return; D.actif=true; saSon('carte'); }
+  if(D.quoi==='slot'){ if(et.phase!=='jeu'&&et.phase!=='depart') return; var mien=D.ref.indexOf(moi+':')===0; if(et.phase==='depart'&&(!mien||(EL.depart&&EL.depart.manche===et.manche&&EL.depart.fin&&!EL.depart.fait))) return; /* on ne déplace rien pendant qu'on regarde */ if(et.vus&&et.vus[moi]) return; D.actif=true; saSon('carte'); }
 }
 function saRetour(sc,D){ if(SA.attente&&D.quoi==='pioche') return; var e=sc.c[D.u]; if(e){ e.cle=null; } saSync(EL.etat,EL.moi); }
 /* la carte est lâchée */

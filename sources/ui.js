@@ -4707,7 +4707,7 @@ var CARTES_JEU=[
   {cle:'joker',nom:'Joker',dessin:'joker',ex:4,val:14,fam:'speciale',
    pouvoir:'Posé sur la défausse, tu choisis la figure qu’il devient (valet, dame ou roi, rouge ou noir) et tu joues son pouvoir. Il se colle sur toutes les figures, en suivant leur règle de collage.'},
   {cle:'etoile',nom:'Étoile',dessin:'etoile',ex:3,val:15,fam:'speciale',
-   pouvoir:'Deux pouvoirs. Jouée : tu empêches un joueur de jouer son prochain tour. Collée : elle interdit le collage, plus personne ne peut coller par-dessus. Elle se colle sur toutes les cartes, sauf sur une autre étoile.'},
+   pouvoir:'Deux pouvoirs. Jouée, ou posée sans savoir que c’en était une : tu empêches un joueur de jouer son prochain tour. Collée en le sachant : elle interdit le collage, plus personne ne peut coller par-dessus. Elle se colle sur toutes les cartes, sauf sur une autre étoile.'},
   {cle:'roinoir',nom:'Roi noir',dessin:['R','♠'],ex:2,val:13,fam:'figure',noir:true,
    pouvoir:'Lourd à garder (seuls le joker et l’étoile valent plus). Posé, il fait piocher une carte de plus à l’adversaire de ton choix, sauf à celui qui a coqué.'},
   {cle:'roirouge',nom:'Roi rouge',dessin:['R','♥'],ex:2,val:0,fam:'figure',
@@ -4764,7 +4764,7 @@ function guideRegles(){
       +gEtape(2,'À ton tour','Tu pioches une carte. Soit tu la jettes sur la défausse, soit tu la '
         +'gardes en l’échangeant contre une de tes cartes, qui part à la défausse.')
       +gEtape(3,'Les pouvoirs','Une figure ou un joker posés sur la défausse déclenchent leur pouvoir, '
-        +'même quand on les colle. L’étoile a deux pouvoirs : jouée, elle fait sauter un tour ; collée, elle interdit le collage.')
+        +'même quand on les colle. L’étoile a deux pouvoirs : jouée, elle fait sauter un tour ; collée, elle interdit le collage. Posée sans la connaître, elle fait sauter un tour.')
       +gEtape(4,'Le coq','À ton tour, avant de piocher, tu peux coquer en toquant sur la table si tu penses avoir le plus '
         +'petit total. Tu joues quand même ton tour, puis chacun joue une dernière fois et on compte.')
     +'</div>'
@@ -4793,7 +4793,9 @@ function guideRegles(){
     +'<div class="gr-regle"><div class="grr-t">★ Joker et étoile</div>'
       +'<p>Le joker se colle sur toutes les figures. L’étoile se colle sur toutes les cartes, '
       +'mais jamais une étoile sur une étoile. Une étoile collée <b>interdit le collage</b> : '
-      +'plus personne ne peut coller par-dessus.</p></div>'
+      +'plus personne ne peut coller par-dessus.</p>'
+      +'<p>Une étoile <b>posée sans la connaître</b> (en l’échangeant ou en la collant à l’aveugle) change de rôle : '
+      +'celui qui l’a posée choisit un joueur, qui ne joue pas son prochain tour.</p></div>'
 
     +'<div class="gd-sst">Strictement interdit</div>'
     +'<div class="gr-interdit">'
@@ -4976,7 +4978,7 @@ function guideRoue(){
       +'Exemple : avec <b>3 cartes chacun</b>, impossible de tirer <b>5 cartes chacun</b>, '
       +'et inversement.')
     +gNote('\u{1F9EE} Certains pouvoirs se comptent tout seuls à la validation de la manche '
-      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq de feu, le coq à quitte ou double) : saisis les scores '
+      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq à quitte ou double) : saisis les scores '
       +'normalement, l’app ajoute ou enlève les points.')
     +filtres
     +(cartesPartie?'<div class="gd-sst">Pouvoirs de partie · sur la roue</div><div class="grs">'+cartesPartie+'</div>':'')
@@ -5219,10 +5221,6 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le joueur béni : une fois dans la manche, il peut annuler un pouvoir lancé contre lui (valet, dame noire, roi noir ou étoile).',
    effet:'Protégé par la main de Fatma.'},
   /* --- nouveaux pouvoirs de partie (sur la roue) --- */
-  {cle:'coqfeu', emo:'\u{1F413}', nom:'Coq de feu', c:'#FF8A3B', ton:'chaos',
-   court:'Coq réussi −5, raté +10', fache:['coqdouble','coqtard'],
-   regle:'Coq réussi : tu enlèves 5 points à ta manche. Coq raté : tu prends 10 points de plus, en plus de la carte de pénalité. Note juste le score de la manche : l’app compte toute seule.',
-   effet:'Coquer devient un pari brûlant.'},
   {cle:'zorna', emo:'\u{1F3BA}', nom:'La zorna', c:'#FF5BB0', ton:'regle',
    court:'Collage = célébration', fache:['silence','tchatche','muet'],
    regle:'Chaque collage réussi doit être célébré à voix haute (un youyou, un « zorna ! »…). Collage oublié ou silencieux : 2 points.',
@@ -5389,6 +5387,11 @@ function nbPartie(){ var F=folkloreEtat(); return F.nbPartie===undefined?2:F.nbP
 function nbManche(){ var F=folkloreEtat(); if(F.machineOff) return 0; return F.nbManche===undefined?1:F.nbManche; }
 function machineOn(){ return !folkloreEtat().machineOff; }
 var REGLES_RETIREES=[
+  /* 26 décembre : même effet que « Coq à quitte ou double », Wass n'en garde qu'un */
+  {cle:'coqfeu', emo:'\u{1F413}', nom:'Coq de feu', c:'#FF8A3B', ton:'chaos',
+   court:'Coq réussi −5, raté +10', fache:['coqdouble','coqtard'],
+   regle:'Coq réussi : tu enlèves 5 points à ta manche. Coq raté : tu prends 10 points de plus, en plus de la carte de pénalité. Note juste le score de la manche : l’app compte toute seule.',
+   effet:'Retiré de la roue : il faisait la même chose que « Coq à quitte ou double ».'},
   /* 26 décembre : retirés par Wass (« nuls »). Les anciennes parties restent lisibles. */
   {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
    court:'La pièce décide',
@@ -6036,7 +6039,7 @@ function tirerJoueur(p,k,liste){
    Comme un sac de jetons : un pouvoir sorti n'y revient que quand tous les autres sont
    sortis aussi. F.sac garde combien de fois chacun est sorti, et on tire au hasard parmi
    les moins sortis. Un sac pour la roue, un pour la machine, un pour les fruits. */
-var JUMEAUX={coqdouble:'coqfeu',coqfeu:'coqdouble'};   /* même effet : un seul des deux par tour de sac */
+var JUMEAUX={};   /* deux pouvoirs au même effet : un seul des deux par tour de sac (vide depuis que le coq de feu est parti) */
 function clesSac(g){ return (g==='roue'?ROUE:g==='manche'?MANCHE:FRUITS).map(function(x){ return x.cle; }); }
 function pvTires(t){ return !t?[]:(t.pouvoirs&&t.pouvoirs.length?t.pouvoirs:(t.pouvoir?[t.pouvoir]:[])); }
 function sacDe(g){

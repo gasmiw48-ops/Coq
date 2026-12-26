@@ -1,0 +1,34 @@
+// la règle officielle de l'étoile posée sans la connaître (moteur seul) : node etoile.js
+const E=require('/home/claude/coqmoteur.js'); let ok=0, ko=0; const dit=(n,v,d)=>{ v?ok++:ko++; if(!v) console.log('✗',n,d===undefined?'':JSON.stringify(d)); };
+const joue=(et,id,a)=>{ const r=E.agirCoq(et,id,a,Date.now()); if(!r.ok) throw new Error(id+' '+JSON.stringify(a)+' : '+r.err); return r.etat; };
+const C=(u,r,s)=>({u:u,r:r,s:s||'♠',c:s==='♥'||s==='♦'?'r':(r==='J'||r==='E'?'':'n')});
+/* une manche truquée : on choisit les mains et le dessus de la pioche */
+function table(n,mains,pioche,vues,regles){ let et=E.coqNouvelEtat('TEST','a','Ana'); ['b','c','d'].slice(0,n-1).forEach(x=>{ et=joue(et,x,{type:'rejoindre',nom:x.toUpperCase()}); }); if(regles) Object.assign(et.regles,regles); et=joue(et,'a',{type:'demarrer'}); const ids=et.joueurs.map(j=>j.id); ids.forEach((id,i)=>{ if(mains[id]) et.mains[id]=mains[id]; }); et.pioche=et.pioche.filter(c=>c.r!=='E').slice(0,30).concat(pioche||[]); ids.forEach(id=>{ et=joue(et,id,Object.assign({type:'pret'},vues===null?{}:{vues:(vues&&vues[id])||[0,1]})); }); return et; }
+const M=()=>[C(101,'2'),C(102,'3'),C(103,'4'),C(104,'5')];
+const tour=et=>et.tour;
+// 1. échangée sans la connaître
+{ let et=table(3,{a:[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')],b:[C(11,'2'),C(12,'3'),C(13,'E'),C(14,'5')],c:M()}); let t=et.tour; et.mains[t]=[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'echanger',i:2}); dit('échange inconnue : pouvoir',et.pouvoir&&et.pouvoir.type==='etoile'&&et.pouvoir.surprise&&et.etape==='pouvoir',et.pouvoir); dit('le tour attend',et.tour===t); const autres=et.joueurs.map(j=>j.id).filter(x=>x!==t), suiv=autres.find(x=>{ const o=et.joueurs.map(j=>j.id); return x===o[(o.indexOf(t)+1)%3]; }); et=joue(et,t,{type:'pouvoir',cible:suiv}); dit('le suivant est sauté',et.tour!==suiv&&et.tour!==t&&!et.bloques[suiv],[et.tour,suiv,et.bloques]); dit('étape du nouveau tour',et.etape==='debut'&&!et.pouvoir); }
+// 2. échangée en la connaissant (regardée au départ)
+{ let et=table(3,{},[]); let t=et.tour; et.mains[t]=[C(1,'E'),C(2,'3'),C(3,'4'),C(4,'5')]; et.sait[t]=[1,2]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'echanger',i:0}); dit('échange connue : pas de pouvoir',!et.pouvoir&&et.tour!==t,et.pouvoir); }
+// 3. vraie distribution : les deux cartes regardées sont connues, les autres non
+{ let et=table(2,{a:[C(1,'E'),C(2,'3'),C(3,'E'),C(4,'5')]},[],{a:[0,1]}); dit('regardées connues',et.sait.a.indexOf(1)>=0&&et.sait.a.indexOf(2)>=0&&et.sait.a.indexOf(3)<0,et.sait.a); }
+// 4. gardée depuis la pioche puis échangée : connue
+{ let et=table(2,{},[C(50,'E')]); let t=et.tour, o=t==='a'?'b':'a'; et=joue(et,t,{type:'piocher'}); dit('pioche truquée',et.tenue.r==='E',et.tenue); et=joue(et,t,{type:'echanger',i:3}); if(et.pouvoir) et=joue(et,t,{type:'pouvoir',passer:true}); et=joue(et,o,{type:'piocher'}); et=joue(et,o,{type:'jeter'}); while(et.pouvoir) et=joue(et,o,{type:'pouvoir',passer:true}); et=joue(et,t,{type:'piocher'}); const i=et.mains[t].findIndex(c=>c&&c.u===50); et=joue(et,t,{type:'echanger',i}); dit('étoile gardée puis sortie : connue',!et.pouvoir,et.pouvoir); }
+// 5. collée à l'aveugle, pendant le tour d'un autre
+{ let et=table(3,{},[C(60,'7')]); let t=et.tour, a=et.joueurs.map(j=>j.id).find(x=>x!==t), z=et.joueurs.map(j=>j.id).find(x=>x!==t&&x!==a); et.mains[a]=[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')]; et.sait[a]=[1,2]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'jeter'}); const av=et.tour, eta=et.etape; et=joue(et,a,{type:'coller',slot:{j:a,i:2},uid:3}); dit('collage aveugle : pouvoir',et.pouvoir&&et.pouvoir.surprise&&et.pouvoir.par===a&&!et.interdit,et.pouvoir); et=joue(et,a,{type:'pouvoir',cible:z}); dit('le tour reprend',!et.pouvoir&&et.etape===eta&&(et.tour===av)&&et.bloques[z]===true,[et.tour,av,et.etape,et.bloques]); dit('la carte est partie',et.mains[a].filter(Boolean).length===3); }
+// 6. collée en la connaissant : elle interdit le collage
+{ let et=table(3,{},[C(60,'7')]); let t=et.tour, a=et.joueurs.map(j=>j.id).find(x=>x!==t); et.mains[a]=[C(1,'E'),C(2,'3'),C(3,'4'),C(4,'5')]; et.sait[a]=[1,2]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'jeter'}); et=joue(et,a,{type:'coller',slot:{j:a,i:0},uid:1}); dit('collage connu : interdit',et.interdit===true&&!et.pouvoir); }
+// 7. partie commencée avant la règle, ou vieille version de l'app : rien ne change
+{ let et=table(2,{},[],null); let t=et.tour; et.mains[t]=[C(1,'E'),C(2,'3'),C(3,'E'),C(4,'5')]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'echanger',i:2}); dit('sans mémoire : pas de surprise',!et.pouvoir,et.pouvoir); let e2=table(2,{},[]); delete e2.sait; t=e2.tour; e2.mains[t]=[C(1,'E'),C(2,'3'),C(3,'E'),C(4,'5')]; e2=joue(e2,t,{type:'piocher'}); e2=joue(e2,t,{type:'echanger',i:2}); dit('état ancien : pas de surprise',!e2.pouvoir); }
+// 8. dame rouge : la carte regardée devient connue ; à l'aveugle : rien n'est connu
+{ let et=table(2,{},[C(70,'D','♥')]); let t=et.tour; et.mains[t]=[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')]; et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'jeter'}); et=joue(et,t,{type:'pouvoir',slot:{j:t,i:2}}); dit('dame rouge : connue',et.sait[t].indexOf(3)>=0,et.sait[t]);
+  let f=table(2,{},[],{a:[],b:[]},{mode:'folklore',partie:['aveugle'],manche:[]}); dit('à l’aveugle : liste vide',Array.isArray(f.sait.a)&&!f.sait.a.length,f.sait); }
+// 9. on ne peut pas prétendre avoir tout regardé
+{ let et=table(2,{},[],{a:[0,1,2,3],b:[0,1]}); dit('deux cartes au plus',et.sait.a.length===2,et.sait.a); }
+// 10. cartes remélangées : redevenues inconnues
+{ let et=table(2,{},[]); let t=et.tour; et.pioche=[]; et.defausse=[C(1,'2'),C(2,'E'),C(3,'4')]; et.sait[t]=[1,2,3]; et=joue(et,t,{type:'piocher'}); dit('remélange : oubliées',et.sait[t].filter(u=>u===1||u===2).length<=1&&et.sait[t].indexOf(3)>=0,et.sait[t]); }
+// 11. le coqueur reste intouchable, la baraka protège
+{ let et=table(3,{},[]); let t=et.tour; et=joue(et,t,{type:'coquer'}); et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'jeter'}); while(et.pouvoir) et=joue(et,t,{type:'pouvoir',passer:true}); const s=et.tour; et.mains[s]=[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')]; et.sait[s]=[1,2]; et=joue(et,s,{type:'piocher'}); et=joue(et,s,{type:'echanger',i:2}); dit('surprise après un coq',!!et.pouvoir); dit('coqueur intouchable',!E.agirCoq(et,s,{type:'pouvoir',cible:t}).ok); const z=et.joueurs.map(j=>j.id).find(x=>x!==t&&x!==s); et=joue(et,s,{type:'pouvoir',cible:z}); dit('tout le monde a joué ou est bloqué : décompte',et.phase!=='jeu'||et.tour===z||et.coq.restants.length===0,[et.phase,et.tour]); }
+// 12. le doublon n'est plus tiré, l'ancien nom compte encore
+{ dit('coq de feu retiré',E.COQ_FOLK_PARTIE.indexOf('coqfeu')<0); let vu=false; for(let i=0;i<4000;i++) if(E.coqTirerFolk({nbPartie:4,nbManche:3}).partie.indexOf('coqfeu')>=0) vu=true; dit('jamais tiré',!vu); }
+console.log('étoile :',ok,'bons,',ko,'ratés');

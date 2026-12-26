@@ -468,6 +468,7 @@ var LITIGES=[
   ['\u{1F5E3}\uFE0F','Il a crié « coq » au lieu de toquer','Ça ne compte pas : seul le toc sur la table vaut un coq.'],
   ['\u23F1\uFE0F','Collage d’une figure après la pioche du suivant','Refusé : une figure ou un joker se collent seulement tant que le joueur suivant n’a pas pioché.'],
   ['\u2B50','Étoile collée sur une étoile','Interdit : jamais une étoile sur une étoile.'],
+  ['\u{1F31F}','Il pose une étoile sans savoir que c’en était une','Il choisit un joueur, qui ne joue pas son prochain tour.'],
   ['\u{1F6AB}','Collage juste après une étoile collée','Refusé : plus de collage jusqu’à la prochaine carte jetée.'],
   ['\u{1F6E1}\uFE0F','On vise celui qui a coqué','Interdit : il est intouchable, on peut seulement coller une carte de sa main.'],
   ['\u274C','Collage raté','Il reprend sa carte et pioche une carte de pénalité.'],

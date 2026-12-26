@@ -31,7 +31,7 @@ function roTotal(et,id){ return roMain(et,id).reduce(function(s,x){ return s+(x.
 function roReflechir(){
   var et=EL.etat; if(!EL.robots||!et||!EL.ouvert) return; var ids=Object.keys(RO.l), cle=EL.version+et.phase+et.tour+et.etape+(et.pouvoir?et.pouvoir.type:''); if(RO.cle===cle) return; RO.cle=cle; RO.coup++;
   if(et.phase==='choix'){ var ch=et.choix.filter(function(c){ return !c.fait&&RO.l[c.par]; })[0]; if(ch) roPlus(function(){ var au=coqActifs(et).filter(function(x){ return x!==ch.par; }); roJouer(ch.par,ch.type==='temoin'?{type:'choisir',valeur:COQ_RANGS[coqHasard(13)]}:{type:'choisir',cible:au[coqHasard(au.length)]}); },900); return; }
-  if(et.phase==='depart'){ ids.filter(function(id){ return et.mains[id]&&!et.prets[id]; }).slice(0,1).forEach(function(id){ roPlus(function(){ var m=roMain(EL.etat,id), n=coqNbVues(EL.etat,id); RO.l[id].vu={}; coqMelanger(m.slice()).slice(0,n).forEach(function(x){ RO.l[id].vu[x.c.u]=1; }); roJouer(id,{type:'pret'}); },700+Math.random()*900); }); return; }
+  if(et.phase==='depart'){ ids.filter(function(id){ return et.mains[id]&&!et.prets[id]; }).slice(0,1).forEach(function(id){ roPlus(function(){ var m=roMain(EL.etat,id), n=coqNbVues(EL.etat,id); RO.l[id].vu={}; var vues=coqMelanger(m.slice()).slice(0,n); vues.forEach(function(x){ RO.l[id].vu[x.c.u]=1; }); roJouer(id,{type:'pret',vues:vues.map(function(x){ return x.i; })}); },700+Math.random()*900); }); return; }
   if(et.phase!=='jeu') return;
   /* quelqu'un peut coller ? le plus rapide y va, mais il laisse sa chance au joueur */
   roColler(et,ids); var q=et.pouvoir?et.pouvoir.par:et.tour; if(!RO.l[q]) return;

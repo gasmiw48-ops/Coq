@@ -38,7 +38,7 @@ function n3Attr(d,k,v){ return d.a[k]?n3Plan(d.a[k],v,d.b):null; }
 function n3Pos(q,d){ var p=new Float32Array(q.length), i; for(i=0;i<q.length;i++) p[i]=d.m[i%3]+q[i]/65535*d.e[i%3]; return p; }
 function n3Norm(q){ var v=q.length/3, o=new Int8Array(v*4), s=new Int8Array(q.buffer), i; for(i=0;i<v;i++){ o[i*4]=s[i*3]; o[i*4+1]=s[i*3+1]; o[i*4+2]=s[i*3+2]; } return o; }
 function n3Geo(nom){
-  var g=N3.geo[nom]; if(g) return g; var d=N3.f[nom]; if(!d) throw new Error('forme '+nom); g=N3.geo[nom]=new THREE.BufferGeometry(); var B=THREE.BufferAttribute, v=d.v, q;
+  var g=N3.geo[nom]; if(g) return g; var d=N3.f[nom]; if(!d) throw new Error('forme '+nom); if(d.v===0) return n3GeoLegere(nom,d); g=N3.geo[nom]=new THREE.BufferGeometry(); var B=THREE.BufferAttribute, v=d.v, q;
   g.setIndex(new B(n3Plan(d.a.f,d.i,d.b),1)); g.setAttribute('position',new B(n3Pos(n3Plan(d.a.p,v,d.b),d),3)); g.setAttribute('normal',new B(n3Norm(n3Plan(d.a.n,v,d.b)),4,true));
   if(q=n3Attr(d,'c',v)) g.setAttribute('aC',new B(q,4,true)); if(q=n3Attr(d,'m',v)) g.setAttribute('aM',new B(q,4,true)); if(q=n3Attr(d,'x',v)) g.setAttribute('aX',new B(q,4,true));
   if(q=n3Attr(d,'u',v)){ var u=new Float32Array(v*2), i; for(i=0;i<v*2;i++) u[i]=d.um[i%2]+q[i]/65535*d.ue[i%2]; g.setAttribute('aU',new B(u,2)); g.setAttribute('uv',g.attributes.aU); }
@@ -46,6 +46,13 @@ function n3Geo(nom){
   if(q=n3Attr(d,'p2',v)){ var a=g.attributes.position.array, p=n3Pos(q,d), m=n3Norm(n3Attr(d,'n2',v)), n0=g.attributes.normal.array, dn=new Float32Array(v*3); for(i=0;i<p.length;i++) p[i]-=a[i]; for(i=0;i<v*3;i++) dn[i]=(m[(i/3|0)*4+i%3]-n0[(i/3|0)*4+i%3])/127; g.morphAttributes.position=[new B(p,3)]; g.morphAttributes.normal=[new B(dn,3)]; g.morphTargetsRelative=true; }
   g.computeBoundingSphere(); return g;
 }
+/* la même forme avec moins de triangles (sources/refonte3d/alleger.mjs) : mêmes sommets, liste plus courte */
+function n3GeoLegere(nom,d){ var b=n3Geo(nom.split('~')[0]), g=N3.geo[nom]=new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(n3Plan(d.a.f,d.i,d.b),1)); Object.keys(b.attributes).forEach(function(k){ g.setAttribute(k,b.attributes[k]); }); g.morphAttributes=b.morphAttributes; g.morphTargetsRelative=b.morphTargetsRelative; g.boundingSphere=b.boundingSphere; return g; }
+/* la version qui suffit : l'écart avec la vraie forme reste sous un demi-pixel. px = pixels de l'écran pour une unité de la forme */
+function n3Assez(nom,px){ var l=N3.info&&N3.info.leger&&N3.info.leger[nom], n=nom; if(l&&px>0) l.forEach(function(q){ if(q[1]*px<.55) n=nom+'~'+q[0]; }); return n3Geo(n); }
+/* si ce fichier manque, le jeu garde les formes complètes */
+function n3Leger(){ return N3.leger||(N3.leger=n3Paquet('leger.bin').then(function(){ return true; },function(){ return false; })); }
+function n3Assortir(m,nom,px){ var g=n3Assez(nom,px); if(m.geometry!==g) m.geometry=g; }
 /* plusieurs formes en une seule (mêmes attributs) */
 function n3Fondre(l){
   var v=0,n=0; l.forEach(function(o){ v+=o.g.attributes.position.count; n+=o.g.index.count; }); var B=THREE.BufferAttribute, P=new Float32Array(v*3), N=new Int8Array(v*4), C=new Uint8Array(v*4), M=new Uint8Array(v*4), I=new (v<65536?Uint16Array:Uint32Array)(n), a=0, b=0, t=new THREE.Vector3(), mn=new THREE.Matrix3();
@@ -97,10 +104,11 @@ var N3_CIEL='uniform sampler2D tFond;uniform vec4 zFond;uniform float a,rS;unifo
   +'if(a>.995)return c;float k=dot(d,dS),pr=smoothstep(.985,.9965,k),l=mix(dot(c,vec3(.3,.5,.2)),.62,pr),f=smoothstep(1.35,2.1,c.r)*smoothstep(.55,.25,c.b/(c.r+.01))*(1.-pr);vec3 n=vec3(.030,.055,.170)*(.25+1.15*l);float di=smoothstep(cos(rS*1.02),cos(rS*.985),k);vec2 g=(d.xy-dS.xy)*46.;float cr=.5+.25*sin(g.x*1.7+sin(g.y*2.1)*1.3)+.25*sin(g.y*2.3+sin(g.x*1.9+1.)*1.6);n=mix(n,vec3(.9,.48,.17),f*step(d.y,.06));float lu=smoothstep(.60,.30,a);n+=vec3(.20,.25,.42)*(pow(max(k,0.),900.)*.55+pow(max(k,0.),90.)*.20)*lu;n=mix(n,vec3(.80,.84,.98)*(.62+.42*cr),di*lu);return mix(n,c,a);}';
 function n3PoserCiel(sc){
   var u=sc.uCiel={iP:{value:new THREE.Matrix4()},cW:{value:new THREE.Matrix4()},t:{value:0},a:{value:1},dS:{value:new THREE.Vector3(0,.044,-1).normalize()},tFond:{value:n3Fond('tel')},zFond:{value:new THREE.Vector4()},sol:{value:new THREE.Color('#FFB45E')},rS:{value:.055},tRive:{value:null}};
-  var m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vN;void main(){vN=position.xy;gl_Position=vec4(position.xy,1.,1.);}',
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:u,depthWrite:false,vertexShader:'varying vec2 vN;void main(){vN=position.xy;gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:'precision highp float;uniform mat4 iP,cW;uniform float t;varying vec2 vN;'+N3_CIEL+TB3_BRUIT+'void main(){vec4 q=iP*vec4(vN,1.,1.);vec3 d=normalize((cW*vec4(q.xyz/q.w,0.)).xyz);d.y=abs(d.y);vec3 c=n3Ciel(d,0.);'
       +'vec2 g=vec2(atan(d.x,-d.z)*52.,asin(d.y)*52.);vec2 id=floor(g);float r=h21(id);vec2 o=fract(g)-.5-(vec2(h21(id+3.),h21(id+9.))-.5)*.7;c+=step(.9,r)*smoothstep(.07,.0,length(o))*(.45+.55*sin(t*(1.+r*3.)+r*40.))*smoothstep(.12,.3,d.y)*max(0.,1.-a*1.6)*vec3(1.2,1.12,1.);gl_FragColor=vec4(c,1.);}'}));
-  m.frustumCulled=false; m.renderOrder=-10; sc.scene.add(m); sc.ciel=m; n3Cadre(sc,.5);
+  /* la mer puis le ciel passent en dernier : ils ne se calculent que là où on les voit */
+  m.frustumCulled=false; m.renderOrder=60; sc.scene.add(m); sc.ciel=m; n3Cadre(sc,.5);
 }
 /* debout : la basilique est tout près de l'axe ; couché : elle a sa place à gauche */
 function n3Cadre(sc,r,ou){ var k=r<.85?'tel':ou||'pc', z=N3.info['ciel_'+k]; if(sc.fondK===k) return; sc.fondK=k; sc.uCiel.tFond.value=n3Fond(k); sc.uCiel.tRive.value=n3Fond(k+'-rive'); sc.uCiel.rS.value={tel:.0549,pc:.0624,table:.0599}[k]; sc.uCiel.dS.value.set(k==='table'?.10:0,{tel:.050,pc:.060,table:.070}[k],-1).normalize(); sc.studioA=-9; sc.uCiel.zFond.value.set(z[0]*N3_RAD,z[2]*N3_RAD,1/((z[1]-z[0])*N3_RAD),1/((z[3]-z[2])*N3_RAD)); }
@@ -126,7 +134,7 @@ function n3PoserMer(sc){
       /* l'écume au pied des colonnes */
       +'float d=99.;for(int i=0;i<8;i++){if(pil[i].z<=0.)continue;d=min(d,length(p-pil[i].xy)-pil[i].z);}if(d<2.4){float br=(v4.z+v3.z*.7)*.62,e=d+br+.03*sin(t*1.3);float ec=smoothstep(.34,.04,e)*.9;ec=max(ec,smoothstep(.085,.0,abs(e+v2.z*.6-.92-.06*sin(t*.9)))*.42);c=mix(c,vec3(1.,.80,.70)*mix(.10,.85,a),ec*.72*smoothstep(-.4,.35,v4.z+v3.z+.2));}'
       +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*on*.10;c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*dot(k2,vec3(.3,.5,.2))),vec3(1.9,.98,.34),f2),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
-  m.rotation.x=-Math.PI/2; m.renderOrder=-5; sc.scene.add(m); sc.mer=m;
+  m.rotation.x=-Math.PI/2; m.renderOrder=50; sc.scene.add(m); sc.mer=m;
 }
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
 var N3_LAMPES=[[-.45,.63,.78,'#FFE6CC',9,.16],[.62,.42,.80,'#BFD0FF',3.,.17],[-.62,.60,-.40,'#FF8A34',12,.18],[.60,.68,-.38,'#FFA04A',13,.17],[0,-.10,1,'#FFC9A0',1.1,.34]];
@@ -142,6 +150,21 @@ function n3Studio(sc){
   var rt=S.g.fromScene(S.s,.012,.1,100); if(sc.studio) sc.studio.dispose(); sc.studio=rt; sc.scene.environment=rt.texture; sc.studioA=C.a.value;
 }
 
+/* ---------- même image, moins de calculs ----------
+   Une lumière éteinte, une lumière de dos, un point déjà dans l'ombre, une matière sans vernis :
+   three.js calcule quand même tout. Ici ces cas-là ne coûtent plus rien. */
+function n3Alleger(f){
+  var K=THREE.ShaderChunk, dos='max(dot(geometryNormal,directLight.direction),dot(geometryClearcoatNormal,directLight.direction))', ok=true;
+  function ch(t,a,b){ var r=t.replace(a,b); if(r===t) ok=false; return r; }
+  var phys=ch(K.lights_physical_pars_fragment,/void RE_Direct_Physical\([^{]*\{/,function(m){ return m+'\nif('+dos+'<=0.||directLight.color.r+directLight.color.g+directLight.color.b<=0.)return;'; });
+  phys=ch(phys,'clearcoatSpecularDirect += ccIrradiance','if(material.clearcoat>0.)clearcoatSpecularDirect += ccIrradiance'); phys=ch(phys,'clearcoatSpecularIndirect += clearcoatRadiance','if(material.clearcoat>0.)clearcoatSpecularIndirect += clearcoatRadiance');
+  /* lue sans gradient, l'ombre peut être sautée pour de vrai (sinon Windows calcule les deux côtés du « si ») */
+  var om=ch(K.shadowmap_pars_fragment,'unpackRGBAToDepth( texture2D( depths, uv ) )','unpackRGBAToDepth( textureLod( depths, uv, 0. ) )');
+  var cartes=ch(K.lights_fragment_maps,'clearcoatRadiance += getIBLRadiance','if(material.clearcoat>0.)clearcoatRadiance += getIBLRadiance');
+  f=f.replace('#include <lights_fragment_begin>',K.lights_fragment_begin).replace(/directLight\.color \*= \( directLight\.visible && (.+?) \) \? (getShadow\( directionalShadowMap.+?\)) : 1\.0;/,'if('+dos+'>0.&&$1)directLight.color*=$2;');
+  if(!ok||f.indexOf('directLight.color*=getShadow(')<0){ if(window.console) console.warn('allègement 3D : three.js a changé'); return f; }
+  return f.replace('#include <lights_physical_pars_fragment>',phys).replace('#include <shadowmap_pars_fragment>',om).replace('#include <lights_fragment_maps>',cartes);
+}
 /* ============================================================
    LA MATIÈRE : une seule pour tout. Chaque sommet dit sa couleur, son ombre,
    sa rugosité, son métal, son vernis et son grain.
@@ -171,7 +194,7 @@ function n3Matiere(o){
     .replace('#include <lights_fragment_end>','if(uLa.w>0.){vec3 Lv=(viewMatrix*vec4(uLa.xyz,1.)).xyz+vViewPosition;float dl=length(Lv);IncidentLight n3L;n3L.direction=Lv/dl;n3L.color=vec3(1.,.72,.40)*uLa.w/(.25+dl*dl);n3L.visible=true;RE_Direct(n3L,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);vec3 nW=inverseTransformDirection(geometryNormal,viewMatrix),rW=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);reflectedLight.indirectSpecular+=material.specularColor*(uGl*(smoothstep(-.22,-.42,rW.y)*2.1+smoothstep(.16,.02,abs(rW.y+.06))*.35)+vec3(1.,.72,.40)*uLa.w*.30*smoothstep(.62,.88,rW.y));reflectedLight.indirectDiffuse+=material.diffuseColor*uGl*(.5-.5*nW.y)*.55;}\n#include <lights_fragment_end>'
       +(o.plume?'\nreflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.62,.30)*pow(n3Fa,2.6)*vX.z*uSo*1.15*(1.-uOr);':''))
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=n3Ao;reflectedLight.directDiffuse*=mix(.45,1.,n3Ao);reflectedLight.directSpecular*=mix(.35,1.,n3Ao);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=n3Ao;\n#endif\n#if defined(USE_ENVMAP)&&defined(STANDARD)\nreflectedLight.indirectSpecular*=computeSpecularOcclusion(saturate(dot(geometryNormal,geometryViewDir)),n3Ao,material.roughness);\n#endif');
-    s.fragmentShader=f; };
+    s.fragmentShader=n3Alleger(f); };
   m.customProgramCacheKey=function(){ return 'n3'+(o.plume?'p':'')+(o.mer?'m':''); }; return m;
 }
 /* un aplat de lumière qui déborde (néons, ampoules) */

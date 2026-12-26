@@ -1,0 +1,24 @@
+// la même image avant et après ? node identique.js scene [portAvant portApres] ; hasard et horloge figés, écart en pixels et temps par image
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'), fs=require('fs'), M=require('/home/claude/moteur.js');
+const sc=process.argv[2]||'salle-pc', ports=[+(process.argv[3]||8125),+(process.argv[4]||8123)], tel=/tel/.test(sc), [W,H,DPR]=tel?[393,852,2]:[1536,730,1], q=process.env.Q;
+async function passe(nav,port){
+  const page=await (await nav.newContext({viewport:{width:W,height:H},deviceScaleFactor:DPR,hasTouch:tel,isMobile:tel,serviceWorkers:'block'})).newPage(), err=[];
+  page.on('pageerror',e=>err.push(e.message)); page.on('console',m=>{ const t=m.text(); if(/error|warn/i.test(m.type())&&!/ERR_|net::|Failed to load|ReadPixels|deprecated/.test(t)) err.push(t.slice(0,1500)); });
+  await page.route(/fonts\.|supabase/,r=>r.abort()); await page.route(/three(\.min)?\.js/,r=>r.fulfill({path:'/home/claude/coq/vendor/three.min.js',contentType:'text/javascript'}));
+  const d=M.neuf(); ['Jazil','Momo','Samy','Hamza','Wass','Yanis'].slice(0,4).forEach((x,i)=>d.joueurs.push({id:'j'+i,nom:x,couleur:M.COULEURS[i]}));
+  await page.addInitScript(([e,q,menu])=>{ let a=12345; window.__graine=n=>{ a=n; }; Math.random=()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; window.__n3Verif=true; window.__tb3Manuel=true; if(!sessionStorage.getItem('i')){ sessionStorage.setItem('i',1); localStorage.clear(); localStorage.setItem('coq:championnat:v2',e); localStorage.setItem('coq:remise-20261225','t'); localStorage.setItem('coq:theme','aube'); localStorage.setItem('coq:theme-v2','1'); localStorage.setItem('coq:el:nom','Wass'); if(q) localStorage.setItem('coq:3dq2',q); if(!menu){ localStorage.setItem('coq:menu3d','0'); localStorage.setItem('coq:rapide','1'); } } },[JSON.stringify(d),q||'3',/menu/.test(sc)]);
+  let pas, rendre;
+  if(/salle/.test(sc)){
+    await page.goto('http://127.0.0.1:'+port+'/?local=1&moi=moi&salle=1'); await page.waitForTimeout(1200); await page.evaluate(()=>{ __graine(7); __salle.ouvrir(); }); await page.waitForTimeout(300); await page.evaluate(()=>__graine(7)); await page.click('[data-el-robots="3"]'); if(/7/.test(sc)) await page.evaluate(()=>__salle.robots(7));
+    await page.waitForFunction(()=>__salle.scene()&&__salle.etat()==='prete',null,{timeout:60000}); await page.evaluate(()=>{ __graine(9); __salle.pas(4); __salle.rendre(); }); pas='__salle.pas(1/60,60)'; rendre='__salle.rendre()';
+  } else if(/menu/.test(sc)){
+    await page.goto('http://127.0.0.1:'+port+'/'); await page.waitForFunction(()=>window.__N3__&&window.__N3__.etat()==='ok',null,{timeout:30000}); await page.evaluate(()=>{ document.getElementById('splash').remove(); document.body.classList.remove('accueil'); __graine(5); __MN3__.ouvrir({}); __MN3__.heure(.95); __MN3__.pas(3); __MN3__.rendre(); }); pas='__MN3__.pas(1/30,30)'; rendre='__MN3__.rendre()';
+  } else {
+    await page.goto('http://127.0.0.1:'+port+'/'); await page.waitForFunction(()=>window.__N3__&&window.__N3__.n3.tableOk,null,{timeout:30000}); await page.waitForTimeout(300); await page.click('#bjouer').catch(()=>{}); await page.waitForTimeout(400); await page.evaluate(()=>{ __graine(5); __TB3__.essai('base',4); }); await page.waitForTimeout(500); await page.evaluate(()=>{ __graine(6); __TB3__.pas(3.2); __TB3__.manche({j0:0,j1:25,j2:12,j3:7},'j0'); __TB3__.pas(5); __TB3__.rendre(); }); pas='__TB3__.pas(1/30,30)'; rendre='__TB3__.rendre()';
+  }
+  const url=await page.evaluate(r=>{ const s=__N3__.scene(); s.im=3; s.r.shadowMap.needsUpdate=true; (0,eval)(r); return s.r.domElement.toDataURL('image/png'); },rendre);
+  const ms=await page.evaluate(([p,r])=>{ const s=__N3__.scene(), g=s.r.getContext(), px=new Uint8Array(4), l=[]; for(let i=0;i<8;i++){ (0,eval)(p); const t=performance.now(); (0,eval)(r); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px); l.push(Math.round(performance.now()-t)); } return l; },[pas,rendre]);
+  const inf=await page.evaluate(()=>{ const s=__N3__.scene(), i=s.r.info; return {q:s.qual,prog:i.programs.length,taille:[s.r.domElement.width,s.r.domElement.height]}; });
+  await page.context().close(); return {png:Buffer.from(url.split(',')[1],'base64'),ms,err,inf};
+}
+(async()=>{ const nav=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}), r=[]; for(const p of ports){ const x=await passe(nav,p); r.push(x); fs.writeFileSync('/home/claude/sh/id-'+sc+'-'+(r.length===1?'avant':'apres')+'.png',x.png); console.log(r.length===1?'avant':'après','ms par image',x.ms.join(' '),JSON.stringify(x.inf),x.err.slice(0,3)); } await nav.close(); })().catch(e=>{ console.log('ECHEC',e.message.slice(0,900)); process.exit(1); });

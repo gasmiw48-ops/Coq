@@ -417,7 +417,8 @@ function cibleSlot(j,i){
   }
   return false;
 }
-function nomPouvoir(t){
+function nomPouvoir(t,surprise){
+  if(t==='etoile'&&surprise) return '<b>Surprise, c’était une étoile !</b> Touche '+(N3.sSalle?'le coq':'une carte')+' du joueur qui ne jouera pas son prochain tour.';
   if(N3.sSalle&&(t==='roinoir'||t==='etoile')) return t==='roinoir'?'<b>Roi noir.</b> Touche le coq de l’adversaire qui pioche une carte de plus.':'<b>Étoile.</b> Touche le coq du joueur qui ne jouera pas son prochain tour.';
   if(N3.sSalle&&t.indexOf('valet')===0) return '<b>'+(t==='valetnoir'?'Valet noir':'Valet rouge')+'.</b> Glisse une carte sur celle d’un autre joueur pour les échanger'+(t==='valetrouge'?', à l’aveugle':'')+'.';
   return {damerouge:'Dame rouge : touche une de tes cartes pour la regarder.',
@@ -441,7 +442,7 @@ function statutEL(et){
   if(s&&s.mode==='donner') return '✋ Tu colles la carte de <b>'+esc(coqNom(et,s.slot.j))+'</b> : touche une de tes cartes à lui donner. <small>(touche la table pour annuler)</small>';
   if(p&&p.par===moi){
     if(p.type.indexOf('valet')===0&&s&&s.slot1) return 'Touche la deuxième carte, chez un autre joueur.';
-    return nomPouvoir(p.type);
+    return nomPouvoir(p.type,p.surprise);
   }
   if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…';
   var coqTxt=!et.coq?'':N3.sSalle?(et.coq.par===EL.moi?' Tu as coqué, dernier tour.':' '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour.'):' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour';
@@ -575,7 +576,7 @@ function brancherEnLigne(box){
     if(d.elVoirfolk!==undefined){ EL.vueRegles=true; renderEL(); return; }
     if(d.elFermerfolk!==undefined){ EL.vueRegles=false; renderEL(); return; }
     if(d.elVoir!==undefined){ EL.depart=et.manche; renderEL(); return; }
-    if(d.elPret!==undefined){ EL.depart=null; jouer({type:'pret'}); return; }
+    if(d.elPret!==undefined){ EL.depart=null; jouer({type:'pret',vues:[]}); return; }
     if(d.elValeur){ jouer({type:'choisir',valeur:d.elValeur}); return; }
     if(d.elChoix){ jouer({type:'choisir',cible:d.elChoix}); return; }
     if(d.elCoquer!==undefined){ jouer({type:'coquer'}); return; }
@@ -684,7 +685,7 @@ function choisirDepart(slot){
     d.fin=Date.now()+DEPART_MS;
     var tic=setInterval(function(){
       if(!EL.ouvert||!EL.depart||EL.depart!==d){ clearInterval(tic); return; }
-      if(Date.now()>=d.fin){ clearInterval(tic); d.fait=true; renderEL(); jouer({type:'pret'}); return; }
+      if(Date.now()>=d.fin){ clearInterval(tic); d.fait=true; renderEL(); jouer({type:'pret',vues:d.choix.slice()}); return; }
       majChronoDepart();
     },250);
   }
