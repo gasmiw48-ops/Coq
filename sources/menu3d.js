@@ -464,7 +464,7 @@ function mn3Boucle(sc){
     if(sc.perdu){ var v=MN3_MODES[sc.av].k; mn3Fermer({sec:true}); mn3Detruire(sc); mn3Ouvrir({vers:v}); return; }
     var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(calme&&brut<30) return; der=t;
     if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
-    try{ mn3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(window.console) console.warn('menu 3D',e); mn3Abandon(sc); }
+    try{ mn3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('menu 3D',e); mn3Abandon(sc); }
   });
 }
 

@@ -10,6 +10,13 @@ function n3TablePrete(){ return n3Pret()&&!!N3.tableOk; }
 function n3ChargerTable(){ if(N3.table) return N3.table; return N3.table=Promise.all([n3Paquet('table.bin'),n3Image('ciel-table.webp'),n3Image('ciel-table-rive.webp')]).then(function(){ N3.tableOk=true; return true; },function(e){ if(window.console) console.info('nouvelle 3D : table absente',e&&e.message||e); return false; }); }
 /* la même teinte, plus dense : le rendu délave les couleurs très claires */
 function n3Franc(c){ var h={}, k=new THREE.Color(c); k.getHSL(h); k.setHSL(h.h,Math.min(1,h.s*1.25+.1),h.l*.80); return '#'+k.getHexString(); }
+/* la table est ouverte avant que ses formes soient là : on garde la grille quelques secondes,
+   plutôt que de montrer l'ancienne 3D puis de tout changer sous les yeux */
+function n3TableVient(){
+  if(n3TablePrete()||!n3Voulu()||N3.etat==='non'||N3.etat==='lourd'||N3.tableRatee||!N3.promesse) return false;
+  if(!N3.tAtt){ N3.tAtt=Date.now(); var re=function(){ if(document.getElementById('tb3d')) monterTB3(); }; setTimeout(re,7100); n3Charger().then(function(ok){ return ok?n3ChargerTable():false; }).then(function(ok){ if(!ok) N3.tableRatee=true; re(); }); }
+  return Date.now()-N3.tAtt<7000;
+}
 function n3Rien(o){ o=o||{}; o.dispose=function(){}; return o; }
 function n3ColScore(sc,j,lim){
   var I=N3.info.table, G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, U;

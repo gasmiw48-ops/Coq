@@ -18,7 +18,7 @@ function n3Charger(){
     var img=n3Image;
     N3.etat='charge';
     Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp')])
-      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,1500); setTimeout(n3ChargerTable,3000); }).catch(non);
+      .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,900); setTimeout(n3ChargerTable,1800); }).catch(non);
   });
 }
 function n3Image(n){ return new Promise(function(o,x){ var i=new Image(); i.onload=function(){ N3.img[n.split('.')[0]]=i; if(i.decode) i.decode().then(o,o); else o(); }; i.onerror=function(){ x(new Error(n)); }; i.src=N3_FI[n]||'3d/'+n; }); }
@@ -200,9 +200,13 @@ function n3FinCoq(sc,q,T){
    ============================================================ */
 function n3Toile(){
   var R=N3.R; if(R&&!R.perdu) return R; if(R){ if(R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas); Object.keys(N3.tex).forEach(function(k){ N3.tex[k].dispose(); }); }
-  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); R.perdu=true; }); return R;
+  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); n3Perdre(R); }); return R;
 }
 /* une scène prend la toile ; celle qui la perd garde une photo d'elle-même */
+/* la carte graphique vient de lâcher (l'app est restée en fond, plus de mémoire) : ce n'est pas une panne
+   du jeu, la scène est refaite au tour suivant. Quatre fois en une minute : on allège. */
+function n3Lache(sc){ try{ if(sc.neuf&&sc.r.getContext().isContextLost()){ n3Perdre(sc.toile); if(sc.menu) sc.perdu=true; return true; } }catch(e){} return false; }
+function n3Perdre(R){ if(R.perdu) return; R.perdu=true; var t=Date.now(), l=N3.pertes=(N3.pertes||[]).filter(function(x){ return t-x<60000; }); l.push(t); if(l.length>3) N3.etat='lourd'; }
 function n3Prendre(sc,cls){
   var R=sc.toile; if(R.hote&&R.hote!==sc&&!R.hote.fini) n3Photo(R.hote); if(R.canvas.parentNode!==sc.boite) sc.boite.appendChild(R.canvas); if(cls) R.canvas.className=cls; if(sc.photo&&sc.photo.parentNode) sc.photo.parentNode.removeChild(sc.photo); R.hote=sc; sc.cadreSale=true; sc.w=0;
 }

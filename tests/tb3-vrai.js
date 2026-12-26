@@ -21,5 +21,5 @@ const xy=await page.evaluate(()=>{ const s=__TB3__.scene(), c=s.cols[s.ordre[0]]
 await page.mouse.click(xy[0],xy[1]); await page.waitForTimeout(900); ok(await page.$('#tb3fiche'),'toucher un joueur ouvre sa fiche : '+((await page.textContent('#tb3fiche').catch(()=>''))||'').slice(0,60)); await page.screenshot({path:'/home/claude/sh/tb3-fiche.png'});
 await page.click('[data-tb3-ferme]').catch(()=>{}); ok(!(await page.$('#tb3fiche')),'fiche refermée');
 /* panne en plein vol : on doit retomber sur la grille */
-await page.evaluate(()=>{ __TB3__.scene().cam=null; }); await page.waitForTimeout(1500); ok(!(await page.$('.tb.ok3d'))&&await page.isVisible('.tb-grille'),'si la 3D casse, la grille classique reprend');
+await page.evaluate(()=>{ __TB3__.scene().cam=null; }); await page.waitForTimeout(2500); if(await page.evaluate(()=>!!(window.__N3__&&__N3__.etat()==='lourd'))){ ok(await page.evaluate(()=>{ const s=__TB3__.scene(); return !!s&&!s.fini&&!s.neuf&&!!document.querySelector('.tb.ok3d'); }),'si la nouvelle 3D casse, l’ancienne prend le relais'); await page.evaluate(()=>{ __TB3__.scene().cam=null; }); await page.waitForTimeout(1800); } ok(!(await page.$('.tb.ok3d'))&&await page.isVisible('.tb-grille'),'si la 3D casse, la grille classique reprend');
 console.log(err); await nav.close(); } console.log(f?'ÉCHECS '+f:'OK'); })();
