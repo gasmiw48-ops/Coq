@@ -1,0 +1,1101 @@
+[
+ [
+  "main5",
+  "Main généreuse",
+  "partie",
+  "sans",
+  "Tout le monde joue avec 5 cartes au lieu de 4."
+ ],
+ [
+  "main5",
+  "Main généreuse",
+  "partie",
+  "avec",
+  "Tout le monde joue avec 5 cartes au lieu de 4."
+ ],
+ [
+  "roi2",
+  "Roi tyran",
+  "partie",
+  "sans",
+  "Le roi noir fait piocher 2 cartes au lieu d’une."
+ ],
+ [
+  "roi2",
+  "Roi tyran",
+  "partie",
+  "avec",
+  "Le roi noir fait piocher 2 cartes au lieu d’une."
+ ],
+ [
+  "troisvues",
+  "Œil de lynx",
+  "partie",
+  "sans",
+  "Au départ, chacun regarde 3 de ses cartes au lieu de 2."
+ ],
+ [
+  "troisvues",
+  "Œil de lynx",
+  "partie",
+  "avec",
+  "Au départ, chacun regarde 3 de ses cartes au lieu de 2."
+ ],
+ [
+  "aveugle",
+  "Dans le noir",
+  "partie",
+  "sans",
+  "Personne ne regarde ses cartes au départ."
+ ],
+ [
+  "aveugle",
+  "Dans le noir",
+  "partie",
+  "avec",
+  "Personne ne regarde ses cartes au départ."
+ ],
+ [
+  "coqtard",
+  "Coq bridé",
+  "partie",
+  "sans",
+  "Interdit de coquer avant la manche 4."
+ ],
+ [
+  "coqtard",
+  "Coq bridé",
+  "partie",
+  "avec",
+  "Interdit de coquer avant la manche 4."
+ ],
+ [
+  "coqdouble",
+  "Coq à quitte ou double",
+  "partie",
+  "sans",
+  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus."
+ ],
+ [
+  "coqdouble",
+  "Coq à quitte ou double",
+  "partie",
+  "avec",
+  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus."
+ ],
+ [
+  "inverse",
+  "Sens inverse",
+  "partie",
+  "sans",
+  "On joue dans le sens inverse des aiguilles d’une montre."
+ ],
+ [
+  "inverse",
+  "Sens inverse",
+  "partie",
+  "avec",
+  "On joue dans le sens inverse des aiguilles d’une montre."
+ ],
+ [
+  "damesko",
+  "Dames muettes",
+  "partie",
+  "sans",
+  "Les dames n’ont plus aucun pouvoir, ni la rouge ni la noire. Un joker devenu dame non plus."
+ ],
+ [
+  "damesko",
+  "Dames muettes",
+  "partie",
+  "avec",
+  "Les dames n’ont plus aucun pouvoir, ni la rouge ni la noire. Un joker devenu dame non plus."
+ ],
+ [
+  "valse",
+  "La valse",
+  "partie",
+  "sans",
+  "Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer."
+ ],
+ [
+  "valse",
+  "La valse",
+  "partie",
+  "avec",
+  "Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer."
+ ],
+ [
+  "roirouge",
+  "Roi béni",
+  "partie",
+  "sans",
+  "Le roi rouge vaut −5 points au lieu de 0."
+ ],
+ [
+  "roirouge",
+  "Roi béni",
+  "partie",
+  "avec",
+  "Le roi rouge vaut −5 points au lieu de 0."
+ ],
+ [
+  "silence",
+  "Silence d’or",
+  "partie",
+  "sans",
+  "Interdit de parler. Celui qui parle prend 5 points."
+ ],
+ [
+  "silence",
+  "Silence d’or",
+  "partie",
+  "avec",
+  "Interdit de parler. Celui qui parle prend 5 points."
+ ],
+ [
+  "colleplus",
+  "Collage sauvage",
+  "partie",
+  "sans",
+  "On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes."
+ ],
+ [
+  "colleplus",
+  "Collage sauvage",
+  "partie",
+  "avec",
+  "On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes."
+ ],
+ [
+  "petitemain",
+  "Petite main",
+  "partie",
+  "sans",
+  "Tout le monde joue avec 3 cartes au lieu de 4."
+ ],
+ [
+  "petitemain",
+  "Petite main",
+  "partie",
+  "avec",
+  "Tout le monde joue avec 3 cartes au lieu de 4."
+ ],
+ [
+  "echange",
+  "Pioche imposée",
+  "partie",
+  "sans",
+  "Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes."
+ ],
+ [
+  "echange",
+  "Pioche imposée",
+  "partie",
+  "avec",
+  "Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes."
+ ],
+ [
+  "traitre",
+  "Le traître",
+  "manche",
+  "sans",
+  "Un traître caché a choisi une cible en secret. Si elle gagne la manche, il prend 10 points."
+ ],
+ [
+  "traitre",
+  "Le traître",
+  "manche",
+  "avec",
+  "Un traître caché a choisi une cible en secret. Si elle gagne la manche, il prend 10 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "sans",
+  "Celui qui a la carte maudite en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "As",
+  "Celui qui a un as en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "2",
+  "Celui qui a un 2 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "3",
+  "Celui qui a un 3 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "4",
+  "Celui qui a un 4 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "5",
+  "Celui qui a un 5 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "6",
+  "Celui qui a un 6 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "7",
+  "Celui qui a un 7 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "8",
+  "Celui qui a un 8 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "9",
+  "Celui qui a un 9 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "10",
+  "Celui qui a un 10 en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "Valet",
+  "Celui qui a un valet en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "Dame",
+  "Celui qui a une dame en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "Roi",
+  "Celui qui a un roi en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "Joker",
+  "Celui qui a un joker en main à la fin prend 20 points."
+ ],
+ [
+  "russe",
+  "Roulette russe",
+  "manche",
+  "Étoile",
+  "Celui qui a une étoile en main à la fin prend 20 points."
+ ],
+ [
+  "temoin",
+  "Le témoin",
+  "manche",
+  "sans",
+  "Le témoin annonce une valeur. Le premier qui la pose sur la défausse enlève 5 points."
+ ],
+ [
+  "temoin",
+  "Le témoin",
+  "manche",
+  "avec",
+  "Momo annonce une valeur. Le premier qui la pose sur la défausse enlève 5 points."
+ ],
+ [
+  "aveugle1",
+  "L’aveugle choisi",
+  "manche",
+  "sans",
+  "L’aveugle ne regarde aucune de ses cartes au départ."
+ ],
+ [
+  "aveugle1",
+  "L’aveugle choisi",
+  "manche",
+  "avec",
+  "Momo ne regarde aucune de ses cartes au départ."
+ ],
+ [
+  "feu",
+  "Le joueur en feu",
+  "manche",
+  "sans",
+  "Le joueur en feu enlève 10 points s’il gagne la manche. Sinon, il en prend 5."
+ ],
+ [
+  "feu",
+  "Le joueur en feu",
+  "manche",
+  "avec",
+  "Momo enlève 10 points s’il gagne la manche. Sinon, il en prend 5."
+ ],
+ [
+  "duel",
+  "Le duel",
+  "manche",
+  "sans",
+  "Deux joueurs s’affrontent : celui qui finit la manche avec le plus de points en prend 5 de plus."
+ ],
+ [
+  "duel",
+  "Le duel",
+  "manche",
+  "avec",
+  "Momo contre Samy : celui des deux qui finit la manche avec le plus de points en prend 5 de plus."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "sans",
+  "Une carte tirée au sort compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "As",
+  "L’as compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "2",
+  "Le 2 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "3",
+  "Le 3 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "4",
+  "Le 4 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "5",
+  "Le 5 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "6",
+  "Le 6 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "7",
+  "Le 7 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "8",
+  "Le 8 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "9",
+  "Le 9 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "10",
+  "Le 10 compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "Valet",
+  "Le valet compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "Dame",
+  "La dame compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "Roi",
+  "Le roi compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "Joker",
+  "Le joker compte double dans toutes les mains."
+ ],
+ [
+  "harissa",
+  "La carte harissa",
+  "manche",
+  "Étoile",
+  "L’étoile compte double dans toutes les mains."
+ ],
+ [
+  "ambianceur",
+  "L’ambianceur",
+  "manche",
+  "sans",
+  "L’ambianceur commente la manche à voix haute, comme un match de foot. S’il se tait trop longtemps, il prend 3 points."
+ ],
+ [
+  "ambianceur",
+  "L’ambianceur",
+  "manche",
+  "avec",
+  "Momo commente la manche à voix haute, comme un match de foot. S’il se tait trop longtemps, il prend 3 points."
+ ],
+ [
+  "sultan",
+  "Le sultan",
+  "manche",
+  "sans",
+  "Le sultan impose sa loi à la table (parler avec un accent, interdit de toquer de la main droite…). Chaque infraction coûte 3 points."
+ ],
+ [
+  "sultan",
+  "Le sultan",
+  "manche",
+  "avec",
+  "Momo impose sa loi à la table (parler avec un accent, interdit de toquer de la main droite…). Chaque infraction coûte 3 points."
+ ],
+ [
+  "melange",
+  "Le grand mélange",
+  "manche",
+  "sans",
+  "Le joueur désigné regarde ses cartes, puis les mélange face cachée sans les revoir."
+ ],
+ [
+  "melange",
+  "Le grand mélange",
+  "manche",
+  "avec",
+  "Momo regarde ses cartes, puis les mélange face cachée sans les revoir."
+ ],
+ [
+  "oeil",
+  "Le mauvais œil",
+  "manche",
+  "sans",
+  "Le mauvais œil vise un joueur. Si ce joueur finit la manche avec le plus de points, il en prend 5 de plus."
+ ],
+ [
+  "oeil",
+  "Le mauvais œil",
+  "manche",
+  "avec",
+  "Si Wassim finit la manche avec le plus de points, il en prend 5 de plus. C’est Momo qui l’a visé."
+ ],
+ [
+  "baraka",
+  "La baraka",
+  "manche",
+  "sans",
+  "Un joueur caché a la baraka : une fois dans la manche, il peut annuler un pouvoir lancé contre lui."
+ ],
+ [
+  "baraka",
+  "La baraka",
+  "manche",
+  "avec",
+  "Un joueur caché a la baraka : une fois dans la manche, il peut annuler un pouvoir lancé contre lui."
+ ],
+ [
+  "coqfeu",
+  "Coq de feu",
+  "partie",
+  "sans",
+  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité."
+ ],
+ [
+  "coqfeu",
+  "Coq de feu",
+  "partie",
+  "avec",
+  "Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité."
+ ],
+ [
+  "zorna",
+  "La zorna",
+  "partie",
+  "sans",
+  "Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points."
+ ],
+ [
+  "zorna",
+  "La zorna",
+  "partie",
+  "avec",
+  "Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points."
+ ],
+ [
+  "chaos",
+  "Le chaos total",
+  "partie",
+  "sans",
+  "La roue est relancée à chaque manche : les pouvoirs changent tout le temps."
+ ],
+ [
+  "chaos",
+  "Le chaos total",
+  "partie",
+  "avec",
+  "La roue est relancée à chaque manche : les pouvoirs changent tout le temps."
+ ],
+ [
+  "noces",
+  "Les noces",
+  "partie",
+  "sans",
+  "On peut coller une dame sur un valet de la même couleur, avant que le joueur suivant pioche."
+ ],
+ [
+  "noces",
+  "Les noces",
+  "partie",
+  "avec",
+  "On peut coller une dame sur un valet de la même couleur, avant que le joueur suivant pioche."
+ ],
+ [
+  "vendetta",
+  "La vendetta",
+  "manche",
+  "sans",
+  "Le vengeur vise un joueur et doit faire moins de points que lui. Réussi : 5 points pour sa cible. Raté : 5 points pour lui."
+ ],
+ [
+  "vendetta",
+  "La vendetta",
+  "manche",
+  "avec",
+  "Momo doit faire moins de points que Wassim. Réussi : 5 points pour Wassim. Raté : 5 points pour Momo."
+ ],
+ [
+  "miroir",
+  "Le miroir",
+  "manche",
+  "sans",
+  "Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points."
+ ],
+ [
+  "miroir",
+  "Le miroir",
+  "manche",
+  "avec",
+  "Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points."
+ ],
+ [
+  "fievre",
+  "Fièvre noire",
+  "partie",
+  "sans",
+  "Tous les valets ont le pouvoir du valet noir, même les rouges."
+ ],
+ [
+  "fievre",
+  "Fièvre noire",
+  "partie",
+  "avec",
+  "Tous les valets ont le pouvoir du valet noir, même les rouges."
+ ],
+ [
+  "unemain",
+  "Une main sous la table",
+  "partie",
+  "sans",
+  "On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité."
+ ],
+ [
+  "unemain",
+  "Une main sous la table",
+  "partie",
+  "avec",
+  "On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité."
+ ],
+ [
+  "collerisque",
+  "Collage risqué",
+  "partie",
+  "sans",
+  "Un collage raté coûte 2 cartes au lieu d’une."
+ ],
+ [
+  "collerisque",
+  "Collage risqué",
+  "partie",
+  "avec",
+  "Un collage raté coûte 2 cartes au lieu d’une."
+ ],
+ [
+  "damesplus",
+  "Dames bavardes",
+  "partie",
+  "sans",
+  "Une dame jouée fait regarder 2 cartes au lieu d’une : la noire chez n’importe qui, la rouge chez soi."
+ ],
+ [
+  "damesplus",
+  "Dames bavardes",
+  "partie",
+  "avec",
+  "Une dame jouée fait regarder 2 cartes au lieu d’une : la noire chez n’importe qui, la rouge chez soi."
+ ],
+ [
+  "valetsfous",
+  "Valets fous",
+  "partie",
+  "sans",
+  "Le valet oblige à échanger une de ses cartes avec un adversaire, sans regarder."
+ ],
+ [
+  "valetsfous",
+  "Valets fous",
+  "partie",
+  "avec",
+  "Le valet oblige à échanger une de ses cartes avec un adversaire, sans regarder."
+ ],
+ [
+  "paires",
+  "Paires bénies",
+  "partie",
+  "sans",
+  "Deux cartes de même valeur dans la main comptent 0. Une seule paire par main."
+ ],
+ [
+  "paires",
+  "Paires bénies",
+  "partie",
+  "avec",
+  "Deux cartes de même valeur dans la main comptent 0. Une seule paire par main."
+ ],
+ [
+  "sept",
+  "Le 7 maudit",
+  "manche",
+  "sans",
+  "Chaque 7 vaut 17 points au décompte."
+ ],
+ [
+  "sept",
+  "Le 7 maudit",
+  "manche",
+  "avec",
+  "Chaque 7 vaut 17 points au décompte."
+ ],
+ [
+  "figx2",
+  "Figures survoltées",
+  "partie",
+  "sans",
+  "Les figures frappent double : la dame montre 2 cartes, le valet fait 2 échanges, le roi noir en fait piocher 2, l’étoile bloque 2 tours."
+ ],
+ [
+  "figx2",
+  "Figures survoltées",
+  "partie",
+  "avec",
+  "Les figures frappent double : la dame montre 2 cartes, le valet fait 2 échanges, le roi noir en fait piocher 2, l’étoile bloque 2 tours."
+ ],
+ [
+  "quartier",
+  "Le roi du quartier",
+  "manche",
+  "sans",
+  "Si le roi du quartier gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5."
+ ],
+ [
+  "quartier",
+  "Le roi du quartier",
+  "manche",
+  "avec",
+  "Si Momo gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5."
+ ],
+ [
+  "pickpocket",
+  "Le pickpocket",
+  "manche",
+  "sans",
+  "Une fois dans la manche, le pickpocket prend une carte au hasard chez un voisin et lui donne une des siennes."
+ ],
+ [
+  "pickpocket",
+  "Le pickpocket",
+  "manche",
+  "avec",
+  "Une fois dans la manche, Momo prend une carte au hasard chez un voisin et lui donne une des siennes."
+ ],
+ [
+  "fantome",
+  "Le fantôme",
+  "manche",
+  "sans",
+  "Aucun pouvoir ne peut viser les cartes du fantôme. On peut quand même lui coller une carte."
+ ],
+ [
+  "fantome",
+  "Le fantôme",
+  "manche",
+  "avec",
+  "Aucun pouvoir ne peut viser les cartes de Momo. On peut quand même lui coller une carte."
+ ],
+ [
+  "chouchou",
+  "Le chouchou",
+  "manche",
+  "sans",
+  "Le chouchou regarde 3 de ses cartes au départ, au lieu de 2."
+ ],
+ [
+  "chouchou",
+  "Le chouchou",
+  "manche",
+  "avec",
+  "Momo regarde 3 de ses cartes au départ, au lieu de 2."
+ ],
+ [
+  "puni",
+  "Le puni",
+  "manche",
+  "sans",
+  "Le puni ne regarde qu’une seule de ses cartes au départ."
+ ],
+ [
+  "puni",
+  "Le puni",
+  "manche",
+  "avec",
+  "Momo ne regarde qu’une seule de ses cartes au départ."
+ ],
+ [
+  "muet",
+  "Le muet",
+  "manche",
+  "sans",
+  "Le muet n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité."
+ ],
+ [
+  "muet",
+  "Le muet",
+  "manche",
+  "avec",
+  "Momo n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité."
+ ],
+ [
+  "gourmand",
+  "Le gourmand",
+  "manche",
+  "sans",
+  "Le gourmand pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre."
+ ],
+ [
+  "gourmand",
+  "Le gourmand",
+  "manche",
+  "avec",
+  "Momo pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre."
+ ],
+ [
+  "pacte",
+  "Le pacte",
+  "manche",
+  "sans",
+  "Deux joueurs sont alliés : si l’un gagne la manche, l’autre enlève 5 points."
+ ],
+ [
+  "pacte",
+  "Le pacte",
+  "manche",
+  "avec",
+  "Momo et Samy sont alliés : si l’un gagne la manche, l’autre enlève 5 points."
+ ],
+ [
+  "chantage",
+  "Le chantage",
+  "manche",
+  "sans",
+  "Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne."
+ ],
+ [
+  "chantage",
+  "Le chantage",
+  "manche",
+  "avec",
+  "Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne."
+ ],
+ [
+  "toutourien",
+  "Tout ou rien",
+  "manche",
+  "sans",
+  "Si « Double » sort, tous les points de la manche comptent double."
+ ],
+ [
+  "toutourien",
+  "Tout ou rien",
+  "manche",
+  "Normal",
+  "Rien ne change cette fois : les points comptent normalement."
+ ],
+ [
+  "toutourien",
+  "Tout ou rien",
+  "manche",
+  "Double",
+  "Tous les points de la manche comptent double."
+ ],
+ [
+  "chanson",
+  "La chanson",
+  "manche",
+  "sans",
+  "Le chanteur doit chanter une phrase à chaque collage. Sinon, le collage est raté."
+ ],
+ [
+  "chanson",
+  "La chanson",
+  "manche",
+  "avec",
+  "Momo doit chanter une phrase à chaque collage. Sinon, le collage est raté."
+ ],
+ [
+  "loup",
+  "Le loup solitaire",
+  "manche",
+  "sans",
+  "Le loup joue seul : aucun accord, aucune aide. S’il gagne la manche tout seul, il enlève 10 points."
+ ],
+ [
+  "loup",
+  "Le loup solitaire",
+  "manche",
+  "avec",
+  "Momo joue seul : aucun accord, aucune aide. S’il gagne la manche tout seul, il enlève 10 points."
+ ],
+ [
+  "dj",
+  "Le DJ",
+  "manche",
+  "sans",
+  "Le DJ choisit la musique de la manche, mais il n’a pas le droit de coquer."
+ ],
+ [
+  "dj",
+  "Le DJ",
+  "manche",
+  "avec",
+  "Momo choisit la musique de la manche, mais il n’a pas le droit de coquer."
+ ],
+ [
+  "vieuxport",
+  "Le Vieux-Port",
+  "partie",
+  "sans",
+  "Une fois dans la manche, le pêcheur peut prendre la carte de son choix dans la défausse au lieu de piocher."
+ ],
+ [
+  "vieuxport",
+  "Le Vieux-Port",
+  "partie",
+  "avec",
+  "Une fois dans la manche, Momo peut prendre la carte de son choix dans la défausse au lieu de piocher."
+ ],
+ [
+  "roisgreve",
+  "Rois en grève",
+  "partie",
+  "sans",
+  "Les rois n’ont plus de pouvoir, mais ils gardent leurs points : 13 pour le noir, 0 pour le rouge."
+ ],
+ [
+  "roisgreve",
+  "Rois en grève",
+  "partie",
+  "avec",
+  "Les rois n’ont plus de pouvoir, mais ils gardent leurs points : 13 pour le noir, 0 pour le rouge."
+ ],
+ [
+  "etoilefilante",
+  "L’étoile filante",
+  "partie",
+  "sans",
+  "L’étoile vaut 0 point au lieu de 15. Son pouvoir ne change pas."
+ ],
+ [
+  "etoilefilante",
+  "L’étoile filante",
+  "partie",
+  "avec",
+  "L’étoile vaut 0 point au lieu de 15. Son pouvoir ne change pas."
+ ],
+ [
+  "mirage",
+  "Le mirage",
+  "partie",
+  "sans",
+  "La dame rouge peut regarder une carte d’un adversaire au lieu d’une des siennes."
+ ],
+ [
+  "mirage",
+  "Le mirage",
+  "partie",
+  "avec",
+  "La dame rouge peut regarder une carte d’un adversaire au lieu d’une des siennes."
+ ],
+ [
+  "derby",
+  "Le derby",
+  "partie",
+  "sans",
+  "Les deux premiers du classement prennent le double de leurs points, sauf s’ils gagnent la manche. Ça commence à la manche 2."
+ ],
+ [
+  "derby",
+  "Le derby",
+  "partie",
+  "avec",
+  "Jazil et Momo prennent le double de leurs points, sauf celui qui gagne la manche."
+ ],
+ [
+  "tchatche",
+  "La tchatche",
+  "partie",
+  "sans",
+  "Chaque collage s’annonce avec une phrase (« je colle ton 8, cousin »). Sans phrase : 5 points."
+ ],
+ [
+  "tchatche",
+  "La tchatche",
+  "partie",
+  "avec",
+  "Chaque collage s’annonce avec une phrase (« je colle ton 8, cousin »). Sans phrase : 5 points."
+ ],
+ [
+  "cousin",
+  "Le cousin du bled",
+  "partie",
+  "sans",
+  "4 cartes cachées sont posées au centre. Chacun peut en échanger une à son tour, et tout le monde peut coller dessus."
+ ],
+ [
+  "cousin",
+  "Le cousin du bled",
+  "partie",
+  "avec",
+  "4 cartes cachées sont posées au centre. Chacun peut en échanger une à son tour, et tout le monde peut coller dessus."
+ ],
+ [
+  "avocat",
+  "L’avocat",
+  "manche",
+  "sans",
+  "Une fois dans la manche, l’avocat peut annuler le collage d’un autre joueur. La carte revient à son propriétaire, sans pénalité."
+ ],
+ [
+  "avocat",
+  "L’avocat",
+  "manche",
+  "avec",
+  "Une fois dans la manche, Momo peut annuler le collage d’un autre joueur. La carte revient à son propriétaire, sans pénalité."
+ ],
+ [
+  "sequestre",
+  "Le séquestré",
+  "manche",
+  "sans",
+  "Le séquestré ne peut rien coller, et personne ne peut coller ses cartes."
+ ],
+ [
+  "sequestre",
+  "Le séquestré",
+  "manche",
+  "avec",
+  "Momo ne peut rien coller, et personne ne peut coller ses cartes."
+ ],
+ [
+  "mainsac",
+  "Main dans le sac",
+  "manche",
+  "sans",
+  "Le joueur pris joue avec une de ses cartes retournée, visible de tous. C’est lui qui choisit laquelle."
+ ],
+ [
+  "mainsac",
+  "Main dans le sac",
+  "manche",
+  "avec",
+  "Momo joue avec une de ses cartes retournée, visible de tous. C’est lui qui choisit laquelle."
+ ],
+ [
+  "pigeon",
+  "Le pigeon",
+  "manche",
+  "sans",
+  "Le pigeon paie ses pénalités en double (cartes, coq raté). Mais s’il gagne la manche, il enlève 10 points."
+ ],
+ [
+  "pigeon",
+  "Le pigeon",
+  "manche",
+  "avec",
+  "Momo paie ses pénalités en double (cartes, coq raté). Mais s’il gagne la manche, il enlève 10 points."
+ ]
+]

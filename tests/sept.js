@@ -1,0 +1,10 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+(async()=>{ const nav=await chromium.launch(); const page=await (await nav.newContext({viewport:{width:390,height:844}})).newPage();
+const err=[]; page.on('pageerror',e=>err.push(e.message));
+await page.route(/three(\.min)?\.js|fonts\.|jsdelivr|cdnjs|supabase/,r=>r.abort());
+await page.goto('file:///home/claude/coq/index.html'); await page.waitForTimeout(800);
+await page.click('#bjouer'); await page.waitForTimeout(500);
+await page.click('.onglet[data-vue="folklore"]'); await page.waitForTimeout(400);
+console.log(await page.evaluate(()=>document.querySelector('.folk-note')&&document.querySelector('.folk-note').textContent));
+const surRoue=await page.evaluate(()=>[...document.querySelectorAll('#roue text')].map(t=>t.textContent).includes('7️⃣'));
+console.log('7 sur la roue :',surRoue, err); await nav.close(); })();

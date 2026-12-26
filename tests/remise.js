@@ -1,0 +1,16 @@
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'); const fs=require('fs');
+(async()=>{ const nav=await chromium.launch(); const page=await (await nav.newContext({viewport:{width:390,height:844}})).newPage();
+const err=[]; page.on('pageerror',e=>err.push(e.message));
+await page.route(/three|fonts\.|jsdelivr|cdnjs|supabase/,r=>r.abort());
+const d=fs.readFileSync('/home/claude/tests/donnees-saison.json','utf8');
+await page.addInitScript(e=>{ if(!sessionStorage.getItem('i')){ sessionStorage.setItem('i',1); localStorage.clear(); localStorage.setItem('coq:championnat:v2',e); } },d);
+await page.goto('file:///home/claude/coq/index.html'); await page.waitForTimeout(1500);
+const r=await page.evaluate(()=>{ const d=JSON.parse(localStorage.getItem('coq:championnat:v2')); return {j:d.joueurs.map(x=>x.nom), jr:d.journees.length, flag:localStorage.getItem('coq:remise-20261225'), avant:!!localStorage.getItem('coq:avant-remise'), prof:JSON.parse(localStorage.getItem('coq:profils')||'[]').length, dp:(d.profils||[]).length}; });
+console.log(r);
+await page.reload(); await page.waitForTimeout(1200);
+console.log('après rechargement journées', await page.evaluate(()=>JSON.parse(localStorage.getItem('coq:championnat:v2')).journees.length));
+await page.click('#bjouer').catch(()=>{}); await page.waitForTimeout(400);
+await page.evaluate(()=>{ const b=document.querySelector('#nav .onglet[data-vue="profils"]'); b&&b.click(); }); await page.waitForTimeout(500);
+await page.click('[data-stq]'); await page.waitForTimeout(500);
+console.log('bloc tous modes', await page.evaluate(()=>[...document.querySelectorAll('h2')].map(h=>h.textContent).filter(t=>/Tous modes/.test(t)).length));
+console.log(err); await nav.close(); })();

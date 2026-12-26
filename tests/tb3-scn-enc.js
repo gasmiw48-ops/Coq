@@ -1,0 +1,26 @@
+// les encadrés de pouvoir : survol, clic, doigt, tous les états
+module.exports=async({page,pas,photo})=>{
+ let f=0; const ok=(c,m)=>{ console.log((c?'✓ ':'✗ ')+m); if(!c) f++; };
+ await page.evaluate(()=>{ __TB3__.folk(['chaos','vieuxport','coqdouble','gourmand','oeil','duel','russe'],{commence:'j1',distribue:'j2',note:'j0'});
+   const p=__TB3__.partie(); p.manches.push({scores:{j0:12,j1:0,j2:32,j3:27},coq:'j1'}); p.tirs=[{},{roue:['vieuxport','coqdouble'],pouvoirs:['gourmand','oeil','duel','russe'],pouvoir:'gourmand',vieuxport:'j2',gourmand:'j1',oeil:'j0',victime:'j3',duel:'j1',duel2:'j2',russe:'Dame'}]; p.fruitsOn=true; p.fruitsFait=true; p.fruits=[{cle:'hie',qui:'j1',revele:true,util:1}]; __TB3__.refaire(); });
+ await page.waitForTimeout(400); await pas(8); await photo('0ferme');
+ const W=page.viewportSize().width, lire=()=>page.evaluate(()=>{ const x=document.getElementById('enc'); if(!x) return null; const r=x.getBoundingClientRect(), c=document.querySelector('[data-enc="'+__ENC__.etat().cle+'"]').getBoundingClientRect(); return {t:x.innerText.replace(/\s+/g,' ').trim(),fixe:x.classList.contains('fixe'),x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),bas:Math.round(r.bottom),d:Math.round(r.right),cx:Math.round(c.left),cy:Math.round(c.top),cw:Math.round(c.width),ch:Math.round(c.height),W:innerWidth,H:innerHeight}; });
+ const cles=await page.evaluate(()=>[...document.querySelectorAll('#tb [data-enc]')].map(x=>x.getAttribute('data-enc'))); console.log('encadrés',cles.join(' '));
+ const tel=W<700||page.viewportSize().height<=520;
+ if(!tel){
+  for(const k of cles){ const b=await page.$('#tb [data-enc="'+k+'"]'); await b.hover(); await page.waitForTimeout(420); const e=await lire(); ok(e&&e.x>=0&&e.d<=e.W&&e.bas<=e.H&&!/undefined|null|\?/.test(e.t.replace('« ?','')),k+' au survol : '+(e?e.t+'  ['+[e.x,e.y,e.w,e.h].join(',')+' carte '+[e.cx,e.cy,e.cw,e.ch].join(',')+']':'rien')); if(['gourmand','chaos','russe','vieuxport'].includes(k)||k.startsWith('fruit')) await photo('s-'+k.split(':')[0]); }
+  await page.mouse.move(W/2,page.viewportSize().height-200); await page.waitForTimeout(400); ok(!(await lire()),'la souris part : tout se referme');
+  await page.hover('#tb [data-enc="gourmand"]'); await page.waitForTimeout(300); await page.click('#tb [data-enc="gourmand"]'); await page.waitForTimeout(250); let e=await lire(); ok(e&&e.fixe,'clic : elle reste ouverte');
+  await page.mouse.move(W/2,page.viewportSize().height-200); await page.waitForTimeout(400); e=await lire(); ok(e&&e.fixe&&/gourmand/i.test(e.t),'la souris part : toujours ouverte'); await photo('clic');
+  await page.hover('#tb [data-enc="oeil"]'); await page.waitForTimeout(300); e=await lire(); ok(e&&/œil/.test(e.t),'survol d’une autre : on la voit'); await page.mouse.move(W/2,page.viewportSize().height-200); await page.waitForTimeout(350); e=await lire(); ok(e&&/gourmand/i.test(e.t),'puis retour à celle qui est ouverte');
+  await page.evaluate(()=>__TB3__.refaire()); await page.waitForTimeout(150); e=await lire(); ok(e&&e.fixe&&/gourmand/i.test(e.t),'la table se redessine : elle reste ouverte');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250); ok(!(await lire()),'Échap la ferme'); ok(await page.evaluate(()=>!!document.getElementById('tb')),'et la table reste là');
+  const m=await page.evaluate(()=>{ const r=document.querySelector('#tb [data-enc="duel"]').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }); await page.mouse.click(m[0],m[1]); await page.waitForTimeout(250); e=await lire(); ok(e&&e.fixe&&/duel/i.test(e.t),'clic sur une autre : elle s’ouvre'); await page.mouse.click(m[0],m[1]); await page.waitForTimeout(400); ok(!(await lire()),'deuxième clic : elle se referme, même avec la souris dessus');
+  await page.mouse.move(m[0]+1,m[1]+2); await page.waitForTimeout(250); ok(!(await lire()),'et elle ne se rouvre pas tant que la souris ne part pas'); await page.mouse.move(W/2,page.viewportSize().height-200); await page.waitForTimeout(150); await page.mouse.move(m[0],m[1]); await page.waitForTimeout(350); e=await lire(); ok(e&&/duel/i.test(e.t),'la souris revient : elle s’ouvre à nouveau'); await page.mouse.move(W/2,page.viewportSize().height-200); await page.waitForTimeout(250);
+  await page.keyboard.press('Tab'); 
+ } else {
+  for(const k of cles){ await page.evaluate(k=>document.querySelector('#tb [data-enc="'+k+'"]').scrollIntoView({inline:'center',block:'nearest'}),k); await page.waitForTimeout(150); const p=await page.evaluate(k=>{ const r=document.querySelector('#tb [data-enc="'+k+'"]').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; },k); await page.touchscreen.tap(p[0],p[1]); await page.waitForTimeout(350); const e=await lire(); ok(e&&e.fixe&&e.x>=0&&e.d<=e.W&&e.bas<=e.H,k+' au doigt : '+(e?e.t+'  ['+[e.x,e.y,e.w,e.h].join(',')+']':'rien')); if(['gourmand','russe','chaos'].includes(k)||k.startsWith('fruit')) await photo('d-'+k.split(':')[0]);
+   await page.touchscreen.tap(W/2,page.viewportSize().height*.6); await page.waitForTimeout(250); ok(!(await lire()),'  un doigt ailleurs la referme'); }
+ }
+ console.log(f?'ÉCHECS '+f:'TOUT EST BON');
+};
