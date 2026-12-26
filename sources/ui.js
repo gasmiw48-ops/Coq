@@ -8366,7 +8366,7 @@ function ecranAccueil(){
   var lettres='LE JEU'.split('').map(function(ch,k){
     return ch===' '?'<span style="width:.4em"></span>'
       :'<span style="--c:'+COULEURS[k%COULEURS.length]+';--i:'+k+'">'+ch+'</span>'; }).join('');
-  return '<div class="arene">'
+  return accueilPhotoHTML()+'<div class="arene">'
       +'<div class="aurore"><i></i><i></i><i></i><i></i><i></i></div>'
       +'<div class="voile"></div>'
       +'<div class="rayons"></div>'
@@ -8473,6 +8473,7 @@ function demarrer(){
   var sp=document.getElementById('splash');
   if(!sp){ render(); window.__coqPret=true; return; }
   if(document.body&&document.body.classList) document.body.classList.add('accueil');
+  if(accueilPhoto()) sp.classList.add('ap','ap'+accueilPhoto());
   sp.innerHTML=ecranAccueil();
   window.__coqPret=true;
   brancherAccueil();
@@ -8503,6 +8504,7 @@ function retourAccueil(){
   var sp=document.getElementById('splash');
   if(!sp){ sp=document.createElement('div'); sp.id='splash'; document.body.appendChild(sp); }
   sp.className=''; sp.__toque=false;
+  if(accueilPhoto()) sp.classList.add('ap','ap'+accueilPhoto());
   sp.innerHTML=ecranAccueil();
   if(document.body&&document.body.classList) document.body.classList.add('accueil');
   brancherAccueil();
