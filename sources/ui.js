@@ -223,6 +223,8 @@ var SONS={
                             note(f,0.22,'sine',0.11,i*0.09); }); },
   arbTic:     function(){ note(1180,0.08,'square',0.07); },
   arbTour:    function(){ note(1047,0.16,'sine',0.2); note(784,0.34,'sine',0.18,0.14); },
+  arbFin:     function(){ [523,659,784,1047].forEach(function(f,i){ note(f,0.3,'triangle',0.14,i*0.12); }); note(1047,0.7,'sine',0.12,0.5); },
+  cocorico:   function(){ [['sawtooth',0.03],['triangle',0.1]].forEach(function(o){ glisse(470,600,0.12,o[0],o[1]); glisse(560,690,0.12,o[0],o[1],0.17); glisse(640,1040,0.2,o[0],o[1],0.34); glisse(1040,960,0.34,o[0],o[1],0.54); glisse(960,520,0.34,o[0],o[1]*0.8,0.88); }); },
   erreur:     function(){ note(190,0.16,'square',0.09);
                           note(150,0.2,'square',0.08,0.1); }
 };
@@ -801,7 +803,7 @@ function ouvrirManche(cible){
   var c=(cible&&cible.p)?cible:cibleChampionnat();
   if(!c||c.p.fait) return;
   var actifs=encoreEnJeu(c.p,c.lim);
-  manche={scores:{},coq:null,err:'',cible:c,voix:'',voixInfo:''};
+  manche={scores:{},coq:arbNoteCoq(actifs),err:'',cible:c,voix:'',voixInfo:''};
   actifs.forEach(function(id){ manche.scores[id]=''; });
   dessinerManche();
 }
@@ -1379,6 +1381,7 @@ function tableInfos3D(p,c){
       if(cle==='chaos'){ qui+='<button class="tbi-r" data-tb-regle="chaos" style="--c:'+r.c+'">'+r.emo+' <b>Chaos total</b></button>'; return; }
       var des=tv.filter(function(x){ return cleTir(x.k)===cle; }).map(function(x){ vus[x.k]=1;
         var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
+      if(cle==='derby') des=duoDerby(p).map(function(id){ return nom(c.jf(id)); }).join(' et ');
       cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+'" data-tb-regle="'+cle+'" style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
         +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+esc(r.regle)+'</span></button>'); });
   }
@@ -5176,7 +5179,7 @@ var REGLES=[
    effet:'Le poser devient une vraie punition. Le garder aussi.'},
 
   {cle:'troisvues',emo:'\u{1F440}', nom:'Œil de lynx', c:'#2DF5C3', ton:'cadeau',
-   court:'3 cartes vues', fache:['aveugle','aveugle1'],
+   court:'3 cartes vues', fache:['aveugle','aveugle1','petitemain','chouchou'],
    regle:'Au début, chacun regarde trois de ses cartes au lieu de deux.',
    effet:'Tout le monde en sait plus. Les collages pleuvent.'},
 
@@ -5207,7 +5210,7 @@ var REGLES=[
 
   {cle:'valse',   emo:'\u{1F483}', nom:'La valse', c:'#FF5BB0', ton:'chaos',
    court:'Une carte au voisin',
-   regle:'Avant la première manche, chacun passe une carte face cachée à son voisin de gauche.',
+   regle:'Au début de la manche où elle tombe, chacun passe une carte face cachée à son voisin de gauche.',
    effet:'Tout le monde perd un repère d’entrée de jeu.'},
 
   {cle:'roirouge',emo:'❤️', nom:'Roi béni', c:'#FF3BD1', ton:'cadeau',
@@ -5270,7 +5273,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine tire une valeur, de l’as à l’étoile : pendant la manche, cette carte compte double dans la main de tout le monde.',
    effet:'Sur un 3, ça passe. Sur une dame, ça brûle.'},
   {cle:'ambianceur', cat:'manche', emo:'\u{1F3A4}', nom:'L’ambianceur', c:'#2DF5C3', ton:'regle',
-   court:'Un commentateur imposé',
+   court:'Un commentateur imposé', fache:['silence'],
    regle:'Avant chaque manche, la machine désigne l’ambianceur : il commente la manche à voix haute, comme un match de foot. S’il se tait trop longtemps, il prend 3 points.',
    effet:'La table devient un plateau télé.'},
   {cle:'sultan', cat:'manche', emo:'\u{1F473}', nom:'Le sultan', c:'#FFD23F', ton:'interdit',
@@ -5291,16 +5294,16 @@ var REGLES=[
    effet:'Protégé par la main de Fatma.'},
   /* --- nouveaux pouvoirs de partie (sur la roue) --- */
   {cle:'coqfeu', emo:'\u{1F413}', nom:'Coq de feu', c:'#FF8A3B', ton:'chaos',
-   court:'Coq réussi −5, raté +10', fache:['coqdouble'],
+   court:'Coq réussi −5, raté +10', fache:['coqdouble','coqtard'],
    regle:'Coq réussi : tu enlèves 5 points à ta manche. Coq raté : tu prends 10 points de plus, en plus de la carte de pénalité. Note juste le score de la manche : l’app compte toute seule.',
    effet:'Coquer devient un pari brûlant.'},
   {cle:'zorna', emo:'\u{1F3BA}', nom:'La zorna', c:'#FF5BB0', ton:'regle',
-   court:'Collage = célébration', fache:['silence'],
+   court:'Collage = célébration', fache:['silence','tchatche','muet'],
    regle:'Chaque collage réussi doit être célébré à voix haute (un youyou, un « zorna ! »…). Collage oublié ou silencieux : 2 points.',
    effet:'Chaque collage devient un mariage.'},
   {cle:'chaos', emo:'\u{1F3B2}', nom:'Le chaos total', c:'#FF3BD1', ton:'chaos',
    court:'La roue est relancée chaque manche',
-   regle:'Rien ne reste : à partir de la manche 2, la roue relance les pouvoirs de partie (toujours différents de la manche d’avant) avant chaque manche. Si la machine à pouvoirs est activée, elle tire aussi un nouveau pouvoir de manche.',
+   regle:'Rien ne reste : à partir de la manche 2, la roue relance les pouvoirs de partie (toujours différents de la manche d’avant) avant chaque manche. Si la machine à pouvoirs est activée, elle retire aussi ses pouvoirs de manche.',
    effet:'Personne ne sait ce qui l’attend.'},
   {cle:'noces', emo:'\u{1F48D}', nom:'Les noces', c:'#FF5BB0', ton:'cadeau',
    court:'Dame sur valet',
@@ -5350,7 +5353,7 @@ var REGLES=[
    regle:'La machine maudit le 7 : pour cette manche, chaque 7 vaut 17 points au décompte au lieu de 7.',
    effet:'Une carte banale devient une bombe.'},
   {cle:'figx2', emo:'⚡', nom:'Figures survoltées', c:'#FFD23F', ton:'chaos',
-   court:'Pouvoirs des figures × 2', fache:['damesko','damesplus'],
+   court:'Pouvoirs des figures × 2', fache:['damesko','damesplus','roi2','roisgreve'],
    regle:'Tous les pouvoirs comptent double : la dame fait regarder deux cartes, le valet fait deux échanges, le roi noir fait piocher deux cartes de plus, l’étoile jouée bloque deux tours. Un joker devenu figure est survolté aussi.',
    effet:'Chaque figure devient une bombe à retardement.'},
   /* --- 12 décembre : nouveaux pouvoirs de manche (machine) --- */
@@ -5367,7 +5370,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le fantôme : ses cartes ne peuvent pas être visées par un pouvoir (valet, dame noire, roi noir, étoile). On peut quand même lui coller une carte.',
    effet:'Les pouvoirs le traversent.'},
   {cle:'chouchou', cat:'manche', emo:'\u{1F970}', nom:'Le chouchou', c:'#FF5BB0', ton:'cadeau',
-   court:'Il regarde 3 cartes', fache:['aveugle'],
+   court:'Il regarde 3 cartes', fache:['aveugle','troisvues','petitemain'],
    regle:'Avant chaque manche, la machine désigne le chouchou : au départ, il regarde trois de ses cartes au lieu de deux.',
    effet:'Le préféré de la table.'},
   {cle:'puni', cat:'manche', emo:'\u{1F623}', nom:'Le puni', c:'#3B7BFF', ton:'interdit',
@@ -5379,7 +5382,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le muet : il n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.',
    effet:'Il subit en silence.'},
   {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
-   court:'Il pioche 2, garde la pire',
+   court:'Il pioche 2, garde la pire', fache:['echange'],
    regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes, garde la plus forte en points et jette l’autre.',
    effet:'Les yeux plus gros que le ventre.'},
   {cle:'pacte', cat:'manche', emo:'\u{1F91D}', nom:'Le pacte', c:'#5BE37A', ton:'cadeau',
@@ -5399,7 +5402,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine tire « Normal » ou « Double ». Double : tous les points de la manche comptent deux fois. L’app compte toute seule.',
    effet:'Une manche à ne surtout pas perdre.'},
   {cle:'chanson', cat:'manche', emo:'\u{1F3B6}', nom:'La chanson', c:'#2DF5C3', ton:'regle',
-   court:'Il chante pour coller',
+   court:'Il chante pour coller', fache:['silence'],
    regle:'Avant chaque manche, la machine désigne le chanteur : chaque fois qu’il colle, il doit chanter au moins une phrase. Sinon, le collage est raté.',
    effet:'Le collage devient un concert.'},
   {cle:'loup', cat:'manche', emo:'\u{1F43A}', nom:'Le loup solitaire', c:'#8A9BB0', ton:'chaos',
@@ -5416,7 +5419,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le pêcheur : une fois dans la manche, à son tour, au lieu de piocher, il peut fouiller la défausse et prendre la carte de son choix.',
    effet:'Rien ne se perd au port.'},
   {cle:'roisgreve', emo:'\u{1FAA7}', nom:'Rois en grève', c:'#8A9BB0', ton:'interdit',
-   court:'Les rois n’ont plus de pouvoir', fache:['roi2'],
+   court:'Les rois n’ont plus de pouvoir', fache:['roi2','roirouge'],
    regle:'Les rois n’ont plus aucun pouvoir : ni le roi noir ni le joker devenu roi. Ils gardent leur valeur au décompte (roi noir 13, roi rouge 0).',
    effet:'Le roi noir ne fait plus peur à personne.'},
   {cle:'etoilefilante', emo:'\u{1F320}', nom:'L’étoile filante', c:'#F5B841', ton:'regle',
@@ -5432,7 +5435,7 @@ var REGLES=[
    regle:'Avant chaque manche, les deux joueurs qui ont le moins de points (les deux premiers) sont en derby : s’ils ne gagnent pas la manche, leurs points de la manche comptent double. L’app compte toute seule.',
    effet:'En haut du classement, le vertige.'},
   {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
-   court:'Chaque collage s’annonce', fache:['silence'],
+   court:'Chaque collage s’annonce', fache:['silence','zorna','muet'],
    regle:'Chaque collage doit être annoncé par une phrase (« je colle ton 8, cousin »). Collage sans phrase : +5 points, noté à la main.',
    effet:'Ça parle beaucoup autour de la table.'},
   {cle:'cousin', emo:'\u{1F9D4}', nom:'Le cousin du bled', c:'#2B9F7F', ton:'chaos',
@@ -5448,7 +5451,7 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le séquestré : il ne peut coller aucune carte, et personne ne peut coller les siennes.',
    effet:'Enfermé dans sa main.'},
   {cle:'mainsac', cat:'manche', emo:'\u{1F45C}', nom:'Main dans le sac', c:'#E8483A', ton:'interdit',
-   court:'Une carte retournée',
+   court:'Une carte retournée', fache:['aveugle'],
    regle:'Avant chaque manche, la machine désigne un joueur pris la main dans le sac : il joue la manche avec une de ses cartes retournée, visible de tous (il choisit laquelle après avoir regardé les siennes).',
    effet:'Tout le monde connaît une de ses cartes.'},
   {cle:'pigeon', cat:'manche', emo:'\u{1F426}', nom:'Le pigeon', c:'#7C9BF2', ton:'chaos',
@@ -5656,7 +5659,7 @@ function imgFruit(fr,taille){
 function carteFruitHTML(f){
   var fr=fruitDe(f.cle), reste=fr.util-(f.util||0);
   return '<div class="fr-carte" style="--c:'+(fr.d.lueur||fr.d.c1)+'">'+imgFruit(fr,140)
-    +'<div class="fruit-nom">'+esc(fr.nom)+' <span>no Mi</span></div>'
+    +'<div class="fruit-nom">'+esc(fr.nom)+'</div>'
     +'<div class="fruit-util">'+Array(reste+1).join('\u25C6')+Array((f.util||0)+1).join('\u25C7')
     +' <small>'+(reste>0?'encore '+reste+' fois':'épuisé')+'</small></div><p>'+esc(fr.pouvoir)+'</p></div>';
 }
@@ -5709,8 +5712,8 @@ function piocheFruits(i){
       var gagne=Math.random()<0.5, f=null;
       if(gagne){
         var pris=(q.fruits||[]).map(function(x){ return x.cle; });
-        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; });
-        var fr=auHasard(libres); if(fr){ f={cle:fr.cle,qui:act[i],util:0,revele:false}; q.fruits=(q.fruits||[]).concat(f); sauver(); }
+        var libres=FRUITS.filter(function(x){ return pris.indexOf(x.cle)<0; }).map(function(x){ return x.cle; });
+        var fr=fruitDe(tirerDuSac('fruits',libres)); if(fr){ sortirDuSac('fruits',fr.cle); f={cle:fr.cle,qui:act[i],util:0,revele:false}; q.fruits=(q.fruits||[]).concat(f); sauver(); }
       }
       b.classList.add('retourne'); retour(f?'badge':'clic');
       setTimeout(function(){
@@ -5745,19 +5748,20 @@ function fruitPerso(mode){
   }; });
 }
 function utiliserFruit(p,f){
-  var fr=fruitDe(f.cle); f.util=(f.util||0)+1; f.revele=true;
-  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')';
+  var fr=fruitDe(f.cle);
+  if(f.cle==='yomi'){ fermerModale(); toast(fr.emo+' La Pomme phénix marche toute seule : si tu tombes, tu reviens à '+Math.min(80,D.limite-20)); return; }
+  f.util=(f.util||0)+1; f.revele=true; f.en=p.manches.length;
+  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':'');
   /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
-    if(chaosEnJeu(p)&&t.pouvoir){ Object.keys(t).forEach(function(k){ if(k!=='roue'&&!(TIRS[k]&&TIRS[k].chaque)) delete t[k]; }); msg+=' La machine retire le pouvoir de manche.'; }
+    if(chaosEnJeu(p)&&pvTires(t).length){ var va=pvTires(t)[0]; oublierTirage(t,va); t.pouvoirs=pvTires(t).filter(function(c){ return c!==va; }); t.pouvoir=t.pouvoirs[0]; if(!t.pouvoir) delete t.pouvoir; t.exclu=va; msg+=' La machine retire '+regleDe(va).nom+'.'; }
     else {
       var vieux=p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; });
       if(vieux.length){
         var v=vieux[0], reste=p.regles.filter(function(c){ return c!==v; });
-        var neuf=tirerPouvoir(MANCHE.map(function(r){ return r.cle; }).filter(function(c){ return c!==v&&compatible(c,reste); }));
-        if(neuf){ p.regles[p.regles.indexOf(v)]=neuf;
-          if(TIRS[v]){ delete t[v]; if(TIRS[v].paire) delete t[TIRS[v].paire]; if(TIRS[v].victime) delete t[TIRS[v].victime]; if(v==='traitre') delete t.cible; }
+        var neuf=tirerMachineUne(clesSac('manche').filter(function(c){ return c!==v&&compatible(c,reste)&&utileEnJeu(c,p); }));
+        if(neuf){ p.regles[p.regles.indexOf(v)]=neuf; sortirDuSac('manche',neuf); oublierTirage(t,v);
           msg+=' '+regleDe(v).nom+' → '+regleDe(neuf).emo+' '+regleDe(neuf).nom; }
       }
     }
@@ -5770,7 +5774,7 @@ function fenetreFruits(F){
     contenu='<button class="btn lien" data-fruit-retour="1">\u2039 Tous les fruits</button>'
       +'<div class="fruit-vue" id="fruitvue" data-fruit="'+fr.cle+'">'
       +(t3pret()?'':'<div class="fruit-emo">'+fr.emo+'</div>')+'</div>'
-      +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+' <span>no Mi</span></div>'
+      +'<div class="fruit-fiche"><div class="fruit-nom">'+esc(fr.nom)+'</div>'
       +'<div class="fruit-util">'+Array(fr.util+1).join('\u25C6')+' <small>utilisable '+fr.util+' fois</small></div>'
       +'<p>'+esc(fr.pouvoir)+'</p><small class="aide">Fais glisser pour tourner le fruit.</small></div>'
       +statsFruitHTML(F,fr);
@@ -5835,7 +5839,7 @@ function ecranRoue(F){
     var clePm='pm'+manches.length;
     bas=bloc('<div class="fen-rappel"><div><div class="eyebrow">Étape suivante</div><b>\u{1F3B0} Le pouvoir de manche</b></div>'
       +'<button class="btn p" data-fen-ouvrir="'+clePm+'">Ouvrir</button></div>')
-      +'<button class="btn lien" data-retourner="1">Repartir de zéro</button>'
+      +'<button class="btn lien" data-retourner="1">Tout recommencer, roue et machine</button>'
       +(fenFermee[clePm]?'':fenetreTirage(blocPouvoirManche(choisies.concat(manches),manches.length+1,NM),clePm));
   }
   if(pret&&!tourne){
@@ -5851,7 +5855,7 @@ function ecranRoue(F){
           +(dispo?'<div class="rappel"><span>Élimination à</span><b>'+D.limite+' points</b></div>'
             :'<p class="aide" style="margin-top:10px">Il faut au moins deux joueurs.</p>'))
         +(dispo?bloc(blocChoixRoles(folkBrouillon.length)):'')
-      +'<button class="btn lien" data-retourner="1">Repartir de zéro</button>'
+      +'<button class="btn lien" data-retourner="1">Tout recommencer, roue et machine</button>'
       +'<button class="btn lien" data-folkstart="1" data-sans-tirage="1"'
       +((!dispo||folkBrouillon.length<2)?' disabled':'')+'>Jouer sans tirage</button>'
       +'<div class="barre-action"><button class="btn p xl" data-folkstart="1"'
@@ -6033,7 +6037,7 @@ var rdOuvert=false, rdRes=null;   /* roue lancée en pleine partie */
 function roueDirectDispo(p){
   var act=reglesManche(p);
   return ROUE.map(function(r,i){ return i; }).filter(function(i){
-    var c=ROUE[i].cle; return c!=='chaos'&&act.indexOf(c)<0&&compatible(c,act); });
+    var c=ROUE[i].cle; return c!=='chaos'&&act.indexOf(c)<0&&compatible(c,act)&&utileEnJeu(c,p); });
 }
 function blocRoueDirect(p){
   if(p.fait||chaosAttend(p)) return '';
@@ -6064,6 +6068,7 @@ function blocRoueDirect(p){
   }
   return btn+fenetreTirage(contenu,'rd');
 }
+var relRoue=null;   /* le pouvoir de roue qu'on est en train de remplacer (chaos) */
 var tirAnim=false, trPhase=null;   /* trPhase : le traître devant l'écran ({phase, choix}) */
 function rangeeCarte(v,cls){
   var court=v==='Étoile'?'★':v==='Joker'?'\u{1F0CF}':(/^\d/.test(v)?v:v.charAt(0));
@@ -6100,12 +6105,15 @@ function tirsPouvoirsPrets(p){
   var t=tirsDe(p);
   return tirsActifs(p).every(function(k){ return t[k]&&(!TIRS[k].secret||t.cible)&&(!TIRS[k].victime||t[TIRS[k].victime]); });
 }
+var PAS_MEME=[['aveugle1','chouchou','puni','melange','mainsac'],['muet','ambianceur'],['muet','chanson'],['muet','temoin'],['muet','sultan'],['sequestre','chanson'],['sequestre','avocat']];
 function candidatsTir(p,k){
   if(TIRS[k].liste) return TIRS[k].liste;
   if(TIRS[k].carte===true) return CARTES_MAUDITES;
   var l=encoreEnJeu(p,D.limite);
-  if(TIRS[k].suite){ var a=tirsDe(p)[TIRS[k].suite]; l=l.filter(function(id){ return id!==a; }); }
-  return l;
+  var t=tirsDe(p); if(TIRS[k].suite){ var a=t[TIRS[k].suite]; l=l.filter(function(id){ return id!==a; }); }
+  /* « regarde 3 cartes » et « n'en regarde aucune » ne tombent jamais sur la même personne */
+  var autres=PAS_MEME.filter(function(g){ return g.indexOf(k)>=0; }).reduce(function(x,g){ return x.concat(g); },[]).filter(function(c){ return c!==k&&t[c]; }).map(function(c){ return t[c]; });
+  var libres=l.filter(function(id){ return autres.indexOf(id)<0; }); return libres.length?libres:l;
 }
 /* Équilibrage : plus un joueur a déjà eu un rôle (cette partie, et un peu les
    parties récentes), moins il a de chances de l'avoir encore. Celui qui l'avait
@@ -6123,18 +6131,45 @@ function tirerJoueur(p,k,liste){
   if(TIRS[k].liste||TIRS[k].carte===true) return auHasard(liste);
   return auHasardPondere(liste,function(id){ return poidsJoueurTir(p,k,id); });
 }
-/* pouvoirs : ceux sortis souvent dans les dernières parties ont moins de chances */
-function poidsPouvoir(cle){
-  var F=folkloreEtat(), c=0;
-  (F.historique||[]).slice(-8).forEach(function(h){
-    if((h.regles||[]).indexOf(cle)>=0) c+=1;
-    (h.tirs||[]).forEach(function(t){ if(t&&t.pouvoir===cle) c+=0.5; });
-  });
-  var p=F.partie;
-  if(p&&p.tirs) p.tirs.forEach(function(t){ if(t&&(t.pouvoir===cle||(t.roue||[]).indexOf(cle)>=0)) c+=1; });
-  return 1/Math.pow(1+c,1.5);
+/* ---------- LE SAC ----------
+   Comme un sac de jetons : un pouvoir sorti n'y revient que quand tous les autres sont
+   sortis aussi. F.sac garde combien de fois chacun est sorti, et on tire au hasard parmi
+   les moins sortis. Un sac pour la roue, un pour la machine, un pour les fruits. */
+var JUMEAUX={coqdouble:'coqfeu',coqfeu:'coqdouble'};   /* même effet : un seul des deux par tour de sac */
+function clesSac(g){ return (g==='roue'?ROUE:g==='manche'?MANCHE:FRUITS).map(function(x){ return x.cle; }); }
+function pvTires(t){ return !t?[]:(t.pouvoirs&&t.pouvoirs.length?t.pouvoirs:(t.pouvoir?[t.pouvoir]:[])); }
+function sacDe(g){
+  var F=folkloreEtat(), L=clesSac(g), s, bas=Infinity; if(!F.sac) F.sac={};
+  if(!F.sac[g]){ /* premier sac : ce qui vient de sortir dans les 2 dernières parties attend son tour */
+    s=F.sac[g]={}; L.forEach(function(c){ s[c]=0; });
+    (F.historique||[]).slice(-2).forEach(function(h){ var l=g==='fruits'?(h.fruits||[]).map(function(f){ return f.cle; }):(h.regles||[]).slice();
+      if(g!=='fruits') (h.tirs||[]).forEach(function(t){ l=l.concat(pvTires(t)); if(t&&Array.isArray(t.roue)) l=l.concat(t.roue); });
+      l.forEach(function(c){ if(s[c]!==undefined) s[c]=1; }); }); }
+  s=F.sac[g]; L.forEach(function(c){ if(typeof s[c]==='number') bas=Math.min(bas,s[c]); }); if(bas===Infinity) bas=0;
+  L.forEach(function(c){ if(typeof s[c]!=='number') s[c]=bas; });   /* un pouvoir maison tout neuf entre au niveau des autres */
+  return s;
 }
-function tirerPouvoir(liste){ return auHasardPondere(liste,poidsPouvoir); }
+function tirerDuSac(g,liste){
+  if(!liste.length) return null; var s=sacDe(g), m=Math.min.apply(null,liste.map(function(c){ return s[c]||0; }));
+  /* à la fin d'un tour de sac, on évite aussi ceux qui viennent juste de sortir */
+  var l=liste.filter(function(c){ return (s[c]||0)===m; }), d=(folkloreEtat().sac.dern||{})[g]||[], l2=l.filter(function(c){ return d.indexOf(c)<0; }); return auHasard(l2.length?l2:l);
+}
+function sortirDuSac(g,c){
+  var s=sacDe(g), j=JUMEAUX[c], S=folkloreEtat().sac; if(s[c]===undefined) return; s[c]++; if(j&&s[j]!==undefined) s[j]++;
+  S.dern=S.dern||{}; var d=(S.dern[g]||[]).concat(j?[c,j]:[c]), n=Math.floor(clesSac(g).length*.4); S.dern[g]=d.slice(-n);
+}
+/* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
+function utileEnJeu(c,p){
+  if(!p) return true; if(c==='coqtard') return p.manches.length<3;
+  if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
+}
+/* la roue : un pouvoir de partie compatible avec ceux déjà là (exclu : celui qu'on vient de refuser) */
+function tirerRoueUne(deja,exclu,p){
+  var l=clesSac('roue').filter(function(c){ return c!==exclu&&!(c==='chaos'&&(p||chaosForce(folkloreEtat())))&&compatible(c,deja)&&utileEnJeu(c,p); });
+  return tirerDuSac('roue',l);
+}
+/* la machine : pareil parmi une liste déjà filtrée */
+function tirerMachineUne(liste,exclu){ var l=liste.filter(function(c){ return c!==exclu; }); return tirerDuSac('manche',l.length?l:liste); }
 function nomTir(k,v){ return TIRS[k].carte===true?v:joueur(D,v).nom; }
 function rangeePiece(v,cls){
   return '<div class="sl-r pv'+(cls?' '+cls:'')+'" style="--c:#FFD23F"><span class="sl-pe">\u{1FA99}</span><span>'+esc(v)+'</span></div>';
@@ -6144,13 +6179,18 @@ function rendreTir(k){
   return TIRS[k].liste?rangeePiece:(TIRS[k].carte===true?rangeeCarte:null); }
 /* le chaos total : à partir de la manche 2, le pouvoir de manche est retiré au sort */
 function chaosEnJeu(p){ return p.regles.indexOf('chaos')>=0&&p.manches.length>0; }
-function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.roue||(!p.sansMachine&&!t.pouvoir)); }
+/* autant de pouvoirs de machine à chaque manche qu'au départ */
+function nbMachineChaos(p){ return p.sansMachine?0:Math.max(1,p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; }).length); }
+function chaosAttend(p){ var t=tirsDe(p); return !p.fait&&chaosEnJeu(p)&&(!t.roue||pvTires(t).length<nbMachineChaos(p)); }
+function indexRoue(c){ for(var i=0;i<ROUE.length;i++) if(ROUE[i].cle===c) return i; return -1; }
+/* un pouvoir s'en va : on oublie seulement ce qui avait été tiré pour lui */
+function oublierTirage(t,c){ var T=TIRS[c]; delete t[c]; if(T){ if(T.paire) delete t[T.paire]; if(T.victime) delete t[T.victime]; } if(c==='traitre'){ delete t.cible; trPhase=null; } }
 /* en chaos, les pouvoirs de la roue sont eux aussi retirés à chaque manche */
 function reglesManche(p){
   if(!chaosEnJeu(p)) return p.regles;
   var t=tirsDe(p);
   /* le pouvoir de manche de départ part : seul celui tiré pour cette manche compte */
-  return ['chaos'].concat(t.roue||[]).concat(t.pouvoir?[t.pouvoir]:[]);
+  return ['chaos'].concat(t.roue||[]).concat(pvTires(t));
 }
 function roueDepart(p){ return p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat!=='manche'&&c!=='chaos'; }); }
 function nbRoueChaos(p){ return Math.max(1,roueDepart(p).length); }
@@ -6182,19 +6222,19 @@ function tournerVers(gagnante,fin){
 function tirerRoueChaos(p){
   var avant=roueAvant(p), n=nbRoueChaos(p), pris=[];
   for(var k=0;k<n;k++){
-    var l=ROUE.map(function(r){ return r.cle; }).filter(function(c){ return c!=='chaos'&&compatible(c,pris); });
+    var l=clesSac('roue').filter(function(c){ return c!=='chaos'&&compatible(c,pris)&&utileEnJeu(c,p); });
     var neufs=l.filter(function(c){ return avant.indexOf(c)<0; });
-    var g=tirerPouvoir(neufs.length?neufs:l); if(g) pris.push(g);
+    var g=tirerDuSac('roue',neufs.length?neufs:l); if(g) pris.push(g);
   }
+  pris.forEach(function(c){ sortirDuSac('roue',c); });
   return pris;
 }
 function pouvoirsManche(p){
-  if(chaosEnJeu(p)){ var x=tirsDe(p).pouvoir; return x?[x]:[]; }
+  if(chaosEnJeu(p)) return pvTires(tirsDe(p));
   return p.regles.filter(function(c){ var r=regleDe(c); return r&&r.cat==='manche'; });
 }
 function pouvoirsChaos(p){
-  var fixes=reglesManche(p).filter(function(c){ var r=regleDe(c); return r&&r.cat!=='manche'; });
-  return MANCHE.map(function(r){ return r.cle; }).filter(function(c){ return compatible(c,fixes); });
+  var la=reglesManche(p); return clesSac('manche').filter(function(c){ return compatible(c,la)&&utileEnJeu(c,p); });
 }
 
 function blocTirs(p){
@@ -6214,15 +6254,15 @@ function blocTirs(p){
         +roueSVG(chaosAngle,null)
         +'<button class="btn-tourner" data-chaos-roue="1"'+(tirAnim?' disabled':'')+'>TOURNER</button>','tirage');
     }
-    var lp=pouvoirsChaos(p);
+    var lp=pouvoirsChaos(p), nM=nbMachineChaos(p), dejaM=pvTires(t);
     return bloc('<div class="eyebrow">\u{1F3B2} Chaos total · manche '+n+'</div>'
-      +'<div class="tr-chips">'+t.roue.map(puce).join('')+'</div>'
-      +'<h2 style="margin:12px 0 12px">Le pouvoir de cette manche</h2>'
+      +'<div class="tr-chips">'+t.roue.concat(dejaM).map(puce).join('')+'</div>'
+      +'<h2 style="margin:12px 0 12px">Le pouvoir de cette manche'+(nM>1?' <small>('+(dejaM.length+1)+' sur '+nM+')</small>':'')+'</h2>'
       +fenetreRepos(lp,rangeePouvoir)
       +'<div class="tqui">Tirage parmi <b>'+lp.length+' pouvoirs</b></div>'
       +'<button class="btn p xl" data-tir-pouvoir="1"'+(tirAnim?' disabled':'')+'>\u{1F3B0} Tirer le pouvoir de la manche</button>','tirage');
   }
-  var ks=tirsActifs(p); if(!ks.length) return '';
+  var ks=tirsActifs(p), duo=duoDerby(p); if(!ks.length&&!chaosEnJeu(p)&&!duo.length) return '';
   var faits=ks.filter(function(k){ return t[k]; }).map(function(k){
     var d=TIRS[k], v=t[k], c=(d.carte===true||d.liste)?'#FFD23F':(d.cache?'#9B5CFF':joueur(D,v).couleur);
     if(d.cache) return '<div class="tr-chip" style="--c:'+c+'"><span class="tr-e">'+d.emo+'</span>'
@@ -6234,6 +6274,7 @@ function blocTirs(p){
       +'<span class="tr-t"><b>'+esc(nomTir(k,v))+'</b> '+esc(d.phrase)+plus+'</span>'
       +'<button class="tr-re" data-tir-relance="'+k+'" aria-label="Retirer au sort">↻</button></div>';
   }).join('');
+  if(duo.length) faits+='<div class="tr-chip" style="--c:#4D7CFF"><span class="tr-e">\u{1F3DF}\uFE0F</span><span class="tr-t">En derby : <b>'+duo.map(function(id){ return esc(joueur(D,id).nom); }).join('</b>, <b>')+'</b></span></div>';
   var prochain=ks.filter(function(k){ return !t[k]; })[0], corps='';
   if(t.traitre&&!t.cible) prochain=null;
   var kv=ks.filter(function(k){ return TIRS[k].victime&&t[k]&&!t[TIRS[k].victime]; })[0];
@@ -6291,18 +6332,16 @@ function blocTirs(p){
   } else {
     corps='<div class="tr-pret">✅ Tout est tiré. À vous de jouer la manche '+n+'.</div>';
   }
-  var chip=chaosEnJeu(p)&&(t.pouvoir||t.roue)?(function(){ var r=t.pouvoir?regleDe(t.pouvoir):null;
-    return (t.roue||[]).map(function(c){ var q=regleDe(c);
-      return '<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span>'
-        +'<span class="tr-t">Roue de la manche : <b>'+esc(q.nom)+'</b> · '+esc(q.court)+'</span></div>'; }).join('')
-      +(r?'<div class="tr-chip" style="--c:'+r.c+'"><span class="tr-e">'+r.emo+'</span>'
-      +'<span class="tr-t">Pouvoir de la manche : <b>'+esc(r.nom)+'</b></span>'
-      +'<button class="tr-re" data-tir-relance="pouvoir" aria-label="Retirer au sort">\u21BB</button></div>'
-      :'<div class="tr-chip" style="--c:#FF3BD1"><span class="tr-e">\u{1F3B2}</span><span class="tr-t">Roue relancée pour la manche</span>'
-      +'<button class="tr-re" data-tir-relance="pouvoir" aria-label="Relancer la roue">\u21BB</button></div>'); })():'';
+  /* chaque pouvoir a son ↻ : on ne relance que celui-là, tous les autres restent */
+  var chip=chaosEnJeu(p)&&t.roue?(function(){
+    return t.roue.map(function(c){ var q=regleDe(c); return '<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span>'
+        +'<span class="tr-t">Roue : <b>'+esc(q.nom)+'</b> · '+esc(q.court)+'</span><button class="tr-re" data-roue-relance="'+c+'" aria-label="Relancer seulement '+esc(q.nom)+'">\u21BB</button></div>'; }).join('')
+      +pvTires(t).map(function(c){ var q=regleDe(c); return '<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span>'
+        +'<span class="tr-t">Machine : <b>'+esc(q.nom)+'</b> · '+esc(q.court)+'</span><button class="tr-re" data-pv-relance="'+c+'" aria-label="Relancer seulement '+esc(q.nom)+'">\u21BB</button></div>'; }).join(''); })():'';
   var aCache=ks.some(function(k){ return TIRS[k].cache&&t[k]; });
   return bloc('<div class="eyebrow">Tirages de la manche '+n+'</div>'
     +((faits||chip)?'<div class="tr-chips">'+chip+faits+'</div>':'')+corps
+    +(chip&&corps?'<p class="aide tr-aide">Un pouvoir ne plaît pas ? Touche son \u21BB : lui seul est relancé.</p>':'')
     +(aCache?'<button class="btn" style="width:100%;margin-top:12px" data-revoir-pouvoir="1">\u{1F512} Revoir ma carte de pouvoir</button>':''),'tirage');
 }
 function lancerPouvoirCache(k){
@@ -6363,13 +6402,13 @@ function brancherTirs(){
   if(brd) brd.onclick=function(){
     var p=folkloreEtat().partie; if(!p||tirAnim) return;
     var dispo=roueDirectDispo(p); if(!dispo.length) return;
-    var idx=auHasardPondere(dispo,function(i){ return poidsPouvoir(ROUE[i].cle); });
+    var cl=tirerDuSac('roue',dispo.map(function(i){ return ROUE[i].cle; })), idx=indexRoue(cl);
     tirAnim=true; brd.disabled=true; retour('choix');
     tournerVers(idx,function(){
       setTimeout(function(){
         tirAnim=false;
         var q=folkloreEtat().partie; if(!q) return;
-        var g=ROUE[idx].cle;
+        var g=cl; sortirDuSac('roue',g);
         if(chaosEnJeu(q)){ q.tirs=q.tirs||[]; var t=q.tirs[q.manches.length]=q.tirs[q.manches.length]||{}; t.roue=(t.roue||[]).concat(g); }
         else q.regles.push(g);
         q.ajouts=(q.ajouts||[]).concat({cle:g,manche:q.manches.length+1,chaos:chaosEnJeu(q)});
@@ -6409,14 +6448,16 @@ function brancherTirs(){
     var p=folkloreEtat().partie; if(!p||tirAnim) return;
     p.tirs=p.tirs||[]; var t0=p.tirs[p.manches.length]=p.tirs[p.manches.length]||{};
     if(!t0.roue){ t0.roue=tirerRoueChaos(p); sauver(); }
-    var liste=pouvoirsChaos(p), g=tirerPouvoir(liste);
+    var liste=pouvoirsChaos(p), g=tirerMachineUne(liste,t0.exclu); if(!g) return;
     tirAnim=true; bp.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
       tirAnim=false;
       var q=folkloreEtat().partie; if(!q) return;
       q.tirs=q.tirs||[]; var t=q.tirs[q.manches.length]=q.tirs[q.manches.length]||{};
-      t.pouvoir=g; sauver(); render(); retour('roueFin');
-      var r=regleDe(g); toast((t.roue||[]).map(function(c){ return regleDe(c).emo; }).join(' ')+'  '+r.emo+'  '+r.nom,'ok');
+      t.pouvoirs=pvTires(t).concat([g]); t.pouvoir=t.pouvoirs[0]; delete t.exclu; sortirDuSac('manche',g); sauver(); render(); retour('roueFin');
+      var r=regleDe(g); toast(r.emo+'  '+r.nom,'ok');
+      /* un seul clic suffit : la machine enchaîne jusqu'au nombre choisi */
+      if(chaosAttend(q)) setTimeout(function(){ var b=$('[data-tir-pouvoir]'); if(b&&!tirAnim) b.click(); },rapide()?500:1000);
     },rangeePouvoir);
   };
   var brr=$('[data-revoir-role]');
@@ -6456,10 +6497,23 @@ function brancherTirs(){
     if(k==='traitre'){ delete t.cible; trPhase=null; }
     if(TIRS[k]&&TIRS[k].cache){ sauver(); lancerPouvoirCache(k); return; }
     if(TIRS[k]&&TIRS[k].victime) delete t[TIRS[k].victime];
-    if(k==='pouvoir'){ Object.keys(t).forEach(function(x){ delete t[x]; }); trPhase=null; }
     if(TIRS[k]&&TIRS[k].paire) delete t[TIRS[k].paire];
     sauver(); retour('clic'); render();
   }; });
+  /* relancer UN pouvoir de la machine : les pouvoirs de la roue et les autres tirages restent */
+  $$('[data-pv-relance]').forEach(function(b){ b.onclick=function(){
+    var p=folkloreEtat().partie, c=b.getAttribute('data-pv-relance'); if(!p||tirAnim) return;
+    var t=tirsDe(p); if(pvTires(t).indexOf(c)<0) return; oublierTirage(t,c); t.pouvoirs=pvTires(t).filter(function(x){ return x!==c; }); t.pouvoir=t.pouvoirs[0]; if(!t.pouvoir) delete t.pouvoir; t.exclu=c;
+    fenFermee={}; sauver(); retour('clic'); render(); toast('\u21BB '+regleDe(c).nom+' part, la machine en tire un autre');
+    setTimeout(function(){ var x=$('[data-tir-pouvoir]'); if(x&&!tirAnim) x.click(); },300); }; });
+  /* relancer UN pouvoir de la roue : elle tourne pour lui seul et le nouveau prend sa place */
+  $$('[data-roue-relance]').forEach(function(b){ b.onclick=function(){
+    var p=folkloreEtat().partie, c=b.getAttribute('data-roue-relance'); if(!p||tirAnim) return; var t=tirsDe(p), i=(t.roue||[]).indexOf(c); if(i<0) return;
+    var g=tirerRoueUne(reglesManche(p).filter(function(x){ return x!==c; }),c,p); if(!g){ toast('Aucun autre pouvoir ne va avec ceux-là'); return; }
+    relRoue=c; tirAnim=true; fenFermee={}; retour('clic'); render(); var n=p.manches.length;
+    setTimeout(function(){ tournerVers(indexRoue(g),function(){ setTimeout(function(){
+      tirAnim=false; relRoue=null; var q=folkloreEtat().partie; if(!q||q.manches.length!==n){ render(); return; } var u=tirsDe(q), k=(u.roue||[]).indexOf(c); if(k>=0){ oublierTirage(u,c); u.roue[k]=g; sortirDuSac('roue',g); sauver(); }
+      render(); toast(regleDe(c).emo+' \u2192 '+regleDe(g).emo+'  '+regleDe(g).nom,'ok'); },700); }); },200); }; });
   var bm=$('[data-tr-moi]');
   if(bm) bm.onclick=function(){ trPhase={phase:'vote',choix:null}; retour('clic'); render(); };
   $$('[data-tr-cible]').forEach(function(b){ b.onclick=function(){
@@ -6477,6 +6531,11 @@ function brancherTirs(){
 }
 /* Les pouvoirs que l'app compte elle-même, appliqués aux scores bruts
    de la manche avant de l'enregistrer. Renvoie le texte à afficher. */
+/* le derby : les deux premiers au classement (et leurs ex æquo) ; personne tant que tout le monde est à égalité */
+function duoDerby(p){
+  if(p.fait||!p.regles||reglesManche(p).indexOf('derby')<0) return []; var act=encoreEnJeu(p,D.limite); if(act.length<3||!p.manches.length) return [];
+  var t=cumuls(p), s=act.map(function(id){ return t[id]; }).sort(function(a,b){ return a-b; })[1], d=act.filter(function(id){ return t[id]<=s; }); return d.length<act.length?d:[];
+}
 function effetsManche(p,act){
   if(!p.tirs) p.tirs=[];
   var t=p.tirs[p.manches.length]=p.tirs[p.manches.length]||{};
@@ -6534,21 +6593,23 @@ function effetsManche(p,act){
     ef.push('\u{1FA99} '+t.pileface+' : '+qui.map(nom).join(', ')+(t.pileface==='Pile'?' −5':' +5'));
   }
   if(reglesManche(p).indexOf('coqdouble')>=0&&en(manche.coq)){
-    if(brut[manche.coq]===0){ ajoute(manche.coq,-5); ef.push('\u{1F3B2} quitte ou double réussi pour '+nom(manche.coq)+' : −5'); }
+    if(brut[manche.coq]<=0){ ajoute(manche.coq,-5); ef.push('\u{1F3B2} quitte ou double réussi pour '+nom(manche.coq)+' : −5'); }
     else { ajoute(manche.coq,10); ef.push('\u{1F3B2} quitte ou double raté pour '+nom(manche.coq)+' : +10'); }
   }
   if(reglesManche(p).indexOf('coqfeu')>=0&&en(manche.coq)){
-    if(brut[manche.coq]===0){ ajoute(manche.coq,-5); ef.push('\u{1F413} coq de feu réussi pour '+nom(manche.coq)+' : −5'); }
+    if(brut[manche.coq]<=0){ ajoute(manche.coq,-5); ef.push('\u{1F413} coq de feu réussi pour '+nom(manche.coq)+' : −5'); }
     else { ajoute(manche.coq,10); ef.push('\u{1F413} coq de feu raté pour '+nom(manche.coq)+' : +10'); }
   }
   if(en(t.pigeon)&&brut[t.pigeon]===mini){ ajoute(t.pigeon,-10); ef.push('\u{1F426} '+nom(t.pigeon)+' gagne en pigeon : −10'); }
-  if(reglesManche(p).indexOf('derby')>=0&&act.length>2){
-    var avant=cumuls(p), duo=act.slice().sort(function(x,y){ return avant[x]-avant[y]; }).slice(0,2);
-    duo.forEach(function(id){ if(brut[id]!==mini&&brut[id]>0){ ajoute(id,brut[id]); ef.push('\u{1F3DF}\uFE0F derby : '+nom(id)+' prend double (+'+brut[id]+')'); } });
-  }
+  duoDerby(p).forEach(function(id){ if(brut[id]!==mini&&brut[id]>0){ ajoute(id,brut[id]); ef.push('\u{1F3DF}\uFE0F derby : '+nom(id)+' prend double (+'+brut[id]+')'); } });
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
+  /* fruits : le Pitaya dragon enlève 10 points à la fin de la manche où il est utilisé */
+  (p.fruits||[]).forEach(function(f){ if(f.cle==='ryu'&&f.en===p.manches.length&&en(f.qui)){ ajoute(f.qui,-10); ef.push('\u{1F409} Pitaya dragon : '+nom(f.qui)+' −10'); } });
+  /* la Pomme phénix : celui qui l'a et qui devait tomber revient tout seul à 80 points, une fois */
+  (p.fruits||[]).forEach(function(f){ if(f.cle!=='yomi'||f.util||!en(f.qui)) return; var tp=cumuls(p)[f.qui]+Number(manche.scores[f.qui]); if(tp<D.limite) return;
+    var va=Math.min(80,D.limite-20); ajoute(f.qui,va-tp); f.util=1; f.revele=true; f.en=p.manches.length; ef.push('\u{1F480} Pomme phénix : '+nom(f.qui)+' tombe et revient à '+va); });
   /* Madara : éliminé avant la manche 7, il ressuscite une fois */
   delete t.madaraRes;
   var md=reglesManche(p).indexOf('madara')>=0?tirUnique(p,'madara',false):null;
@@ -6655,7 +6716,7 @@ function tirsRecap(p){
       if(k==='traitre'&&t.cible) s+=' → '+esc(joueur(D,t.cible).nom)+(t.touche?' <b class="tr-plus">+10</b>':'');
       if(TIRS[k].victime&&t[TIRS[k].victime]) s+=' → '+esc(joueur(D,t[TIRS[k].victime]).nom);
       return '<span>'+s+'</span>';
-    }).join('')+(t.pouvoir?'<span>'+regleDe(t.pouvoir).emo+' '+esc(regleDe(t.pouvoir).nom)+'</span>':'')+(t.tornade?'<span>\u{1F32A}\uFE0F carte n°'+t.tornade+'</span>':'')
+    }).join('')+(Array.isArray(t.roue)?t.roue:[]).concat(pvTires(t)).map(regleDe).filter(Boolean).map(function(q){ return '<span>'+q.emo+' '+esc(q.nom)+'</span>'; }).join('')+(t.tornade?'<span>\u{1F32A}\uFE0F carte n°'+t.tornade+'</span>':'')
       +(t.effets&&t.effets.length?'<span class="tr-ef">'+t.effets.map(esc).join(' · ')+'</span>':'');
     return bouts?'<div class="tr-ligne"><span class="tr-m">M'+(i+1)+'</span>'+bouts+'</div>':'';
   }).join('');
@@ -6666,7 +6727,7 @@ function tirsRecap(p){
 /* ---------- saisie d'une manche folklorique ---------- */
 function ouvrirFolkManche(){
   var F=folkloreEtat(); if(!F.partie||F.partie.fait) return;
-  manche={scores:{},coq:null,err:'',folk:true};
+  manche={scores:{},coq:arbNoteCoq(encoreEnJeu(F.partie,D.limite)),err:'',folk:true};
   encoreEnJeu(F.partie,D.limite).forEach(function(id){ manche.scores[id]=''; });
   dessinerFolkManche();
 }
@@ -6674,6 +6735,7 @@ function dessinerFolkManche(){
   var F=folkloreEtat(), p=F.partie;
   var actifs=encoreEnJeu(p,D.limite), t=cumuls(p);
   var sansCoq=false; /* coq bridé : surveillé à la table, le bouton reste (demande de Wass) */
+  var neg=reglesManche(p).some(function(c){ return c==='roirouge'||c==='temoin'; });
   var lignes=actifs.map(function(id){
     var j=joueur(D,id), estCoq=manche.coq===id;
     return '<div class="msaisie'+(estCoq?' coq':'')+'" style="--c:'+j.couleur+'">'
@@ -6681,9 +6743,10 @@ function dessinerFolkManche(){
       +'<div><div class="n">'+esc(j.nom)+'</div>'
       +'<div class="s">'+t[id]+' pts au total</div></div></div>'
       +(sansCoq?'':'<button class="bcoq'+(estCoq?' on':'')+'" data-coq="'+id+'">\u{1F413}</button>')
-      +'<input type="number" inputmode="numeric" min="0" max="999" placeholder="0" '
+      +(neg?'<button class="bcoq bmoins'+(Number(manche.scores[id])<0?' on':'')+'" data-moins="'+id+'" aria-label="Points en moins pour '+esc(j.nom)+'">\u2212</button>':'')
+      +'<input type="number" inputmode="numeric" min="'+(neg?-99:0)+'" max="999" placeholder="0" '
       +'data-pts="'+id+'" value="'+(manche.scores[id]===''?'':manche.scores[id])+'"></div>';
-  }).join('');
+  }).join('')+(neg?'<p class="aide" style="margin:2px 0 10px">Il finit en dessous de zéro ? Tape le nombre puis touche \u2212.</p>':'');
   var rappels=reglesManche(p).map(function(cle){
     var r=regleDe(cle);
     return '<div class="fr" style="--c:'+r.c+'">'+r.emo+' '+esc(r.court)+'</div>';
@@ -6703,6 +6766,8 @@ function dessinerFolkManche(){
   $$('[data-pts]').forEach(function(i){
     i.oninput=function(){ manche.scores[i.getAttribute('data-pts')]=i.value; };
   });
+  $$('[data-moins]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-moins'), v=Number(manche.scores[id]), i=$('[data-pts="'+id+'"]'); retour('clic');
+    if(!v){ if(i) i.focus(); return; } manche.scores[id]=String(-v); if(i) i.value=String(-v); b.classList.toggle('on',-v<0); }; });
   $$('[data-coq]').forEach(function(b){
     b.onclick=function(){ var id=b.getAttribute('data-coq');
       manche.coq=manche.coq===id?null:id; retour('clic'); dessinerFolkManche(); };
@@ -6712,7 +6777,7 @@ function dessinerFolkManche(){
     var F=folkloreEtat(), act=encoreEnJeu(F.partie,D.limite);
     for(var i=0;i<act.length;i++){
       var v=manche.scores[act[i]];
-      if(v===''||v===null||v===undefined||isNaN(Number(v))||Number(v)<0){
+      if(v===''||v===null||v===undefined||isNaN(Number(v))||Number(v)<-99){
         manche.err='Renseigne le score de chacun (0 si rien).';
         dessinerFolkManche(); return; }
     }
@@ -7238,6 +7303,8 @@ function tiragesEnAttente(p){
 }
 function blocTiragesPartie(p){
   var att=tiragesEnAttente(p), cle='m'+p.manches.length+':'+att;
+  if(relRoue&&chaosEnJeu(p)){ var rv=regleDe(relRoue); return blocTirs(p)+'<div class="fen-tir"><div class="fen-in">'+bloc('<div class="eyebrow">\u{1F3B2} Chaos total · manche '+(p.manches.length+1)+'</div>'
+    +'<h2 style="margin:2px 0 6px">On remplace '+rv.emo+' '+esc(rv.nom)+'</h2><p class="aide" style="text-align:center;margin:0 0 12px">Les autres pouvoirs ne bougent pas.</p>'+roueSVG(chaosAngle,null),'tirage')+'</div></div>'; }
   if(!att) return blocTirs(p)+blocTornade(p)+blocRolesManche(p);
   var contenu=att==='pouvoirs'?blocTirs(p):(blocRolesManche(p)+blocRolesManche(p,'plan'));
   var titre=att==='pouvoirs'?'\u{1F3B0} Tirages de la manche '+(p.manches.length+1):'\u{1F3AD} Rôles secrets de la manche '+(p.manches.length+1);
@@ -7351,7 +7418,8 @@ function ficheFolk(p){
     f.tirs=p.manches.map(function(m,i){
       var t0=p.tirs[i]||{}, o={};
       Object.keys(t0).forEach(function(k){
-        if(k==='touche'||k==='tornade'||k==='effets'||k==='pouvoir') o[k]=t0[k];
+        if(k==='exclu') return;
+        if(k==='touche'||k==='tornade'||k==='effets'||k==='pouvoir'||k==='pouvoirs'||k==='roue') o[k]=t0[k];
         else if(TIRS[k]&&TIRS[k].carte===true) o[k]=t0[k];
         else o[k]=nomDe(t0[k]);
       });
@@ -7411,7 +7479,7 @@ function ecranFolkHist(F){
           if(TIRS[x].victime&&t[TIRS[x].victime]) s+=' → '+esc(t[TIRS[x].victime]);
           return '<span>'+s+'</span>'; }).join('')
           +(t.tornade?'<span>\u{1F32A}\uFE0F carte n°'+t.tornade+'</span>':'')
-          +(t.pouvoir&&regleDe(t.pouvoir)?'<span>'+regleDe(t.pouvoir).emo+' '+esc(regleDe(t.pouvoir).nom)+'</span>':'')
+          +(Array.isArray(t.roue)?t.roue:[]).concat(pvTires(t)).map(regleDe).filter(Boolean).map(function(q){ return '<span>'+q.emo+' '+esc(q.nom)+'</span>'; }).join('')
           +(t.effets&&t.effets.length?'<span class="tr-ef">'+t.effets.map(esc).join(' · ')+'</span>':'');
         return b?'<div class="tr-ligne"><span class="tr-m">M'+(k+1)+'</span>'+b+'</div>':''; }).join('')+'</div>':'';
     return '<details class="fhx"'+(i===0?' open':'')+'><summary>'
@@ -7447,8 +7515,7 @@ function blocPouvoirManche(choisies,k,total){
     +'<p class="aide" style="margin-bottom:12px">Tiré une seule fois. Il revient à chaque manche, avec son propre tirage.</p>'
     +fenetreRepos(liste,rangeePouvoir)
     +'<div class="tqui">Tirage parmi <b>'+liste.length+' pouvoirs</b></div>'
-    +'<button class="btn p xl" data-pm-lancer="1"'+(pmAnim?' disabled':'')+'>\u{1F3B0} Tirer le pouvoir de manche</button>','tirage')
-    +'<button class="btn lien" data-retourner="1">Repartir de zéro</button>';
+    +'<button class="btn p xl" data-pm-lancer="1"'+(pmAnim?' disabled':'')+'>\u{1F3B0} Tirer le pouvoir de manche</button>','tirage');
 }
 function reglagesNombre(){
   var lig=function(cle,lab,v,min,max){
@@ -7507,13 +7574,12 @@ function brancherPouvoirManche(){
   b.onclick=function(){
     if(pmAnim||!roue) return;
     var liste=pouvoirsManchePossibles((roue.choisies||[]).concat(roue.manches||[])); if(!liste.length) return;
-    if(relanceExclueM){ var l2=liste.filter(function(c){ return c!==relanceExclueM; }); if(l2.length) liste=l2; relanceExclueM=null; }
-    var g=tirerPouvoir(liste), jeton=roue.jeton;
+    var g=tirerMachineUne(liste,relanceExclueM), jeton=roue.jeton; relanceExclueM=null;
     pmAnim=true; b.disabled=true; retour('choix');
     animerTirage(liste,g,function(){
       pmAnim=false;
       if(!roue||roue.jeton!==jeton) return;
-      roue.manches=(roue.manches||[]).concat([g]); retour('roueFin'); render();
+      roue.manches=(roue.manches||[]).concat([g]); sortirDuSac('manche',g); sauver(); retour('roueFin'); render();
       var r=regleDe(g); toast(r.emo+'  '+r.nom,'ok');
       /* la machine enchaîne aussi jusqu'au nombre de pouvoirs de manche choisi */
       if(roue.manches.length>=nbManche()) setTimeout(montrerLancement,700);
@@ -7563,13 +7629,11 @@ function tournerRoue(){
   if(roue&&roue.choisies&&roue.choisies.length>=nbPartie()) return;
   if(!nbPartie()) return;
   var n=ROUE.length, pas=360/n;
-  var dispo=ROUE.map(function(r,i){ return i; }).filter(function(i){
-    if(ROUE[i].cle==='chaos'&&chaosForce(folkloreEtat())) return false;
-    if(relanceExclue&&ROUE[i].cle===relanceExclue) return false;
-    return compatible(ROUE[i].cle,(roue&&roue.choisies)?roue.choisies:[]); });
+  /* compatible avec tout ce qui est déjà tiré, pouvoirs de la machine compris */
+  var tiree=tirerRoueUne(((roue&&roue.choisies)||[]).concat((roue&&roue.manches)||[]),relanceExclue);
   relanceExclue=null;
-  if(!dispo.length) return;
-  var gagnante=auHasardPondere(dispo,function(i){ return poidsPouvoir(ROUE[i].cle); });
+  if(!tiree) return;
+  var gagnante=indexRoue(tiree);
   var base=roue?roue.angle:0;
   var tours=5+Math.floor(Math.random()*3);
   var cible=base+tours*360+((((360-(gagnante*pas+pas/2))-(base%360))%360)+360)%360;
@@ -7608,7 +7672,7 @@ function tournerRoue(){
     /* la roue a pu être remise à zéro pendant la rotation */
     if(!roue||roue.jeton!==jeton) return;
     roue.tourne=false; roue.gagnante=gagnante;
-    roue.choisies.push(ROUE[gagnante].cle);
+    roue.choisies.push(ROUE[gagnante].cle); sortirDuSac('roue',ROUE[gagnante].cle); sauver();
     var fl=document.getElementById('roueflash');
     if(fl) fl.setAttribute('class','roue-flash eclate');
     var b2=document.getElementById('roueboite');
@@ -7636,7 +7700,7 @@ function brancherFolklore(){
   var bt=$('[data-tourner]');
   if(bt) bt.onclick=tournerRoue;
   var br=$('[data-retourner]');
-  if(br) br.onclick=function(){ roue=null; folkBrouillon=null; render(); };
+  if(br) br.onclick=function(){ if(br.getAttribute('data-sur')!=='1'){ br.setAttribute('data-sur','1'); br.textContent='Touche encore pour tout effacer'; retour('clic'); return; } roue=null; folkBrouillon=null; render(); };
   var bro=$('[data-roles-on]');
   if(bro) bro.onclick=function(){
     var F=folkloreEtat(); F.rolesOn=!F.rolesOn;
@@ -7713,6 +7777,7 @@ function brancherFolklore(){
   if(bca) bca.onclick=function(){
     var F=folkloreEtat(); if(F.partie.fait) oterFicheFolk(F,F.partie);
     annulerDerniereManche(F.partie,D.limite);
+    (F.partie.fruits||[]).forEach(function(f){ if(f.cle==='yomi'&&f.util&&f.en===F.partie.manches.length){ f.util=0; f.revele=false; delete f.en; } });
     if(F.partie.tirs) F.partie.tirs.length=Math.min(F.partie.tirs.length,F.partie.manches.length+1);
     if(F.partie.rolesM) F.partie.rolesM.length=Math.min(F.partie.rolesM.length,F.partie.manches.length+1);
     trPhase=null;

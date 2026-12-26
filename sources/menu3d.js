@@ -498,7 +498,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
   else if(nom==='ailes'){ [0,.09,.18].forEach(function(t){ souffle(.06,.035,t); }); }
   else if(nom==='jaillit'){ souffle(.5,.09); glisse(70+k*9,190+k*16,.5,'sine',.1); }
   else if(nom==='plonge'){ glisse(170,980,k*.85,'sine',.07); souffle(k*.8,.06,.05); glisse(900,160,.14,'triangle',.1); }
-  else if(nom==='chante'){ [['sawtooth',.03],['triangle',.09]].forEach(function(o){ glisse(470,600,.12,o[0],o[1]); glisse(560,690,.12,o[0],o[1],.17); glisse(640,1040,.2,o[0],o[1],.34); glisse(1040,960,.34,o[0],o[1],.54); glisse(960,520,.34,o[0],o[1]*.8,.88); }); }
+  else if(nom==='chante') SONS.cocorico();
 }catch(e){} }
 
 /* ---------- le réglage et l'entrée depuis le menu classique ---------- */

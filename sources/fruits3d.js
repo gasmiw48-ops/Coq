@@ -1,5 +1,5 @@
 /* ============================================================
-   FRUITS DU DÉMON — 30 fruits, chacun avec son design 3D original
+   FRUITS DÉFENDUS — 28 fruits, chacun avec son design 3D original
    (forme, motif gravé, tige, lueur). Rendu three.js : une vignette
    par fruit (calculée une fois), et une vue 3D qui tourne quand on
    en ouvre un. Sans WebGL : l'emoji du fruit.
@@ -43,7 +43,7 @@ var FRUITS=[
    d:{forme:'cristal', motif:'roche', c1:'#7D7468', c2:'#B7AE9F', tige:'mousse', mat:true}},
   {cle:'tori', emo:'\u{1F985}', nom:'Pêche du coq', util:1, pouvoir:'Envol : tu peux coquer au milieu du tour d’un autre joueur.',
    d:{forme:'goutte', motif:'plumes', c1:'#2E6FD8', c2:'#9FE3FF', tige:'plume', lueur:'#3FA8FF'}},
-  {cle:'ryu', emo:'\u{1F409}', nom:'Pitaya dragon', util:1, pouvoir:'Rugissement : à la fin de la manche, tu enlèves 10 points à ton score.',
+  {cle:'ryu', emo:'\u{1F409}', nom:'Pitaya dragon', util:1, pouvoir:'Rugissement : à la fin de la manche, tu enlèves 10 points à ton score. L’app compte toute seule.',
    d:{forme:'piques', motif:'ecailles', c1:'#0F8A6A', c2:'#FFD23F', tige:'corne'}},
   {cle:'mitsu', emo:'\u{1F36F}', nom:'Coing miel', util:2, pouvoir:'Miel : tu donnes une de tes cartes à un adversaire, qui ne peut pas refuser.',
    d:{forme:'citrouille', motif:'alveoles', c1:'#F5A623', c2:'#FFE08A', tige:'feuille', brillant:true}},
@@ -57,7 +57,7 @@ var FRUITS=[
    d:{forme:'rond', motif:'courants', c1:'#DFF8EC', c2:'#3CB88A', tige:'feuilles'}},
   {cle:'bari', emo:'\u{1F6E1}️', nom:'Châtaigne bouclier', util:3, pouvoir:'Barrière : tu bloques un pouvoir lancé contre toi.',
    d:{forme:'rond', motif:'hexagones', c1:'#5CE1FF', c2:'#E8FBFF', tige:'cristal', verre:true, lueur:'#5CE1FF'}},
-  {cle:'yomi', emo:'\u{1F480}', nom:'Pomme phénix', util:1, pouvoir:'Seconde vie : éliminé, tu reviens à 80 points (une fois).',
+  {cle:'yomi', emo:'\u{1F480}', nom:'Pomme phénix', util:1, pouvoir:'Seconde vie : si tu es éliminé, tu reviens tout seul à 80 points (une fois).',
    d:{forme:'oeuf', motif:'os', c1:'#ECE6D6', c2:'#2A2A2A', tige:'branche', lueur:'#9BFFDA'}},
   {cle:'haki', emo:'\u{1F451}', nom:'Figue sultane', util:1, pouvoir:'Domination : tous les autres te montrent une carte de leur choix.',
    d:{forme:'rond', motif:'zellige', c1:'#1C0F2E', c2:'#FFC94A', tige:'couronne', metal:true, lueur:'#FF2A2A', anneau:'#FF3B3B'}}

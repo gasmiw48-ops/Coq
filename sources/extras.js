@@ -509,8 +509,10 @@ document.addEventListener('click',function(ev){
    10. MODE ARBITRE : chrono par tour + litiges
    ============================================================ */
 /* On appuie une fois : chacun a son temps, l'app passe toute seule au joueur suivant,
-   en boucle, jusqu'au Stop. qui = le joueur dont c'est le tour, n = numéro du tour. */
-var ARB={t:null,marche:false,fin:0,total:0,vu:null,maitre:false,qui:null,n:0,sonne:-1,edit:null};
+   en boucle, jusqu'au Stop. qui = le joueur dont c'est le tour, n = numéro du tour.
+   Quand quelqu'un coque : coq = {id, f : ceux qui ont encore un tour}, puis tout s'arrête.
+   avant = le tour d'avant (pour revenir dessus), note = le coq à cocher dans la feuille. */
+var ARB={t:null,marche:false,fin:0,total:0,vu:null,maitre:false,qui:null,n:0,sonne:-1,edit:null,coq:null,avant:null,note:null};
 var ARB_S=[10,15,20,30,45,60];
 function arbSecondes(){ try{ return Number(localStorage.getItem('coq:chrono-s'))||20; }catch(e){ return 20; } }
 function arbReste(){ return ARB.marche?Math.max(0,ARB.fin-Date.now()):arbSecondes()*1000; }
@@ -533,6 +535,12 @@ function arbTous(){
   }catch(e){} return [];
 }
 function arbOrdre(){ return arbTous().filter(function(x){ return !x.h; }); }
+/* la partie que le chrono suit, et un repère qui change à chaque manche */
+function arbPartie(){ try{ if(modeTable){ var c=contexteTable(); return c&&c.p; } if(vue==='folklore') return folkloreEtat().partie; if(vue==='libre') return libreEtat().partie; var l=vue==='tournoi'?cibleTournoi():partieLive(); return l&&l.p; }catch(e){ return null; } }
+function arbCle(p){ p=p||arbPartie(); return p?(p.id||p.debut||'')+'|'+(p.manches||[]).length:''; }
+/* celui qui a coqué pendant le chrono est déjà coché dans la feuille de la manche */
+function arbNoter(id,cle){ ARB.note={id:id,cle:cle}; try{ var L=libreEtat().partie; if(L&&!L.fait&&arbCle(L)===cle){ libreCoq=id; if(vue==='libre'&&!modeTable) render(); } }catch(e){} }
+function arbNoteCoq(actifs){ var n=ARB.note; return n&&n.cle===arbCle()&&actifs.indexOf(n.id)>=0?n.id:null; }
 var LITIGES=[
   ['\u{1F91D}','Deux joueurs collent en même temps','Le collage est validé.'],
   ['\u{1F440}','Quelqu’un a regardé une carte en trop','Une carte de pénalité.'],
@@ -555,7 +563,8 @@ function fenetreArbitre(){
     +'<h2 style="margin:0 0 10px">\u2696\uFE0F Arbitre</h2>'
     +'<div class="arb-chrono"><button class="arb-rond" id="arb-rond" data-arb-rond="1" data-arb-go="1" aria-label="Lancer le chrono, ou passer au joueur suivant"><b id="arb-n" data-arb-n="1">'+s+'</b><small>secondes</small></button>'
       +'<div class="at-nom" data-arb-nom="1"></div>'
-      +'<div class="arb-b"><button class="btn p xl" data-arb-main="1">\u25B6 Lancer</button><button class="btn" data-arb-suiv="1">\u23ED Suivant</button></div><div class="at-o" data-arb-liste="1"></div>'
+      +'<div class="arb-b"><button class="btn p xl" data-arb-main="1">\u25B6 Lancer</button><button class="btn" data-arb-suiv="1">\u23ED Suivant</button></div><button class="at-ret" data-arb-retour="1" hidden></button>'
+      +'<div class="arb-b deux"><button class="btn" data-arb-coq="1">\u{1F413} Coq !</button><button class="btn or-bt" data-or-ouvrir="1"><i data-or-vu="1">\u{1F442}</i> <b>Sans toucher</b></button></div><div class="at-o" data-arb-liste="1"></div>'
       +'<div class="arb-s">'+ARB_S.map(function(v){ return '<button class="pa-b'+(v===s?' on':'')+'" data-arb-s="'+v+'">'+v+' s</button>'; }).join('')+'</div></div>'
     +'<h3 class="rv-st">Un litige ?</h3><div class="arb-l">'+LITIGES.map(function(l,i){ return '<details class="arb-d"><summary><span>'+l[0]+'</span>'+esc(l[1])+'</summary><p>'+esc(l[2])+'</p></details>'; }).join('')+'</div>'
     +(pv.length?'<h3 class="rv-st">Pouvoirs en jeu</h3>'+pv.map(function(r){ return '<details class="arb-d" style="--c:'+r.c+'"><summary><span>'+r.emo+'</span>'+esc(r.nom)+'</summary><p>'+esc(r.regle)+'</p></details>'; }).join(''):'')
@@ -564,32 +573,60 @@ function fenetreArbitre(){
 /* un seul appareil sonne : le haut-parleur s'il y en a un, sinon celui qui a lancé le chrono */
 function arbSonne(){ try{ if(typeof HP!=='undefined'&&HP.moi) return true; if(typeof sonAilleurs==='function'&&sonAilleurs()) return false; }catch(e){} return ARB.maitre; }
 function arbDing(){ if(ARB.sonne===ARB.n) return; ARB.sonne=ARB.n; if(arbSonne()) try{ jouerSon('arbTour'); }catch(e){} }
-function arbDiffuser(){ try{ if(typeof syncDiffuser==='function') syncDiffuser({arb:{e:ARB.marche?'marche':'stop',r:Math.round(arbReste()),t:arbSecondes(),q:ARB.qui,n:ARB.n}}); }catch(e){} }
+function arbDiffuser(fin){ try{ if(typeof syncDiffuser==='function') syncDiffuser({arb:{e:ARB.marche?'marche':'stop',r:Math.round(arbReste()),t:arbSecondes(),q:ARB.qui,n:ARB.n,c:ARB.coq,k:fin||null,g:fin?arbCle():null}}); }catch(e){} }
 /* le chrono de l'autre appareil : même joueur et même temps restant ici */
 function arbRecu(a){
   if(!a) return; ARB.maitre=false; ARB.vu=null; try{ if(a.t) localStorage.setItem('coq:chrono-s',String(a.t)); }catch(e){}
-  ARB.total=a.t||arbSecondes(); ARB.marche=a.e==='marche'; ARB.qui=a.q||null; ARB.n=a.n||0; ARB.fin=Date.now()+(a.r||0);
+  var neuf=a.c&&!ARB.coq; ARB.total=a.t||arbSecondes(); ARB.marche=a.e==='marche'; ARB.qui=a.q||null; ARB.n=a.n||0; ARB.fin=Date.now()+(a.r||0); ARB.coq=a.c||null; ARB.avant=null; if(typeof OR!=='undefined') OR.sourd=Math.max(OR.sourd,Date.now()+650);
+  if(neuf) arbCrier(a.c.id); if(a.k){ arbNoter(a.k,a.g); arbCarteFin(a.k); }
   if(ARB.marche) arbDing(); arbHorloge(); arbAfficher();
 }
 function arbHorloge(){ clearInterval(ARB.t); ARB.t=ARB.marche?setInterval(arbTick,200):null; }
-function arbAvancer(){ var l=arbOrdre(), k=l.map(function(x){ return x.id; }).indexOf(ARB.qui); if(l.length) ARB.qui=l[(k+1)%l.length].id; ARB.n++; ARB.vu=null; }
+/* rend false quand le dernier tour après un coq est fini */
+function arbAvancer(){
+  var l=arbOrdre(), ids=l.map(function(x){ return x.id; }), k=ids.indexOf(ARB.qui);
+  if(ARB.coq){ var f=ARB.coq.f.filter(function(id){ return ids.indexOf(id)>=0; }); if(!f.length) return false; ARB.qui=f[0]; ARB.coq={id:ARB.coq.id,f:f.slice(1)}; }
+  else if(l.length) ARB.qui=ids[(k+1)%ids.length];
+  ARB.n++; ARB.vu=null; return true;
+}
 function arbTick(){
   if(!ARB.marche) return;
   var t=Date.now(), retard=t-ARB.fin, tours=0;
   if(retard>=0){
     /* temps écoulé : au suivant, sans rien toucher (et on rattrape si l'appareil dormait) */
-    while(ARB.fin<=t&&tours<2000){ arbAvancer(); ARB.fin+=ARB.total*1000; tours++; }
+    ARB.avant=null; while(ARB.fin<=t&&tours<2000){ if(!arbAvancer()){ arbFinCoq(ARB.maitre); return; } ARB.fin+=ARB.total*1000; tours++; }
     if(retard<1500){ arbDing(); if(ARB.maitre) arbDiffuser(); } else ARB.sonne=ARB.n;
   } else { var n=Math.ceil(-retard/1000-.02); if(n!==ARB.vu){ ARB.vu=n; if(n<=3&&ARB.total>=10&&arbSonne()) try{ jouerSon('arbTic'); }catch(e){} } }
   arbAfficher();
 }
 function arbTourNeuf(){ ARB.total=arbSecondes(); ARB.fin=Date.now()+ARB.total*1000; ARB.marche=true; ARB.vu=null; ARB.maitre=true; arbDing(); arbHorloge(); arbAfficher(); arbDiffuser(); }
-function arbLancer(){ var l=arbOrdre(); if(l.length&&!l.some(function(x){ return x.id===ARB.qui; })) ARB.qui=l[0].id; ARB.n++; arbTourNeuf(); }
-function arbSuivant(){ var l=arbOrdre(); if(!ARB.qui&&l.length) ARB.qui=l[0].id; arbAvancer(); if(ARB.marche) arbTourNeuf(); else { arbAfficher(); arbDiffuser(); } }
+function arbLancer(){ var l=arbOrdre(); if(l.length&&!l.some(function(x){ return x.id===ARB.qui; })) ARB.qui=l[0].id; ARB.n++; ARB.avant=null; if(!ARB.coq) ARB.note=null; arbTourNeuf(); }
+function arbSuivant(){ var l=arbOrdre(); if(!ARB.qui&&l.length) ARB.qui=l[0].id; ARB.avant=null; if(!arbAvancer()){ arbFinCoq(true); return; } if(ARB.marche) arbTourNeuf(); else { arbAfficher(); arbDiffuser(); } }
+/* un joueur a fini avant la fin de son temps (signal ou grand bouton) : au suivant, et on peut revenir */
+function arbPasser(){ if(!ARB.marche) return; var av={q:ARB.qui,r:arbReste(),c:ARB.coq,t:Date.now()}; arbSuivant(); if(ARB.marche){ ARB.avant=av; arbAfficher(); setTimeout(arbAfficher,7100); } }
+function arbRevenir(){ var a=ARB.avant; if(!a) return; ARB.qui=a.q; ARB.coq=a.c; ARB.avant=null; ARB.n++; ARB.sonne=ARB.n; ARB.marche=true; ARB.maitre=true; ARB.vu=null; ARB.total=arbSecondes(); ARB.fin=Date.now()+Math.max(5000,a.r); if(typeof OR!=='undefined') OR.sourd=Date.now()+650; try{ retour('clic'); }catch(e){} arbHorloge(); arbAfficher(); arbDiffuser(); }
+/* COQ : celui dont c'est le tour a coqué, chacun des autres joue encore une fois, puis on compte */
+function arbCoq(){
+  if(ARB.coq) return; var ids=arbOrdre().map(function(x){ return x.id; }); if(ids.length<2) return; var q=ids.indexOf(ARB.qui)>=0?ARB.qui:ids[0], k=ids.indexOf(q);
+  ARB.avant=ARB.marche?{q:q,r:arbReste(),c:null,t:Date.now()}:null; var av=ARB.avant; ARB.coq={id:q,f:ids.slice(k+1).concat(ids.slice(0,k))}; arbCrier(q); if(arbSonneIci()) try{ jouerSon('cocorico'); }catch(e){}
+  arbAvancer(); arbTourNeuf(); ARB.avant=av; arbAfficher(); setTimeout(arbAfficher,7100);
+}
+function arbSonneIci(){ ARB.sonne=ARB.n+1; ARB.maitre=true; return arbSonne(); }
+/* sur la table en 3D, le coq vole chez celui qui a coqué et chante */
+function arbCrier(id){ try{ var s=T3_TB; if(!s||s.fini||!s.cols||!s.cols[id]) return; tb3Envol(s,s.cols[id],'Coq !','#FFD36B',1.5,.3); if(s.coq.visible&&s.coqE.id!==id){ s.coqE.de=s.coq.position.clone(); s.coqE.id=id; s.coqE.t=s.lent?1:0; } s.actif=Math.max(s.actif,s.temps+6); tb3A(s,1.3,function(){ s.coqE.chant=.01; }); tb3A(s,3.3,function(){ s.coqE.chant=0; }); }catch(e){} }
+function arbFinCoq(dire){
+  var q=ARB.coq&&ARB.coq.id; ARB.marche=false; ARB.coq=null; ARB.qui=null; ARB.avant=null; arbHorloge(); arbAfficher(); if(!q) return;
+  arbNoter(q,arbCle()); if(arbSonne()) try{ jouerSon('arbFin'); }catch(e){} arbCarteFin(q); if(dire) arbDiffuser(q);
+}
+function arbCarteFin(q){
+  var j=joueur(D,q)||arbTous().filter(function(x){ return x.id===q; })[0]||{nom:'?'}, noter=!!document.querySelector('[data-tb-noter],[data-folkmanche],[data-lb-pts],.barre-action .btn')&&!(typeof MIROIR!=='undefined'&&MIROIR.actif); arbFermerCarte(); bzFermer();
+  var b=document.createElement('div'); b.id='arb-carte'; b.className='tb-lire arb-carte fin'; b.setAttribute('role','dialog');
+  b.innerHTML='<span class="tl-e">\u{1F413}</span><b>On retourne les cartes</b><span class="tl-r">'+esc(j.nom||j.n)+' a coqué, tout le monde a joué son dernier tour.</span><div class="ac-b">'+(noter?'<button class="btn p xl" data-arb-noter="1">Noter la manche</button>':'')+'<button class="btn" data-arb-plus="1">Fermer</button></div>'; document.body.appendChild(b);
+}
 function arbDemarrer(){ if(ARB.marche) arbSuivant(); else arbLancer(); }
-function arbStop(){ if(!ARB.marche) return; ARB.marche=false; ARB.maitre=true; try{ retour('clic'); }catch(e){} arbHorloge(); arbAfficher(); arbDiffuser(); }
+function arbStop(){ if(!ARB.marche) return; ARB.marche=false; ARB.coq=null; ARB.avant=null; ARB.maitre=true; try{ retour('clic'); }catch(e){} arbHorloge(); arbAfficher(); arbDiffuser(); }
 /* on note la manche : le tour en cours est fini, la suivante repart de celui qui commence */
-function arbArreter(dire){ if(!ARB.marche&&!ARB.qui) return; ARB.marche=false; ARB.qui=null; arbHorloge(); arbAfficher(); if(dire) arbDiffuser(); }
+function arbArreter(dire){ if(!ARB.marche&&!ARB.qui) return; if(ARB.coq) arbNoter(ARB.coq.id,arbCle()); ARB.marche=false; ARB.qui=null; ARB.coq=null; ARB.avant=null; arbHorloge(); arbAfficher(); if(dire) arbDiffuser(); }
 function arbChoisir(id){
   if(ARB.edit){ /* régler l'ordre : on touche les prénoms dans l'ordre où on joue */
     if(ARB.edit.indexOf(id)<0) ARB.edit.push(id); else ARB.edit=ARB.edit.slice(0,ARB.edit.indexOf(id)); var tous=arbTous();
@@ -597,19 +634,25 @@ function arbChoisir(id){
       try{ var pp=vue==='folklore'||(modeTable&&modeTable.source==='folk')?folkloreEtat().partie:null; inv=!!(pp&&reglesManche(pp).indexOf('inverse')>=0); }catch(e){}
       if(inv) l.reverse(); D.ordreTable=l.concat((D.ordreTable||[]).filter(function(x){ return l.indexOf(x)<0; })); sauver(); if(modeTable) dessinerTable(); toast('Ordre de la table enregistré','ok'); }
     arbAfficher(); return; }
-  ARB.qui=id; ARB.n++; if(ARB.marche) arbTourNeuf(); else { arbAfficher(); arbDiffuser(); }
+  if(ARB.coq&&ARB.coq.f.indexOf(id)>=0) ARB.coq={id:ARB.coq.id,f:ARB.coq.f.slice(ARB.coq.f.indexOf(id)+1)}; ARB.avant=null; ARB.qui=id; ARB.n++; if(ARB.marche) arbTourNeuf(); else { arbAfficher(); arbDiffuser(); }
 }
 /* tous les chronos à l'écran (fenêtre et panneau du mode table) disent la même chose */
 function arbAfficher(){
   var ms=arbReste(), n=Math.max(0,Math.ceil(ms/1000-.02)), tot=arbSecondes(), base=ARB.marche&&ARB.total?ARB.total:tot, urg=ARB.marche&&n<=Math.min(5,Math.ceil(base*.3));
-  var fen=document.getElementById('arb-fen'), pan=document.getElementById('arb-tb'); if(!fen&&!pan) return;
+  var fen=document.getElementById('arb-fen'), pan=document.getElementById('arb-tb'), bz=document.getElementById('arb-buzz'); if(!fen&&!pan&&!bz) return;
   var tous=arbTous(), l=tous.filter(function(x){ return !x.h; }), q=l.filter(function(x){ return x.id===ARB.qui; })[0]||l[0]||null;
   var mettre=function(sel,f){ document.querySelectorAll(sel).forEach(f); }, texte=function(x,t){ if(x.textContent!==t) x.textContent=t; }, classe=function(x,c,v){ if(x.classList.contains(c)!==!!v) x.classList.toggle(c,!!v); };
   mettre('[data-arb-n]',function(x){ texte(x,String(n)); });
   mettre('[data-arb-rond]',function(x){ x.style.setProperty('--p',Math.max(0,Math.min(100,ms/base/10))+'%'); x.style.setProperty('--c',q?q.c:'#F5B841'); classe(x,'urg',urg); });
-  var de=q&&/^[aeiouàâéèêëîïôöùûü]/i.test(q.n)?'d’':'de ', html=q?'<small>'+(ARB.marche||ARB.qui?'Au tour '+de:'Commence')+'</small><b style="color:'+q.c+'">'+esc(q.n)+'</b>':'';
+  var de=q&&/^[aeiouàâéèêëîïôöùûü]/i.test(q.n)?'d’':'de ', html=q?'<small>'+(ARB.coq?'Dernier tour '+de:ARB.marche||ARB.qui?'Au tour '+de:'Commence')+'</small><b style="color:'+q.c+'">'+esc(q.n)+'</b>':'';
   mettre('[data-arb-nom]',function(x){ if(x.getAttribute('data-v')!==html){ x.setAttribute('data-v',html); x.innerHTML=html; } });
   mettre('.btn[data-arb-main]',function(x){ texte(x,ARB.marche?'\u23F9 Stop':'\u25B6 Lancer'); classe(x,'p',!ARB.marche); classe(x,'at-rouge',ARB.marche); });
+  /* le coq, le retour en arrière, l'écoute */
+  var cq=ARB.coq&&tous.filter(function(x){ return x.id===ARB.coq.id; })[0], av=ARB.avant&&Date.now()-ARB.avant.t<7000&&tous.filter(function(x){ return x.id===ARB.avant.q; })[0];
+  mettre('[data-arb-coq]',function(x){ if(!x.hasAttribute('data-court')) texte(x,cq?'\u{1F413} '+cq.n:x.hasAttribute('data-bz')?'\u{1F413} Coq':'\u{1F413} Coq !'); x.disabled=!!cq||l.length<2; classe(x,'on',!!cq); });
+  mettre('[data-arb-retour]',function(x){ if(x.hidden===!!av) x.hidden=!av; if(av) texte(x,'\u21B6 '+(cq&&cq.id===av.id?'Pas de coq':'Pas fini')+', revenir à '+av.n); });
+  mettre('[data-bz-aide]',function(x){ texte(x,ARB.marche?'Touche n’importe où quand tu as fini':'Touche pour lancer'); });
+  if(bz){ bz.style.setProperty('--c',q?q.c:'#F5B841'); classe(bz,'marche',ARB.marche); classe(bz,'urg',urg); }
   mettre('[data-arb-total]',function(x){ texte(x,tot+' s'); });
   mettre('[data-arb-s]',function(x){ classe(x,'on',Number(x.getAttribute('data-arb-s'))===tot); });
   var ed=ARB.edit, peut=!(typeof MIROIR!=='undefined'&&MIROIR.actif), cle=JSON.stringify([tous,ARB.qui,ed,peut]);
@@ -622,15 +665,19 @@ function arbAfficher(){
   mettre('#tb:not(.ok3d) .tb-j[data-j]',function(x){ classe(x,'tour',x.getAttribute('data-j')===tour); });
 }
 function arbRegler(n){ try{ localStorage.setItem('coq:chrono-s',String(n)); }catch(e){} if(ARB.marche) arbTourNeuf(); else { arbAfficher(); arbDiffuser(); } }
-function arbFermerFenetre(){ var y=document.getElementById('arb-fen'); if(y) y.remove(); ARB.edit=null; if(!document.getElementById('arb-tb')&&!(typeof SYNC!=='undefined'&&SYNC.code)) arbArreter(false); }
+function arbFermerFenetre(){ var y=document.getElementById('arb-fen'); if(y) y.remove(); ARB.edit=null; if(!document.getElementById('arb-tb')&&!document.getElementById('arb-buzz')&&!(typeof SYNC!=='undefined'&&SYNC.code)) arbArreter(false); }
 function arbOuvrirFenetre(){ var x=document.getElementById('arb-fen'); if(x) x.remove(); var d=document.createElement('div'); d.innerHTML=fenetreArbitre(); x=d.firstChild; if(document.getElementById('tb')) x.classList.add('sur-table'); document.body.appendChild(x); arbAfficher(); }
 /* la décision d'un litige, en grand, lisible par toute la table */
 function arbLitige(i){ arbFermerCarte(); var l=LITIGES[i]; if(!l) return; var b=document.createElement('button'); b.id='arb-carte'; b.className='tb-lire arb-carte'; b.innerHTML='<span class="tl-e">'+l[0]+'</span><b>'+esc(l[1])+'</b><span class="tl-r">'+esc(l[2])+'</span><small>Touche pour fermer</small>'; document.body.appendChild(b); }
 function arbFermerCarte(){ var x=document.getElementById('arb-carte'); if(x) x.remove(); }
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest&&ev.target.closest('[data-arb-ouvrir],[data-arb-fermer],[data-arb-go],[data-arb-main],[data-arb-suiv],[data-arb-j],[data-arb-edit],[data-arb-s],[data-arb-pas],[data-arb-plier],[data-arb-litige],#arb-carte'); if(!t) return;
+  var t=ev.target.closest&&ev.target.closest('[data-arb-coq]:not([data-bz]),[data-arb-retour]:not([data-bz]),[data-arb-noter],[data-arb-plus],[data-arb-ouvrir],[data-arb-fermer],[data-arb-go],[data-arb-main],[data-arb-suiv],[data-arb-j],[data-arb-edit],[data-arb-s],[data-arb-pas],[data-arb-plier],[data-arb-litige],#arb-carte'); if(!t) return;
   if(ev.detail>0&&t.blur) t.blur();   /* à la souris, on rend la main au clavier (Espace) */
-  if(t.id==='arb-carte'){ arbFermerCarte(); return; }
+  if(t.id==='arb-carte'){ if(!t.classList.contains('fin')) arbFermerCarte(); return; }
+  if(t.hasAttribute('data-arb-plus')){ arbFermerCarte(); return; }
+  if(t.hasAttribute('data-arb-noter')){ arbFermerCarte(); arbFermerFenetre(); var nb=document.querySelector('[data-tb-noter]')||document.querySelector('[data-folkmanche]'), lb=document.querySelector('[data-lb-pts]'); if(!nb&&lb){ lb.scrollIntoView({block:'center'}); lb.focus(); return; } nb=nb||document.querySelector('.barre-action .btn'); if(nb) nb.click(); return; }
+  if(t.hasAttribute('data-arb-coq')){ if(!ARB.marche&&!ARB.qui){ var l0=arbOrdre(); if(l0.length) ARB.qui=l0[0].id; } arbCoq(); return; }
+  if(t.hasAttribute('data-arb-retour')){ arbRevenir(); return; }
   if(t.hasAttribute('data-arb-litige')){ try{ retour('clic'); }catch(e){} arbLitige(Number(t.getAttribute('data-arb-litige'))); return; }
   if(t.hasAttribute('data-arb-ouvrir')){ arbOuvrirFenetre(); return; }
   if(t.hasAttribute('data-arb-fermer')){ arbFermerFenetre(); return; }
@@ -655,9 +702,12 @@ function panneauArbitre(){
     +'<button class="at-nom" data-arb-nom="1" data-arb-go="1" aria-live="polite"></button>'
     +'<button class="btn p at-go" data-arb-main="1">\u25B6 Lancer</button>'
     +'<div class="at-r"><button class="btn" data-arb-suiv="1">\u23ED Suivant</button><div class="at-s"><button data-arb-pas="-1" aria-label="Moins de temps">\u2212</button><b data-arb-total="1"></b><button data-arb-pas="1" aria-label="Plus de temps">+</button></div></div>'
+    +'<div class="at-r at-r2"><button class="btn" data-arb-coq="1">\u{1F413} Coq !</button><button class="btn or-bt" data-or-ouvrir="1"><i data-or-vu="1">\u{1F442}</i> <b>Sans toucher</b></button></div>'
+    +'<button class="at-ret" data-arb-retour="1" hidden></button>'
     +'<div class="at-o" data-arb-liste="1"></div>'
     +'<button class="btn at-lit" data-arb-ouvrir="1"><span>Un litige ?</span><span>Litiges et ordre</span></button>'
     +'<div class="at-l"><h4>Un litige ?</h4><div>'+LITIGES.map(function(l,i){ return '<button data-arb-litige="'+i+'"><span>'+l[0]+'</span>'+esc(l[1])+'</button>'; }).join('')+'</div></div>'
+    +'<button class="at-mini at-coq" data-arb-coq="1" data-court="1" aria-label="Il a coqué : dernier tour pour les autres">\u{1F413}</button>'
     +'<button class="at-mini at-stop" data-arb-main="1" aria-label="Arrêter le chrono"><i></i></button>'
     +'<button class="at-mini at-bal" data-arb-ouvrir="1" aria-label="Arbitre : litiges et réglages">\u2696\uFE0F</button>'
     +'<button class="at-mini at-depl" data-arb-plier="1" aria-label="Agrandir l’arbitre">\u2696\uFE0F</button></aside>';
@@ -665,9 +715,9 @@ function panneauArbitre(){
 function arbTableMaj(){
   var tb=document.querySelector('#modale #tb'), voir=!!(tb&&tb.querySelector('.tb-noter')), el=document.getElementById('arb-tb');
   if((ARB.marche||ARB.qui)&&document.querySelector('#modale [data-pts]')) arbArreter(true);   /* on note la manche */
-  if(!voir){ if(el){ el.remove(); arbFermerCarte(); arbMarges(0,0,0); if(!(typeof SYNC!=='undefined'&&SYNC.code)&&!document.getElementById('arb-fen')) arbArreter(false); ARB.edit=null; } return; }
+  if(!voir){ if(el){ el.remove(); if(!document.querySelector('#arb-carte.fin')) arbFermerCarte(); arbMarges(0,0,0); if(!(typeof SYNC!=='undefined'&&SYNC.code)&&!document.getElementById('arb-fen')&&!document.getElementById('arb-buzz')) arbArreter(false); ARB.edit=null; } return; }
   if(!el){ var d=document.createElement('div'); d.innerHTML=panneauArbitre(); el=d.firstChild; document.body.appendChild(el); }
-  arbAfficher(); arbPlacer();
+  arbAfficher(); if(typeof orAfficher==='function') orAfficher(); arbPlacer();
 }
 function arbMarges(g,c,b){ var S=document.body.style; [['--arb-g',g],['--arb-c',c],['--arb-b',b],['--arb-v',c&&ARB.marche?1:0]].forEach(function(x){ if(x[1]) S.setProperty(x[0],x[0]==='--arb-v'?'0':x[1]+'px'); else S.removeProperty(x[0]); }); }
 /* sa place : sous les pouvoirs et au-dessus du commentaire ; la scène 3D se recadre à côté */
@@ -676,8 +726,8 @@ function arbPlacer(){
   var W=window.innerWidth, H=window.innerHeight, large=W>H, trois=tb.classList.contains('ok3d'), haut=0, y=function(q,bas){ var x=tb.querySelector(q), r=x&&x.getBoundingClientRect(); return r&&r.height?(bas?r.bottom:r.top):null; };
   if(trois) ['.tb-h','.tbi-pv','.tb-cote'].forEach(function(q){ haut=Math.max(haut,y(q,true)||0); }); else haut=(y('.tb-grille')||0)-6;
   var noter=Math.min(H-4,y('.tb-noter')||H-80),   /* la vue 2D défile : il flotte en bas tant que le bouton n'est pas là */
-     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=374&&arbDeplie();
-  el.className='arb-tb'+(plein?'':' mini')+(large?'':' debout')+(W>=900&&H>520&&large&&h>=374?' peut':'')+(plein&&h<600?' court':'')+(plein&&h<470?' serre':'')+(ARB.marche?' marche':'');
+     bas=Math.min(noter,trois&&large?(y('.tb-bas')||noter):noter), h=bas-haut-24, plein=W>=900&&H>520&&large&&h>=434&&arbDeplie();
+  el.className='arb-tb'+(plein?'':' mini')+(large?'':' debout')+(W>=900&&H>520&&large&&h>=434?' peut':'')+(plein&&h<600?' court':'')+(plein&&h<470?' serre':'')+(ARB.marche?' marche':'');
   var court=plein&&h<600; el.style.top=plein?Math.round(haut+12)+'px':'auto'; el.style.bottom=court?'auto':Math.round(H-bas+(large?12:10))+'px'; el.style.setProperty('--h',Math.round(h)+'px');
   var w=el.offsetWidth; arbMarges(large&&!trois?w+14:0,large?0:130,!large&&!trois?el.offsetHeight+14:0);
   if(typeof T3_TB!=='undefined'&&T3_TB&&!T3_TB.fini){ T3_TB.cadreSale=true; T3_TB.actif=Math.max(T3_TB.actif,T3_TB.temps+1.5); }

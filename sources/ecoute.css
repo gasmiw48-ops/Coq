@@ -1,0 +1,61 @@
+
+/* ============================================================
+   PASSER AU SUIVANT SANS TOUCHER : l'écoute, le coq, le grand bouton
+   ============================================================ */
+.fen-in.or{max-width:520px}
+.fen-in.or h2{margin:0 44px 8px 0;font-size:26px;line-height:1.1}
+.or-i{margin:0 0 16px;font-size:16px;line-height:1.45;color:#D7DBEA;max-width:44ch}
+.or-err{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(232,72,58,.16);border:1px solid rgba(232,72,58,.55);color:#FFE3DD;font-size:15px;line-height:1.4}
+.or-c{display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(243,238,228,.18);background:rgba(243,238,228,.06);color:inherit;font:inherit;cursor:pointer}
+.or-c>span{grid-row:1/3;font-size:34px;line-height:1;text-align:center}
+.or-c b{font-family:var(--disp);font-size:20px;line-height:1.15}.or-c small{font-size:14.5px;line-height:1.35;color:#BCC1D3}
+.or-c:disabled{opacity:.55;cursor:default}
+@media (hover:hover){.or-c:not(:disabled):hover{background:rgba(243,238,228,.12);border-color:rgba(245,184,65,.6)}}
+.or-c:focus-visible,.fen-in.or .btn:focus-visible{outline:3px solid #F5B841;outline-offset:2px}
+/* l'apprentissage : trois ronds qui se remplissent, et le niveau du micro */
+.or-3{display:flex;justify-content:center;gap:18px;margin:22px 0 18px}
+.or-3 i{width:64px;height:64px;border-radius:50%;border:3px solid rgba(243,238,228,.28);transition:background .15s,border-color .15s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.or-3[data-n="1"] i:nth-child(-n+1),.or-3[data-n="2"] i:nth-child(-n+2),.or-3[data-n="3"] i{background:#39B89F;border-color:#39B89F;transform:scale(1.08)}
+.or-niv{height:8px;border-radius:99px;background:rgba(243,238,228,.1);overflow:hidden}.or-niv i{display:block;height:100%;border-radius:99px;background:#F5B841;transform-origin:0 50%;transform:scaleX(0);transition:transform .09s linear}
+.or-m{text-align:center;font-size:18px;font-weight:700;margin:14px 0 18px;min-height:1.4em}.or-p{text-align:center;font-size:13.5px;color:#BCC1D3;margin:12px 0 0}
+.fen-in.or>.btn{width:100%}
+.or-vu{display:grid;place-items:center;margin:6px 0 14px}.or-vu span{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;font-size:44px;background:rgba(57,184,159,.16);border:2px solid #39B89F}
+.or-vu.vu span{animation:or-vu .5s ease-out}
+@keyframes or-vu{0%{transform:scale(1);background:rgba(57,184,159,.16)}30%{transform:scale(1.22);background:#39B89F}100%{transform:scale(1)}}
+.or-l{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}.or-l li{padding:12px 14px;border-radius:14px;background:rgba(243,238,228,.07);font-size:15.5px;line-height:1.4}.or-l b{color:#F5B841;font-family:var(--disp);font-size:18px;display:block}
+.or-d{margin-top:16px}
+/* le bouton de l'arbitre */
+.or-bt i{font-style:normal;display:inline-block}.or-bt b{font:inherit}.or-bt.on{border-color:#39B89F!important;background:rgba(57,184,159,.18)!important}
+.or-bt i.vu{animation:or-oreille .5s ease-out}
+@keyframes or-oreille{30%{transform:scale(1.7) rotate(-12deg)}}
+.arb-b.deux{margin-top:8px}.arb-b.deux .btn{flex:1}
+[data-arb-coq].on{border-color:#F5B841!important;background:rgba(245,184,65,.2)!important;color:#F5B841!important;opacity:1!important}
+.at-ret{align-self:center;padding:10px 16px;border-radius:99px;border:1px solid rgba(243,238,228,.3);background:rgba(243,238,228,.1);color:#F3EEE4;font:700 15px/1.2 var(--ui);cursor:pointer;animation:tb3-fiche .25s ease-out}
+.at-ret[hidden]{display:none!important}
+.arb-chrono .at-ret{display:block;margin:10px auto 0}
+.at-r2 .btn{font-size:clamp(14px,.95vw,18px)}
+.at-r .btn,.at-s{min-width:0}.at-s button{width:36px}.at-s b{min-width:42px}
+/* panneau réduit : le coq à côté du Stop pendant que ça tourne, une oreille sur le rond */
+.arb-tb.mini.marche>.at-coq{display:flex!important;background:#2A3566}
+.arb-tb.mini>.at-coq:disabled{opacity:1}
+.arb-tb.mini>.at-ret:not([hidden]){display:block!important;position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;background:#141C3A;box-shadow:0 6px 18px -6px rgba(3,6,18,.8)}
+.arb-tb .at-rond{position:relative}.arb-tb.ecoute .at-rond::after{content:"\1F442";position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#1E6F5F;border:2px solid #141C3A}
+.arb-tb.ecoute.mini .at-rond::after{width:24px;height:24px;font-size:13px;right:-6px;top:-6px}
+.arb-tb.court{--r:clamp(92px,calc(var(--h,470px) - 432px),180px)}.arb-tb.serre{--r:clamp(92px,calc(var(--h,400px) - 344px),180px)}
+/* fin de manche après un coq */
+.tb-lire.arb-carte.fin{--c:#F5B841;background:#141C3A;border:1px solid rgba(243,238,228,.2);border-top:6px solid #F5B841;color:#F3EEE4}
+.ac-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.ac-b .btn{min-width:150px}
+/* ---------- le grand bouton ---------- */
+#arb-buzz{position:fixed;inset:0;z-index:9050;background:#0A1024;--c:#F5B841}
+.bz-g{position:absolute;inset:0;width:100%;border:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(70px + env(safe-area-inset-top,0px)) 18px calc(110px + env(safe-area-inset-bottom,0px));color:#0E1326;background:linear-gradient(0deg,var(--c) var(--p,100%),color-mix(in srgb,var(--c) 26%,#0A1024) var(--p,100%));cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bz-g:active{filter:brightness(1.12)}
+.bz-g>span{padding:2px 20px;border-radius:22px;background:rgba(10,16,36,.86);color:#F3EEE4;max-width:100%}
+.bz-t{font-family:var(--disp);font-weight:800;font-size:clamp(90px,34vmin,300px);line-height:.95;font-variant-numeric:tabular-nums}
+.bz-q small{display:block;font-size:18px;color:#D7DBEA;text-align:center}.bz-q b{display:block;font-family:var(--disp);font-size:clamp(38px,13vmin,110px);line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.bz-a{font-size:17px;font-weight:700;padding:8px 18px!important}
+#arb-buzz.urg .bz-t{color:#FF7A66}
+.bz-x{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:52px;height:52px;border-radius:50%;border:1px solid rgba(243,238,228,.3);background:rgba(10,16,36,.86);color:#F3EEE4;font-size:20px;cursor:pointer}
+.bz-b{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 14px;pointer-events:none}
+.bz-b button{pointer-events:auto;min-height:60px;padding:0 24px;border-radius:18px;border:1px solid rgba(243,238,228,.35);background:rgba(10,16,36,.92);color:#F3EEE4;font:800 20px/1 var(--disp);cursor:pointer}.bz-b button[hidden]{display:none}
+.bz-g:focus-visible,.bz-x:focus-visible,.bz-b button:focus-visible{outline:4px solid #fff;outline-offset:-6px}
+@media (prefers-reduced-motion:reduce){.or-vu.vu span,.or-bt i.vu,.at-ret,.or-3 i{animation:none;transition:none}}
