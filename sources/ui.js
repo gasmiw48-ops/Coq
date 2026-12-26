@@ -1956,6 +1956,7 @@ function ouvrirTiroir(){
     +(nuageActif()?'<span class="ti-nuage">☁️ '+esc(texteNuage())+'</span>':'')
     +'</button>'
     +sections+'</nav>';
+  if(ECR.iphone) ecrRecaler(true);
   z.className='ouvert';
   retour('clic');
   $$('#tiroir [data-ti-fermer]').forEach(function(b){ b.onclick=fermerTiroir; });
@@ -8422,12 +8423,14 @@ function entrerMenu3D(sp,delai){
   function partir(ok){
     if(!ok){ var live=partieLive(); if(live&&!live.p.fait){ vue='partie'; render(); } }
     sp.classList.add('sort');
-    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); document.body.classList.remove('accueil'); },520);
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); document.body.classList.remove('accueil'); if(ECR.iphone) ecrRecaler(true); },520);
   }
   (function voir(){
     if(!sp.parentNode) return;
-    var att=T3.etat!=='non'&&n3Voulu()&&(N3.etat==='rien'||N3.etat==='charge')&&Date.now()-t0<delai+7000;
-    if(!att&&Date.now()-t0>=delai&&(t3pret()||T3.etat==='non'||Date.now()-t0>delai+2500)){ partir(mn3Ouvrir({intro:true})); return; }
+    /* la 3D arrive et se prépare par petits bouts : on l'attend sans figer l'écran, et le bouton le montre */
+    var ec=Date.now()-t0, att=T3.etat!=='non'&&ec<delai+9000&&((n3Voulu()&&(N3.etat==='rien'||N3.etat==='charge'))||mn3Attente());
+    if(ec>delai+250&&att&&!sp.classList.contains('attend')){ sp.classList.add('attend'); var bj=document.getElementById('bjouer'); if(bj) bj.insertAdjacentHTML('beforeend','<i class="j-rond" aria-hidden="true"></i>'); }
+    if(!att&&ec>=delai&&(t3pret()||T3.etat==='non'||ec>delai+2500)){ partir(ec<delai+9000&&mn3Ouvrir({intro:true})); return; }
     setTimeout(voir,40);
   })();
 }

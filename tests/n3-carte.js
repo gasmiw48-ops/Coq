@@ -1,0 +1,22 @@
+// carte du toucher : pour chaque point de l'écran, la colonne QUI SE VOIT est-elle celle qui s'ouvre ?
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'); const M=require('/home/claude/moteur.js'), fs=require('fs');
+(async()=>{ const nav=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+for(const [W,H] of [[393,852],[393,659],[375,553],[1440,900],[852,393]]){ const page=await (await nav.newContext({viewport:{width:W,height:H},deviceScaleFactor:1,serviceWorkers:'block'})).newPage(); const err=[]; page.on('pageerror',e=>err.push(e.message));
+await page.route(/fonts\.|supabase/,r=>r.abort()); await page.route(/three(\.min)?\.js/,r=>r.fulfill({path:'/home/claude/coq/vendor/three.min.js',contentType:'text/javascript'}));
+const d=M.neuf(); ['Jazil','Momo','Samy','Hamza'].forEach((x,i)=>d.joueurs.push({id:'j'+i,nom:x,couleur:M.COULEURS[i]}));
+await page.addInitScript(e=>{ window.__tb3Manuel=true; localStorage.setItem('coq:championnat:v2',e); localStorage.setItem('coq:remise-20261225','t'); localStorage.setItem('coq:theme','aube'); localStorage.setItem('coq:theme-v2','1'); },JSON.stringify(d));
+await page.goto('http://127.0.0.1:8123/'); await page.waitForFunction(()=>window.__N3__&&__N3__.etat()==='ok',null,{timeout:40000});
+await page.evaluate(()=>{ const s=document.getElementById('splash'); s&&s.remove(); document.body.classList.remove('accueil'); __MN3__.preparer(); }); for(let i=0;i<40&&!(await page.evaluate(()=>{ const s=__MN3__.scene(); return !!(s&&(!s.etapes||!s.etapes.length)); }));i++) await page.waitForTimeout(100);
+await page.evaluate(()=>{ __MN3__.ouvrir({}); __MN3__.pas(4); });
+const r=await page.evaluate(()=>{ const sc=__MN3__.scene(), T=window.THREE, P=Math.PI*2/5, out=[], noms=Object.keys(sc.cols); const R=sc.canvas.getBoundingClientRect(), w=Math.round(R.width), h=Math.round(R.height), rt=new T.WebGLRenderTarget(w,h,{}), px=new Uint8Array(w*h*4), vues=[];
+ for(let f=0;f<5;f++){ sc.ang=sc.angB=-f*P; __MN3__.pas(1.2); sc.cam.updateMatrixWorld(true); sc.scene.updateMatrixWorld(true); const garde=[];
+  sc.scene.traverse(o=>{ if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&o.material){ garde.push([o,o.material,o.visible,o.onBeforeRender]); o.visible=false; } });
+  /* le coq compte pour la colonne où il est posé */ if(sc.coq.visible){ const i=noms.indexOf(sc.coqE.id); sc.coq.traverse(o=>{ const g=garde.find(x=>x[0]===o); if(!g||!g[2]||!o.isMesh) return; o.visible=true; o.onBeforeRender=()=>{}; o.material=new T.MeshBasicMaterial({side:2}); o.material.color.setRGB((40+i*40)/255,0,0); }); }
+  noms.forEach((k,i)=>sc.cols[k].G.traverse(o=>{ const g=garde.find(x=>x[0]===o); if(!g||!g[2]||!o.isMesh||o===sc.cols[k].zone||o===sc.cols[k].bern) return; o.visible=true; o.onBeforeRender=()=>{}; o.material=new T.MeshBasicMaterial({color:new T.Color((40+i*40)/255,0,0),toneMapped:false}); o.material.color.setRGB((40+i*40)/255,0,0); }));
+  const old=sc.scene.background, fog=sc.scene.fog; sc.scene.fog=null; sc.r.setRenderTarget(rt); sc.r.setClearColor(0,0); sc.r.clear(); sc.r.render(sc.scene,sc.cam); sc.r.readRenderTargetPixels(rt,0,0,w,h,px); sc.r.setRenderTarget(null);
+  garde.forEach(g=>{ g[0].material=g[1]; g[0].visible=g[2]; g[0].onBeforeRender=g[3]; });
+  let bon=0,faux=0,rien=0; const det={}; const zones=noms.map(k=>sc.cols[k].zone), haut=document.querySelector('.mn3-haut').getBoundingClientRect().bottom, bas=document.querySelector('.mn3-l').getBoundingClientRect().top;
+  for(let y=Math.ceil(haut);y<bas;y+=6) for(let x=3;x<w;x+=6){ const v=px[((h-1-y)*w+x)*4], vu=v>20?noms[Math.round((v*1-40)/40)]:null; if(!vu) continue; const pris=__MN3__.viser({clientX:x,clientY:y}); if(pris===vu) bon++; else { if(pris) faux++; else rien++; const c=vu+'→'+(pris||'rien'); (det[c]=det[c]||[0,x,y,x,y]); det[c][0]++; det[c][1]=Math.min(det[c][1],x); det[c][2]=Math.min(det[c][2],y); det[c][3]=Math.max(det[c][3],x); det[c][4]=Math.max(det[c][4],y); } }
+  out.push({devant:noms[f],bon,faux,rien,det}); } return out; });
+console.log('== '+W+'x'+H,err.length?err.join('/'):''); r.forEach(x=>console.log('  devant '+x.devant+' : juste '+x.bon+', autre colonne '+x.faux+', rien '+x.rien+' '+Object.entries(x.det).map(([k,v])=>k+' '+v[0]+' ['+v.slice(1).join(',')+']').join(' ; '))); await page.context().close(); }
+await nav.close(); })().catch(e=>{ console.log('ECHEC',e.message.slice(0,900)); process.exit(1); });

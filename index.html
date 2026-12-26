@@ -3783,6 +3783,22 @@ body.n3-on .folk:has(> .roue-boite):has(> .barre-action) > .btn-tourner:disabled
 .n3-trio .t3-ex{margin:6px 0 0;text-align:center}
 .n3-hote{position:absolute;inset:0;touch-action:none}
 
+/* ============================================================
+   APP POSÉE SUR L'ÉCRAN D'ACCUEIL (iPhone)
+   iOS 26 et 27 mesurent l'écran trop court, de la hauteur de la barre du haut,
+   tant que la page est plus petite que l'écran. Quand il se corrige, l'image
+   saute et le toucher ne tombe plus au bon endroit. Ici la page et tous les
+   écrans pleins ont tout de suite la vraie hauteur.
+   ============================================================ */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html,body{height:100vh;min-height:100vh}
+  #splash,#menu3d,#tiroir,#bilan,#enligne,#decor,#arb-buzz,.ov,.tb,.fen-tir,.tn-bras,.ph-o,.trash,.cer-ov,.el-fen{bottom:auto;height:100vh}
+}
+/* « Jouer » touché avant que la 3D soit prête : le bouton le dit */
+#splash.attend .jouer{position:relative;pointer-events:none}
+#splash.attend .jouer .j-rond{display:inline-block;width:.86em;height:.86em;margin-left:.5em;vertical-align:-.1em;border-radius:50%;border:.14em solid currentColor;border-right-color:transparent;animation:j-rond .8s linear infinite}
+@keyframes j-rond{to{transform:rotate(1turn)}}
+
 
 /* ============================================================
    PASSER AU SUIVANT SANS TOUCHER : l'écoute, le coq, le grand bouton
@@ -7293,6 +7309,7 @@ function ouvrirTiroir(){
     +(nuageActif()?'<span class="ti-nuage">☁️ '+esc(texteNuage())+'</span>':'')
     +'</button>'
     +sections+'</nav>';
+  if(ECR.iphone) ecrRecaler(true);
   z.className='ouvert';
   retour('clic');
   $$('#tiroir [data-ti-fermer]').forEach(function(b){ b.onclick=fermerTiroir; });
@@ -13759,12 +13776,14 @@ function entrerMenu3D(sp,delai){
   function partir(ok){
     if(!ok){ var live=partieLive(); if(live&&!live.p.fait){ vue='partie'; render(); } }
     sp.classList.add('sort');
-    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); document.body.classList.remove('accueil'); },520);
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); document.body.classList.remove('accueil'); if(ECR.iphone) ecrRecaler(true); },520);
   }
   (function voir(){
     if(!sp.parentNode) return;
-    var att=T3.etat!=='non'&&n3Voulu()&&(N3.etat==='rien'||N3.etat==='charge')&&Date.now()-t0<delai+7000;
-    if(!att&&Date.now()-t0>=delai&&(t3pret()||T3.etat==='non'||Date.now()-t0>delai+2500)){ partir(mn3Ouvrir({intro:true})); return; }
+    /* la 3D arrive et se prépare par petits bouts : on l'attend sans figer l'écran, et le bouton le montre */
+    var ec=Date.now()-t0, att=T3.etat!=='non'&&ec<delai+9000&&((n3Voulu()&&(N3.etat==='rien'||N3.etat==='charge'))||mn3Attente());
+    if(ec>delai+250&&att&&!sp.classList.contains('attend')){ sp.classList.add('attend'); var bj=document.getElementById('bjouer'); if(bj) bj.insertAdjacentHTML('beforeend','<i class="j-rond" aria-hidden="true"></i>'); }
+    if(!att&&ec>=delai&&(t3pret()||T3.etat==='non'||ec>delai+2500)){ partir(ec<delai+9000&&mn3Ouvrir({intro:true})); return; }
     setTimeout(voir,40);
   })();
 }
@@ -19599,6 +19618,46 @@ function monterFruit3D(){
 }
 
 /* ============================================================
+   L'ÉCRAN ET LE DOIGT
+   Sur iPhone (iOS 26 et 27), après le lancement, un clavier ou un retour dans
+   l'app, Safari peut garder un décalage entre ce qu'on voit et ce qu'on touche :
+   on touche « Folklore » et il entend « Tournoi ». On remet l'écran d'aplomb,
+   et chaque toucher est vérifié avant d'agir.
+   ============================================================ */
+var ECR={t:0,faux:null,iphone:(function(){ try{ return CSS.supports('-webkit-touch-callout','none'); }catch(e){ return false; } })()};
+function ecrClavier(){ var a=document.activeElement; return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)); }
+/* un aller-retour d'un point oblige Safari à tout remesurer ; ça ne se voit pas */
+function ecrRecaler(force){
+  var v=window.visualViewport, h=document.documentElement; if(!document.body||ecrClavier()||(v&&Math.abs(v.scale-1)>.01)) return false; if(!force&&!(v&&Math.abs(v.offsetTop)>.5)) return false;
+  var y=window.scrollY, s=h.style.minHeight; h.style.minHeight='calc(100vh + 4px)'; void h.offsetHeight; window.scrollTo(0,y+1); window.scrollTo(0,y); h.style.minHeight=s; return true;
+}
+function ecrBientot(force,ms){ ECR.f=ECR.f||force; clearTimeout(ECR.t); ECR.t=setTimeout(function(){ var f=ECR.f; ECR.f=false; ecrRecaler(f); },ms||140); }
+function ecrBouton(e){ return e&&e.closest?e.closest('button,a[href],input,select,textarea,summary,label,[role="button"]'):null; }
+function ecrDedans(r,x,y,m){ return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m; }
+/* le doigt est posé ici, mais le navigateur désigne un bouton qui est ailleurs : on note le vrai point */
+function ecrPose(e){
+  ECR.faux=null; if(e.pointerType==='mouse'||e.isPrimary===false) return; var b=ecrBouton(e.target)||e.target; if(!b||!b.getBoundingClientRect) return;
+  if(!ecrDedans(b.getBoundingClientRect(),e.clientX,e.clientY,24)) ECR.faux={x:e.clientX,y:e.clientY,t:Date.now()};
+}
+/* et au moment d'agir, c'est le bouton qu'on voit sous le doigt qui répond */
+function ecrClic(e){
+  var f=ECR.faux; if(!f||Date.now()-f.t>1500) return; ECR.faux=null; var b=ecrBouton(document.elementFromPoint(f.x,f.y)); if(!b||b===ecrBouton(e.target)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); b.click(); ecrBientot(true,60);
+}
+(function(){
+  if(typeof document==='undefined'||!document.addEventListener) return;
+  document.addEventListener('pointerdown',function(e){ if(e.isTrusted||window.__ecrEssai) ecrPose(e); },true);
+  document.addEventListener('click',function(e){ if(e.isTrusted||window.__ecrEssai) ecrClic(e); },true);
+  if(!ECR.iphone) return; var v=window.visualViewport;
+  if(v&&v.addEventListener){ v.addEventListener('resize',function(){ ecrBientot(true); }); v.addEventListener('scroll',function(){ ecrBientot(false); }); }
+  document.addEventListener('focusout',function(){ setTimeout(function(){ ecrRecaler(true); },80); ecrBientot(true,420); });
+  window.addEventListener('pageshow',function(){ ecrBientot(true,300); }); window.addEventListener('orientationchange',function(){ ecrBientot(true,350); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) ecrBientot(true,250); });
+})();
+/* rien ne sert de dessiner la 3D quand le menu latéral est ouvert par-dessus */
+function ecrTiroir(){ var z=document.getElementById('tiroir'); return !!z&&z.className==='ouvert'; }
+
+/* ============================================================
    LA NOUVELLE 3D DU COQ
    Les formes sont sculptées dans Blender (dossier sources/refonte3d) puis
    rangées dans 3d/menu.bin ; ici on les lit, on leur donne leurs matières
@@ -19618,6 +19677,7 @@ function n3Charger(){
     var img=n3Image;
     N3.etat='charge';
     Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp')])
+      .then(function(){ return new Promise(function(o,x){ (function f(){ try{ if(n3GrainTranche()) setTimeout(f,12); else o(); }catch(e){ x(e); } })(); }); })
       .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,900); setTimeout(n3ChargerTable,1800); }).catch(non);
   });
 }
@@ -19659,9 +19719,13 @@ function n3Mot(s){
 
 /* ---------- les textures ---------- */
 /* le grain : bois, métal, pierre, émail ; rouge = valeur, vert = relief, bleu et alpha = pente */
+/* une tranche par matière (bois, métal, pierre, émail) : le téléphone ne se fige pas au lancement */
+function n3GrainTranche(){
+  var G=N3.grainD, im=N3.img.grain, S=im.naturalHeight/2, F=[2.2,1.1,3.2,.8], i, j; if(!G) G=N3.grainD={D:new Uint8Array(S*S*4*4),k:0,S:S,c:document.createElement('canvas')};
+  if(G.k>=4) return false; var k=G.k++, D=G.D, c=G.c; c.width=S; c.height=S*2; var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,-k*S,0); var d=x.getImageData(0,0,S,S*2).data, o=k*S*S*4, f=F[k]; for(j=0;j<S;j++){ var jh=(S+(j+1)%S)*S, jb=(S+(j+S-1)%S)*S, jc=(S+j)*S; for(i=0;i<S;i++){ var q=o+(j*S+i)*4, h=d[(jc+i)*4], dx=(d[(jc+(i+1)%S)*4]-d[(jc+(i+S-1)%S)*4])*f, dy=(d[(jh+i)*4]-d[(jb+i)*4])*f; D[q]=d[(j*S+i)*4]; D[q+1]=h; D[q+2]=Math.max(0,Math.min(255,127.5-dx)); D[q+3]=Math.max(0,Math.min(255,127.5-dy)); } } if(G.k===4) G.c=null; return G.k<4;
+}
 function n3Grain(){
-  if(N3.tex.grain) return N3.tex.grain; var im=N3.img.grain, S=im.naturalHeight/2, c=document.createElement('canvas'); c.width=S*4; c.height=S*2; var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0); var D=new Uint8Array(S*S*4*4), W=S*4, F=[2.2,1.1,3.2,.8], k,i,j;
-  for(k=0;k<4;k++){ var d=x.getImageData(k*S,0,S,S*2).data, o=k*S*S*4, f=F[k]; for(j=0;j<S;j++){ var jh=(S+(j+1)%S)*S, jb=(S+(j+S-1)%S)*S, jc=(S+j)*S; for(i=0;i<S;i++){ var q=o+(j*S+i)*4, h=d[(jc+i)*4], dx=(d[(jc+(i+1)%S)*4]-d[(jc+(i+S-1)%S)*4])*f, dy=(d[(jh+i)*4]-d[(jb+i)*4])*f; D[q]=d[(j*S+i)*4]; D[q+1]=h; D[q+2]=Math.max(0,Math.min(255,127.5-dx)); D[q+3]=Math.max(0,Math.min(255,127.5-dy)); } } }
+  if(N3.tex.grain) return N3.tex.grain; while(n3GrainTranche()){} var D=N3.grainD.D, S=N3.grainD.S;
   var t=N3.tex.grain=new THREE.DataArrayTexture(D,S,S,4); t.format=THREE.RGBAFormat; t.type=THREE.UnsignedByteType; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.generateMipmaps=true; t.anisotropy=4; t.needsUpdate=true; return t;
 }
 /* la table des couleurs de Blender (AgX) */
@@ -19723,11 +19787,15 @@ function n3PoserMer(sc){
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
 var N3_LAMPES=[[-.45,.63,.78,'#FFE6CC',9,.16],[.62,.42,.80,'#BFD0FF',3.,.17],[-.62,.60,-.40,'#FF8A34',12,.18],[.60,.68,-.38,'#FFA04A',13,.17],[0,-.10,1,'#FFC9A0',1.1,.34]];
 function n3Studio(sc){
-  var s=new THREE.Scene(), g=new THREE.PMREMGenerator(sc.r), C=sc.uCiel, B='', VB='';
-  N3_LAMPES.forEach(function(l){ var v=new THREE.Vector3(l[0],l[1],l[2]).normalize(), c=new THREE.Color(l[3]).multiplyScalar(l[4]); var q='c+=vec3('+[c.r,c.g,c.b].map(function(x){ return x.toFixed(3); }).join()+')*smoothstep('+Math.cos(l[5]*1.12).toFixed(5)+','+Math.cos(l[5]*.9).toFixed(5)+',dot(d,vec3('+[v.x,v.y,v.z].map(function(x){ return x.toFixed(4); }).join()+')));'; B+=q; if(l[2]<.9) VB+=q; }); N3.lampes=VB;
-  var m=new THREE.Mesh(new THREE.SphereGeometry(50,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:C,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'precision highp float;varying vec3 vD;'+N3_CIEL+'void main(){vec3 d=normalize(vD),c;if(d.y>0.)c=n3Ciel(d,3.);else{vec3 r=vec3(d.x,-d.y,d.z);float F=.05+.95*pow(1.-min(1.,-d.y),5.);c=mix(vec3(.004,.010,.040)*mix(.35,1.,a),n3Ciel(r,4.),F*.8);}'+B+'gl_FragColor=vec4(c,1.);}'})); s.add(m);
-  var rt=g.fromScene(s,.012,.1,100); if(sc.studio) sc.studio.dispose(); sc.studio=rt; sc.scene.environment=rt.texture; g.dispose(); m.geometry.dispose(); m.material.dispose(); sc.studioA=C.a.value;
+  var R=sc.toile, S=R.studio, C=sc.uCiel, B='', VB='', k;
+  if(!S){
+    S=R.studio={g:new THREE.PMREMGenerator(sc.r),s:new THREE.Scene(),u:{}}; Object.keys(C).forEach(function(k){ S.u[k]={value:C[k].value}; });
+    N3_LAMPES.forEach(function(l){ var v=new THREE.Vector3(l[0],l[1],l[2]).normalize(), c=new THREE.Color(l[3]).multiplyScalar(l[4]); var q='c+=vec3('+[c.r,c.g,c.b].map(function(x){ return x.toFixed(3); }).join()+')*smoothstep('+Math.cos(l[5]*1.12).toFixed(5)+','+Math.cos(l[5]*.9).toFixed(5)+',dot(d,vec3('+[v.x,v.y,v.z].map(function(x){ return x.toFixed(4); }).join()+')));'; B+=q; if(l[2]<.9) VB+=q; }); N3.lampes=VB;
+    S.s.add(new THREE.Mesh(new THREE.SphereGeometry(50,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:S.u,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'precision highp float;varying vec3 vD;'+N3_CIEL+'void main(){vec3 d=normalize(vD),c;if(d.y>0.)c=n3Ciel(d,3.);else{vec3 r=vec3(d.x,-d.y,d.z);float F=.05+.95*pow(1.-min(1.,-d.y),5.);c=mix(vec3(.004,.010,.040)*mix(.35,1.,a),n3Ciel(r,4.),F*.8);}'+B+'gl_FragColor=vec4(c,1.);}'})));
+  }
+  for(k in S.u) S.u[k].value=C[k].value;
+  var rt=S.g.fromScene(S.s,.012,.1,100); if(sc.studio) sc.studio.dispose(); sc.studio=rt; sc.scene.environment=rt.texture; sc.studioA=C.a.value;
 }
 
 /* ============================================================
@@ -19800,7 +19868,7 @@ function n3FinCoq(sc,q,T){
    ============================================================ */
 function n3Toile(){
   var R=N3.R; if(R&&!R.perdu) return R; if(R){ if(R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas); Object.keys(N3.tex).forEach(function(k){ N3.tex[k].dispose(); }); }
-  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); n3Perdre(R); }); return R;
+  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); r.debug.checkShaderErrors=!!window.__n3Verif; R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); n3Perdre(R); }); return R;
 }
 /* une scène prend la toile ; celle qui la perd garde une photo d'elle-même */
 /* la carte graphique vient de lâcher (l'app est restée en fond, plus de mémoire) : ce n'est pas une panne
@@ -19832,9 +19900,10 @@ function n3Post(sc){
 function n3Rendre(sc){
   var r=sc.r, S=sc.scene, C=sc.cam, P=sc.post, M=sc.monde, u=sc.uCiel; if(!sc.w||!sc.base) return;
   if(sc.coq&&sc.coq.neuf&&sc.coq.visible) n3FinCoq(sc,sc.coq,sc.temps);
-  if(Math.abs(u.a.value-sc.studioA)>.06) n3Studio(sc);
+  /* les reflets suivent le jour, mais pas à chaque image : au plus quand ça se voit, puis une fois posé */
+  var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
-  if(sc.qual>0||sc.im%2){
+  if(sc.qual>2||sc.im%2){ /* le reflet dans la mer : une image sur deux suffit */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
@@ -19864,6 +19933,35 @@ function n3PasCiel(sc,dt,T){
 window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return !!N3.jeuxOk; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
 
 /* ============================================================
+   LA CADENCE : l'image s'adapte à l'appareil
+   On part du niveau qui allait bien la dernière fois ; on baisse dès que ça
+   peine, on remonte quand il reste de la marge.
+   ============================================================ */
+function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
+function n3Retenir(q){ try{ localStorage.setItem('coq:3dq',q); }catch(e){} }
+function n3Cadence(sc,brut,libre){
+  if(brut>300||window.__tb3Patient) return; var c=sc.cad; c.n++; c.s+=brut; if(c.n<40) return; var m=c.s/c.n, b=m<18.4?(c.b||0)+1:0; sc.cad={n:0,s:0,b:b}; if(sc.temps<1.2) return;
+  if(m>24){
+    var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet la qualité */
+    if(E&&m>31.5&&m<35.5&&Math.abs(m-E.m)<1.8){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
+    if(sc.bride&&m<38) return;
+    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else if(m>95) return 'lourd';
+  } else if(b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; sc.cad.b=0; sc.cadreSale=true; n3Retenir(sc.qual); }
+}
+/* ---------- les programmes de la carte graphique ----------
+   tous compilés en parallèle ; on attend sans rien bloquer, puis on les branche un par un.
+   La fonction rend « true » tant qu'il reste à faire. */
+function n3Programmes(sc){
+  var t0=0, l=null, vu={};
+  return function(){
+    var r=sc.r, P=sc.post, gl=r.getContext(), x, i, p;
+    if(!t0){ t0=Date.now(); r.setRenderTarget(P.im); r.compile(sc.scene,sc.cam); [P.flou,P.fin].forEach(function(m){ P.quad.material=m; r.compile(P.sc,P.cam); }); r.setRenderTarget(null); return true; }
+    if(!l){ x=gl.getExtension('KHR_parallel_shader_compile'); if(x&&Date.now()-t0<9000){ p=r.info.programs; for(i=0;i<p.length;i++){ if(vu[p[i].id]) continue; if(!gl.getProgramParameter(p[i].program,x.COMPLETION_STATUS_KHR)) return true; vu[p[i].id]=1; } } l=r.info.programs.slice(); }
+    if(!(p=l.shift())) return false; try{ p.getUniforms(); p.getAttributes(); }catch(e){} return true;
+  };
+}
+
+/* ============================================================
    LE MENU, NOUVELLE 3D : les cinq colonnes de noyer et de laiton,
    leurs bocaux et ce qui vit dedans. Mêmes gestes, mêmes règles que menu3d.js.
    ============================================================ */
@@ -19872,6 +19970,21 @@ var N3_RONDE={x1:[2.373,4.679],x2:[-.30,0],ya:[3.484,1.57],yb:[-3.087,-1.103],yc
 function n3Slot(sc,a){ var k=sc.k3||0, q=function(n){ return N3_RONDE[n][0]+(N3_RONDE[n][1]-N3_RONDE[n][0])*k; }, c=Math.cos(a), s=Math.sin(a), c2=Math.cos(2*a), s2=Math.sin(2*a); return {x:q('x1')*s+q('x2')*s2,y:q('ya')+q('yb')*c+q('yc')*c2,z:q('za')+q('zb')*c+q('zc')*c2,ry:-s*q('r'),av:tb3Doux((c-.4)/.6)}; }
 function n3Dore(){ return N3.dore||(N3.dore=new THREE.MeshStandardMaterial({color:'#FFC34D',metalness:1,roughness:.18})); }
 
+/* la zone de toucher épouse ce qu'on voit : pilier, coffre, bocal, couvercle et sa pomme */
+function n3ZoneGeo(){
+  if(N3.geo.zone) return N3.geo.zone; var P=[], I=[], C=THREE.CylinderGeometry, B=THREE.BoxGeometry, h=MN3_S+MN3_HP;
+  [[new C(.50,.50,7.4,10),-4.45],[new C(1,.52,.52,10),-.51],[new B(2.16,1.55,1.92),.505],[new C(.81,.81,MN3_HP+.06,16),MN3_S+MN3_HP/2],[new C(.90,.90,.34,16),h+.12],[new C(.20,.20,.44,8),h+.48]].forEach(function(o){ var g=o[0], p=g.attributes.position, n=P.length/3, i; for(i=0;i<p.count;i++) P.push(p.getX(i),p.getY(i)+o[1],p.getZ(i)); for(i=0;i<g.index.count;i++) I.push(g.index.getX(i)+n); g.dispose(); });
+  var r=N3.geo.zone=new THREE.BufferGeometry(); r.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3)); r.setIndex(I); r.computeBoundingSphere(); return r;
+}
+/* le doigt : la colonne qu'il voit, le coq compte pour celle où il est posé, et à côté on prend la plus proche */
+function n3Viser(sc,e,doigt){
+  var r=sc.canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, l=[], K=Object.keys(sc.cols), v=sc.vz||(sc.vz=new THREE.Vector3()), q, a, b=null; if(!(r.width>0)) return null;
+  sc.ray.setFromCamera({x:x/r.width*2-1,y:1-y/r.height*2},sc.cam); K.forEach(function(k){ if(sc.cols[k].G.visible) l.push(sc.cols[k].zone); }); q=sc.ray.intersectObjects(l,false)[0]; if(!doigt) return q?q.object.userData.col.id:null;
+  if(sc.coq.visible&&sc.cols[sc.coqE.id]){ try{ a=sc.ray.intersectObject(sc.coq,true)[0]; if(a&&(!q||a.distance<q.distance)) return sc.coqE.id; }catch(z){} }
+  if(q) return q.object.userData.col.id;
+  K.forEach(function(k){ var c=sc.cols[k], x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, d; [[-1.06,-.3],[1.06,-.3],[-1.06,3],[1.06,3]].forEach(function(p){ v.set(p[0],p[1],.9).applyMatrix4(c.G.matrixWorld).project(sc.cam); var X=(v.x+1)/2*r.width, Y=(1-v.y)/2*r.height; x0=Math.min(x0,X); x1=Math.max(x1,X); y0=Math.min(y0,Y); y1=Math.max(y1,Y); });
+    d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1)); if(d<22&&(!b||d<b.d)) b={k:k,d:d}; }); return b?b.k:null;
+}
 function n3Colonne(sc,md,i){
   var G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, lu={value:new THREE.Color(md.c)};
   var c={G:G,sc:sc,neuf:true,id:md.k,i:i,md:md,j:{c:md.c,n:md.n},lim:100,aff:0,niv:0,nivV:0,but:.2,ag:0,ch:0,px:0,pz:0,vx:0,vz:0,tx:0,tz:0,tvx:0,tvz:0,tour:0,choc:0,av:0,survol:0,ev:0,nais:9,r0:i*1.7+1,lampe:la,lueur:lu,y0:.085};
@@ -19889,7 +20002,7 @@ function n3Colonne(sc,md,i){
   c.plafond=new THREE.Mesh(new THREE.CircleGeometry(.60,32),n3Lumiere('#FFE2B0',3.2)); c.plafond.rotation.x=Math.PI/2; c.plafond.position.y=-.056; C.add(c.plafond);
   c.matO=n3Matiere({lampe:la,lueur:lu}); c.obj={partie:n3Coupe,folklore:n3Roue,profils:n3Pions,reglages:n3Rouages,libre:n3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
   c.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo(md.c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); c.halo.scale.set(6.2,6.2,1); c.halo.position.set(0,MN3_H+.9,-1.1); G.add(c.halo);
-  c.zone=new THREE.Mesh(new THREE.BoxGeometry(MN3_L+.1,MN3_S+MN3_HP+.5,MN3_P),new THREE.MeshBasicMaterial({visible:false})); c.zone.position.y=(MN3_S+MN3_HP+.5)/2; c.zone.userData.col=c; G.add(c.zone);
+  c.zone=new THREE.Mesh(n3ZoneGeo(),new THREE.MeshBasicMaterial({visible:false})); c.zone.userData.col=c; G.add(c.zone);
   sc.monde.add(G); return c;
 }
 /* la ligne d'info sous le nom : quand il y a la place, ou quand une partie est en cours */
@@ -19991,9 +20104,9 @@ function n3Boucle(sc){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!sc.boite.isConnected){ sc.perduT=(sc.perduT||0)+t-der; der=t; if(sc.perduT>30000) n3Finir(sc); return; } sc.perduT=0;
     if(sc.toile.perdu){ var b=sc.boite; n3Finir(sc); try{ apresRender3D(); }catch(e){} return; }
-    if(sc.toile.hote!==sc||!sc.vu||document.hidden||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31&&sc.temps>1){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>110){ N3.etat='lourd'; n3Finir(sc); try{ render(); }catch(e){} return; } } } }
+    if(sc.toile.hote!==sc||!sc.vu||document.hidden||ecrTiroir()||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)){ der=t; return; }
+    var brut=t-der, calme=sc.temps>sc.actif; if(brut<(calme?30:12.5)) return; der=t;
+    if(!calme&&n3Cadence(sc,brut,true)==='lourd'){ N3.etat='lourd'; n3Finir(sc); try{ render(); }catch(e){} return; }
     try{ n3PasScene(sc,Math.min(.06,brut/1000)); n3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('nouvelle 3D',e); N3.etat='non'; n3Finir(sc); try{ render(); }catch(x){} }
   });
 }
@@ -20734,7 +20847,7 @@ function tb3Base(boite,ancien){
   r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate=false; r.autoClear=false;
   var petit=Math.min(screen.width,screen.height)<700||matchMedia('(pointer:coarse)').matches;
   var sc={canvas:canvas,r:r,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,700),monde:new THREE.Group(),theme:themeApp(),
-    cols:{},ordre:[],file:[],temps:0,aube:0,aubeV:0,lent:t3ralenti(),q:petit?2:3,secousse:0,hp:1.9,rangs:1,vue:null,
+    cols:{},ordre:[],file:[],temps:0,aube:0,aubeV:0,lent:t3ralenti(),q:neuf?n3Niveau(petit):petit?2:3,secousse:0,hp:1.9,rangs:1,vue:null,
     libre:{x:0,y:0,w:1,h:1},prochBoum:0,ralenti:0,yaw:0,pit:0,zoom:1,main:0,focus:null,cartes:[],conf:null,cad:{n:0,s:0},actif:0,
     m4:new THREE.Matrix4(),e:new THREE.Euler(),v3:new THREE.Vector3(),un:new THREE.Vector3(),ray:new THREE.Raycaster()};
   sc.quat=new THREE.Quaternion(); sc.qual=sc.q; sc.q=sc.quat;
@@ -20787,7 +20900,7 @@ function tb3Post(sc){
 }
 function tb3Tailles(sc){
   var w=Math.max(2,sc.canvas.clientWidth), h=Math.max(2,sc.canvas.clientHeight), q=sc.qual;
-  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2.2,2.5]:[1,1.25,1.6,2])[q]);
+  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2,2.5]:[1,1.25,1.6,2])[q]);
   var cl=[w,h,d,q].join(); if(sc.w===w&&sc.h===h&&sc.d===d&&(!sc.neuf||sc.toile.taille===cl)) return false; if(sc.neuf) sc.toile.taille=cl;
   sc.w=w; sc.h=h; sc.d=d; sc.r.setPixelRatio(d); sc.r.setSize(w,h,false);
   var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=[.3,.36,.5,.6][q];
@@ -21097,9 +21210,10 @@ function tb3Boucle(sc){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!document.body.contains(sc.neuf?sc.boite:sc.canvas)){ absent+=t-der; der=t; if(absent>120000) tb3Detruire(sc); return; } absent=0;
     if(sc.neuf&&sc.toile.perdu){ tb3Detruire(sc); monterTB3(); return; } /* la carte graphique a lâché : on refait la scène */
-    if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
+    if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)||ecrTiroir()){ der=t; return; }
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<(calme?30:12.5)) return; der=t;
+    if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum)==='lourd'){ tb3Abandon(sc); return; } }
+    else if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
     try{ tb3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(!n3Lache(sc)) tb3Abandon(sc); }
   }
   requestAnimationFrame(f);
@@ -21548,7 +21662,7 @@ function mn3Creer(boite){
   sc.etapes=[function(){ if(sc.neuf) sc.geo={liquide:tb3GeoLiquide(MN3_RL)}; else mn3Geometries(sc); }].concat(MN3_MODES.map(function(m,i){ return function(){ sc.cols[m.k]=sc.neuf?n3Colonne(sc,m,i):mn3Colonne(sc,m,i); sc.ordre.push(m.k); }; })).concat([
     function(){ sc.bateau=mn3Bateau(); sc.monde.add(sc.bateau); sc.gabians=[0,1,2,3].map(function(i){ var o=sc.neuf?n3Gabian():mn3Gabian(); o.userData={p:i*1.31,r:7+i*1.9,h:6.2+(i%3)*.9,v:.13+.03*(i%2)}; sc.scene.add(o); return o; }); mn3Donnees(sc); mn3Cadrer(sc); },
     function(){ oeCreer(sc); },
-    function(){ /* les programmes de la carte graphique se préparent sans bloquer */ try{ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); }catch(e){} },
+    sc.neuf?n3Programmes(sc):function(){ /* les programmes de la carte graphique se préparent sans bloquer */ try{ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); }catch(e){} },
     function(){ if(!window.__tb3Manuel){ mn3Pas(sc,.016); tb3Rendre(sc); } }]);
   mn3Gestes(sc);
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(sc.neuf?sc.boite:sc.canvas); }catch(e){}
@@ -21557,8 +21671,10 @@ function mn3Creer(boite){
     if(sc.fini) return; sc.etapes.push(function(){ Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; }); Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; mn3Nommer(c); c.faceCle=null; mn3Face(sc,c); }); if(sc.cols.partie) sc.cols.partie.obj.repeindre(); if(sc.neuf&&sc.cols.libre) sc.cols.libre.obj.repeindre(); sc.cadreSale=true; }); mn3Etapes(sc); }); }catch(e){}
   mn3Boucle(sc); return sc;
 }
-function mn3Etapes(sc){ if(sc.enEtape||sc.fini) return; sc.enEtape=true; (function f(){ if(sc.fini) return; var e=sc.etapes.shift(); if(!e){ sc.enEtape=false; sc.pret=true; return; } try{ e(); }catch(x){ mn3Rater(sc,x); return; } setTimeout(f,window.__tb3Manuel?0:24); })(); }
-function mn3Finir(sc){ while(sc.etapes.length) sc.etapes.shift()(); sc.pret=true; }
+function mn3Etapes(sc){ if(sc.enEtape||sc.fini) return; sc.enEtape=true; (function f(){ if(sc.fini) return; var e=sc.etapes.shift(); if(!e){ sc.enEtape=false; sc.pret=true; return; } try{ if(e()===true) sc.etapes.unshift(e); }catch(x){ mn3Rater(sc,x); return; } setTimeout(f,window.__tb3Manuel?0:16); })(); }
+function mn3Finir(sc){ while(sc.etapes.length){ var e=sc.etapes.shift(); while(e()===true){} } sc.pret=true; }
+/* le menu est-il prêt à s'ouvrir sans figer l'écran ? (sinon on lance ou on continue sa préparation) */
+function mn3Attente(){ if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(MN3&&!!MN3.neuf!==n3Pret()&&!MN3.montre) mn3Detruire(MN3); var sc=MN3||mn3Preparer(); return !!sc&&!sc.pret; }
 function mn3Rater(sc,e){ MN3_RATE=true; if(window.console) console.warn('menu 3D',e); mn3Detruire(sc); }
 function mn3Preparer(){
   if(MN3||!mn3Voulu()||!mn3Possible()||!t3pret()) return MN3;
@@ -21737,25 +21853,26 @@ function mn3Boucle(sc){
   var der=performance.now();
   requestAnimationFrame(function f(t){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
-    if(!sc.montre||(sc.neuf&&sc.toile.hote!==sc)||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov')){ der=t; return; }
+    if(!sc.montre||(sc.neuf&&sc.toile.hote!==sc)||document.hidden||(typeof EL!=='undefined'&&EL.ouvert)||document.querySelector('#modale .ov,#tiroir.ouvert')){ der=t; return; }
     if(sc.perdu){ var v=MN3_MODES[sc.av].k; mn3Fermer({sec:true}); mn3Detruire(sc); mn3Ouvrir({vers:v}); return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.choix; if(brut<(calme?30:12.5)) return; der=t;
+    if(sc.neuf){ if(!calme&&!sc.choix&&n3Cadence(sc,brut,!sc.main)==='lourd'){ mn3Abandon(sc); return; } }
+    else if(!calme&&brut<400&&!sc.choix&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ mn3Abandon(sc); return; } } } }
     try{ mn3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('menu 3D',e); mn3Abandon(sc); }
   });
 }
 
 /* ---------- les gestes ---------- */
-function mn3Viseur(sc,e){ var r=sc.canvas.getBoundingClientRect(), l=[]; sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); Object.keys(sc.cols).forEach(function(k){ l.push(sc.cols[k].zone); }); var x=sc.ray.intersectObjects(l,false)[0]; return x?x.object.userData.col.id:null; }
+function mn3Viseur(sc,e,doigt){ if(sc.neuf) return n3Viser(sc,e,doigt); var r=sc.canvas.getBoundingClientRect(), l=[]; sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); Object.keys(sc.cols).forEach(function(k){ l.push(sc.cols[k].zone); }); var x=sc.ray.intersectObjects(l,false)[0]; return x?x.object.userData.col.id:null; }
 function mn3Gestes(sc){
   var c=sc.neuf?sc.boite:sc.canvas, P=null, roue=0; c.style.touchAction='none';   /* la nouvelle 3D partage sa toile : les gestes s'accrochent à la boîte */
-  c.addEventListener('pointerdown',function(e){ if(sc.choix||P) return; P={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,b:0,v:0,t:performance.now()}; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=1; sc.actif=sc.temps+8; });
+  c.addEventListener('pointerdown',function(e){ if(sc.choix||P) return; P={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,b:0,v:0,t:performance.now()}; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=1; sc.actif=sc.temps+8; });
   c.addEventListener('pointermove',function(e){
     var r=c.getBoundingClientRect(); if(e.pointerType==='mouse'){ sc.mx=(e.clientX-r.left)/r.width*2-1; sc.my=(e.clientY-r.top)/r.height*2-1; sc.actif=sc.temps+4; if(!P&&!sc.choix){ sc.survol=mn3Viseur(sc,e); c.style.cursor=sc.survol?'pointer':'grab'; } }
     if(!P||P.id!==e.pointerId) return; var dx=e.clientX-P.x, dy=e.clientY-P.y, t=performance.now(); P.b+=Math.abs(dx)+Math.abs(dy); if(P.b<=7) return; c.style.cursor='grabbing';
     var k=MN3_PAS/Math.max(120,Math.min(320,r.width*.36)); sc.ang+=dx*k; P.v=P.v*.7+dx*k/Math.max(.004,(t-P.t)/1000)*.3; sc.pit=Math.max(-.1,Math.min(.3,sc.pit+dy*.0016)); P.x=e.clientX; P.y=e.clientY; P.t=t; });
   function fin(e){ if(!P||P.id!==e.pointerId) return; var q=P; P=null; sc.main=0; c.style.cursor=''; sc.actif=sc.temps+8;
-    if(e.type==='pointerup'&&q.b<=7){ sc.angB=sc.ang; mn3Tourner(sc,sc.av); var id=mn3Viseur(sc,e); if(id) mn3Choisir(id); return; }
+    if(e.type==='pointerup'&&q.b<=7){ sc.angB=sc.ang; mn3Tourner(sc,sc.av); var id=mn3Viseur(sc,{clientX:q.x0,clientY:q.y0},true); if(id) mn3Choisir(id); return; }
     var v=performance.now()-q.t>90?0:Math.max(-7,Math.min(7,q.v)); sc.angB=Math.round((sc.ang+v*.16)/MN3_PAS)*MN3_PAS; }
   c.addEventListener('pointerup',fin); c.addEventListener('pointercancel',fin); c.addEventListener('pointerleave',function(){ sc.survol=null; sc.mx=sc.my=0; });
   c.addEventListener('wheel',function(e){ e.preventDefault(); var t=performance.now(); if(t-roue<230||Math.abs(e.deltaY)+Math.abs(e.deltaX)<6) return; roue=t; mn3Pousser((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)>0?1:-1); },{passive:false});
@@ -21806,7 +21923,8 @@ function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; r
 function boutonMenu3D(){ return mn3Voulu()&&mn3Possible()&&t3pret()?'<button class="btn mn3-retour" data-menu3d-ouvrir="1">Voir le menu en 3D</button>':''; }
 
 /* banc d'essai */
-window.__MN3__={ scene:function(){ return MN3; }, ouvrir:function(o){ return mn3Ouvrir(o); }, choisir:function(k){ mn3Choisir(k); }, pousser:function(n){ mn3Pousser(n); }, fermer:function(){ mn3Fermer(); },
+window.__vue=function(){ return vue; };
+window.__MN3__={ scene:function(){ return MN3; }, viser:function(e){ return mn3Viseur(MN3,e,true); }, pret:function(){ return !!(MN3&&MN3.pret); }, ouvrir:function(o){ return mn3Ouvrir(o); }, choisir:function(k){ mn3Choisir(k); }, pousser:function(n){ mn3Pousser(n); }, fermer:function(){ mn3Fermer(); },
   pas:function(s,f){ f=f||30; var n=Math.round(s*f); for(var i=0;i<n&&MN3;i++) mn3Pas(MN3,1/f); }, rendre:function(){ if(MN3) tb3Rendre(MN3); }, heure:function(v){ MN3.aubeV=MN3.aube=v; }, preparer:function(){ return !!mn3Preparer(); } };
 
 })();

@@ -518,7 +518,7 @@ function tb3Base(boite,ancien){
   r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate=false; r.autoClear=false;
   var petit=Math.min(screen.width,screen.height)<700||matchMedia('(pointer:coarse)').matches;
   var sc={canvas:canvas,r:r,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,1,.1,700),monde:new THREE.Group(),theme:themeApp(),
-    cols:{},ordre:[],file:[],temps:0,aube:0,aubeV:0,lent:t3ralenti(),q:petit?2:3,secousse:0,hp:1.9,rangs:1,vue:null,
+    cols:{},ordre:[],file:[],temps:0,aube:0,aubeV:0,lent:t3ralenti(),q:neuf?n3Niveau(petit):petit?2:3,secousse:0,hp:1.9,rangs:1,vue:null,
     libre:{x:0,y:0,w:1,h:1},prochBoum:0,ralenti:0,yaw:0,pit:0,zoom:1,main:0,focus:null,cartes:[],conf:null,cad:{n:0,s:0},actif:0,
     m4:new THREE.Matrix4(),e:new THREE.Euler(),v3:new THREE.Vector3(),un:new THREE.Vector3(),ray:new THREE.Raycaster()};
   sc.quat=new THREE.Quaternion(); sc.qual=sc.q; sc.q=sc.quat;
@@ -571,7 +571,7 @@ function tb3Post(sc){
 }
 function tb3Tailles(sc){
   var w=Math.max(2,sc.canvas.clientWidth), h=Math.max(2,sc.canvas.clientHeight), q=sc.qual;
-  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2.2,2.5]:[1,1.25,1.6,2])[q]);
+  var d=Math.min(window.devicePixelRatio||1,(sc.neuf?[1,1.5,2,2.5]:[1,1.25,1.6,2])[q]);
   var cl=[w,h,d,q].join(); if(sc.w===w&&sc.h===h&&sc.d===d&&(!sc.neuf||sc.toile.taille===cl)) return false; if(sc.neuf) sc.toile.taille=cl;
   sc.w=w; sc.h=h; sc.d=d; sc.r.setPixelRatio(d); sc.r.setSize(w,h,false);
   var W=Math.round(w*d), H=Math.round(h*d), P=sc.post, k=[.3,.36,.5,.6][q];
@@ -881,9 +881,10 @@ function tb3Boucle(sc){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!document.body.contains(sc.neuf?sc.boite:sc.canvas)){ absent+=t-der; der=t; if(absent>120000) tb3Detruire(sc); return; } absent=0;
     if(sc.neuf&&sc.toile.perdu){ tb3Detruire(sc); monterTB3(); return; } /* la carte graphique a lâché : on refait la scène */
-    if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
+    if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)||ecrTiroir()){ der=t; return; }
+    var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<(calme?30:12.5)) return; der=t;
+    if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum)==='lourd'){ tb3Abandon(sc); return; } }
+    else if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
     try{ tb3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(!n3Lache(sc)) tb3Abandon(sc); }
   }
   requestAnimationFrame(f);

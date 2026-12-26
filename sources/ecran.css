@@ -1,0 +1,15 @@
+/* ============================================================
+   APP POSÉE SUR L'ÉCRAN D'ACCUEIL (iPhone)
+   iOS 26 et 27 mesurent l'écran trop court, de la hauteur de la barre du haut,
+   tant que la page est plus petite que l'écran. Quand il se corrige, l'image
+   saute et le toucher ne tombe plus au bon endroit. Ici la page et tous les
+   écrans pleins ont tout de suite la vraie hauteur.
+   ============================================================ */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html,body{height:100vh;min-height:100vh}
+  #splash,#menu3d,#tiroir,#bilan,#enligne,#decor,#arb-buzz,.ov,.tb,.fen-tir,.tn-bras,.ph-o,.trash,.cer-ov,.el-fen{bottom:auto;height:100vh}
+}
+/* « Jouer » touché avant que la 3D soit prête : le bouton le dit */
+#splash.attend .jouer{position:relative;pointer-events:none}
+#splash.attend .jouer .j-rond{display:inline-block;width:.86em;height:.86em;margin-left:.5em;vertical-align:-.1em;border-radius:50%;border:.14em solid currentColor;border-right-color:transparent;animation:j-rond .8s linear infinite}
+@keyframes j-rond{to{transform:rotate(1turn)}}

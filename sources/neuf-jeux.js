@@ -25,9 +25,9 @@ function n3Boucle(sc){
     if(sc.fini) return; requestAnimationFrame(f); if(window.__tb3Manuel) return;
     if(!sc.boite.isConnected){ sc.perduT=(sc.perduT||0)+t-der; der=t; if(sc.perduT>30000) n3Finir(sc); return; } sc.perduT=0;
     if(sc.toile.perdu){ var b=sc.boite; n3Finir(sc); try{ apresRender3D(); }catch(e){} return; }
-    if(sc.toile.hote!==sc||!sc.vu||document.hidden||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)){ der=t; return; }
-    var brut=t-der, calme=sc.temps>sc.actif; if(calme&&brut<30) return; der=t;
-    if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=45){ var m=sc.cad.s/45; sc.cad={n:0,s:0}; if(m>31&&sc.temps>1){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>110){ N3.etat='lourd'; n3Finir(sc); try{ render(); }catch(e){} return; } } } }
+    if(sc.toile.hote!==sc||!sc.vu||document.hidden||ecrTiroir()||mn3Ouvert()||(typeof EL!=='undefined'&&EL.ouvert)){ der=t; return; }
+    var brut=t-der, calme=sc.temps>sc.actif; if(brut<(calme?30:12.5)) return; der=t;
+    if(!calme&&n3Cadence(sc,brut,true)==='lourd'){ N3.etat='lourd'; n3Finir(sc); try{ render(); }catch(e){} return; }
     try{ n3PasScene(sc,Math.min(.06,brut/1000)); n3Rendre(sc); }catch(e){ if(n3Lache(sc)) return; if(window.console) console.warn('nouvelle 3D',e); N3.etat='non'; n3Finir(sc); try{ render(); }catch(x){} }
   });
 }

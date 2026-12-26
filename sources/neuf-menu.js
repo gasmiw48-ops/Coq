@@ -7,6 +7,21 @@ var N3_RONDE={x1:[2.373,4.679],x2:[-.30,0],ya:[3.484,1.57],yb:[-3.087,-1.103],yc
 function n3Slot(sc,a){ var k=sc.k3||0, q=function(n){ return N3_RONDE[n][0]+(N3_RONDE[n][1]-N3_RONDE[n][0])*k; }, c=Math.cos(a), s=Math.sin(a), c2=Math.cos(2*a), s2=Math.sin(2*a); return {x:q('x1')*s+q('x2')*s2,y:q('ya')+q('yb')*c+q('yc')*c2,z:q('za')+q('zb')*c+q('zc')*c2,ry:-s*q('r'),av:tb3Doux((c-.4)/.6)}; }
 function n3Dore(){ return N3.dore||(N3.dore=new THREE.MeshStandardMaterial({color:'#FFC34D',metalness:1,roughness:.18})); }
 
+/* la zone de toucher épouse ce qu'on voit : pilier, coffre, bocal, couvercle et sa pomme */
+function n3ZoneGeo(){
+  if(N3.geo.zone) return N3.geo.zone; var P=[], I=[], C=THREE.CylinderGeometry, B=THREE.BoxGeometry, h=MN3_S+MN3_HP;
+  [[new C(.50,.50,7.4,10),-4.45],[new C(1,.52,.52,10),-.51],[new B(2.16,1.55,1.92),.505],[new C(.81,.81,MN3_HP+.06,16),MN3_S+MN3_HP/2],[new C(.90,.90,.34,16),h+.12],[new C(.20,.20,.44,8),h+.48]].forEach(function(o){ var g=o[0], p=g.attributes.position, n=P.length/3, i; for(i=0;i<p.count;i++) P.push(p.getX(i),p.getY(i)+o[1],p.getZ(i)); for(i=0;i<g.index.count;i++) I.push(g.index.getX(i)+n); g.dispose(); });
+  var r=N3.geo.zone=new THREE.BufferGeometry(); r.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3)); r.setIndex(I); r.computeBoundingSphere(); return r;
+}
+/* le doigt : la colonne qu'il voit, le coq compte pour celle où il est posé, et à côté on prend la plus proche */
+function n3Viser(sc,e,doigt){
+  var r=sc.canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, l=[], K=Object.keys(sc.cols), v=sc.vz||(sc.vz=new THREE.Vector3()), q, a, b=null; if(!(r.width>0)) return null;
+  sc.ray.setFromCamera({x:x/r.width*2-1,y:1-y/r.height*2},sc.cam); K.forEach(function(k){ if(sc.cols[k].G.visible) l.push(sc.cols[k].zone); }); q=sc.ray.intersectObjects(l,false)[0]; if(!doigt) return q?q.object.userData.col.id:null;
+  if(sc.coq.visible&&sc.cols[sc.coqE.id]){ try{ a=sc.ray.intersectObject(sc.coq,true)[0]; if(a&&(!q||a.distance<q.distance)) return sc.coqE.id; }catch(z){} }
+  if(q) return q.object.userData.col.id;
+  K.forEach(function(k){ var c=sc.cols[k], x0=1e9, x1=-1e9, y0=1e9, y1=-1e9, d; [[-1.06,-.3],[1.06,-.3],[-1.06,3],[1.06,3]].forEach(function(p){ v.set(p[0],p[1],.9).applyMatrix4(c.G.matrixWorld).project(sc.cam); var X=(v.x+1)/2*r.width, Y=(1-v.y)/2*r.height; x0=Math.min(x0,X); x1=Math.max(x1,X); y0=Math.min(y0,Y); y1=Math.max(y1,Y); });
+    d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1)); if(d<22&&(!b||d<b.d)) b={k:k,d:d}; }); return b?b.k:null;
+}
 function n3Colonne(sc,md,i){
   var G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, lu={value:new THREE.Color(md.c)};
   var c={G:G,sc:sc,neuf:true,id:md.k,i:i,md:md,j:{c:md.c,n:md.n},lim:100,aff:0,niv:0,nivV:0,but:.2,ag:0,ch:0,px:0,pz:0,vx:0,vz:0,tx:0,tz:0,tvx:0,tvz:0,tour:0,choc:0,av:0,survol:0,ev:0,nais:9,r0:i*1.7+1,lampe:la,lueur:lu,y0:.085};
@@ -24,7 +39,7 @@ function n3Colonne(sc,md,i){
   c.plafond=new THREE.Mesh(new THREE.CircleGeometry(.60,32),n3Lumiere('#FFE2B0',3.2)); c.plafond.rotation.x=Math.PI/2; c.plafond.position.y=-.056; C.add(c.plafond);
   c.matO=n3Matiere({lampe:la,lueur:lu}); c.obj={partie:n3Coupe,folklore:n3Roue,profils:n3Pions,reglages:n3Rouages,libre:n3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
   c.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo(md.c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); c.halo.scale.set(6.2,6.2,1); c.halo.position.set(0,MN3_H+.9,-1.1); G.add(c.halo);
-  c.zone=new THREE.Mesh(new THREE.BoxGeometry(MN3_L+.1,MN3_S+MN3_HP+.5,MN3_P),new THREE.MeshBasicMaterial({visible:false})); c.zone.position.y=(MN3_S+MN3_HP+.5)/2; c.zone.userData.col=c; G.add(c.zone);
+  c.zone=new THREE.Mesh(n3ZoneGeo(),new THREE.MeshBasicMaterial({visible:false})); c.zone.userData.col=c; G.add(c.zone);
   sc.monde.add(G); return c;
 }
 /* la ligne d'info sous le nom : quand il y a la place, ou quand une partie est en cours */

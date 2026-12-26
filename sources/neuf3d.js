@@ -18,6 +18,7 @@ function n3Charger(){
     var img=n3Image;
     N3.etat='charge';
     Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp')])
+      .then(function(){ return new Promise(function(o,x){ (function f(){ try{ if(n3GrainTranche()) setTimeout(f,12); else o(); }catch(e){ x(e); } })(); }); })
       .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerJeux,900); setTimeout(n3ChargerTable,1800); }).catch(non);
   });
 }
@@ -59,9 +60,13 @@ function n3Mot(s){
 
 /* ---------- les textures ---------- */
 /* le grain : bois, métal, pierre, émail ; rouge = valeur, vert = relief, bleu et alpha = pente */
+/* une tranche par matière (bois, métal, pierre, émail) : le téléphone ne se fige pas au lancement */
+function n3GrainTranche(){
+  var G=N3.grainD, im=N3.img.grain, S=im.naturalHeight/2, F=[2.2,1.1,3.2,.8], i, j; if(!G) G=N3.grainD={D:new Uint8Array(S*S*4*4),k:0,S:S,c:document.createElement('canvas')};
+  if(G.k>=4) return false; var k=G.k++, D=G.D, c=G.c; c.width=S; c.height=S*2; var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,-k*S,0); var d=x.getImageData(0,0,S,S*2).data, o=k*S*S*4, f=F[k]; for(j=0;j<S;j++){ var jh=(S+(j+1)%S)*S, jb=(S+(j+S-1)%S)*S, jc=(S+j)*S; for(i=0;i<S;i++){ var q=o+(j*S+i)*4, h=d[(jc+i)*4], dx=(d[(jc+(i+1)%S)*4]-d[(jc+(i+S-1)%S)*4])*f, dy=(d[(jh+i)*4]-d[(jb+i)*4])*f; D[q]=d[(j*S+i)*4]; D[q+1]=h; D[q+2]=Math.max(0,Math.min(255,127.5-dx)); D[q+3]=Math.max(0,Math.min(255,127.5-dy)); } } if(G.k===4) G.c=null; return G.k<4;
+}
 function n3Grain(){
-  if(N3.tex.grain) return N3.tex.grain; var im=N3.img.grain, S=im.naturalHeight/2, c=document.createElement('canvas'); c.width=S*4; c.height=S*2; var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0); var D=new Uint8Array(S*S*4*4), W=S*4, F=[2.2,1.1,3.2,.8], k,i,j;
-  for(k=0;k<4;k++){ var d=x.getImageData(k*S,0,S,S*2).data, o=k*S*S*4, f=F[k]; for(j=0;j<S;j++){ var jh=(S+(j+1)%S)*S, jb=(S+(j+S-1)%S)*S, jc=(S+j)*S; for(i=0;i<S;i++){ var q=o+(j*S+i)*4, h=d[(jc+i)*4], dx=(d[(jc+(i+1)%S)*4]-d[(jc+(i+S-1)%S)*4])*f, dy=(d[(jh+i)*4]-d[(jb+i)*4])*f; D[q]=d[(j*S+i)*4]; D[q+1]=h; D[q+2]=Math.max(0,Math.min(255,127.5-dx)); D[q+3]=Math.max(0,Math.min(255,127.5-dy)); } } }
+  if(N3.tex.grain) return N3.tex.grain; while(n3GrainTranche()){} var D=N3.grainD.D, S=N3.grainD.S;
   var t=N3.tex.grain=new THREE.DataArrayTexture(D,S,S,4); t.format=THREE.RGBAFormat; t.type=THREE.UnsignedByteType; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.generateMipmaps=true; t.anisotropy=4; t.needsUpdate=true; return t;
 }
 /* la table des couleurs de Blender (AgX) */
@@ -123,11 +128,15 @@ function n3PoserMer(sc){
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
 var N3_LAMPES=[[-.45,.63,.78,'#FFE6CC',9,.16],[.62,.42,.80,'#BFD0FF',3.,.17],[-.62,.60,-.40,'#FF8A34',12,.18],[.60,.68,-.38,'#FFA04A',13,.17],[0,-.10,1,'#FFC9A0',1.1,.34]];
 function n3Studio(sc){
-  var s=new THREE.Scene(), g=new THREE.PMREMGenerator(sc.r), C=sc.uCiel, B='', VB='';
-  N3_LAMPES.forEach(function(l){ var v=new THREE.Vector3(l[0],l[1],l[2]).normalize(), c=new THREE.Color(l[3]).multiplyScalar(l[4]); var q='c+=vec3('+[c.r,c.g,c.b].map(function(x){ return x.toFixed(3); }).join()+')*smoothstep('+Math.cos(l[5]*1.12).toFixed(5)+','+Math.cos(l[5]*.9).toFixed(5)+',dot(d,vec3('+[v.x,v.y,v.z].map(function(x){ return x.toFixed(4); }).join()+')));'; B+=q; if(l[2]<.9) VB+=q; }); N3.lampes=VB;
-  var m=new THREE.Mesh(new THREE.SphereGeometry(50,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:C,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'precision highp float;varying vec3 vD;'+N3_CIEL+'void main(){vec3 d=normalize(vD),c;if(d.y>0.)c=n3Ciel(d,3.);else{vec3 r=vec3(d.x,-d.y,d.z);float F=.05+.95*pow(1.-min(1.,-d.y),5.);c=mix(vec3(.004,.010,.040)*mix(.35,1.,a),n3Ciel(r,4.),F*.8);}'+B+'gl_FragColor=vec4(c,1.);}'})); s.add(m);
-  var rt=g.fromScene(s,.012,.1,100); if(sc.studio) sc.studio.dispose(); sc.studio=rt; sc.scene.environment=rt.texture; g.dispose(); m.geometry.dispose(); m.material.dispose(); sc.studioA=C.a.value;
+  var R=sc.toile, S=R.studio, C=sc.uCiel, B='', VB='', k;
+  if(!S){
+    S=R.studio={g:new THREE.PMREMGenerator(sc.r),s:new THREE.Scene(),u:{}}; Object.keys(C).forEach(function(k){ S.u[k]={value:C[k].value}; });
+    N3_LAMPES.forEach(function(l){ var v=new THREE.Vector3(l[0],l[1],l[2]).normalize(), c=new THREE.Color(l[3]).multiplyScalar(l[4]); var q='c+=vec3('+[c.r,c.g,c.b].map(function(x){ return x.toFixed(3); }).join()+')*smoothstep('+Math.cos(l[5]*1.12).toFixed(5)+','+Math.cos(l[5]*.9).toFixed(5)+',dot(d,vec3('+[v.x,v.y,v.z].map(function(x){ return x.toFixed(4); }).join()+')));'; B+=q; if(l[2]<.9) VB+=q; }); N3.lampes=VB;
+    S.s.add(new THREE.Mesh(new THREE.SphereGeometry(50,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:S.u,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'precision highp float;varying vec3 vD;'+N3_CIEL+'void main(){vec3 d=normalize(vD),c;if(d.y>0.)c=n3Ciel(d,3.);else{vec3 r=vec3(d.x,-d.y,d.z);float F=.05+.95*pow(1.-min(1.,-d.y),5.);c=mix(vec3(.004,.010,.040)*mix(.35,1.,a),n3Ciel(r,4.),F*.8);}'+B+'gl_FragColor=vec4(c,1.);}'})));
+  }
+  for(k in S.u) S.u[k].value=C[k].value;
+  var rt=S.g.fromScene(S.s,.012,.1,100); if(sc.studio) sc.studio.dispose(); sc.studio=rt; sc.scene.environment=rt.texture; sc.studioA=C.a.value;
 }
 
 /* ============================================================
@@ -200,7 +209,7 @@ function n3FinCoq(sc,q,T){
    ============================================================ */
 function n3Toile(){
   var R=N3.R; if(R&&!R.perdu) return R; if(R){ if(R.canvas.parentNode) R.canvas.parentNode.removeChild(R.canvas); Object.keys(N3.tex).forEach(function(k){ N3.tex[k].dispose(); }); }
-  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); n3Perdre(R); }); return R;
+  var c=document.createElement('canvas'), r=new THREE.WebGLRenderer({canvas:c,antialias:false,alpha:false,powerPreference:'high-performance'}); r.debug.checkShaderErrors=!!window.__n3Verif; R=N3.R={canvas:c,r:r,hote:null,post:null,taille:''}; c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); n3Perdre(R); }); return R;
 }
 /* une scène prend la toile ; celle qui la perd garde une photo d'elle-même */
 /* la carte graphique vient de lâcher (l'app est restée en fond, plus de mémoire) : ce n'est pas une panne
@@ -232,9 +241,10 @@ function n3Post(sc){
 function n3Rendre(sc){
   var r=sc.r, S=sc.scene, C=sc.cam, P=sc.post, M=sc.monde, u=sc.uCiel; if(!sc.w||!sc.base) return;
   if(sc.coq&&sc.coq.neuf&&sc.coq.visible) n3FinCoq(sc,sc.coq,sc.temps);
-  if(Math.abs(u.a.value-sc.studioA)>.06) n3Studio(sc);
+  /* les reflets suivent le jour, mais pas à chaque image : au plus quand ça se voit, puis une fois posé */
+  var ec=Math.abs(u.a.value-sc.studioA); if(ec>.16||(ec>.02&&Math.abs(sc.aube-sc.aubeV)<.004&&!sc.main&&!sc.choix)) n3Studio(sc);
   u.iP.value.copy(C.projectionMatrixInverse); u.cW.value.copy(C.matrixWorld); r.setClearColor(0,0); sc.im=(sc.im||0)+1;
-  if(sc.qual>0||sc.im%2){
+  if(sc.qual>2||sc.im%2){ /* le reflet dans la mer : une image sur deux suffit */
     sc.mer.visible=sc.ciel.visible=false; M.scale.y=-1; var bv=(sc.bulles||[]); bv.forEach(function(b){ b.visible=false; }); sc.cartes.forEach(function(g){ g.userData.v=g.visible; g.visible=false; });
     tb3Couper(sc,C); r.setRenderTarget(P.ref); r.clear(); r.render(S,C); C.projectionMatrix.copy(sc.mProj);
     sc.mer.visible=sc.ciel.visible=true; M.scale.y=1; bv.forEach(function(b){ b.visible=true; }); sc.cartes.forEach(function(g){ g.visible=g.userData.v; });
@@ -262,3 +272,32 @@ function n3PasCiel(sc,dt,T){
   sc.cle.intensity=.95+1.2*a; sc.rives.forEach(function(d,i){ d.intensity=d.userData.i*(i<2?.22+.78*a:1.5-.5*a); }); sc.contre.intensity=1.2*a; sc.coq.matiere.userData.u.uSo.value=.15+.85*a;
 }
 window.__N3__={etat:function(){ return N3.etat; }, n3:N3, jeux:function(){ return !!N3.jeuxOk; }, scene:function(){ return N3.R&&N3.R.hote; }, pas:function(s,f){ f=f||30; var sc=N3.R&&N3.R.hote, n=Math.round(s*f); for(var i=0;i<n&&sc&&sc.jeu;i++) n3PasScene(sc,1/f); }, rendre:function(){ var sc=N3.R&&N3.R.hote; if(sc){ if(sc.cadreSale) n3PasScene(sc,.001); n3Rendre(sc); } }, apres:function(){ apresRender3D(); }};
+
+/* ============================================================
+   LA CADENCE : l'image s'adapte à l'appareil
+   On part du niveau qui allait bien la dernière fois ; on baisse dès que ça
+   peine, on remonte quand il reste de la marge.
+   ============================================================ */
+function n3Niveau(petit){ var q=NaN; try{ q=parseInt(localStorage.getItem('coq:3dq'),10); }catch(e){} return q>=0&&q<=3?q:petit?2:3; }
+function n3Retenir(q){ try{ localStorage.setItem('coq:3dq',q); }catch(e){} }
+function n3Cadence(sc,brut,libre){
+  if(brut>300||window.__tb3Patient) return; var c=sc.cad; c.n++; c.s+=brut; if(c.n<40) return; var m=c.s/c.n, b=m<18.4?(c.b||0)+1:0; sc.cad={n:0,s:0,b:b}; if(sc.temps<1.2) return;
+  if(m>24){
+    var E=sc.essaiQ; /* baisser n'a rien changé : c'est l'iPhone qui se limite à 30 images (économie d'énergie), on remet la qualité */
+    if(E&&m>31.5&&m<35.5&&Math.abs(m-E.m)<1.8){ sc.bride=true; sc.essaiQ=null; sc.qual=E.q; sc.cadreSale=true; n3Retenir(sc.qual); return; }
+    if(sc.bride&&m<38) return;
+    if(sc.qual>0){ sc.essaiQ={m:m,q:sc.qual}; sc.qual--; sc.qmax=sc.qual; sc.cadreSale=true; n3Retenir(sc.qual); } else if(m>95) return 'lourd';
+  } else if(b>=5&&libre&&sc.qual<(sc.qmax===undefined?3:sc.qmax)){ sc.qual++; sc.cad.b=0; sc.cadreSale=true; n3Retenir(sc.qual); }
+}
+/* ---------- les programmes de la carte graphique ----------
+   tous compilés en parallèle ; on attend sans rien bloquer, puis on les branche un par un.
+   La fonction rend « true » tant qu'il reste à faire. */
+function n3Programmes(sc){
+  var t0=0, l=null, vu={};
+  return function(){
+    var r=sc.r, P=sc.post, gl=r.getContext(), x, i, p;
+    if(!t0){ t0=Date.now(); r.setRenderTarget(P.im); r.compile(sc.scene,sc.cam); [P.flou,P.fin].forEach(function(m){ P.quad.material=m; r.compile(P.sc,P.cam); }); r.setRenderTarget(null); return true; }
+    if(!l){ x=gl.getExtension('KHR_parallel_shader_compile'); if(x&&Date.now()-t0<9000){ p=r.info.programs; for(i=0;i<p.length;i++){ if(vu[p[i].id]) continue; if(!gl.getProgramParameter(p[i].program,x.COMPLETION_STATUS_KHR)) return true; vu[p[i].id]=1; } } l=r.info.programs.slice(); }
+    if(!(p=l.shift())) return false; try{ p.getUniforms(); p.getAttributes(); }catch(e){} return true;
+  };
+}
