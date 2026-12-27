@@ -50,8 +50,10 @@ TITRES={'cafcb67':"Le serveur reste éveillé tout seul, même quand personne ne
  '47b8e24':"Nouveaux graphismes 3D du menu, sculptés un par un : noyer, laiton, verre, coq à vraies plumes, Marseille au soleil levant"}
 CACHE=re.compile(r'^(Tests |Atelier |Outils |Sources complètes|Mise en ligne (demandée|validée|:)|Fusion )')
 def propre(s):
+    if '\n' in s: return '\n'.join(propre(x) for x in s.split('\n'))
     s=re.sub(r'\s*\((à valider|validé|validée)[^)]*\)','',s); s=re.sub(r',? à valider par Wass','',s); s=re.sub(r'^Essai : ','',s); return s[0].upper()+s[1:]
-L=[l.strip('\n').split('\x1f') for l in subprocess.check_output(['git','log','--reverse','--format=%ct%x1f%h%x1f%s%x1f%(trailers:key=Version,valueonly,separator=%x20)%x1e',BR],text=True,cwd=DEPOT).split('\x1e') if l.strip('\n')]
+L=[l.strip('\n').split('\x1f') for l in subprocess.check_output(['git','log','--reverse','--format=%ct%x1f%h%x1f%s%x1f%B%x1e',BR],text=True,cwd=DEPOT).split('\x1e') if l.strip('\n')]
+for l in L: l[3]='\n'.join(x.strip() for x in re.findall(r'^Version:[ \t]*(.+)$',l[3],re.M))   # plusieurs lignes « Version: » = plusieurs phrases
 C=sorted(((D.datetime.fromtimestamp(int(a),PARIS),h[:7],(v or TITRES.get(h[:7]) or s)) for a,h,s,v in L),key=lambda x:x[0])
 SEUIL,TETE=120,60; par={}; seances=0; av=None
 for t,h,s in C:
@@ -102,6 +104,6 @@ e("Cet abonnement sert aussi à tes autres projets : le Coq n'en est qu'une part
 e("=== TOUTES LES VERSIONS ==="); e(""); e("La plus récente en haut."); e("")
 for titre,l in reversed(blocs):
     e("--- %s ---"%titre); e("")
-    for k,t,x in reversed(l): e("n° %d%s : %s"%(k,", "+heure(t) if t else "",x))
+    for k,t,x in reversed(l): e("n° %d%s :%s"%(k,", "+heure(t) if t else "","".join("\n   - "+y for y in x.split('\n')) if '\n' in x else " "+x))
     e("")
 os.makedirs(os.path.dirname(SORTIE),exist_ok=True); open(SORTIE,'w',encoding='utf-8-sig',newline='\r\n').write('\n'.join(o)); print(NB,'versions,',TOT,'heures,',mois,'mois ->',SORTIE)
