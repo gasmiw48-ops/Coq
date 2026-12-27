@@ -160,3 +160,47 @@
 @media (prefers-reduced-motion:reduce){ .sa-fondu{animation:none} }
 #enligne.salle .el-titre{min-width:0} #enligne.salle .el-titre i{font-style:normal;font-weight:inherit} #enligne.salle .el-titre b{white-space:nowrap}
 @media (max-width:460px){ #enligne.salle .el-titre i{display:none} #enligne.salle .el-tete{gap:6px} }
+
+/* ---------- les comptes : les totaux qui montent dans le noir ---------- */
+.sa-comptes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;font-family:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;font-stretch:condensed}
+.sa-vaut{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.sa-vaut b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:5px 12px 6px;border-radius:999px;background:rgba(8,10,30,.78);box-shadow:0 0 0 1px rgba(255,211,107,.5);font-weight:700;font-size:13.5px;line-height:1.15;white-space:nowrap;color:#FFE3A0}
+.sa-tot{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.sa-tot b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);min-width:1.1em;padding:.02em .26em .06em;border-radius:.34em;background:rgba(8,10,30,.62);font-weight:800;font-size:clamp(34px,10.5vw,50px);line-height:1;letter-spacing:-.02em;text-align:center;color:#FFF3DC;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(255,196,96,.55);transition:color .25s,background .25s}
+.sa-tot.net b{color:#FFD36B}
+.sa-tot.rouge b{color:#FF9486;background:rgba(74,12,18,.72);text-shadow:0 0 20px rgba(255,90,70,.6)}
+.sa-tot.vert b{color:#8FF0D2;background:rgba(8,58,50,.74);text-shadow:0 0 22px rgba(110,240,200,.65)}
+.sa-tot{transition:opacity .25s} .sa-comptes.dit .sa-tot.net{opacity:.22}
+.sa-tot b.coup{animation:sa-coup .42s cubic-bezier(.2,1.5,.4,1)}
+.sa-ann{position:absolute;left:0;right:0;transform:translateY(-50%);text-align:center;animation:sa-ann 1.9s cubic-bezier(.2,.9,.3,1) both}
+.sa-ann b{display:inline-block;padding:0 14px;font-weight:800;font-size:clamp(38px,12.5vw,60px);line-height:1.02;letter-spacing:-.015em;color:#FFD36B;text-shadow:0 2px 0 #7A3E06,0 5px 16px rgba(0,0,0,.7),0 0 34px rgba(255,190,90,.6)}
+.sa-ann.vert b{color:#A6F5DB;text-shadow:0 2px 0 #0B5A49,0 5px 16px rgba(0,0,0,.7),0 0 36px rgba(110,240,200,.7)}
+.sa-ann.rouge b{color:#FF9B8D;text-shadow:0 2px 0 #6E1510,0 5px 16px rgba(0,0,0,.7),0 0 36px rgba(255,90,70,.7)}
+@keyframes sa-ann{0%{opacity:0;transform:translateY(-50%) scale(1.7)}14%{opacity:1;transform:translateY(-50%) scale(.97)}20%,78%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.04)}}
+@keyframes sa-coup{0%{transform:translate(-50%,-50%) scale(1)}35%{transform:translate(-50%,-50%) scale(1.42)}100%{transform:translate(-50%,-50%) scale(1)}}
+.sa-passer{margin-top:auto;align-self:center;padding-bottom:4px}
+.sa-passer .el-btn{min-height:44px;padding:0 24px;border-radius:999px;background:rgba(14,18,46,.72);border:1px solid rgba(255,226,170,.28);color:#F4E9D6;box-shadow:none}
+/* quelqu'un ne joue plus */
+.sa-absent{display:flex;align-items:center;gap:12px;align-self:center;margin-top:6px;padding:6px 6px 6px 15px;border-radius:999px;background:rgba(14,18,46,.88);border:1px solid rgba(255,226,170,.24);color:#F4E9D6;font-size:14px}
+#enligne.salle .sa-absent{pointer-events:auto}
+#enligne .sa-absent .el-btn{min-height:44px;margin:0;padding:0 16px;border-radius:999px;width:auto}
+.es-j{position:relative}
+.es-x{position:absolute;top:-4px;right:2px;width:44px;height:44px;border:0;padding:0;background:none;color:#FFF3DC;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.es-x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#3A1420;border:1px solid #FF7A66;z-index:-1}
+.es-x{isolation:isolate}
+/* le classement de la partie */
+.eb-cl-t{margin:16px 0 6px;text-align:left}
+.eb-cl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:5px}
+.eb-cl li{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto;align-items:baseline;gap:9px;padding:9px 13px 9px 9px;border-radius:13px;background:#0F1530;border-left:4px solid var(--jc);text-align:left}
+.eb-cl b{font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:19px;text-align:center;color:#FFF3DC}
+.eb-cl li:first-child{background:rgba(245,184,65,.16)}.eb-cl li:first-child b{color:#F5B841}
+.eb-cl span{font-weight:700;font-size:16px}
+.eb-cl small{font-size:13px;color:var(--el-gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb-cl i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eb-qui{margin:12px 0 10px;font-size:15.5px}
+.el-fen.quitte .el-fen-in{max-width:420px}
+.el-fen.quitte .el-btn+.el-btn{margin-top:9px}
+#enligne .el-btn[disabled]{opacity:.5;cursor:default}
+@media (min-width:900px){ .sa-tot b{font-size:64px} .sa-ann b{font-size:92px} }
+@media (max-height:480px){ .sa-tot b{font-size:34px} .sa-passer{align-self:flex-end} }
+@media (prefers-reduced-motion:reduce){ .sa-tot b.coup{animation:none} .sa-ann{animation-name:sa-ann2} @keyframes sa-ann2{0%,80%{opacity:1}100%{opacity:0}} }

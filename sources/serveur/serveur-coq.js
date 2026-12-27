@@ -9,7 +9,7 @@
 function coqCodeTable(){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ', c=''; for(var i=0;i<4;i++) c+=a[coqHasard(a.length)]; return c; }
 /* un message par joueur, sur un canal que lui seul connaît */
 function coqMessages(code,version,etat,cles,maintenant){
-  return etat.joueurs.filter(function(j){ return cles[j.id]; }).map(function(j){ return {topic:'coq-'+code+'-'+cles[j.id].slice(0,32),event:'etat',payload:{etat:coqVue(etat,j.id),version:version,maintenant:maintenant}}; });
+  return Object.keys(cles).map(function(id){ var j=coqJ(etat,id); return {topic:'coq-'+code+'-'+cles[id].slice(0,32),event:'etat',payload:{etat:coqVue(etat,j&&!j.parti?id:null),version:version,maintenant:maintenant}}; });
 }
 async function servirCoq(q,S){
   if(!q||typeof q!=='object') return {err:'Demande illisible.'};
@@ -32,9 +32,11 @@ async function servirCoq(q,S){
     if(q.action.type==='rejoindre'?(place&&!bon):!bon) return {err:'Cette place est prise par un autre appareil.'};
     t=S.maintenant(); r=agirCoq(l.etat,moi,q.action,t);
     if(!r.ok) return {err:r.err||'',refus:true,etat:coqVue(l.etat,bon?moi:null),version:l.version,maintenant:t};
-    if(q.action.type==='rejoindre') cles[moi]=emp; if(q.action.type==='quitterSalon') delete cles[moi];
+    if(q.action.type==='rejoindre') cles[moi]=emp;
+    /* celui qui s'en va, ou qu'on enlève, est prévenu une dernière fois ; sa clé n'ouvre plus la table */
+    var avant=Object.assign({},cles); if(q.action.type==='quitterSalon'||q.action.type==='partir') delete cles[moi]; if(q.action.type==='retirer') delete cles[String(q.action.cible)];
     v=await S.ecrire(code,l.version,r.etat,cles);
-    if(v){ await S.prevenir(coqMessages(code,v,r.etat,cles,t)); return {etat:coqVue(r.etat,moi),version:v,maintenant:t}; }
+    if(v){ await S.prevenir(coqMessages(code,v,r.etat,avant,t)); return {etat:coqVue(r.etat,cles[moi]?moi:null),version:v,maintenant:t}; }
   }
   return {err:'Le réseau est occupé, réessaie.'};
 }

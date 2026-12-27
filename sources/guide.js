@@ -174,14 +174,19 @@ function guideSecrets(){
 }
 function guideEnLigne(){
   return '<div class="gd-ets">'+gEtape(1,'Crée une table','Menu → <b>Jouer en ligne</b>. Tu obtiens un code.')
-      +gEtape(2,'Envoie le code','Tes amis ouvrent l’app, « Jouer en ligne », et tapent le code. De 2 à 8 joueurs.')
+      +gEtape(2,'Envoie le code','Tes amis ouvrent l’app, « Jouer en ligne », et tapent le code. De 2 à '+COQ_MAX+' joueurs.')
       +gEtape(3,'Choisis le mode','Classique ou folklore, la limite de points et le chrono par tour.')
       +gEtape(4,'Jouez','L’app distribue, arbitre et compte. Les cartes cachées restent sur le serveur : impossible de voir celles des autres.')+'</div>'
     +gPuces([['\u{1F440}','La table vue d’en haut','Tes cartes sont en bas, celles des autres autour. Le bouton en haut à droite remet la vue assise.','camera aerienne dessus'],
       ['\u2728','Ce qui s’éclaire','Doré : tu as le droit d’y toucher. Blanc : la carte que tu as choisie. Bleu qui clignote : une carte vient d’être échangée.','couleur contour surbrillance echange lumiere'],
-      ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Avec la carte d’un autre aussi, même s’il a coqué : tu lui donnes une des tiennes.','collage coller toucher'],
+      ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Avec la carte d’un autre aussi, même s’il a coqué : tu lui donnes une des tiennes. Tu peux coller pendant qu’un autre utilise son pouvoir.','collage coller toucher'],
+      ['\u274C','Collage raté','En ligne, pas de carte en plus. Mais tout le monde voit laquelle de tes cartes a bougé, et tu n’as qu’un essai par carte tombée.','penalite sanction erreur trop tard'],
       ['\u270A','Coquer','À ton tour, avant de piocher, tape deux fois sur la table.','toc toquer'],
-      ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, le tour passe tout seul.','temps minuteur secondes'],
+      ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, ta carte piochée est jetée et son pouvoir part tout seul, au hasard. Après deux tours ratés, on ne t’attend plus que 4 secondes.','temps minuteur secondes'],
+      ['\u23F3','Dernière chance','Après le dernier tour, il reste 5 secondes pour coller sur la dernière carte. Quand la pioche est finie, la manche s’arrête aussi.','fin manche derniere carte pioche vide'],
+      ['\u{1F3AD}','La fin de manche','Les plus gros totaux se dévoilent d’abord. Les deux derniers montrent une carte chacun son tour. « Passer » saute la scène, seulement sur ton téléphone.','reveler devoiler score suspense compter'],
+      ['\u2696\uFE0F','Égalité','Le coqueur gagne. Sauf s’il lui reste un roi rouge et qu’un autre n’a plus de carte : son coq est raté. Le gagnant commence la manche suivante.','meme score zero commence'],
+      ['\u{1F6AA}','Partir','Le bouton ‹ te laisse le choix : revenir plus tard, ou abandonner. L’hôte peut enlever quelqu’un qui ne joue plus.','quitter abandonner absent enlever'],
       ['\u{1F916}','Contre les robots','De 1 à 3 coqs robots, pour jouer seul.','ordinateur solo entrainement seul'],
       ['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.'],
       ['\u{1F910}','Pouvoirs absents','En ligne, ceux qui se jouent à voix haute (silence, zorna, sultan, ambianceur) ne sortent pas.']]);

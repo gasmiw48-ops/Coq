@@ -3,7 +3,7 @@ const E=require('/home/claude/coqmoteur.js'); let ok=0, ko=0; const dit=(n,v,d)=
 const joue=(et,id,a)=>{ const r=E.agirCoq(et,id,a,Date.now()); if(!r.ok) throw new Error(id+' '+JSON.stringify(a)+' : '+r.err); return r.etat; };
 const C=(u,r,s)=>({u:u,r:r,s:s||'♠',c:s==='♥'||s==='♦'?'r':(r==='J'||r==='E'?'':'n')});
 /* une manche truquée : on choisit les mains et le dessus de la pioche */
-function table(n,mains,pioche,vues,regles){ let et=E.coqNouvelEtat('TEST','a','Ana'); ['b','c','d'].slice(0,n-1).forEach(x=>{ et=joue(et,x,{type:'rejoindre',nom:x.toUpperCase()}); }); if(regles) Object.assign(et.regles,regles); et=joue(et,'a',{type:'demarrer'}); const ids=et.joueurs.map(j=>j.id); ids.forEach((id,i)=>{ if(mains[id]) et.mains[id]=mains[id]; }); et.pioche=et.pioche.filter(c=>c.r!=='E').slice(0,30).concat(pioche||[]); ids.forEach(id=>{ et=joue(et,id,Object.assign({type:'pret'},vues===null?{}:{vues:(vues&&vues[id])||[0,1]})); }); return et; }
+function table(n,mains,pioche,vues,regles){ let et=E.coqNouvelEtat('TEST','a','Ana'); ['b','c','d'].slice(0,n-1).forEach(x=>{ et=joue(et,x,{type:'rejoindre',nom:x.toUpperCase()}); }); if(regles) Object.assign(et.regles,regles); et=joue(et,'a',{type:'demarrer'}); const ids=et.joueurs.map(j=>j.id); ids.forEach((id,i)=>{ if(mains[id]) et.mains[id]=mains[id]; }); et.pioche=et.pioche.filter(c=>c.r!=='E').slice(0,30).concat(pioche||[]).concat([C(99,'6')]); /* la dernière est retournée au départ */ ids.forEach(id=>{ et=joue(et,id,Object.assign({type:'pret'},vues===null?{}:{vues:(vues&&vues[id])||[0,1]})); }); return et; }
 const M=()=>[C(101,'2'),C(102,'3'),C(103,'4'),C(104,'5')];
 const tour=et=>et.tour;
 // 1. échangée sans la connaître
@@ -25,8 +25,8 @@ const tour=et=>et.tour;
   let f=table(2,{},[],{a:[],b:[]},{mode:'folklore',partie:['aveugle'],manche:[]}); dit('à l’aveugle : liste vide',Array.isArray(f.sait.a)&&!f.sait.a.length,f.sait); }
 // 9. on ne peut pas prétendre avoir tout regardé
 { let et=table(2,{},[],{a:[0,1,2,3],b:[0,1]}); dit('deux cartes au plus',et.sait.a.length===2,et.sait.a); }
-// 10. cartes remélangées : redevenues inconnues
-{ let et=table(2,{},[]); let t=et.tour; et.pioche=[]; et.defausse=[C(1,'2'),C(2,'E'),C(3,'4')]; et.sait[t]=[1,2,3]; et=joue(et,t,{type:'piocher'}); dit('remélange : oubliées',et.sait[t].filter(u=>u===1||u===2).length<=1&&et.sait[t].indexOf(3)>=0,et.sait[t]); }
+// 10. pioche finie : la défausse n'est jamais remélangée, on compte
+{ let et=table(2,{},[]); let t=et.tour; et.pioche=[]; et.defausse=[C(1,'2'),C(2,'E'),C(3,'4')]; et=joue(et,t,{type:'piocher'}); dit('pioche finie : dernière chance de coller',et.etape==='fin'&&et.defausse.length===3,[et.phase,et.etape]); }
 // 11. le coqueur reste intouchable, la baraka protège
 { let et=table(3,{},[]); let t=et.tour; et=joue(et,t,{type:'coquer'}); et=joue(et,t,{type:'piocher'}); et=joue(et,t,{type:'jeter'}); while(et.pouvoir) et=joue(et,t,{type:'pouvoir',passer:true}); const s=et.tour; et.mains[s]=[C(1,'2'),C(2,'3'),C(3,'E'),C(4,'5')]; et.sait[s]=[1,2]; et=joue(et,s,{type:'piocher'}); et=joue(et,s,{type:'echanger',i:2}); dit('surprise après un coq',!!et.pouvoir); dit('coqueur intouchable',!E.agirCoq(et,s,{type:'pouvoir',cible:t}).ok); const z=et.joueurs.map(j=>j.id).find(x=>x!==t&&x!==s); et=joue(et,s,{type:'pouvoir',cible:z}); dit('tout le monde a joué ou est bloqué : décompte',et.phase!=='jeu'||et.tour===z||et.coq.restants.length===0,[et.phase,et.tour]); }
 // 12. le doublon n'est plus tiré, l'ancien nom compte encore
