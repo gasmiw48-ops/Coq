@@ -15601,7 +15601,8 @@ function vueAccueilEL(){
     +(!SA_ESSAI?'':'<section class="ea-robots"><h2>Contre des robots</h2><p>Pour t’entraîner quand tu es seul. Ça ne compte pas dans les stats.</p>'+boutonsRobots()+'</section>')
     +'</div>';
 }
-function lienTable(){ return SITE_PUBLIC+'/?table='+EL.code; }
+/* depuis une version de test, l'invitation mène à cette même version : le vrai site ne connaît pas ses tables */
+function lienTable(){ return (/^le-coq-by-wass-[a-z0-9-]+\.vercel\.app$/.test(location.hostname)?location.origin:SITE_PUBLIC)+'/?table='+EL.code; }
 function vueSalonEL(){
   var et=EL.etat, hote=et.hote===EL.moi, R=et.regles, folk=R.mode==='folklore';
   var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
