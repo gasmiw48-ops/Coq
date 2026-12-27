@@ -173,7 +173,7 @@ function guideSecrets(){
     +'<div class="gd-sst">Les remèdes</div>'+gNote('Un seul est tiré par rôle et par partie : '+Object.keys(REMEDES).map(function(k){ return REMEDES[k].t.toLowerCase(); }).join(' · ')+'.');
 }
 function guideEnLigne(){
-  return '<div class="gd-ets">'+gEtape(1,'Choisis le mode','Dans le menu, touche le globe, <b>Partie en ligne</b> : libre, folklore ou championnat.')
+  return '<div class="gd-ets">'+gEtape(1,'Choisis le mode','Dans le menu, touche le globe, <b>En ligne</b> : libre, folklore ou championnat.')
       +gEtape(2,'Invite','Crée la table et envoie le lien ou le code. De 2 à '+COQ_MAX+' joueurs, chacun sur son téléphone.')
       +gEtape(3,'Règle la table','Le chrono par tour et la limite de points. En championnat, la limite est celle du championnat.')
       +gEtape(4,'Jouez','L’app distribue, arbitre et compte. Les cartes cachées restent sur le serveur : impossible de voir celles des autres.')+'</div>'
