@@ -282,9 +282,10 @@ function vueAccueilEL(){
 }
 /* depuis une version de test, l'invitation mène à cette même version : le vrai site ne connaît pas ses tables */
 function lienTable(){ return (/^le-coq-by-wass-[a-z0-9-]+\.vercel\.app$/.test(location.hostname)?location.origin:SITE_PUBLIC)+'/?table='+EL.code; }
+function limiteEL(R,hote){ return '<div class="el-lab" style="margin-top:14px">Éliminé à</div><div class="el-seg">'+[50,100,150,200].map(function(n){ return '<button class="'+(R.limite===n?'on':'')+'" '+(hote?'data-el-limite="'+n+'"':'disabled')+'>'+n+'</button>'; }).join('')+'</div>'; }
 function vueSalonEL(){
   var et=EL.etat, hote=et.hote===EL.moi, R=et.regles, folk=R.mode==='folklore';
-  if(et.solo) return '<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Contre les robots</span></div><div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':'robot')+'</small></div>'; }).join('')+'</div><div class="el-bloc es-mode">'+efSalonHTML(et,true)+'</div><div class="es-lancer"><button class="el-btn prim gros" data-el-demarrer>Lancer la partie</button></div>';
+  if(et.solo) return '<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Contre les robots</span></div><div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':'robot')+'</small></div>'; }).join('')+'</div><div class="el-bloc es-mode">'+efSalonHTML(et,true)+limiteEL(R,true)+'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,true)+'</div>'+suiteEL(et,true)+'<div class="es-lancer"><button class="el-btn prim gros" data-el-demarrer>Lancer la partie</button></div>';
   var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>'
     +'<div class="el-codebox"><span>Code de la table</span><b>'+EL.code+'</b>'
@@ -293,8 +294,7 @@ function vueSalonEL(){
     +'<div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':j.id===et.hote?'l’hôte':'')+'</small>'+(hote&&j.id!==EL.moi?'<button class="es-x" data-el-enlever="'+esc(j.id)+'" aria-label="Enlever '+esc(j.nom)+'">✕</button>':'')+'</div>'; }).join('')
     +(et.joueurs.length<COQ_MAX?'<div class="es-j libre"><span>+</span><b>Place libre</b><small></small></div>':'')+'</div>';
   h+='<div class="el-bloc es-mode">'+(hote?emChoixHTML(R.mode,true,'data-el-mode'):'<div class="em-un" style="--mc:'+emMode(R.mode).c+'"><img src="'+saImage('el-mode-'+R.mode)+'" alt="" width="480" height="336"><div><b>'+emMode(R.mode).n+'</b><p>'+emMode(R.mode).t+'</p></div></div>')
-    +(R.mode==='championnat'?emChampHTML(et):'<div class="el-lab" style="margin-top:14px">Éliminé à</div><div class="el-seg">'
-    +[50,100,150,200].map(function(n){ return '<button class="'+(R.limite===n?'on':'')+'" '+(hote?'data-el-limite="'+n+'"':'disabled')+'>'+n+'</button>'; }).join('')+'</div>')
+    +(R.mode==='championnat'?emChampHTML(et):limiteEL(R,hote))
     +'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,hote);
   if(folk) h+=efSalonHTML(et,hote);
   h+='</div>';

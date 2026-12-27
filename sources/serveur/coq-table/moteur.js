@@ -103,7 +103,8 @@ function coqCleTemps(et){
   if(et.phase==='jeu'&&et.etape==='fin'&&!et.pouvoir) return ['f'+et.nt+'.'+et.defausse.length,COQ_DERNIERE];
   if(!et.regles||!et.regles.temps) return null;
   if(et.phase==='choix') return ['c'+et.manche+'.'+et.choix.filter(function(c){ return c.fait; }).length,COQ_TEMPS_CHOIX];
-  if(et.phase==='depart') return ['d'+et.manche,Math.max(COQ_TEMPS_CHOIX,et.regles.temps)];
+  /* en folklore, il y a d'abord un fruit, un rôle ou une roue à lire : trente secondes de plus */
+  if(et.phase==='depart') return ['d'+et.manche,Math.max(COQ_TEMPS_CHOIX,et.regles.temps)+(et.regles.mode==='folklore'&&et.folk&&(et.folk.rolesJeu||et.folk.roue||et.regles.fruits&&et.manche===1)?30:0)];
   if(et.phase!=='jeu') return null;
   if(et.pouvoir) return et.pouvoir.attendVu?['v'+(et.pouvoir.auto?'a':'')+et.pouvoir.par+et.nt+et.defausse.length+'.'+(et.pouvoir.fait||0),et.pouvoir.auto?COQ_DERNIERE:COQ_TEMPS_VUE]:['p'+(et.pouvoir.tard?'x':'')+et.pouvoir.type+et.pouvoir.par+et.nt+'.'+(et.pouvoir.carte?et.pouvoir.carte.u:0)+'.'+(et.pouvoir.fait||0),coqAbsent(et,et.pouvoir.par)?4:et.pouvoir.tard?COQ_TARD:et.regles.temps];
   return ['t'+et.nt,coqAbsent(et,et.tour)?4:et.regles.temps];
