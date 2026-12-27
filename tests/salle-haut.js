@@ -1,0 +1,3 @@
+// vue d'en haut : tous les nombres de joueurs, l'un après l'autre
+module.exports=async({page,photo,pas})=>{ const l=(process.env.L||'1,2,4,5,6,7').split(',').map(Number);
+for(const n of l){ await page.evaluate(n=>{ __salle.robots(n); __salle.dormir(); __salle.mettre(e=>{ const C=(r,s,u)=>({r,s,u}); e.phase='jeu'; e.tour=e.joueurs[1].id; e.etape='debut'; e.pouvoir=null; e.vus={}; e.mains.moi=[C('5','♠',901),C('9','♥',902),C('4','♠',903),C('3','♣',904)]; e.joueurs.forEach((j,k)=>{ j.score=k*7-3; }); e.defausse=[C('8','♣',907),C('R','♥',908)]; }); },n); await page.waitForTimeout(400); await pas(1.6); await photo('h'+n); } };

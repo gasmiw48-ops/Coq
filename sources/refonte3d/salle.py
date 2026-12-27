@@ -41,7 +41,7 @@ def table(a,b,rose=1.55):
             for s,cc in ((1,('#E8B04A',.30,1.,0.,2)),(-1,('#5A2410',.45,0.,.5,1) if not q else ('#0B3E46',.5,0.,.3,4))): T=np.array([(0,0),u*w*.72+s*v*w*.72,u*R]); f.a(dep(plaque(T,.0075,.002),0,0,-.0045),*cc)
     for r,e in ((rose*.80,.0060),(rose*.86,.0030)): f.a(dep(rev([(r-e,0),(r-e*.8,.0055),(r+e*.8,.0055),(r+e,0)],96),0,0,-.0042),'#E0A23C',.30,1.,0.,2)
     return f
-def chevalet(l=2.04):
+def chevalet(l=2.36):
     f=Fr(); d=arr([(-.17,.0),(-.175,.030),(-.150,.052),(-.058,.058),(-.050,.022),(-.018,.022),(-.008,.066),(.105,.090),(.150,.066),(.165,.0),(-.17,.0)],.014,4)[:-1]; S=barre(l,d,14); f.a(S,*BOIS)
     f.a(barre(l-.05,arr([(-.180,.008),(-.1845,.014),(-.1845,.0195),(-.180,.025),(-.172,.025),(-.172,.008),(-.180,.008)],.003,2)[:-1],2),*LAITON)
     for s in (-1,1):  # embouts de laiton
@@ -51,7 +51,7 @@ def chevalet(l=2.04):
     g=Fr(); g.l(barre(l-.16,[(-.1865,.0325),(-.1865,.0415),(-.178,.0415),(-.178,.0325)],2),'#FFFFFF',1.); return f,g
 # ---------- vue d'en haut : table aux coins ronds, plateau à plat, plaque du nom, socle du coq, ponton, pointu ----------
 def table_haut(a,b,rose):
-    global EXP; EXP=3.6; f=table(a,b,rose); EXP=2.; return f
+    global EXP; EXP=5.4 if a<b else 4.6; f=table(a,b,rose); EXP=2.; return f
 def rr0(l,h,r,n=7): return np.concatenate([np.stack([sx*(l/2-r)+r*np.cos(t),sy*(h/2-r)+r*np.sin(t)],-1) for sx,sy,a in ((1,1,0),(-1,1,PI/2),(-1,-1,PI),(1,-1,1.5*PI)) for t in [np.linspace(a,a+PI/2,n)]])
 def cadre0(B,prof): m=len(B); N=nrm(np.roll(B,-1,0)-np.roll(B,1,0)); N=np.stack([N[:,1],-N[:,0]],-1); return Su(np.concatenate([np.c_[B+N*d,np.full(m,z)] for d,z in prof]),grille(len(prof),m)[:,::-1])
 def plateau_haut():
@@ -64,7 +64,7 @@ def plaque_haut():  # la plaque du nom : émail bleu nuit cerclé de laiton, le 
 def socle_haut():  # le petit podium rond du coq
     f=Fr(); f.a(rev(arr([(1e-3,.085),(.300,.085),(.318,.070),(.340,.074),(.372,.070),(.384,.045),(.372,.020),(.400,.010),(.404,-.02)],.012,4)[::-1],56),*LAITON); f.a(rev([(1e-3,.0875),(.296,.0875),(.302,.083)][::-1],56),*NUIT); return f
 def ponton(l,h,pas=.44):  # des planches usées par le sel, posées en travers
-    f=Fr(); g=np.random.default_rng(5); n=int(round(h/pas)); C=['#8C6A4C','#7D5C41','#9A7857','#6F513A','#866349']
+    f=Fr(); g=np.random.default_rng(5); n=int(round(h/pas)); C=['#8E867A','#7E766B','#9C9385','#6E675E','#867C6F']
     for i in range(n):
         y=-h/2+pas*(i+.5); e=pas/2-.016; d=arr([(-e,-.10),(-e,-.004),(-e+.016,.006),(e-.016,.006),(e,-.004),(e,-.10)],.008,2); S=barre(l*(1+.012*g.uniform(-1,1)),d,18); S.V[:,1]+=y; S.V[:,2]+=g.uniform(-.006,.006); c=mx(C[g.integers(5)],C[g.integers(5)],br(S.V*[.35,5,1],2.,i)); c=c*(.80+.34*br(S.V*[.25,8.,1.],3.,i+7))[:,None]; f.a(S,c,.82,0.,.0,1)
         for x in (-l/2+.35,0.,l/2-.35):
@@ -137,13 +137,13 @@ def poser(P,nom,f,maxi=None,portee=.9,cache=None,**info):
     N=np.vstack(N); F=np.vstack(F2); ao=L.occ(VV,N,sc,96,portee); return P.ajoute(nom,VV@VR.T,F,N@VR.T,col=np.hstack([np.vstack([p['c'] for p in O]),ao[:,None]]),mat=np.clip(np.vstack([p['m'] for p in O]),0,1),**info)
 def teint(P,nom,l):
     q=np.cumsum([0]+[len(p['V']) for p in l]); V=np.vstack([p['V'] for p in l]); G=np.vstack([p['F']+q[i] for i,p in enumerate(l)]); M=np.vstack([p['m'] for p in l]); P.ajoute(nom,V@VR.T,G,col=np.hstack([np.vstack([p['c'] for p in l]),np.clip(M[:,:1]/1.6,0,1)]))
-TEL=(2.30,3.95); PC=(4.30,3.30); HTEL=(2.46,4.62); HPC=(5.25,3.36)
+TEL=(2.30,3.95); PC=(4.30,3.30); HTEL=(2.74,5.40); HPC=(5.40,3.46)
 def haut(P):  # les formes de la vue d'en haut
     poser(P,'sa_haut_tel',table_haut(*HTEL,1.5),portee=.5); poser(P,'sa_haut_pc',table_haut(*HPC,1.75),portee=.5); f,i=plateau_haut(); poser(P,'sa_plateau',f,portee=.35); poser(P,'sa_plaque',plaque_haut(),portee=.2); poser(P,'sa_socle',socle_haut(),portee=.25)
-    poser(P,'sa_ponton_pc',ponton(13.2,9.4),portee=.3); poser(P,'sa_ponton_tel',ponton(6.2,12.4),portee=.3); poser(P,'sa_bitte',bitte(),portee=.4); poser(P,'sa_pointu',pointu(),portee=.6); poser(P,'sa_boules',boules(),portee=.4); return dict(tel=list(HTEL),pc=list(HPC),plaque=list(PLQ),plateau=i)
+    poser(P,'sa_ponton',ponton(13.2,9.4),portee=.3); poser(P,'sa_bitte',bitte(),portee=.4); poser(P,'sa_pointu',pointu(),portee=.6); poser(P,'sa_boules',boules(),portee=.4); return dict(tel=list(HTEL),pc=list(HPC),plaque=list(PLQ),plateau=i)
 def main():
     fr_outils.LEGER=True; P=Paquet(); poser(P,'sa_table_tel',table(*TEL,1.35),portee=.5); poser(P,'sa_table_pc',table(*PC,1.75),portee=.5); f,g=chevalet(); poser(P,'sa_chevalet',f,portee=.25); P.ajoute('sa_neon',g.e[0]['V']@VR.T,g.e[0]['F']); f,i=sabot(); poser(P,'sa_sabot',f,portee=.35); f,v,e=lanterne(); poser(P,'sa_lanterne',f,portee=.3); teint(P,'sa_lanterne_v',v.v); teint(P,'sa_lanterne_e',e.e); poser(P,'sa_echarpe',echarpe(),portee=.12); poser(P,'sa_couronne',couronne(),portee=.2); poser(P,'sa_etoile',etoile(),portee=.2)
-    P.ecrire('jeu/salle.bin',info=dict(salle=dict(tel=list(TEL),pc=list(PC),sabot=i,chevalet=2.04,haut=haut(P))))
+    P.ecrire('jeu/salle.bin',info=dict(salle=dict(tel=list(TEL),pc=list(PC),sabot=i,chevalet=2.36,haut=haut(P))))
 def voir():
     from outils import neuf, vide, camera, rendre; import fr_rendu as R; neuf(); R.studio()
     f=table(*TEL,1.35); f.o+=[dict(p,V=p['V']+[0,-.10,0]) for p in sabot()[0].o]; c,g=chevalet(); f.o+=[dict(p,V=p['V']+[0,-3.0,0]) for p in c.o]; f.e+=[dict(p,V=p['V']+[0,-3.0,0],m=p['m']*2) for p in g.e]; f.o+=[dict(p,V=p['V']@np.array([[.85,.5,0],[-.5,.85,0],[0,0,1.]])+[1.2,2.3,0]) for p in c.o]; f.o+=[dict(p,V=p['V']@np.array([[.85,-.5,0],[.5,.85,0],[0,0,1.]])+[-1.2,2.3,0]) for p in c.o]

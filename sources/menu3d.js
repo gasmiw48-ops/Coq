@@ -267,7 +267,7 @@ function mn3Face(sc,c){
    LA SCÈNE : préparée en petites étapes pendant l'écran d'accueil
    ============================================================ */
 function mn3Creer(boite){
-  mn3Mesures(n3Pret()); var sc=tb3Base(boite); sc.canvas.className='mn3-c'; sc.menu=true; sc.S=MN3_S; sc.hp=MN3_HP; sc.ang=0; sc.angB=0; sc.angV=0; sc.av=0; sc.W=2; sc.D=1.6; sc.E=5; sc.bulles=[]; sc.sx=0; sc.sy=0; sc.mx=0; sc.my=0; sc.t0=-99; sc.coq.scale.setScalar(MN3_CQ); sc.aubeV=sc.aube=mn3Heure(); sc.rayon=null; sc.montre=false;
+  mn3Mesures(n3Pret()); N3.pourMenu=true; var sc; try{ sc=tb3Base(boite); } finally{ N3.pourMenu=false; } sc.canvas.className='mn3-c'; sc.menu=true; sc.S=MN3_S; sc.hp=MN3_HP; sc.ang=0; sc.angB=0; sc.angV=0; sc.av=0; sc.W=2; sc.D=1.6; sc.E=5; sc.bulles=[]; sc.sx=0; sc.sy=0; sc.mx=0; sc.my=0; sc.t0=-99; sc.coq.scale.setScalar(MN3_CQ); sc.aubeV=sc.aube=sc.stade?1:mn3Heure(); sc.rayon=null; sc.montre=false;
   sc.etapes=[function(){ if(sc.neuf) sc.geo={liquide:tb3GeoLiquide(MN3_RL)}; else mn3Geometries(sc); }].concat(MN3_MODES.map(function(m,i){ return function(){ sc.cols[m.k]=sc.neuf?n3Colonne(sc,m,i):mn3Colonne(sc,m,i); sc.ordre.push(m.k); }; })).concat([
     function(){ sc.bateau=mn3Bateau(); sc.monde.add(sc.bateau); sc.gabians=[0,1,2,3].map(function(i){ var o=sc.neuf?n3Gabian():mn3Gabian(); o.userData={p:i*1.31,r:7+i*1.9,h:6.2+(i%3)*.9,v:.13+.03*(i%2)}; sc.scene.add(o); return o; }); mn3Donnees(sc); mn3Cadrer(sc); },
     function(){ oeCreer(sc); },
@@ -283,7 +283,7 @@ function mn3Creer(boite){
 function mn3Etapes(sc){ if(sc.enEtape||sc.fini) return; sc.enEtape=true; (function f(){ if(sc.fini) return; var e=sc.etapes.shift(); if(!e){ sc.enEtape=false; sc.pret=true; return; } try{ if(e()===true) sc.etapes.unshift(e); }catch(x){ mn3Rater(sc,x); return; } setTimeout(f,window.__tb3Manuel?0:16); })(); }
 function mn3Finir(sc){ while(sc.etapes.length){ var e=sc.etapes.shift(); while(e()===true){} } sc.pret=true; }
 /* le menu est-il prêt à s'ouvrir sans figer l'écran ? (sinon on lance ou on continue sa préparation) */
-function mn3Attente(){ if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(MN3&&!!MN3.neuf!==n3Pret()&&!MN3.montre) mn3Detruire(MN3); var sc=MN3||mn3Preparer(); return !!sc&&!sc.pret; }
+function mn3Attente(){ if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(MN3&&(!!MN3.neuf!==n3Pret()||!!MN3.stade!==(n3Pret()&&n3AuStade()))&&!MN3.montre) mn3Detruire(MN3); var sc=MN3||mn3Preparer(); return !!sc&&!sc.pret; }
 function mn3Rater(sc,e){ MN3_RATE=true; if(window.console) console.warn('menu 3D',e); mn3Detruire(sc); }
 function mn3Preparer(){
   if(MN3||!mn3Voulu()||!mn3Possible()||!t3pret()) return MN3;
@@ -362,7 +362,7 @@ function mn3PasVerre(sc,c,dt,T){
   c.ag=Math.max(c.ag-dt*.7,Math.min(1,Math.abs(c.nivV)*2.2+(Math.abs(c.tx)+Math.abs(c.tz))*1.2)); if(L) c.ag=0;
   u.h.value=Math.max(.0001,c.niv*MN3_HP); c.liq.visible=c.niv>.004; u.ag.value=Math.min(1,c.ag+c.live*.7+c.ev); u.ch.value=c.live*.18; u.pe.value.set(c.tx,c.tz); u.ec.value=.62+c.av*.16+c.ev*.7;
 }
-function mn3Gerbe(sc,x,z,f){ if(sc.lent) return; var n=Math.round((sc.qual>1?26:14)*f); for(var i=0;i<n;i++){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); var a=Math.random()*6.283, k=.75+Math.random()*.4; sc.gouttes.push({p:new THREE.Vector3(x+Math.cos(a)*k,.05,z+Math.sin(a)*k),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.5,2.1),tb3Alea(2.4,5.6)*f,Math.sin(a)*tb3Alea(.5,2.1)),s:tb3Alea(.02,.055),c:new THREE.Color(.62,.76,1.05),vie:9,t:0,g:9.8}); } }
+function mn3Gerbe(sc,x,z,f){ if(sc.lent) return; var n=Math.round((sc.qual>1?26:14)*f); for(var i=0;i<n;i++){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); var a=Math.random()*6.283, k=.75+Math.random()*.4; sc.gouttes.push({p:new THREE.Vector3(x+Math.cos(a)*k,.05,z+Math.sin(a)*k),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.5,2.1),tb3Alea(2.4,5.6)*f,Math.sin(a)*tb3Alea(.5,2.1)),s:tb3Alea(.02,.055),c:sc.stade?new THREE.Color(.05+Math.random()*.10,.22+Math.random()*.25,.03):new THREE.Color(.62,.76,1.05),vie:9,t:0,g:9.8}); } }
 function mn3Percher(sc,id){
   var E=sc.coqE; if(E.id===id) return; var av=E.id; E.de=sc.coq.visible?sc.coq.position.clone():null; E.id=id; E.t=0; sc.coq.visible=true; if(!E.de){ var p=sc.cols[id].G.position; E.de=new THREE.Vector3(p.x-6,p.y+8,p.z-4); } if(sc.lent) E.t=1;
   if(av&&!sc.lent){ mn3Son('ailes'); }
@@ -425,16 +425,16 @@ function mn3Panneau(sc){
 function mn3Devant(sc){ for(var i=0;i<5;i++) if(sc.infos[MN3_MODES[i].k].live) return i; var d=null; try{ d=localStorage.getItem('coq:menu3d-der'); }catch(e){} return Math.max(0,mn3Rang(d)); }
 function mn3Ouvrir(o){
   o=o||{}; if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(mn3Ouvert()) return true;
-  if(MN3&&(MN3.theme!==themeApp()||MN3.perdu||!!MN3.neuf!==n3Pret())) mn3Detruire(MN3);
+  if(MN3&&(MN3.theme!==themeApp()||MN3.perdu||!!MN3.neuf!==n3Pret()||!!MN3.stade!==(n3Pret()&&n3AuStade()))) mn3Detruire(MN3);
   var sc=MN3||mn3Preparer(); if(!sc) return false;
   try{ mn3Finir(sc); clearTimeout(sc.gc); mn3Donnees(sc); }catch(e){ mn3Rater(sc,e); return false; }
   if(sc.neuf) n3Prendre(sc,'mn3-c');
   var el=mn3Boite(), i=o.vers?Math.max(0,mn3Rang(o.vers)):mn3Devant(sc), intro=!!o.intro&&!sc.lent;
-  sc.choix=null; sc.file=[]; sc.main=0; sc.survol=null; sc.ang=sc.angB=-i*MN3_PAS; sc.av=i; sc.aubeV=mn3Heure(); sc.montre=true; sc.actif=sc.temps+12; sc.cad={n:0,s:0}; sc.coqE.peur=0; tb3Confettis(sc,false); oeCalmer(sc,true);
+  sc.choix=null; sc.file=[]; sc.main=0; sc.survol=null; sc.ang=sc.angB=-i*MN3_PAS; sc.av=i; sc.aubeV=sc.stade?1:mn3Heure(); sc.montre=true; sc.actif=sc.temps+12; sc.cad={n:0,s:0}; sc.coqE.peur=0; tb3Confettis(sc,false); oeCalmer(sc,true);
   Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], r=Math.min((c.i-i+5)%5,(i-c.i+5)%5); c.ev=0; c.jailli=false; c.nais=intro?.25+(2-r)*.2+(((c.i-i+5)%5)>2?.08:0):-9; c.niv=intro?0:c.but; c.av=c.i===i?1:0; });
   el.className='montre'+(intro?' intro':''); document.body.classList.add('en-menu3d'); ['app','nav'].forEach(function(x){ var e=document.getElementById(x); if(e) e.inert=true; });
   sc.vue=null; mn3Cadrer(sc); mn3Panneau(sc); var B=sc.base;
-  if(intro){ sc.t0=sc.temps; sc.coqPose=false; sc.coq.visible=false; sc.coqE.id=null; sc.vue=Object.assign({},B,{d:B.d*1.7,pit:B.pit+.3,y:B.y-.5}); sc.aube=Math.max(0,sc.aubeV-.12);
+  if(intro){ sc.t0=sc.temps; sc.coqPose=false; sc.coq.visible=false; sc.coqE.id=null; sc.vue=Object.assign({},B,{d:B.d*1.7,pit:B.pit+.3,y:B.y-.5}); sc.aube=sc.stade?.06:Math.max(0,sc.aubeV-.12);
     tb3A(sc,1.35,function(){ sc.coqPose=true; mn3Percher(sc,MN3_MODES[sc.av].k); }); tb3A(sc,2.75,function(){ if(!sc.choix){ sc.coqE.chant=.01; mn3Son('chante'); } }); tb3A(sc,4.6,function(){ sc.coqE.chant=0; }); }
   else { sc.t0=-99; sc.coqPose=true; sc.coqE.chant=0; sc.coqE.id=null; sc.coq.visible=false; mn3Percher(sc,MN3_MODES[i].k); sc.coqE.t=1; if(!sc.lent) sc.vue=Object.assign({},B,{d:B.d*.7,pit:B.pit-.05}); }
   var ok=el.querySelector('.mn3-ok'); try{ if(!matchMedia('(pointer:coarse)').matches) ok.focus({preventScroll:true}); }catch(e){}
@@ -527,7 +527,7 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
 }catch(e){} }
 
 /* ---------- le réglage et l'entrée depuis le menu classique ---------- */
-function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les cinq colonnes sur la mer après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
+function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les cinq colonnes, sur la mer ou au stade, après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
 function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; return bloc('<div class="switch"><span>Nouveaux graphismes 3D<br><span style="font-size:12.5px;color:var(--dim2)">bois verni, laiton, verre et vrai coq à plumes ; à couper si ton appareil chauffe'+(n3MesureTexte()?'<br>'+n3MesureTexte():'')+'</span></span><button class="tog '+(n3Voulu()?'on':'')+'" data-neuf3d-regler="1" aria-label="Nouveaux graphismes 3D"><i></i></button></div>'); }
 function boutonMenu3D(){ return mn3Voulu()&&mn3Possible()&&t3pret()?'<button class="btn mn3-retour" data-menu3d-ouvrir="1">Voir le menu en 3D</button>':''; }
 

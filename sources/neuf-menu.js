@@ -26,7 +26,7 @@ function n3Colonne(sc,md,i){
   var G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, lu={value:new THREE.Color(md.c)};
   var c={G:G,sc:sc,neuf:true,id:md.k,i:i,md:md,j:{c:md.c,n:md.n},lim:100,aff:0,niv:0,nivV:0,but:.2,ag:0,ch:0,px:0,pz:0,vx:0,vz:0,tx:0,tz:0,tvx:0,tvz:0,tour:0,choc:0,av:0,survol:0,ev:0,nais:9,r0:i*1.7+1,lampe:la,lueur:lu,y0:.085};
   c.bern=new THREE.Mesh(n3Geo('coquillages'),null); c.matL={emissiveIntensity:1}; c.matR={opacity:0}; c.matN={emissiveIntensity:0}; c.pilier=new THREE.Object3D();
-  c.matP=n3Matiere({lampe:la,mer:true}); var corps=new THREE.Mesh(n3Geo('col_corps'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps); c.bern.material=c.matP; G.add(c.bern);
+  c.matP=n3Matiere({lampe:la,mer:!sc.stade}); var corps=new THREE.Mesh(n3Geo('col_corps'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps); c.bern.material=c.matP; G.add(c.bern);
   c.neon=new THREE.Mesh(n3Geo('col_neon'),n3Lumiere(md.c,4)); G.add(c.neon);
   c.matT=n3Matiere({}); c.nom=new THREE.Mesh(new THREE.BufferGeometry(),c.matT); G.add(c.nom); mn3Nommer(c);
   c.face=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.19),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})); c.face.position.set(0,.362,MN3_P/2+.03); c.face.visible=false; G.add(c.face);
@@ -54,7 +54,7 @@ function n3PasColonne(sc,c,dt,T){
   var L=c.matL.emissiveIntensity, a=sc.uCiel.a.value; c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar(1.4+L*2.1); c.gelee.material.color.copy(c.gelee.material.userData.c).multiplyScalar(.45+L*.38); c.lueur.value.copy(c.gelee.material.color).multiplyScalar(.48);
   c.halo.material.opacity*=.80; c.matT.userData.u.uEc.value=.02+c.matN.emissiveIntensity*.16; c.lampe.value.set(c.G.position.x,c.G.position.y+(MN3_S+Math.min(c.coiffe.position.y,MN3_HP)-.10)*c.G.scale.y,c.G.position.z,(2.2+c.av*1.3+c.ev*4)*(1.25-.25*a)*(c.coiffe.position.y>MN3_HP+1.2?0:1));
   /* les coquillages restent au ras de l'eau ; ils se rétractent quand la colonne bouge */
-  var vb=Math.abs(c.G.position.y-(c.yb===undefined?c.G.position.y:c.yb))/Math.max(dt,.004); c.yb=c.G.position.y; c.bk=(c.bk===undefined?1:c.bk)+((vb>.12?0:1)-(c.bk===undefined?1:c.bk))*Math.min(1,dt*(vb>.12?9:3)); c.bern.visible=c.bk>.03&&c.G.position.y/c.G.scale.y>.35; c.bern.position.y=-c.G.position.y/c.G.scale.y; c.bern.scale.set(1-.05*(1-c.bk),Math.max(.05,c.bk),1-.05*(1-c.bk));
+  var vb=Math.abs(c.G.position.y-(c.yb===undefined?c.G.position.y:c.yb))/Math.max(dt,.004); c.yb=c.G.position.y; c.bk=(c.bk===undefined?1:c.bk)+((vb>.12?0:1)-(c.bk===undefined?1:c.bk))*Math.min(1,dt*(vb>.12?9:3)); c.bern.visible=!sc.stade&&c.bk>.03&&c.G.position.y/c.G.scale.y>.35; c.bern.position.y=-c.G.position.y/c.G.scale.y; c.bern.scale.set(1-.05*(1-c.bk),Math.max(.05,c.bk),1-.05*(1-c.bk));
   c.liq.visible=c.liq.visible&&!!(c.live||c.ev>0); c.tube.visible=c.matV.uniforms.o.value>.02;
 }
 

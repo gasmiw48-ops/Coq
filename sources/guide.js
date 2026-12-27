@@ -175,9 +175,15 @@ function guideSecrets(){
 function guideEnLigne(){
   return '<div class="gd-ets">'+gEtape(1,'Crée une table','Menu → <b>Jouer en ligne</b>. Tu obtiens un code.')
       +gEtape(2,'Envoie le code','Tes amis ouvrent l’app, « Jouer en ligne », et tapent le code. De 2 à 8 joueurs.')
-      +gEtape(3,'Choisis le mode','Classique ou folklore, et la limite de points.')
-      +gEtape(4,'Jouez','Chacun voit seulement ses cartes. L’app distribue, arbitre et compte.')+'</div>'
-    +gPuces([['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.'],
+      +gEtape(3,'Choisis le mode','Classique ou folklore, la limite de points et le chrono par tour.')
+      +gEtape(4,'Jouez','L’app distribue, arbitre et compte. Les cartes cachées restent sur le serveur : impossible de voir celles des autres.')+'</div>'
+    +gPuces([['\u{1F440}','La table vue d’en haut','Tes cartes sont en bas, celles des autres autour. Le bouton en haut à droite remet la vue assise.','camera aerienne dessus'],
+      ['\u2728','Ce qui s’éclaire','Doré : tu as le droit d’y toucher. Blanc : la carte que tu as choisie. Bleu qui clignote : une carte vient d’être échangée.','couleur contour surbrillance echange lumiere'],
+      ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Avec la carte d’un autre aussi, même s’il a coqué : tu lui donnes une des tiennes.','collage coller toucher'],
+      ['\u270A','Coquer','À ton tour, avant de piocher, tape deux fois sur la table.','toc toquer'],
+      ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, le tour passe tout seul.','temps minuteur secondes'],
+      ['\u{1F916}','Contre les robots','De 1 à 3 coqs robots, pour jouer seul.','ordinateur solo entrainement seul'],
+      ['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.'],
       ['\u{1F910}','Pouvoirs absents','En ligne, ceux qui se jouent à voix haute (silence, zorna, sultan, ambianceur) ne sortent pas.']]);
 }
 function guideRelier(){
@@ -196,6 +202,7 @@ function guideOptions(){
       ['\u{1F3A4}','Surnoms','Ajoute les surnoms de chacun dans Réglages → Les joueurs : la dictée les reconnaîtra.','micro dicter nom'],
       ['\u{1F50A}','Sons, vibrations et trash talk','Dans Réglages → Ambiance. La voix qui annonce les scores se règle au même endroit.','bruit couper muet volume'],
       ['\u{1F5BC}\uFE0F','Écran d’accueil','Grande affiche ou case de BD : le choix est dans Réglages → Ambiance.','dessin image photo bande demarrage'],
+      ['\u{1F3DF}\uFE0F','Décor du menu 3D','Les colonnes sur la mer, ou au stade un soir de match : le choix est dans Réglages → Ambiance.','stade velodrome foot match pelouse mer port'],
       ['\u{1F3A8}','Thèmes','Change les couleurs de toute l’app dans Réglages → Ambiance.','couleur design apparence'],
       ['\u{1F9EA}','Tes propres pouvoirs','Onglet Folklore → Pouvoirs maison : invente-les, ils rejoignent la roue ou la machine.','creer inventer ajouter maison']])
     +'<button class="btn" data-vue="reglages" style="width:100%;margin-top:14px">Aller aux réglages</button>';

@@ -1,0 +1,2 @@
+// la table à toutes les heures : nuit, soir, plein jour
+module.exports=async({page,photo,pas})=>{ await page.evaluate(()=>{ __salle.dormir(); __salle.mettre(e=>{ const C=(r,s,u)=>({r,s,u}); e.phase='jeu'; e.tour='moi'; e.etape='decider'; e.pouvoir=null; e.vus={}; e.tenue={r:'D',s:'♠',u:950}; e.defausse=[C('8','♣',907),C('R','♥',908)]; }); }); for(const h of (process.env.H||'.05,.55,.95').split(',').map(Number)){ await page.evaluate(h=>{ const s=__salle.scene(); s.aube=s.aubeV=h; },h); await pas(2); await photo('h'+Math.round(h*100)); } };

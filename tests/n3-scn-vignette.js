@@ -1,0 +1,3 @@
+// le menu sans ses boutons : les petites images du choix du décor, dans Réglages
+module.exports=async({page,pas,photo,heure})=>{ await page.evaluate(()=>{ document.getElementById('splash').remove(); document.body.classList.remove('accueil'); }); await page.addStyleTag({content:'#menu3d *{animation:none!important}#menu3d>*:not(.mn3-scene){opacity:0!important}.mn3-haut,.mn3-bas,.mn3-voile{opacity:0!important}#menu3d::before,#menu3d::after{display:none!important}'});
+ await page.evaluate(()=>window.__MN3__.ouvrir({})); await page.evaluate(h=>window.__MN3__.heure(h),heure); await pas(4); await photo('vig'); console.log(await page.evaluate(()=>[...document.getElementById('menu3d').children].map(x=>x.className+'#'+x.tagName).join(' '))); };

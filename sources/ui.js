@@ -3798,7 +3798,7 @@ function vueReglages(){
     +'<span style="font-size:12.5px;color:var(--dim2)">une pique au hasard sur un joueur</span></span>'
     +'<button class="tog '+(trashActif()?'on':'')+'" data-trash="1" aria-pressed="'
     +(trashActif()?'true':'false')+'"><i></i></button></div>'
-    +reglagesVoixHTML()+reglagesAccueilHTML()+reglagesThemeHTML())
+    +reglagesVoixHTML()+reglagesAccueilHTML()+reglagesDecorHTML()+reglagesThemeHTML())
   +bloc('<h2 style="margin-bottom:6px">Sauvegarde</h2>'
     +alerteStockage()
     +'<div class="sv-etat'+(sauvegardeEnRetard()?' retard':'')+'">'
@@ -4707,7 +4707,7 @@ var CARTES_JEU=[
   {cle:'joker',nom:'Joker',dessin:'joker',ex:4,val:14,fam:'speciale',
    pouvoir:'Posé sur la défausse, tu choisis la figure qu’il devient (valet, dame ou roi, rouge ou noir) et tu joues son pouvoir. Il se colle sur toutes les figures, en suivant leur règle de collage.'},
   {cle:'etoile',nom:'Étoile',dessin:'etoile',ex:3,val:15,fam:'speciale',
-   pouvoir:'Deux pouvoirs. Jouée, ou posée sans savoir que c’en était une : tu empêches un joueur de jouer son prochain tour. Collée en le sachant : elle interdit le collage, plus personne ne peut coller par-dessus. Elle se colle sur toutes les cartes, sauf sur une autre étoile.'},
+   pouvoir:'Deux pouvoirs. Jouée, ou partie de ta main par un échange (que tu la connaisses ou non) : tu empêches un joueur de jouer son prochain tour. Collée en la connaissant : elle interdit le collage, plus personne ne peut coller par-dessus. Collée à l’aveugle : elle fait sauter un tour. Elle se colle sur toutes les cartes, sauf sur une autre étoile.'},
   {cle:'roinoir',nom:'Roi noir',dessin:['R','♠'],ex:2,val:13,fam:'figure',noir:true,
    pouvoir:'Lourd à garder (seuls le joker et l’étoile valent plus). Posé, il fait piocher une carte de plus à l’adversaire de ton choix, sauf à celui qui a coqué.'},
   {cle:'roirouge',nom:'Roi rouge',dessin:['R','♥'],ex:2,val:0,fam:'figure',
@@ -4764,7 +4764,7 @@ function guideRegles(){
       +gEtape(2,'À ton tour','Tu pioches une carte. Soit tu la jettes sur la défausse, soit tu la '
         +'gardes en l’échangeant contre une de tes cartes, qui part à la défausse.')
       +gEtape(3,'Les pouvoirs','Une figure ou un joker posés sur la défausse déclenchent leur pouvoir, '
-        +'même quand on les colle. L’étoile a deux pouvoirs : jouée, elle fait sauter un tour ; collée, elle interdit le collage. Posée sans la connaître, elle fait sauter un tour.')
+        +'même quand on les colle ou quand ils quittent ta main par un échange. L’étoile a deux pouvoirs : jouée ou échangée, elle fait sauter un tour ; collée, elle interdit le collage. Collée sans la connaître, elle fait sauter un tour.')
       +gEtape(4,'Le coq','À ton tour, avant de piocher, tu peux coquer en toquant sur la table si tu penses avoir le plus '
         +'petit total. Tu joues quand même ton tour, puis chacun joue une dernière fois et on compte.')
     +'</div>'
@@ -4794,7 +4794,7 @@ function guideRegles(){
       +'<p>Le joker se colle sur toutes les figures. L’étoile se colle sur toutes les cartes, '
       +'mais jamais une étoile sur une étoile. Une étoile collée <b>interdit le collage</b> : '
       +'plus personne ne peut coller par-dessus.</p>'
-      +'<p>Une étoile <b>posée sans la connaître</b> (en l’échangeant ou en la collant à l’aveugle) change de rôle : '
+      +'<p>Une étoile <b>échangée</b>, ou collée sans la connaître, change de rôle : '
       +'celui qui l’a posée choisit un joueur, qui ne joue pas son prochain tour.</p></div>'
 
     +'<div class="gd-sst">Strictement interdit</div>'

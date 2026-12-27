@@ -378,7 +378,7 @@ function coqPouvoirDe(et,carte){
 function agirCoq(et0,moi,a,maintenant){
   var et=coqClone(et0); maintenant=maintenant||Date.now();
   function non(err){ return {ok:false,err:err}; }
-  function oui(){ et.maj=maintenant; coqRegleTemps(et,maintenant); return {ok:true,etat:et}; }
+  function oui(){ et.maj=maintenant; if(et.pouvoir&&coqSansCible(et)){ coqLog(et,({joker:'Joker',etoile:'★ Étoile',roinoir:'👑 Roi noir',damenoire:'Dame noire',damerouge:'Dame rouge',valetnoir:'🗡️ Valet noir',valetrouge:'🗡️ Valet rouge'}[et.pouvoir.type])+' : personne à viser, le jeu continue.','jeu'); coqFinPouvoir(et); } coqRegleTemps(et,maintenant); return {ok:true,etat:et}; }
   var j=coqJ(et,moi); if(!a||typeof a!=='object') return non('');
   switch(a.type){
 
@@ -566,6 +566,13 @@ function coqFinPouvoir(et){
   var p=et.pouvoir; et.pouvoir=null;
   if(p&&p.colle){ et.etape=p.etapeAvant||et.etape; return; }   /* pouvoir gagné par collage : le tour reprend */
   coqFinTour(et);
+}
+/* un pouvoir qui ne peut viser personne (à deux, quand l'autre a coqué) : la partie ne s'arrête pas pour rien */
+function coqSansCible(et){
+  var p=et.pouvoir, moi=p.par, a=coqActifs(et), libre=function(id){ return id===moi||!coqIntouchable(et,id); }, cartes=function(id){ return (et.mains[id]||[]).some(Boolean); };
+  if(p.attendVu||p.type==='joker') return false; if(p.type==='damerouge') return !cartes(moi); if(p.type==='damenoire') return !a.some(function(id){ return libre(id)&&cartes(id); });
+  if(p.type==='roinoir'||p.type==='etoile') return !a.some(function(id){ return id!==moi&&libre(id); });
+  return a.filter(function(id){ return libre(id)&&cartes(id); }).length<2;
 }
 function coqProtege(et,cible,par){
   var f=et.folk;
