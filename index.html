@@ -21517,7 +21517,13 @@ function saComptesDebut(sc,et){
   sc.revele={m:et.manche,P:coqRevelation(b),k:0,t:age>2.5?age:0,vu:{},tot:{},aff:{},fait:{},duel:null,coeur:0,sp:[saSpot(),saSpot()]};
   if(f&&!f.querySelector('.sa-comptes')){ var d=document.createElement('div'); d.className='sa-comptes'; d.setAttribute('aria-live','polite'); f.appendChild(d); }
   if(!sc.lent) sc.revele.balaie=1;
+  /* les annonces et les contours de la manche s'effacent */
+  sc.bul.forEach(function(B){ B.t=Math.max(B.t,B.d-.12); }); Object.keys(sc.c).forEach(function(u){ sc.c[u].montreT=sc.c[u].echT=undefined; });
+  /* si l'image s'arrête (téléphone verrouillé, page cachée), le tableau des points arrive quand même */
+  var R=sc.revele; if(!window.__tb3Manuel) setTimeout(function(){ if(!sc.fini&&sc.revele===R&&!R.fini){ R.fini=true; saComptesVider(); renderEL(); } },Math.max(0,R.P.duree-R.t*1000)+6000);
 }
+/* le vrai temps passé depuis l'image d'avant : un téléphone lent, ou une page cachée un moment, reste calé sur les autres. Seul contre des robots, on reprend où on en était. */
+function saComptesHeure(R,dt){ if(window.__tb3Manuel) return dt; var n=performance.now(), d=R.der?(n-R.der)/1000:dt; R.der=n; return EL.robots&&d>1.5?dt:d; }
 function saSpot(){ return {p:new THREE.Vector3(0,SA.Y,0),v:new THREE.Vector3(0,SA.Y,0),w:0,wv:0,r:[2,1],rv:[2,1],c:[1,.86,.62],cv:[1,.86,.62]}; }
 /* une nouvelle manche commence : la salle se rallume */
 function saComptesFin(sc){ if(!sc.revele) return; sc.revele=null; saComptesVider(); }
@@ -21556,7 +21562,7 @@ function saComptesPas(sc,et,x,R,vite){
 /* à chaque image : le temps avance, les projecteurs glissent, les totaux montent */
 function saComptes(sc,et,dt){
   var R=sc.revele, l, vite, d, S, i; if(R){
-    vite=R.k===0&&R.t>1; R.t+=dt; l=R.P.l; while(R.k<l.length&&R.t*1000>=l[R.k].t) saComptesPas(sc,et,l[R.k],R,vite||R.passe), R.k++;
+    vite=R.k===0&&R.t>1; R.t+=saComptesHeure(R,dt); l=R.P.l; while(R.k<l.length&&R.t*1000>=l[R.k].t) saComptesPas(sc,et,l[R.k],R,vite||R.passe||R.t*1000-l[R.k].t>1500), R.k++;
     /* au début, les projecteurs cherchent */
     if(R.balaie){ var T=R.t, z=sc.aer?sc.sabotZ:0, la=sc.aer?(sc.tel?1.5:3.6):2.6; [0,1].forEach(function(k){ var s=R.sp[k]; s.v.set(Math.sin(T*3.1+k*2.7)*la,SA.Y+(sc.aer?0:.7),z+Math.cos(T*2.3+k*1.9)*(sc.aer?1.7:1.2)); s.rv=sc.aer?[.95,.95]:[1.1,1.1]; s.wv=.8; if(s.w<.05) s.p.copy(s.v); }); }
     /* le cœur bat, plus vite quand il n'en reste que deux */
