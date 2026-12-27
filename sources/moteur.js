@@ -16,7 +16,8 @@ function neuf(){
 
 /* ---------- accès ---------- */
 function joueur(d,id){
-  for(var i=0;i<d.joueurs.length;i++) if(d.joueurs[i].id===id) return d.joueurs[i];
+  var l=d.joueurs, e=d.enligne||[], i; for(i=0;i<l.length;i++) if(l[i].id===id) return l[i];
+  for(i=0;i<e.length;i++) if(e[i].id===id) return e[i];   /* rencontré en ligne : pas dans mes joueurs, mais on garde son nom */
   return {id:id,nom:'?',couleur:'#6B7AA8'};
 }
 function partiesJouees(d){

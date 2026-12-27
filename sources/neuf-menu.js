@@ -1,10 +1,17 @@
 /* ============================================================
-   LE MENU, NOUVELLE 3D : les cinq colonnes de noyer et de laiton,
+   LE MENU, NOUVELLE 3D : les six colonnes de noyer et de laiton,
    leurs bocaux et ce qui vit dedans. Mêmes gestes, mêmes règles que menu3d.js.
    ============================================================ */
-/* où va chaque colonne : trois réglages (devant, côtés, fond) qui se fondent en une ronde. [debout, couché] */
-var N3_RONDE={x1:[2.373,4.679],x2:[-.30,0],ya:[3.484,1.57],yb:[-3.087,-1.103],yc:[.2227,.283],za:[-1.70,-.58],zb:[3.176,3.429],zc:[.224,-.149],r:[.2,.27]};
-function n3Slot(sc,a){ var k=sc.k3||0, q=function(n){ return N3_RONDE[n][0]+(N3_RONDE[n][1]-N3_RONDE[n][0])*k; }, c=Math.cos(a), s=Math.sin(a), c2=Math.cos(2*a), s2=Math.sin(2*a); return {x:q('x1')*s+q('x2')*s2,y:q('ya')+q('yb')*c+q('yc')*c2,z:q('za')+q('zb')*c+q('zc')*c2,ry:-s*q('r'),av:tb3Doux((c-.4)/.6)}; }
+/* où va chaque colonne : les six places de la ronde, devant puis en tournant vers la droite, [x,y,z]. d : écran debout, c : écran couché.
+   Entre deux places, le chemin est une courbe douce qui passe par toutes (six points, trois harmoniques). */
+var N3_RONDE={d:[[0,.62,1.70],[2.08,2.35,-.9],[2.05,5.9,-4.2],[0,8.6,-6.4],[-2.05,5.9,-4.2],[-2.08,2.35,-.9]],
+  c:[[0,.75,2.70],[3.8,.95,1.0],[6.3,2.0,-2.2],[2.35,3.1,-4.8],[-3.0,2.7,-3.6],[-4.8,1.0,.6]],r:[.2,.27]} /* couché, celle du fond se décale : le coq ne la cache pas */, N3_RC=null;
+function n3Harmo(P,k){ var n=MN3_N, o=[], h,i,A,B; for(h=0;h<=3;h++){ A=B=0; for(i=0;i<n;i++){ A+=P[i][k]*Math.cos(h*i*MN3_PAS); B+=P[i][k]*Math.sin(h*i*MN3_PAS); } o.push([A*(h===0||h===3?1:2)/n,h===3?0:B*2/n]); } return o; }
+function n3Slot(sc,a){
+  if(!N3_RC) N3_RC=['d','c'].map(function(f){ return [0,1,2].map(function(k){ return n3Harmo(N3_RONDE[f],k); }); });
+  var q=sc.k3||0, v=[0,1,2].map(function(k){ var s=0, h, f, w; for(f=0;f<2;f++){ w=f?q:1-q; if(w) for(h=0;h<=3;h++) s+=w*(N3_RC[f][k][h][0]*Math.cos(h*a)+N3_RC[f][k][h][1]*Math.sin(h*a)); } return s; }), c=Math.cos(a);
+  return {x:v[0],y:v[1],z:v[2],ry:-Math.sin(a)*(N3_RONDE.r[0]+(N3_RONDE.r[1]-N3_RONDE.r[0])*q),av:tb3Doux((c-.5)/.5)};
+}
 function n3Dore(){ return N3.dore||(N3.dore=new THREE.MeshStandardMaterial({color:'#FFC34D',metalness:1,roughness:.18})); }
 
 /* la zone de toucher épouse ce qu'on voit : pilier, coffre, bocal, couvercle et sa pomme */
@@ -37,7 +44,7 @@ function n3Colonne(sc,md,i){
   var C=c.coiffe=new THREE.Group(); C.position.y=MN3_HP; J.add(C); var cp=new THREE.Mesh(n3Geo('col_coiffe'),c.matP); cp.castShadow=true; C.add(cp);
   var mp=n3Matiere({}); mp.userData.u.uTe.value.set(md.c); c.soupape=new THREE.Mesh(n3Geo('col_pomme'),mp); c.soupape.castShadow=true; C.add(c.soupape);
   c.plafond=new THREE.Mesh(new THREE.CircleGeometry(.60,32),n3Lumiere('#FFE2B0',3.2)); c.plafond.rotation.x=Math.PI/2; c.plafond.position.y=-.056; C.add(c.plafond);
-  c.matO=n3Matiere({lampe:la,lueur:lu}); c.obj={partie:n3Coupe,folklore:n3Roue,profils:n3Pions,reglages:n3Rouages,libre:n3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
+  c.matO=n3Matiere({lampe:la,lueur:lu}); c.obj={partie:n3Coupe,enligne:N3.f.globe_pied?n3Globe:mn3Globe,folklore:n3Roue,profils:n3Pions,reglages:n3Rouages,libre:n3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
   c.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo(md.c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); c.halo.scale.set(6.2,6.2,1); c.halo.position.set(0,MN3_H+.9,-1.1); G.add(c.halo);
   c.zone=new THREE.Mesh(n3ZoneGeo(),new THREE.MeshBasicMaterial({visible:false})); c.zone.userData.col=c; G.add(c.zone);
   sc.monde.add(G); return c;
@@ -74,6 +81,13 @@ function n3Roue(sc,c){
   var u={q:{value:0}}, am=new THREE.Mesh(n3Geo('proue_ampoules'),new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying float k;void main(){float i=floor(atan(position.y,position.x)/.3927+16.5);k=mod(i,2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;uniform float q;void main(){gl_FragColor=vec4(vec3(1.,.72,.38)*(abs(k-q)<.5?6.:1.1),1.);}'})); D3.add(am);
   var fl=new THREE.Mesh(new THREE.ConeGeometry(.05,.14,4),n3Dore()); fl.rotation.set(Math.PI,Math.PI/4,0); fl.scale.z=.6; fl.position.set(0,1.10,.05); g.add(fl);
   var v=.5, tour=4.5, d0=0; g.pas=function(dt,t,act,ev){ tour-=dt; if(tour<0){ tour=6.5+Math.random()*3; if(act>.4) v=8.5; } v+=((.35+act*.25)-v)*Math.min(1,dt*.75); D3.rotation.z-=(v+ev*17)*dt; var s=Math.floor(D3.rotation.z/(Math.PI/4)); if(s!==d0){ d0=s; fl.rotation.z=.32; } fl.rotation.z*=Math.pow(.0004,dt); u.q.value=Math.floor(t*(v>2||ev?9:2.4))%2; g.rotation.y=Math.sin(t*.5)*.28*(1-ev); }; return g;
+}
+/* le globe : la boule tourne dans sa monture, la lumière court d'une ville à l'autre */
+function n3Globe(sc,c){
+  var I=N3.info.globe, g=new THREE.Group(), A=new THREE.Group(), B=new THREE.Group(), p=new THREE.Mesh(n3Geo('globe_pied'),c.matO), b=new THREE.Mesh(n3Geo('globe_boule'),c.matO); p.castShadow=b.castShadow=true; g.add(p); A.position.y=I.z; A.rotation.z=-I.p; g.add(A); A.add(B); B.add(b); g.scale.setScalar(1.06);
+  var u={t:{value:0},f:{value:1}}; B.add(new THREE.Mesh(n3Geo('globe_fils'),new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 vU;uniform float t,f;void main(){vec3 c=vec3(1.,.74,.34);float k;if(vU.x>1.5){float q=.5+.5*sin(t*2.6+vU.y*19.);k=2.6+4.*q*q;}else{float d=fract(vU.x*.8-t*.40+vU.y*3.7);k=.9+7.*pow(smoothstep(.5,1.,d),3.)*f;c=mix(c,vec3(.75,.95,1.),.3);}gl_FragColor=vec4(c*k,1.);}'})));
+  B.rotation.y=.35; g.pas=function(dt,t,act,ev){ B.rotation.y+=dt*(.24+act*.22+ev*7); u.t.value=t; u.f.value=1+ev*1.5; }; return g;
 }
 function n3Rouages(sc,c){
   var g=new THREE.Group(), M=new THREE.Group(), I=N3.info, f1=.66, f2=-.72; g.add(M); g.scale.setScalar(1.08); M.position.y=.574;

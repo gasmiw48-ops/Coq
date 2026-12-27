@@ -163,7 +163,7 @@ function saEchangee(sc,e,o){
   var av=e.slot, autre=e.lieu==='main'&&av&&av!==o.slot&&av.split(':')[0]!==o.slot.split(':')[0], pr=!e.lieu&&sc.occ&&sc.occM===et.manche&&sc.occ[o.slot];
   if(autre){ o.duree=1.05; o.arc=.50+(e.u%2)*.45; } if(autre||e.lieu==='tenue'||e.lieu==='bec'||(pr&&pr!==e.u)){ e.echT=sc.temps+(autre?.9:.3); if(pr) (sc.neuves=sc.neuves||[]).push(e); }
 }
-function saRetenir(sc,et){ var o={}, k, e; if(sc.neuves){ if(sc.neuves.length>3) sc.neuves.forEach(function(x){ x.echT=undefined; }); sc.neuves=null; } /* toute la table a changé : ce n'est pas un échange */ for(k in sc.c){ e=sc.c[k]; if(e.lieu==='main'&&e.slot) o[e.slot]=e.u; } sc.occ=o; sc.occM=et.manche; }
+function saRetenir(sc,et){ var o={}, k, e; if(sc.neuves){ if(sc.neuves.length>3&&!(et.echange&&et.echange.valse)) sc.neuves.forEach(function(x){ x.echT=undefined; }); sc.neuves=null; } /* toute la table a changé : ce n'est pas un échange */ for(k in sc.c){ e=sc.c[k]; if(e.lieu==='main'&&e.slot) o[e.slot]=e.u; } sc.occ=o; sc.occM=et.manche; }
 function saTourCarte(sc,tour,e,p,T,pul,D){
   if(e.lieu!=='main') return; if(D&&D.actif&&D.cible===e.slot){ tour(p,e.q,e.s,SA_BLANC,1.5); return; }
   if(e.echT!==undefined){ var d=T-e.echT; if(d>6.2) e.echT=undefined; else if(d>0){ var b=sc.lent?.8:Math.pow(.5-.5*Math.cos(d*2*Math.PI*1.8),.7); if(!(e.cible&&sc.aer&&b<.4)){ tour(p,e.q,e.s*(1+.02*b),SA_TURQ,(.10+1.25*b)*Math.min(1,(6.2-d)*2)); return; } } }
@@ -192,7 +192,7 @@ function saRefus(){ var sc=N3.sSalle, k; if(!sc||sc.fini) return; for(k in sc.c)
 
 /* ---------- à chaque image ---------- */
 function saPasHaut(sc,dt,T){
-  var et=EL.etat, H=sc.H, qui=elAQui(et), h=et.chrono, r=h?elReste():0; if(!H) return;
+  var et=EL.etat, H=sc.H, qui=sc.tirQ||elAQui(et), h=et.chrono, r=h?elReste():0; if(!H) return;
   H.barques.forEach(function(b,i){ var u=b.userData, k=T*.7+i*2.3; b.position.set(u.x+Math.sin(k*.6)*.05,-SA.Y+.10+Math.sin(k)*.035,u.z+Math.sin(k*.5+1)*.08); b.rotation.set(Math.sin(k*.9)*.03,u.a+Math.sin(k*.4)*.02,Math.sin(k*1.1+1)*.045); });
   function lueur(ch,t,on){ if(!t) return; ch.lt=(ch.lt||0)+((on?1:0)-(ch.lt||0))*Math.min(1,dt*7); t.visible=ch.lt>.02; if(t.visible){ saTapisPlacer(sc,ch,t); t.material.uniforms.o.value=ch.lt*(.62+.26*Math.sin(T*4.2)); } }
   lueur(sc.moi,sc.moi.tapis,qui===EL.moi); Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id], on=qui===id; lueur(A.ch,A.tapis,on); A.anneau.visible=!!(on&&h); if(on&&h){ var u=A.anneau.material.uniforms; u.p.value=Math.min(1,r/h.duree); u.u.value+=((r<5000?1:0)-u.u.value)*Math.min(1,dt*6); } });

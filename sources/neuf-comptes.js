@@ -82,6 +82,26 @@ function saBilanPret(et){ var box=document.getElementById('enligne'), sc=N3.sSal
 
 /* ---------- un collage raté : la carte part vers la défausse, puis revient à sa place ----------
    Personne ne voit laquelle c'est, mais tout le monde voit d'où elle vient. */
+/* ---------- QUI COMMENCE LA PARTIE ----------
+   Le tirage au sort : la lumière court d'un joueur à l'autre, ralentit et s'arrête sur celui qui
+   commence. Quand on enchaîne, elle va droit sur le gagnant d'avant, avec son bonus. */
+var SA_SORT=2.7;
+function saSort(sc,et){
+  var s=et.sort||et.bonus, debut=et.manche===1&&(et.phase==='choix'||et.phase==='depart'); if(!s||!debut||sc.tir&&sc.tir.n===s.n) return;
+  var l=et.joueurs.map(function(j){ return j.id; }), i=Math.max(0,l.indexOf(EL.moi)); l=l.slice(i).concat(l.slice(0,i));
+  sc.tir={n:s.n,l:l,id:s.id,v:et.sort?0:s.v,t:-.7,k:-1,tot:et.sort?l.length*Math.max(2,Math.ceil(9/l.length))+l.indexOf(s.id):0}; sc.actif=sc.temps+8;
+}
+/* à chaque image : le joueur sous la lumière, ou rien */
+function saSortPas(sc,et,dt){
+  var T=sc.tir, u, k, q=null; if(T&&!T.eteint){ T.t+=dt;
+    if(et.phase==='jeu'||et.phase==='bilan') T.eteint=true;
+    else if(T.t>=0){ u=T.tot?Math.min(1,T.t/SA_SORT):1; k=u>=1?T.tot:Math.floor(T.tot*(1-Math.pow(1-u,2.3)));
+      if(k!==T.k){ T.k=k; if(k<T.tot) saSon('tic'); }
+      if(u>=1&&!T.dit){ T.dit=T.t; var j=coqJ(et,T.id), m=T.id===EL.moi, n=j?j.nom.toUpperCase():''; saTexte(sc,T.v?(m?'TU COMMENCES À ':n+' COMMENCE À ')+'\u2212'+Math.abs(T.v):m?'TU COMMENCES !':n+' COMMENCE !','#FFD36B',saCentre(sc),sc.aer?(sc.tel?.56:.86):1.0,2.4); n3Gerbe(sc,saLieu(sc,T.id),40,.8,['#FFD25A','#FFF0C0','#FF9A4A']); saSon('boum'); }
+      if(T.dit===undefined||T.t<T.dit+2.6) q=T.tot?T.l[k%T.l.length]:T.id; else T.eteint=true; } }
+  if(q!==null||sc.tirQ){ sc.moi.feu=q===EL.moi?1:0; Object.keys(sc.adv).forEach(function(id){ sc.adv[id].ch.feu=q===id?1:0; }); if(q===null){ var t=et.phase==='jeu'?et.tour:null; sc.moi.feu=t===EL.moi?1:0; if(sc.adv[t]) sc.adv[t].ch.feu=1; } } sc.tirQ=q;
+}
+
 function saGeste(sc,et){
   var g=et.geste, n=g?g.n+'.'+et.manche:'', av=sc.gesteN; sc.gesteN=n; if(!g||av===undefined||av===n) return; var e=sc.c[g.u]; if(!e||e.lieu!=='main') return;
   e.geste={t:0,d:1.15,mien:g.par===EL.moi}; e.montreT=sc.temps+.2; sc.actif=sc.temps+6; saSon('carte');

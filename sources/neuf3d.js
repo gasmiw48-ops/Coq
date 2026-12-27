@@ -17,7 +17,7 @@ function n3Charger(){
     try{ if(typeof DecompressionStream==='undefined'||!document.createElement('canvas').getContext('webgl2')) return non('navigateur trop ancien'); }catch(e){ return non(e); }
     var img=n3Image;
     N3.etat='charge';
-    Promise.all([n3Paquet('menu.bin'),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp'),n3Decor()==='stade'?n3ChargerStade():null])
+    Promise.all([n3Paquet('menu.bin'),n3Paquet('globe.bin').catch(function(){}),img('grain.webp'),img('lut.png'),img('ciel-tel.webp'),img('ciel-pc.webp'),img('ciel-tel-rive.webp'),img('ciel-pc-rive.webp'),n3Decor()==='stade'?n3ChargerStade():null])
       .then(function(){ return new Promise(function(o,x){ (function f(){ try{ if(n3GrainTranche()) setTimeout(f,12); else o(); }catch(e){ x(e); } })(); }); })
       .then(function(){ N3.etat='ok'; ok(true); setTimeout(n3ChargerTable,1800); }).catch(non);
   });

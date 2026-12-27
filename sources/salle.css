@@ -85,6 +85,42 @@
 .ea-robots{margin-top:8px;padding:16px;border-radius:20px;background:var(--el-carte);border:1px solid var(--el-bord);display:grid;gap:10px}
 #enligne .ea-robots h2{font-size:20px;margin:0;text-align:left}
 .ea-robots p{margin:-6px 0 2px;font-size:14.5px;color:var(--el-gris);line-height:1.4}
+/* les trois modes : l'objet de chacun, dans son bocal */
+.ea-hero.petit img{height:clamp(150px,26vh,280px)}
+.ea-hero img{height:clamp(200px,31vh,400px)}
+#enligne .ea-hero.petit h1{letter-spacing:.06em}
+.em-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 0}
+#enligne .em-m{position:relative;display:block;padding:0;overflow:hidden;border-radius:16px;border:2px solid var(--el-bord);background:#0F1530;color:var(--el-creme);font-family:var(--ui,system-ui);font-size:15px;font-weight:700;text-align:center;box-shadow:none;opacity:1;animation:em-monte .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i)*70ms)}
+.em-m img{display:block;width:100%;height:auto;aspect-ratio:10/7;object-fit:cover;filter:saturate(.72) brightness(.74);transition:filter .2s}
+#enligne .em-m b{display:block;padding:9px 2px 10px;font-size:clamp(13px,3.7vw,16px);line-height:1.1}
+#enligne .em-m.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 22%,#0F1530)}
+.em-m.on img,.em-m:hover img{filter:none}
+#enligne .em-m:focus-visible{outline:3px solid var(--el-creme);outline-offset:2px}
+@keyframes em-monte{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+#enligne .es-mode .em-m,#enligne .em-m.vu{animation:none}
+@media (prefers-reduced-motion:reduce){ #enligne .em-m{animation:none} }
+.em-t{margin:-2px 0 2px;min-height:2.8em;font-size:14.5px;line-height:1.4;color:var(--el-gris)}
+.es-mode .em-t{margin:10px 0 0;min-height:0}
+.em-un{display:flex;gap:14px;align-items:center}
+.em-un img{width:104px;height:auto;border-radius:12px;border:2px solid var(--mc);flex:none}
+.em-un b{font-size:18px}
+.em-un p{margin:3px 0 0;font-size:14.5px;line-height:1.4;color:var(--el-gris)}
+.em-ch{margin-top:14px;padding-top:14px;border-top:1px solid var(--el-bord)}
+.em-ch h3{margin:0;font-family:var(--disp,system-ui);font-size:19px;line-height:1.15;color:#FFD98A}
+.em-ch p{margin:4px 0 0;font-size:14.5px;line-height:1.4;color:var(--el-gris)}
+.em-ch p b{color:var(--el-creme)}
+.em-ch.fin{margin:14px 0 12px;text-align:left}
+.em-vide{font-size:14.5px}
+.em-cl{list-style:none;margin:10px 0 0;padding:0}
+.em-cl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15.5px}
+.em-cl li:first-child{border-top:0}
+.em-cl i{font-style:normal;color:var(--el-gris);font-variant-numeric:tabular-nums}
+.em-cl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.em-cl small{font-size:13.5px;color:var(--el-gris)}
+.em-cl span{font-weight:700;font-variant-numeric:tabular-nums}
+.em-qui{margin:12px 0 2px;padding:12px;border-radius:14px;background:rgba(245,184,65,.10)}
+.em-qui b{display:block;margin-bottom:8px;font-size:15px}
+#enligne .ea-corps .el-rej.invite{grid-template-columns:112px 1fr}
 /* salon */
 #enligne .el-codebox{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 14px;padding:14px 16px;border-radius:20px;background:var(--el-carte);border:1px solid rgba(245,184,65,.45);box-shadow:none}
 #enligne .el-codebox span{white-space:nowrap;font-size:14.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--el-gris)}
@@ -100,6 +136,14 @@
 @keyframes es-arrive{from{transform:scale(.6);opacity:0}}
 .es-lancer{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:3;margin:16px 0 2px}
 #enligne .es-lancer .el-btn{margin:0;width:100%}
+#enligne .es-suite{display:flex;align-items:center;gap:14px}
+.es-suite>div{flex:1;min-width:0}
+.es-suite b{font-size:16px}
+.es-suite p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--el-gris)}
+.es-suite .lb-tog{width:52px;height:32px;margin:0}
+.es-suite .lb-tog i{width:24px;height:24px}
+.es-suite .lb-tog.on i{left:23px}
+#enligne .es-sort{text-align:center;margin:14px 0 0}
 #enligne .es-lancer .el-btn:not(:disabled){box-shadow:0 4px 0 #A82D22,0 10px 26px rgba(6,8,24,.6)}
 #enligne .es-lancer .el-attente{margin:0;padding:15px;border-radius:15px;background:#26305A;text-align:center;font-weight:700}
 /* bilan de manche */

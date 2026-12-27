@@ -1,15 +1,15 @@
 /* ============================================================
    LE MENU EN 3D
-   Même mer, même ciel, mêmes colonnes que le mode table. Cinq colonnes en
-   rond, un objet vivant dans chaque verre : la coupe, la roue du folklore,
-   les pions des joueurs, les rouages, les cartes. On glisse pour faire
+   Même mer, même ciel, mêmes colonnes que le mode table. Six colonnes en
+   rond, un objet vivant dans chaque verre : la coupe, le globe du jeu en
+   ligne, la roue du folklore, les pions des joueurs, les rouages, les cartes. On glisse pour faire
    tourner, on touche une colonne : le coq s'y pose, le couvercle saute,
    la caméra plonge et la page s'ouvre.
    Le verre bout quand une partie est en cours, la coupe porte le nom du
    premier, les pions ont la couleur des joueurs, le ciel suit l'heure.
    ============================================================ */
 var MN3=null, MN3_RATE=false;
-var MN3_L=2.02, MN3_H=1.02, MN3_P=1.66, MN3_S=MN3_H+.115, MN3_R=.76, MN3_RL=.69, MN3_HP=1.72, MN3_PAS=Math.PI*2/5;
+var MN3_L=2.02, MN3_H=1.02, MN3_P=1.66, MN3_S=MN3_H+.115, MN3_R=.76, MN3_RL=.69, MN3_HP=1.72, MN3_N=6, MN3_PAS=Math.PI*2/MN3_N;
 /* les mesures changent avec la nouvelle 3D (neuf3d.js) : bas et hauteur du verre, taille du coq */
 var MN3_CQ=1.3;
 function mn3Mesures(neuf){ MN3_S=neuf?1.195:MN3_H+.115; MN3_HP=neuf?1.45:1.72; MN3_CQ=neuf?1.85:1.3; }
@@ -17,6 +17,7 @@ function mn3Mesures(neuf){ MN3_S=neuf?1.195:MN3_H+.115; MN3_HP=neuf?1.45:1.72; M
    y et d : où la caméra plonge (hauteur de l'objet, distance) */
 var MN3_MODES=[
   {k:'partie',n:'Championnat',c:'#F5B841',y:1.9,d:3.7},
+  {k:'enligne',n:'En ligne',c:'#3CC8E6',y:1.92,d:3.7},
   {k:'folklore',n:'Folklore',c:'#EE5C93',y:1.98,d:3.3},
   {k:'profils',n:'Profils',c:'#A48BF0',y:1.62,d:5},
   {k:'reglages',n:'Réglages',c:'#7C9BF2',y:1.98,d:3.6},
@@ -25,7 +26,7 @@ function mn3Voulu(){ try{ return localStorage.getItem('coq:menu3d')!=='0'; }catc
 function mn3Regler(oui){ try{ localStorage.setItem('coq:menu3d',oui?'1':'0'); }catch(e){} }
 function mn3Possible(){ return !MN3_RATE&&T3.etat!=='non'; }
 function mn3Ouvert(){ return !!(MN3&&MN3.montre); }
-function mn3Rang(k){ for(var i=0;i<5;i++) if(MN3_MODES[i].k===k) return i; return -1; }
+function mn3Rang(k){ for(var i=0;i<MN3_N;i++) if(MN3_MODES[i].k===k) return i; return -1; }
 
 /* ---------- ce que chaque colonne raconte ---------- */
 function mn3Infos(){
@@ -50,6 +51,8 @@ function mn3Infos(){
     if(p&&!p.fait) o.libre={live:1,m:p.manches.length+1,info:'Manche '+(p.manches.length+1)+' en cours'+mene(p,nom),court:'Manche '+(p.manches.length+1),act:'Reprendre la partie libre'};
     else { var h=(L.historique||[]).length; o.libre={info:h?h+' partie'+s(h)+' libre'+s(h)+' au compteur':'Pour le plaisir, hors championnat',court:'Hors championnat',act:'Jouer une partie libre'}; }
   }catch(e){}
+  /* en ligne */
+  try{ var ec=elLS('coq:el:partie'), em=emDernier(); o.enligne=ec?{live:1,m:1,info:'Table '+ec+' : ta partie continue',court:'Table '+ec,act:'Revenir à la table'}:{info:'Libre, folklore ou championnat, chacun chez soi',court:'De 2 à '+COQ_MAX+' joueurs',act:'Jouer en ligne'}; }catch(e){}
   /* profils */
   try{
     var mx=null; D.joueurs.forEach(function(j){ var x=xpDe(j.id).xp; if(!mx||x>mx.x) mx={x:x,j:j}; });
@@ -153,6 +156,18 @@ function mn3Rouages(sc,c){
   g.pas=function(dt,t,act,ev){ th+=dt*(.25+act*.55+ev*8); A.m.rotation.z=th; B.m.rotation.z=f1+Math.PI+Math.PI/B.n-(th-f1)*A.n/B.n; C.m.rotation.z=f2+Math.PI+Math.PI/C.n-(th-f2)*A.n/C.n; M.rotation.y=Math.sin(t*.6)*.34*(1-ev); };
   return g;
 }
+/* ---------- le globe du jeu en ligne ---------- */
+function mn3Globe(sc,c){
+  var g=new THREE.Group(), A=new THREE.Group(), B=new THREE.Group(), or=mn3Mat('#FFC04E',.26,.75,1.9); A.position.y=.72; A.rotation.z=-.41; g.add(A); A.add(B); or.emissive.set('#8A5410'); or.emissiveIntensity=.35;
+  var bo=new THREE.Mesh(new THREE.SphereGeometry(.38,40,28),mn3Mat('#1B63B8',.28,.15,1.4)); bo.castShadow=true; B.add(bo);
+  /* les méridiens et les parallèles, puis des villes reliées */
+  var l=[0,1,2].map(function(i){ return {g:new THREE.TorusGeometry(.384,.007,6,56),m:mn3M(0,0,0,0,i*Math.PI/3,0)}; }).concat([-.6,0,.6].map(function(a){ return {g:new THREE.TorusGeometry(.384*Math.cos(a),.007,6,56),m:mn3M(0,.384*Math.sin(a),0,Math.PI/2)}; })); B.add(new THREE.Mesh(mn3Fondre(l),or));
+  var lu=new THREE.MeshBasicMaterial({color:new THREE.Color(1.9,1.5,.8)}), V=[[.1,.75],[-1.29,.71],[-.81,-.41],[.97,.44],[2.44,.62],[1.8,.02]].map(function(q){ return new THREE.Vector3(Math.cos(q[1])*Math.sin(q[0]),Math.sin(q[1]),Math.cos(q[1])*Math.cos(q[0])); });
+  B.add(new THREE.Mesh(mn3Fondre(V.map(function(v){ return {g:new THREE.SphereGeometry(.024,10,8),m:mn3M(v.x*.39,v.y*.39,v.z*.39)}; }).concat([[0,1],[0,2],[0,3],[3,4],[3,5]].map(function(q){ var a=V[q[0]], b=V[q[1]], p=a.clone().multiplyScalar(.39), r=b.clone().multiplyScalar(.39), m=a.clone().add(b).normalize().multiplyScalar(.56); return {g:new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p,m,r),20,.007,5)}; }))),lu));
+  A.add(new THREE.Mesh(new THREE.TorusGeometry(.45,.022,8,48,Math.PI),or)); A.children[1].rotation.z=-Math.PI/2;
+  g.add(new THREE.Mesh(mn3Fondre([{g:mn3Tour([[0,0],[.3,0],[.29,.04],[.12,.08],[.05,.14],[.05,.27],[0,.27]],40)}]),mn3Mat('#22306A',.35,.55))); g.scale.setScalar(1.06);
+  g.pas=function(dt,t,act,ev){ B.rotation.y+=dt*(.28+act*.3+ev*7); var k=.7+.5*Math.sin(t*3); lu.color.setRGB(1.5+k,1.15+k*.7,.6+k*.5); }; return g;
+}
 /* ---------- les pions des profils ---------- */
 function mn3Pions(sc,c){
   var g=new THREE.Group(), P=new THREE.Group(); g.add(P);
@@ -242,7 +257,7 @@ function mn3Colonne(sc,md,i){
   var cp=new THREE.Mesh(K.coiffe,c.matM); cp.castShadow=true; C.add(cp);
   var an=new THREE.Mesh(K.anneau,c.matL); an.rotation.x=Math.PI/2; an.position.y=.03; C.add(an);
   c.soupape=new THREE.Mesh(K.soupape,c.matL); c.soupape.position.y=TB3_COIF+.05; c.soupape.scale.y=.8; C.add(c.soupape);
-  c.obj={partie:mn3Coupe,folklore:mn3Roue,profils:mn3Pions,reglages:mn3Rouages,libre:mn3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
+  c.obj={partie:mn3Coupe,enligne:mn3Globe,folklore:mn3Roue,profils:mn3Pions,reglages:mn3Rouages,libre:mn3Cartes}[md.k](sc,c); c.objE=c.obj.scale.x; J.add(c.obj);
   c.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo(md.c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); c.halo.scale.set(6.2,6.2,1); c.halo.position.set(0,MN3_H+.9,-1.1); G.add(c.halo);
   /* une zone de touche généreuse, invisible */
   c.zone=new THREE.Mesh(new THREE.BoxGeometry(MN3_L+.1,MN3_S+MN3_HP+.5,MN3_P),new THREE.MeshBasicMaterial({visible:false})); c.zone.position.y=(MN3_S+MN3_HP+.5)/2; c.zone.userData.col=c; G.add(c.zone);
@@ -299,7 +314,7 @@ function mn3Donnees(sc){
 
 /* ---------- la place des colonnes et la caméra ----------
    vu de face, le rond devient une ellipse ; sur un écran debout le fond monte en gradins */
-function mn3Slot(sc,a){ if(sc.neuf) return n3Slot(sc,a); var c=Math.cos(a), s=Math.sin(a); return {x:sc.W*s,y:.2+sc.E*(1-c)/2,z:sc.D*c,ry:-s*.2,av:tb3Doux((c-.4)/.6)}; }
+function mn3Slot(sc,a){ if(sc.neuf) return n3Slot(sc,a); var c=Math.cos(a), s=Math.sin(a); return {x:sc.W*s+Math.pow((1-c)/2,4)*1.6*(sc.k3||0),y:.2+sc.E*(1-c)/2,z:sc.D*c,ry:-s*.2,av:tb3Doux((c-.4)/.6)}; }
 function mn3Cadrer(sc){
   tb3Tailles(sc);
   var el=document.getElementById('menu3d'), R=sc.canvas.getBoundingClientRect(), haut=0, bas=R.height, g=0;
@@ -309,7 +324,7 @@ function mn3Cadrer(sc){
   var L=sc.libre={x:g,y:haut,w:Math.max(160,R.width-g),h:Math.max(140,bas-haut)}, a=tb3Doux((L.w/L.h-.6)/(1.75-.6)), debout=a<.35;
   sc.k3=a; if(sc.neuf) n3Cadre(sc,R.width/R.height);
   sc.W=1.98+(4.55-1.98)*a; sc.D=1.7+(2.7-1.7)*a; sc.E=5.9+(1.7-5.9)*a; if(debout!==sc.debout){ sc.debout=debout; Object.keys(sc.cols).forEach(function(k){ mn3Face(sc,sc.cols[k]); }); }
-  var pts=[]; for(var i=0;i<5;i++){ var p=mn3Slot(sc,i*MN3_PAS); [-1,1].forEach(function(s){ (sc.neuf?[i?-.05:-.25,MN3_S+MN3_HP+.285+(i?.30:2.28)]:[i?-.05:-.3,MN3_S+MN3_HP+TB3_COIF+(i?.12:1.35)]).forEach(function(y){ pts.push(new THREE.Vector3(p.x+s*(MN3_L/2+.06),p.y+y,p.z+MN3_P/2)); }); }); }
+  var pts=[]; for(var i=0;i<MN3_N;i++){ var p=mn3Slot(sc,i*MN3_PAS); [-1,1].forEach(function(s){ (sc.neuf?[i?-.05:-.25,MN3_S+MN3_HP+.285+(i?.30:2.28)]:[i?-.05:-.3,MN3_S+MN3_HP+TB3_COIF+(i?.12:1.35)]).forEach(function(y){ var x=p.x+s*(MN3_L/2+.06); pts.push(new THREE.Vector3(x,p.y+y,p.z+MN3_P/2)); if(sc.neuf) pts.push(new THREE.Vector3(-x,p.y+y,p.z+MN3_P/2)); /* la colonne choisie reste au milieu, même si la ronde penche d'un côté */ }); }); }
   sc.base=tb3Viser(sc,pts,sc.neuf?(debout?.004:.03):debout?.06:.085,1); if(!sc.vue) sc.vue=Object.assign({},sc.base);
   var s=sc.cle.shadow.camera; s.left=-7; s.right=7; s.top=11; s.bottom=-6; s.near=1; s.far=34; s.updateProjectionMatrix();
 }
@@ -322,7 +337,7 @@ function mn3Pas(sc,dt){
   tb3PasCiel(sc,dt,T);
   /* le rond : le doigt le tient, sinon il glisse jusqu'à sa place */
   if(!sc.main){ var d=sc.angB-sc.ang; sc.ang+=L?d:d*(1-Math.exp(-dt*(V?7.5:6.2))); }
-  var fr=((Math.round(-sc.ang/MN3_PAS)%5)+5)%5; if(fr!==sc.av){ sc.av=fr; sc.avT=T; mn3Panneau(sc); if(sc.montre&&!V){ mn3Son('cran'); oeTourne(sc); } }
+  var fr=((Math.round(-sc.ang/MN3_PAS)%MN3_N)+MN3_N)%MN3_N; if(fr!==sc.av){ sc.av=fr; sc.avT=T; mn3Panneau(sc); if(sc.montre&&!V){ mn3Son('cran'); oeTourne(sc); } }
   if(sc.coqPose&&!V&&T-(sc.avT||0)>.09) mn3Percher(sc,MN3_MODES[sc.av].k);
   sc.tour=T-sc.t0>1.1||L?MN3_MODES[sc.av].k:null;
   if(V){ V.t+=dt; var k=Math.min(1,V.t/V.d); sc.cols[V.id].ev=k; if(k>V.voile&&!V.vu){ V.vu=true; mn3Voile(V.id); } if(k>=1&&!V.fin){ V.fin=true; mn3Arriver(sc); } }
@@ -390,7 +405,7 @@ function mn3Pousser(n){ var sc=MN3; if(!mn3Ouvert()||sc.choix) return; var i=Mat
 function mn3Choisir(id){
   var sc=MN3, i=mn3Rang(id); if(!mn3Ouvert()||sc.choix||i<0) return;
   try{ localStorage.setItem('coq:menu3d-der',id); }catch(e){}
-  retour('choix'); var loin=Math.abs(((Math.round(-sc.ang/MN3_PAS)-i)%5+5)%5)>0; mn3Tourner(sc,i); sc.survol=null; sc.canvas.style.cursor='';
+  retour('choix'); var loin=Math.abs(((Math.round(-sc.ang/MN3_PAS)-i)%MN3_N+MN3_N)%MN3_N)>0; mn3Tourner(sc,i); sc.survol=null; sc.canvas.style.cursor='';
   if(sc.lent){ sc.choix={id:id,t:0,d:.01,voile:2,v0:Object.assign({},sc.vue)}; mn3Voile(id); mn3Arriver(sc); return; }
   oeCalmer(sc);
   var d=(rapide()?.55:1.05)+(loin?.3:0); sc.choix={id:id,t:0,d:d,voile:.7,v0:Object.assign({},sc.vue)}; sc.coqE.peur=1; mn3Percher(sc,id); mn3Son('plonge',d); document.getElementById('menu3d').classList.add('part');
@@ -401,8 +416,19 @@ function mn3Voile(id){ var el=document.getElementById('menu3d'); if(!el) return;
 /* la caméra est dans l'objet : on pose la page dessous, puis le voile se lève */
 function mn3Arriver(sc){
   var id=sc.choix.id; mn3Voile(id);
-  setTimeout(function(){ confirmer=null; try{ statsQui=null; }catch(e){} vue=id; render(); window.scrollTo(0,0); mn3Fermer(); },sc.lent?0:140);
+  setTimeout(function(){ confirmer=null; try{ statsQui=null; }catch(e){}
+    /* le jeu en ligne s'ouvre par-dessus : quand on le quitte, le menu est toujours là */
+    if(id==='enligne'){ ouvrirEnLigne(elLS('coq:el:partie')||undefined); mn3Reposer(sc); return; }
+    vue=id; render(); window.scrollTo(0,0); mn3Fermer(); },sc.lent?0:140);
 }
+
+/* la colonne se referme derrière la page ouverte par-dessus */
+function mn3Reposer(sc){
+  var el=document.getElementById('menu3d'); sc.choix=null; sc.file=[]; Object.keys(sc.cols).forEach(function(k){ sc.cols[k].ev=0; }); sc.coqE.peur=0; sc.coqE.id=null; mn3Percher(sc,MN3_MODES[sc.av].k); sc.coqE.t=1; oeCalmer(sc,true);
+  if(sc.base) sc.vue=Object.assign({},sc.base); if(el) el.className='montre';
+}
+/* en revenant du jeu en ligne : les colonnes racontent la suite */
+function mn3Rafraichir(){ if(!mn3Ouvert()) return; try{ mn3Donnees(MN3); mn3Panneau(MN3); MN3.actif=MN3.temps+8; }catch(e){} }
 
 /* ============================================================
    OUVRIR, FERMER, LIBÉRER
@@ -413,7 +439,7 @@ function mn3Boite(){
   el.innerHTML='<div class="mn3-scene" aria-hidden="true"></div>'
     +'<div class="mn3-haut"><button class="mn3-b" data-mn3-accueil="1">\u2039 Accueil</button><button class="mn3-b" data-tiroir="1">Tout le menu</button></div>'
     +'<div class="mn3-liste" role="group" aria-label="Choisir un mode">'+MN3_MODES.map(function(m){ return '<button data-mn3-mode="'+m.k+'">'+m.n+'</button>'; }).join('')+'</div>'
-    +'<div class="mn3-bas"><p class="mn3-info" aria-live="polite"></p><div class="mn3-l"><button class="mn3-f" data-mn3-tour="-1" aria-label="Colonne précédente">\u2039</button><button class="mn3-ok" data-mn3-ok="1"></button><button class="mn3-f" data-mn3-tour="1" aria-label="Colonne suivante">\u203A</button></div><button class="mn3-lien" data-mn3-ligne="1">Jouer en ligne</button></div>'
+    +'<div class="mn3-bas"><p class="mn3-info" aria-live="polite"></p><div class="mn3-l"><button class="mn3-f" data-mn3-tour="-1" aria-label="Colonne précédente">\u2039</button><button class="mn3-ok" data-mn3-ok="1"></button><button class="mn3-f" data-mn3-tour="1" aria-label="Colonne suivante">\u203A</button></div></div>'
     +'<div class="mn3-voile" aria-hidden="true"></div>';
   document.body.appendChild(el); return el;
 }
@@ -422,7 +448,7 @@ function mn3Panneau(sc){
   el.style.setProperty('--c',m.c); i.textContent=f.info; b.textContent=f.act; i.classList.remove('neuf'); void i.offsetWidth; i.classList.add('neuf');
 }
 /* devant : la partie en cours, sinon la dernière colonne choisie */
-function mn3Devant(sc){ for(var i=0;i<5;i++) if(sc.infos[MN3_MODES[i].k].live) return i; var d=null; try{ d=localStorage.getItem('coq:menu3d-der'); }catch(e){} return Math.max(0,mn3Rang(d)); }
+function mn3Devant(sc){ for(var i=0;i<MN3_N;i++) if(sc.infos[MN3_MODES[i].k].live) return i; var d=null; try{ d=localStorage.getItem('coq:menu3d-der'); }catch(e){} return Math.max(0,mn3Rang(d)); }
 function mn3Ouvrir(o){
   o=o||{}; if(!mn3Voulu()||!mn3Possible()||!t3pret()) return false; if(mn3Ouvert()) return true;
   if(MN3&&(MN3.theme!==themeApp()||MN3.perdu||!!MN3.neuf!==n3Pret()||!!MN3.stade!==(n3Pret()&&n3AuStade()))) mn3Detruire(MN3);
@@ -431,7 +457,7 @@ function mn3Ouvrir(o){
   if(sc.neuf) n3Prendre(sc,'mn3-c');
   var el=mn3Boite(), i=o.vers?Math.max(0,mn3Rang(o.vers)):mn3Devant(sc), intro=!!o.intro&&!sc.lent;
   sc.choix=null; sc.file=[]; sc.main=0; sc.survol=null; sc.ang=sc.angB=-i*MN3_PAS; sc.av=i; sc.aubeV=sc.stade?1:mn3Heure(); sc.montre=true; sc.actif=sc.temps+12; sc.cad={n:0,s:0}; sc.coqE.peur=0; tb3Confettis(sc,false); oeCalmer(sc,true);
-  Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], r=Math.min((c.i-i+5)%5,(i-c.i+5)%5); c.ev=0; c.jailli=false; c.nais=intro?.25+(2-r)*.2+(((c.i-i+5)%5)>2?.08:0):-9; c.niv=intro?0:c.but; c.av=c.i===i?1:0; });
+  Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k], r=Math.min((c.i-i+MN3_N)%MN3_N,(i-c.i+MN3_N)%MN3_N); c.ev=0; c.jailli=false; c.nais=intro?.25+(3-r)*.17+(((c.i-i+MN3_N)%MN3_N)>3?.08:0):-9; c.niv=intro?0:c.but; c.av=c.i===i?1:0; });
   el.className='montre'+(intro?' intro':''); document.body.classList.add('en-menu3d'); ['app','nav'].forEach(function(x){ var e=document.getElementById(x); if(e) e.inert=true; });
   sc.vue=null; mn3Cadrer(sc); mn3Panneau(sc); var B=sc.base;
   if(intro){ sc.t0=sc.temps; sc.coqPose=false; sc.coq.visible=false; sc.coqE.id=null; sc.vue=Object.assign({},B,{d:B.d*1.7,pit:B.pit+.3,y:B.y-.5}); sc.aube=sc.stade?.06:Math.max(0,sc.aubeV-.12);
@@ -486,10 +512,10 @@ function mn3Gestes(sc){
   c.addEventListener('pointerup',fin); c.addEventListener('pointercancel',fin); c.addEventListener('pointerleave',function(){ sc.survol=null; sc.mx=sc.my=0; });
   c.addEventListener('wheel',function(e){ e.preventDefault(); var t=performance.now(); if(t-roue<230||Math.abs(e.deltaY)+Math.abs(e.deltaX)<6) return; roue=t; mn3Pousser((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)>0?1:-1); },{passive:false});
 }
-/* au clavier : flèches pour tourner, Entrée pour ouvrir, 1 à 5, Échap pour l'accueil */
+/* au clavier : flèches pour tourner, Entrée pour ouvrir, 1 à 6, Échap pour l'accueil */
 function mn3Touche(e){
   if(e.key==='ArrowLeft'){ e.preventDefault(); mn3Pousser(-1); } else if(e.key==='ArrowRight'){ e.preventDefault(); mn3Pousser(1); }
-  else if(/^[1-5]$/.test(e.key)){ e.preventDefault(); mn3Choisir(MN3_MODES[Number(e.key)-1].k); }
+  else if(/^[1-6]$/.test(e.key)){ e.preventDefault(); mn3Choisir(MN3_MODES[Number(e.key)-1].k); }
   else if((e.key==='Enter'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){ e.preventDefault(); mn3Choisir(MN3_MODES[MN3.av].k); }
   else if(e.key==='Escape'){ e.preventDefault(); mn3VersAccueil(); }
 }
@@ -504,7 +530,6 @@ document.addEventListener('click',function(e){
   if(q('[data-mn3-ok]')){ mn3Choisir(MN3_MODES[MN3.av].k); return; }
   if(b=q('[data-mn3-tour]')){ mn3Pousser(Number(b.getAttribute('data-mn3-tour'))); return; }
   if(q('[data-mn3-accueil]')){ mn3VersAccueil(); return; }
-  if(q('[data-mn3-ligne]')){ retour('choix'); ouvrirEnLigne(); return; }
   /* une page choisie dans le menu latéral : on y va */
   if(q('[data-ti-vue],[data-ti-act]')) mn3Fermer();
 });
@@ -527,11 +552,11 @@ function mn3Son(nom,k){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) 
 }catch(e){} }
 
 /* ---------- le réglage et l'entrée depuis le menu classique ---------- */
-function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les cinq colonnes, sur la mer ou au stade, après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
+function reglagesMenu3DHTML(){ if(T3.etat==='non') return ''; return bloc('<div class="switch"><span>Menu en 3D<br><span style="font-size:12.5px;color:var(--dim2)">les six colonnes, sur la mer ou au stade, après « Jouer »</span></span><button class="tog '+(mn3Voulu()?'on':'')+'" data-menu3d-regler="1" aria-label="Menu en 3D"><i></i></button></div>'); }
 function reglagesNeuf3DHTML(){ if(T3.etat==='non'||N3.etat==='non') return ''; return bloc('<div class="switch"><span>Nouveaux graphismes 3D<br><span style="font-size:12.5px;color:var(--dim2)">bois verni, laiton, verre et vrai coq à plumes ; à couper si ton appareil chauffe'+(n3MesureTexte()?'<br>'+n3MesureTexte():'')+'</span></span><button class="tog '+(n3Voulu()?'on':'')+'" data-neuf3d-regler="1" aria-label="Nouveaux graphismes 3D"><i></i></button></div>'); }
 function boutonMenu3D(){ return mn3Voulu()&&mn3Possible()&&t3pret()?'<button class="btn mn3-retour" data-menu3d-ouvrir="1">Voir le menu en 3D</button>':''; }
 
 /* banc d'essai */
 window.__vue=function(){ return vue; };
-window.__MN3__={ scene:function(){ return MN3; }, viser:function(e){ return mn3Viseur(MN3,e,true); }, pret:function(){ return !!(MN3&&MN3.pret); }, ouvrir:function(o){ return mn3Ouvrir(o); }, choisir:function(k){ mn3Choisir(k); }, pousser:function(n){ mn3Pousser(n); }, fermer:function(){ mn3Fermer(); },
+window.__MN3__={ ronde:function(r){ if(r){ N3_RONDE=r; N3_RC=null; if(MN3) MN3.cadreSale=true; } return N3_RONDE; }, scene:function(){ return MN3; }, viser:function(e){ return mn3Viseur(MN3,e,true); }, pret:function(){ return !!(MN3&&MN3.pret); }, ouvrir:function(o){ return mn3Ouvrir(o); }, choisir:function(k){ mn3Choisir(k); }, pousser:function(n){ mn3Pousser(n); }, fermer:function(){ mn3Fermer(); },
   pas:function(s,f){ f=f||30; var n=Math.round(s*f); for(var i=0;i<n&&MN3;i++) mn3Pas(MN3,1/f); }, rendre:function(){ if(MN3) tb3Rendre(MN3); }, heure:function(v){ MN3.aubeV=MN3.aube=v; }, preparer:function(){ return !!mn3Preparer(); } };

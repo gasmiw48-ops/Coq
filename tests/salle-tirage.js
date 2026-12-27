@@ -1,0 +1,10 @@
+// le tirage au sort de celui qui commence, puis l'enchaînement, puis la pioche finie : node salle.js 393 760 tir tirage
+module.exports=async({page,photo,pas})=>{
+  const force=(n,q)=>page.evaluate(([n,q])=>{ __salle.dormir(); __salle.mettre(e=>{ e.phase='depart'; e.manche=1; e.prets={}; if(n==='sort'){ e.bonus=null; e.sort={id:q,n:Math.random()}; } else { e.sort=null; e.bonus={id:q,v:-10,serie:1,n:Math.random()}; e.joueurs.forEach(j=>{ j.score=j.id===q?-10:0; }); } }); },[n,q]);
+  await force('sort','robot1'); const vus=[]; for(let k=0;k<60;k++){ await pas(.1); vus.push(await page.evaluate(()=>__salle.scene().tirQ||'-')); if(k===9) await photo('t1'); if(k===22) await photo('t2'); if(k===36) await photo('t3'); }
+  console.log('lumière',vus.join(' ').replace(/robot/g,'r')); console.log('elle finit sur le bon',vus.filter(x=>x!=='-').pop()==='robot1','puis s’éteint',vus[vus.length-1]==='-');
+  await force('bonus','moi'); await pas(1.9); await photo('t4'); await pas(3); console.log('bonus éteint',await page.evaluate(()=>!__salle.scene().tirQ));
+  /* la pioche se vide pendant le tour d'un robot, la défausse est remélangée */
+  await page.evaluate(()=>{ __salle.mettre(e=>{ e.bonus=null; e.phase='jeu'; e.tour='robot0'; e.debut='robot0'; e.tdt=1; e.etape='debut'; e.tenue=null; e.pouvoir=null; e.coq=null; e.file=[]; const n=e.pioche.length; e.defausse=e.pioche.splice(0,n-1); e.fenetre={pose:1,ferme:null}; e.pioche[0].r='4'; e.pioche[0].c='n'; e.pioche[0].s='♠'; }); }); await pas(2.4); await photo('t5');
+  await page.evaluate(()=>__salle.jouer('robot0',{type:'piocher'})); await pas(1); await page.evaluate(()=>__salle.jouer('robot0',{type:'jeter'})); for(let k=0;k<3;k++) await page.waitForTimeout(120); await pas(.62); await photo('t6'); await pas(.5); await photo('t7'); await pas(2); await photo('t8');
+  console.log('après',await page.evaluate(()=>{ const e=__salle.el().etat, s=__salle.scene(); return JSON.stringify({pioche:e.pioche.length,defausse:e.defausse.length,tour:e.tour,volantes:Object.values(s.c).filter(c=>c.part).length,cartes:Object.keys(s.c).length}); })); };

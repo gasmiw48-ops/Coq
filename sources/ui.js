@@ -1545,7 +1545,7 @@ function creerChamp(nom,memesJoueurs){
   if(memesJoueurs) D.joueurs=ancien.joueurs.map(function(j){
     return {id:j.id,nom:j.nom,couleur:j.couleur}; });
   /* profils uniques : un nouveau championnat connaît déjà tout le monde */
-  try{ registre().forEach(function(p){ if(!joueur(D,p.id)) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur}); }); }catch(e){}
+  try{ profilsAbsents().forEach(function(p){ if(D.joueurs.length<12) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur}); }); }catch(e){}
   /* on garde les mêmes réglages de jeu */
   D.limite=ancien.limite; D.bonus=ancien.bonus;
   D.bareme={victoire:ancien.bareme.victoire,finale:ancien.bareme.finale};
@@ -4760,13 +4760,13 @@ function guideRegles(){
     +'<div class="gd-sst">Une manche</div>'
     +'<div class="gd-ets">'
       +gEtape(1,'La distribution','Chacun reçoit 4 cartes face cachée et en regarde 2. Ensuite, '
-        +'on ne les regarde plus : il faut s’en souvenir.')
+        +'on ne les regarde plus : il faut s’en souvenir. La défausse commence vide.')
       +gEtape(2,'À ton tour','Tu pioches une carte. Soit tu la jettes sur la défausse, soit tu la '
-        +'gardes en l’échangeant contre une de tes cartes, qui part à la défausse.')
+        +'gardes en l’échangeant contre une de tes cartes, qui part à la défausse. Pioche finie : on remélange la défausse et on continue.')
       +gEtape(3,'Les pouvoirs','Une figure ou un joker posés sur la défausse déclenchent leur pouvoir, '
         +'même quand on les colle ou quand ils quittent ta main par un échange. L’étoile a deux pouvoirs : jouée ou échangée, elle fait sauter un tour ; collée, elle interdit le collage. Collée sans la connaître, elle fait sauter un tour.')
       +gEtape(4,'Le coq','À ton tour, avant de piocher, tu peux coquer en toquant sur la table si tu penses avoir le plus '
-        +'petit total. Tu joues quand même ton tour, puis chacun joue une dernière fois et on compte.')
+        +'petit total. Tu joues quand même ton tour, puis chacun joue une dernière fois. On laisse 5 secondes pour coller sur la dernière carte, et on compte.')
     +'</div>'
     +'<div class="gr-regle ok"><div class="grr-t">✊ Comment on coque</div>'
       +'<p>La seule façon de coquer : <b>toquer sur la table</b>. Crier « coq » ne compte pas.</p></div>'
@@ -4779,11 +4779,12 @@ function guideRegles(){
     +gNote('Quand une carte tombe sur la défausse, n’importe qui peut <b>coller</b> une carte de même '
       +'valeur, même si ce n’est pas son tour : une carte de moins dans la main. On peut aussi coller '
       +'une carte qu’on a repérée chez un adversaire, et lui donner une des siennes en échange. '
-      +'Se tromper coûte une carte de pénalité.')
+      +'Se tromper de carte coûte une carte de pénalité. Arriver trop tard ne coûte rien.')
     +'<div class="gr-regle"><div class="grr-t">\u{1F451} Figures et joker : vite !</div>'
       +'<p>On ne peut coller sur une <b>figure</b> (valet, dame, roi) ou avec un <b>joker</b> '
       +'que tant que le joueur suivant n’a pas pioché. Les cartes de base (as à 10) restent '
-      +'collables n’importe quand.</p></div>'
+      +'collables n’importe quand.</p>'
+      +'<p>Pas besoin d’attendre : on peut coller pendant que l’autre utilise son pouvoir. Un roi se colle sur un roi, rouge ou noir, et un joker devenu une figure compte comme elle.</p></div>'
     +gExemple('Exemple',['Le joueur 1 pose une dame',
       'Le joueur 2 n’a pas encore pioché : tout le monde peut coller une dame ou un joker',
       'Le joueur 2 a pioché : plus aucun collage possible sur cette dame'])
@@ -4792,7 +4793,7 @@ function guideRegles(){
       +'<b>validé</b>. Comme ça, pas de dispute.</p></div>'
     +'<div class="gr-regle"><div class="grr-t">★ Joker et étoile</div>'
       +'<p>Le joker se colle sur toutes les figures. L’étoile se colle sur toutes les cartes, '
-      +'mais jamais une étoile sur une étoile. Une étoile collée <b>interdit le collage</b> : '
+      +'même sur un joker dont la figure n’est pas encore choisie, mais jamais sur une autre étoile. Une étoile collée <b>interdit le collage</b> : '
       +'plus personne ne peut coller par-dessus.</p>'
       +'<p>Une étoile <b>échangée</b>, ou collée sans la connaître, change de rôle : '
       +'celui qui l’a posée choisit un joueur, qui ne joue pas son prochain tour.</p></div>'
@@ -4801,7 +4802,7 @@ function guideRegles(){
     +'<div class="gr-interdit">'
       +'<div>\u{1F6AB} <span><b>Soulever les cartes de ses adversaires</b>, qu’on ait coqué ou non.</span></div>'
       +'<div>\u{1F6AB} <span><b>Revoir une carte qu’on connaît déjà</b> : une fois qu’on l’a regardée et '
-        +'reposée face cachée, on n’a plus le droit de la regarder.</span></div>'
+        +'reposée face cachée, on n’a plus le droit de la regarder. Sauf avec le pouvoir d’une dame.</span></div>'
     +'</div>'
 
     +'<div class="gd-sst">Les cartes spéciales</div>'
@@ -5117,8 +5118,8 @@ var REGLES=[
    effet:'On part à l’aveugle complet. Le hasard reprend ses droits.'},
 
   {cle:'coqtard', emo:'\u{1F512}', nom:'Coq bridé', c:'#FFD23F', ton:'interdit',
-   court:'Pas de coq avant la 4e', fache:['coqdouble'],
-   regle:'Interdit de coquer avant la quatrième manche.',
+   court:'Pas de coq avant le 4e tour', fache:['coqdouble'],
+   regle:'À chaque manche, interdit de coquer pendant les trois premiers tours de table. Quand le quatrième commence, tout le monde peut coquer.',
    effet:'Fini les coqs éclair. Les scores montent avant que ça se décide.'},
 
   {cle:'coqdouble',emo:'\u{1F4A5}', nom:'Coq à quitte ou double', c:'#FF3B8E', ton:'chaos',
@@ -5138,7 +5139,7 @@ var REGLES=[
 
   {cle:'valse',   emo:'\u{1F483}', nom:'La valse', c:'#FF5BB0', ton:'chaos',
    court:'Une carte au voisin',
-   regle:'Au début de la manche où elle tombe, chacun passe une carte face cachée à son voisin de gauche.',
+   regle:'À la manche 1 seulement : chacun regarde ses cartes, puis en passe une, face cachée, à son voisin de gauche.',
    effet:'Tout le monde perd un repère d’entrée de jeu.'},
 
   {cle:'roirouge',emo:'❤️', nom:'Roi béni', c:'#FF3BD1', ton:'cadeau',
@@ -5163,7 +5164,7 @@ var REGLES=[
 
   {cle:'echange', emo:'\u{1F501}', nom:'Pioche imposée', c:'#9B5CFF', ton:'interdit',
    court:'Obligé de garder',
-   regle:'Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes.',
+   regle:'Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes. Quand on n’a plus de carte, on la jette directement.',
    effet:'Même une étoile à 15 points, tu la gardes. Bon courage.'}
   ,
   {cle:'traitre', cat:'manche', emo:'\u{1F575}\uFE0F', nom:'Le traître', c:'#FF3B8E', ton:'chaos',
@@ -6064,7 +6065,7 @@ function sortirDuSac(g,c){
 }
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
-  if(!p) return true; if(c==='coqtard') return p.manches.length<3;
+  if(!p) return true; if(c==='valse') return !p.manches.length; /* elle ne marche qu'à la manche 1 */
   if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
   if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
 }
@@ -6664,7 +6665,7 @@ function dessinerFolkManche(){
     +'<div class="poignee"></div>'
     +'<h2>Manche '+(p.manches.length+1)+'</h2>'
     +'<div class="frs">'+rappels+'</div>'
-    +((reglesManche(p).indexOf('coqtard')>=0&&p.manches.length<3)?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq bridé : pas de coq avant la manche 4. À surveiller à la table, le bouton \u{1F413} reste là si besoin.</p>':'')
+    +(reglesManche(p).indexOf('coqtard')>=0?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq bridé : pas de coq avant le 4e tour de table. À surveiller à la table, le bouton \u{1F413} reste là si besoin.</p>':'')
     +rappelTirs(p)
     +lignes
     +'<div class="err">'+esc(manche.err||'')+'</div>'
@@ -7303,17 +7304,17 @@ function revelerSecrets(p){
 var folkHist=false;
 /* une partie n'a qu'une fiche, même si on annule la dernière manche et qu'on la renote */
 function rangerFicheFolk(F,p){ var f=ficheFolk(p); oterFicheFolk(F,p); F.historique.push(f); }
-function oterFicheFolk(F,p){ var k=p.debut||p.id; if(k) F.historique=F.historique.filter(function(h){ return h.pid!==k; }); }
+function oterFicheFolk(F,p){ var k=p.pid||p.debut||p.id; if(k) F.historique=F.historique.filter(function(h){ return h.pid!==k; }); }
 function ficheFolk(p){
   var t=cumuls(p);
   var ordre=[p.premier].concat(p.elimines.slice().reverse());
   p.joueurs.forEach(function(id){ if(ordre.indexOf(id)<0) ordre.push(id); });
   var nomDe=function(id){ var j=joueur(D,id); return j?j.nom:'?'; };
-  var f={date:Date.now(),regles:p.regles.slice(),gagnant:nomDe(p.premier),manches:p.manches.length,
+  var f={date:p.enligne&&p.fin||Date.now(),regles:p.regles.slice(),gagnant:nomDe(p.premier),manches:p.manches.length,
     classement:ordre.filter(Boolean).map(function(id){ return {id:id,nom:nomDe(id),total:t[id]}; }),
     coqs:p.manches.filter(function(m){ return m.coq; }).length};
-  if(p.debut) f.duree=Math.round((Date.now()-p.debut)/60000);
-  f.pid=p.debut||p.id;
+  if(p.debut) f.duree=Math.round(((p.enligne&&p.fin||Date.now())-p.debut)/60000);
+  f.pid=p.pid||p.debut||p.id; if(p.enligne) f.enligne=true;
   /* par joueur : manches gagnées et coqs, pour l'XP et les stats tous modes */
   f.det={}; p.joueurs.forEach(function(id){ var d={n:0,pts:0,mg:0,ct:0,cr:0};
     p.manches.forEach(function(m){ var v=(m.scores||{})[id]; if(v===undefined||v===null) return; v=Number(v); d.n++; d.pts+=v; if(v<=0) d.mg++; if(m.coq===id){ d.ct++; if(v<=0) d.cr++; } });

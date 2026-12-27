@@ -17,7 +17,7 @@ function libreLim(p){ return p.limite||100; }
    on repart de zéro. */
 function memeJour(a,b){ var x=new Date(a), y=new Date(b); return x.toDateString()===y.toDateString(); }
 function enchainementLibre(L){
-  var h=L.historique.slice().sort(function(a,b){ return (b.fin||0)-(a.fin||0); });
+  var h=L.historique.filter(function(p){ return !p.enligne; }).sort(function(a,b){ return (b.fin||0)-(a.fin||0); });
   var der=h[0]; if(!der||!der.premier) return null;
   var g=der.premier, serie=0;
   for(var i=0;i<h.length;i++){

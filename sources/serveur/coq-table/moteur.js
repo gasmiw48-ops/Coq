@@ -13,13 +13,15 @@ var COQ_FIG={V:1,D:1,R:1};
 var COQ_FENETRE_EGALITE=1500;   /* « en cas d'égalité, le collage est validé » */
 var COQ_MAX=6;                  /* joueurs à une table */
 var COQ_DERNIERE=5;             /* secondes pour coller sur la toute dernière carte, avant de compter */
-var COQ_PENALITE=0;             /* cartes à piocher après un collage raté : aucune (Wass, 27 décembre) */
+var COQ_TARD=10;                /* chrono à zéro : secondes pour choisir à qui va le pouvoir de la carte jetée */
+var COQ_PENALITE=1;             /* cartes à piocher quand ce n'est pas la bonne carte ; trop tard : aucune sanction (Wass, 27 décembre) */
 
 /* pouvoirs de folklore jouables en ligne (ceux que l'app peut arbitrer seule) */
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
   'roirouge','colleplus','petitemain','echange','chaos','noces','fievre'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
   'vendetta','miroir'];
+var COQ_MODES=['championnat','folklore','libre'];   /* demandés par Wass le 27 décembre */
 var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','aveugle1'],['troisvues','aveugle1'],
   ['coqtard','coqdouble'],['aveugle','melange'],['petitemain','troisvues']];
 
@@ -83,7 +85,7 @@ function coqCleTemps(et){
   if(et.phase==='choix') return ['c'+et.manche+'.'+et.choix.filter(function(c){ return c.fait; }).length,COQ_TEMPS_CHOIX];
   if(et.phase==='depart') return ['d'+et.manche,Math.max(COQ_TEMPS_CHOIX,et.regles.temps)];
   if(et.phase!=='jeu') return null;
-  if(et.pouvoir) return et.pouvoir.attendVu?['v'+(et.pouvoir.auto?'a':'')+et.pouvoir.par+et.nt+et.defausse.length,et.pouvoir.auto?COQ_DERNIERE:COQ_TEMPS_VUE]:['p'+et.pouvoir.type+et.pouvoir.par+et.nt+'.'+(et.pouvoir.carte?et.pouvoir.carte.u:0),coqAbsent(et,et.pouvoir.par)?4:et.regles.temps];
+  if(et.pouvoir) return et.pouvoir.attendVu?['v'+(et.pouvoir.auto?'a':'')+et.pouvoir.par+et.nt+et.defausse.length,et.pouvoir.auto?COQ_DERNIERE:COQ_TEMPS_VUE]:['p'+(et.pouvoir.tard?'x':'')+et.pouvoir.type+et.pouvoir.par+et.nt+'.'+(et.pouvoir.carte?et.pouvoir.carte.u:0),coqAbsent(et,et.pouvoir.par)?4:et.pouvoir.tard?COQ_TARD:et.regles.temps];
   return ['t'+et.nt,coqAbsent(et,et.tour)?4:et.regles.temps];
 }
 /* relancé à chaque étape ; après un pouvoir gagné par collage, celui qui jouait retrouve au moins 8 secondes */
@@ -95,7 +97,7 @@ function coqRegleTemps(et,maintenant){
 function coqNouvelEtat(code,hote,nom){
   return {v:2,code:code,hote:hote,phase:'salon',cree:Date.now(),
     joueurs:[{id:hote,nom:nom,coul:COQ_COULEURS[0],score:0,elimine:false}],
-    regles:{mode:'classique',limite:100,partie:[],manche:[],temps:COQ_TEMPS},
+    regles:{mode:'libre',limite:100,partie:[],manche:[],temps:COQ_TEMPS},
     manche:0,donneur:-1,mains:{},pioche:[],defausse:[],tour:null,etape:null,tenue:null,
     pouvoir:null,coq:null,bloques:{},prets:{},choix:[],vus:{},fenetre:null,interdit:false,
     historique:[],journal:[],folk:null,bilan:null,gagnant:null,maj:Date.now()};
@@ -111,17 +113,22 @@ function coqSuivant(et,id,sens){
   for(var k=1;k<=n;k++){ var j=l[((i+s*k)%n+n)%n]; if(!j.elimine) return j.id; }
   return id;
 }
-/* règlement : plus de carte à piocher, la manche s'arrête. La défausse n'est jamais remélangée. */
-function coqTirerCarte(et){ return et.pioche.length?et.pioche.pop():null; }
-/* la carte du coq raté : si la pioche est finie, elle sort de la défausse */
-function coqPenalite(et){ var c=coqTirerCarte(et)||(et.defausse.length>1?et.defausse.splice(coqHasard(et.defausse.length-1),1)[0]:null); if(c) delete c.f; return c; }
+/* pioche finie : la défausse est remélangée, sauf la carte du dessus (Wass, 27 décembre) */
+function coqRemelanger(et){
+  if(et.pioche.length||et.defausse.length<2) return;
+  var dessus=et.defausse.pop(), rev={}; et.pioche=coqMelanger(et.defausse); et.defausse=[dessus]; et.couverte=null;
+  /* remélangées, elles redeviennent inconnues : nouveaux numéros, et un joker n'est plus la figure qu'il était */
+  et.pioche.forEach(function(c){ rev[c.u]=1; delete c.f; }); coqNumeros(et.pioche);
+  if(et.sait) Object.keys(et.sait).forEach(function(id){ et.sait[id]=et.sait[id].filter(function(u){ return !rev[u]; }); });
+  coqLog(et,'Pioche finie : la défausse est remélangée.','melange');
+}
+function coqTirerCarte(et){ coqRemelanger(et); return et.pioche.length?et.pioche.pop():null; }
 /* ce que chaque joueur a vu de ses yeux dans la manche. Règlement : une étoile posée sans que
    le joueur la connaisse (échange ou collage à l'aveugle) interdit un joueur de jouer.
    Pas de liste (partie commencée avant cette règle) : on ne sait pas, l'étoile garde son rôle habituel. */
 function coqVoir(et,id,c){ var l=et.sait&&et.sait[id]; if(l&&c&&l.indexOf(c.u)<0) l.push(c.u); }
 function coqInconnue(et,id,c){ var l=et.sait&&et.sait[id]; return !!(l&&c&&l.indexOf(c.u)<0); }
-/* règlement : interdit de revoir une carte qu'on connaît déjà. Le téléphone reçoit la liste des siennes (connu). */
-function coqConnait(et,id,c){ var l=et.sait?et.sait[id]:et.connu; return !!(l&&c&&l.indexOf(c.u)>=0); }
+function coqConnait(et,id,c){ var l=et.sait&&et.sait[id]; return !!(l&&c&&l.indexOf(c.u)>=0); }
 function coqEtoileSurprise(et,id,c,colle){
   et.pouvoir={type:'etoile',par:id,carte:c,surprise:true}; if(colle){ et.pouvoir.colle=true; et.pouvoir.etapeAvant=et.etape; } else et.etape='pouvoir';
   coqLog(et,'★ '+coqNom(et,id)+' a posé une étoile sans le savoir : il choisit qui ne jouera pas.','pouvoir');
@@ -159,7 +166,7 @@ function coqLancerManche(et){
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
-  et.interdit=false; et.bilan=null; et.echange=null; et.sait={}; et.file=[]; et.apres=null; et.geste=null; et.essaye=null; et.couverte=null;
+  et.interdit=false; et.bilan=null; et.echange=null; et.sait={}; et.file=[]; et.apres=null; et.geste=null; et.couverte=null; et.donne=null; et.tdt=null; et.debut=null;
   et.phase=et.choix.length?'choix':'depart';
   et.etape=null; et.tour=null;
   coqLog(et,'Manche '+et.manche+' : '+coqNom(et,et.joueurs[et.donneur].id)+' distribue.','manche');
@@ -172,10 +179,10 @@ function coqTiragesManche(et,actifs){
     /* la roue est relancée : autant de pouvoirs de partie qu'au départ, différents de la manche d'avant */
     var depart=et.regles.partie.filter(function(c){ return c!=='chaos'; });
     var avant=(et.folk&&et.folk.roue)||depart, n=Math.max(1,depart.length);
-    roue=[];
-    coqMelanger(COQ_FOLK_PARTIE.filter(function(c){ return c!=='chaos'&&avant.indexOf(c)<0; }))
+    roue=[]; var possibles=COQ_FOLK_PARTIE.filter(function(c){ return c!=='chaos'&&c!=='valse'; }); /* la valse : seulement à la manche 1 */
+    coqMelanger(possibles.filter(function(c){ return avant.indexOf(c)<0; }))
       .forEach(function(c){ if(roue.length<n&&ok(roue,c)) roue.push(c); });
-    coqMelanger(COQ_FOLK_PARTIE.filter(function(c){ return c!=='chaos'; }))
+    coqMelanger(possibles)
       .forEach(function(c){ if(roue.length<n&&ok(roue,c)) roue.push(c); });
     partie=['chaos'].concat(roue);
     var dispo=COQ_FOLK_MANCHE.filter(function(c){ return manche.indexOf(c)<0&&ok(roue,c); });
@@ -220,20 +227,32 @@ function coqNbVues(et,id){
   return coqA(et,'troisvues')?3:2;
 }
 function coqDebutJeu(et){
-  /* la valse : au début de la manche où elle tombe, chacun passe une carte au voisin */
-  if(coqA(et,'valse')&&(et.manche===1||(et.folk&&et.folk.roue&&et.folk.roue.indexOf('valse')>=0))){
+  /* la valse : à la manche 1, après avoir regardé ses cartes, chacun en donne une à son voisin de gauche.
+     Elle prend la place de celle qu'il a donnée. Pas de choix (joueur absent) : une carte au hasard. */
+  if(coqValse(et)){
     var a=coqActifs(et), donnees={};
-    a.forEach(function(id){ var m=et.mains[id], i=coqHasard(m.length); donnees[id]={i:i,c:m[i]}; });
+    a.forEach(function(id){ var m=et.mains[id], l=m.map(function(c,k){ return c?k:-1; }).filter(function(k){ return k>=0; }), i=et.donne&&et.donne[id]!=null?m.map(function(c){ return c&&c.u; }).indexOf(et.donne[id]):-1;
+      if(i<0) i=l[coqHasard(l.length)]; donnees[id]={i:i,c:m[i]}; });
     a.forEach(function(id){ var v=coqSuivant(et,id); et.mains[v][donnees[v].i]=donnees[id].c; });
+    et.echange={valse:true,u:a.map(function(id){ return donnees[id].c.u; }),reste:a.length};
     coqLog(et,'La valse : chacun a passé une carte à son voisin.','folk');
   }
-  /* règlement : la première carte retournée lance la défausse. Elle ne lance pas de pouvoir. */
-  var c0=et.pioche.pop(); if(c0){ et.defausse=[c0]; et.fenetre={pose:Date.now(),ferme:null}; coqLog(et,'Première carte : '+coqNomCarte(c0)+'.','jeu'); }
+  et.donne=null;
+  /* règlement : la défausse commence vide, le premier joueur pioche et joue */
   et.phase='jeu';
   et.tour=et.premier&&!(coqJ(et,et.premier)||{elimine:true}).elimine?et.premier:coqSuivant(et,et.joueurs[et.donneur].id);
-  et.etape='debut';
+  et.etape='debut'; et.debut=et.tour; et.tdt=1;
   coqPasserBloques(et);
 }
+function coqValse(et){ return coqA(et,'valse')&&et.manche===1; }
+/* au joueur suivant. Repasser par la place de celui qui a commencé ouvre un nouveau tour de table. */
+function coqAvancer(et,id){
+  var l=et.joueurs, n=l.length, i=l.map(function(j){ return j.id; }).indexOf(id), s=coqSens(et);
+  for(var k=1;k<=n;k++){ var j=l[((i+s*k)%n+n)%n]; if(j.id===et.debut) et.tdt=(et.tdt||1)+1; if(!j.elimine) return j.id; }
+  return id;
+}
+/* coq bridé : à chaque manche, pas de coq pendant les trois premiers tours de table (Wass, 27 décembre) */
+function coqBride(et){ return coqA(et,'coqtard')&&!!et.tdt&&et.tdt<4; }
 /* un joueur bloqué par une étoile saute son tour */
 function coqPasserBloques(et){
   var garde=0;
@@ -242,7 +261,7 @@ function coqPasserBloques(et){
     coqLog(et,coqNom(et,et.tour)+' est bloqué par l’étoile : il passe son tour.','etoile');
     coqRetirerRestant(et,et.tour);
     if(coqFini(et)){ coqDerniere(et); return; }
-    et.tour=coqSuivant(et,et.tour);
+    et.tour=coqAvancer(et,et.tour);
   }
 }
 function coqRetirerRestant(et,id){ var i=et.coq?et.coq.restants.indexOf(id):-1; if(i>=0) et.coq.restants.splice(i,1); }
@@ -253,8 +272,8 @@ function coqFinTour(et){
   if(et.echange&&et.echange.reste!=null&&--et.echange.reste<=0) et.echange=null;
   et.tenue=null; et.pouvoir=null; et.apres=null; et.etape='debut';
   if(et.coq){ if(id===et.coq.par&&!et.coq.joue) et.coq.joue=true; else coqRetirerRestant(et,id); if(coqFini(et)){ coqDerniere(et); return; } }
-  if(!et.pioche.length){ coqLog(et,'Plus aucune carte à piocher : la manche s’arrête.','manche'); coqDerniere(et); return; }
-  et.tour=coqSuivant(et,id);
+  coqRemelanger(et); if(!et.pioche.length){ coqLog(et,'Plus aucune carte à piocher : la manche s’arrête.','manche'); coqDerniere(et); return; }
+  et.tour=coqAvancer(et,id);
   if(et.coq&&et.tour===et.coq.par&&et.coq.joue){ coqDerniere(et); return; }
   coqPasserBloques(et);
 }
@@ -276,7 +295,7 @@ function coqDecompte(et){
   if(coq){
     /* égalité avec le plus petit : coq réussi. Sauf s'il lui reste une carte à zéro (roi rouge) et qu'un autre n'a plus rien (Wass, 27 décembre) */
     coqOk=T[coq]===mini&&!(nb(coq)&&a.some(function(id){ return id!==coq&&!nb(id)&&T[id]===T[coq]; }));
-    if(!coqOk){ penal=coqPenalite(et); }
+    if(!coqOk){ penal=coqTirerCarte(et); }
   }
   a.forEach(function(id){ S[id]=T[id]===mini?0:T[id]; });
   if(coq&&!coqOk){
@@ -335,7 +354,28 @@ function coqDecompte(et){
   }
 }
 
+/* le championnat que l'hôte a sur son téléphone : quelle journée, quelle partie, qui ouvre avec le bonus, le classement à montrer à tous */
+function coqChamp(c,par){
+  function t(x,n){ return String(x==null?'':x).slice(0,n); } function nb(x,a,b,d){ x=Math.round(Number(x)); if(isNaN(x)) x=d; return Math.max(a,Math.min(b,x)); } if(!c||typeof c!=='object') c={};
+  return {id:t(c.id,40),nom:t(c.nom,40)||'Championnat du Coq',journee:nb(c.journee,1,999,1),partie:nb(c.partie,1,2,1),limite:nb(c.limite,20,500,100),bonus:nb(c.bonus,0,50,10),victoire:nb(c.victoire,0,20,3),finale:nb(c.finale,0,20,1),ouvreur:c.ouvreur?t(c.ouvreur,24):null,par:par,
+    lignes:(Array.isArray(c.lignes)?c.lignes:[]).slice(0,12).map(function(l){ l=l||{}; return {nom:t(l.nom,16),pts:nb(l.pts,0,9999,0),j:nb(l.j,0,999,0),v:nb(l.v,0,999,0)}; })};
+}
+/* qui commence la partie : le gagnant de la partie d'avant si on enchaîne, avec son bonus. Sinon, le sort (Wass, 27 décembre). */
+function coqOuvrir(et,maintenant){
+  var c=et.regles.mode==='championnat'&&et.regles.champ, s=c?(c.partie===2&&c.ouvreur&&coqJ(et,c.ouvreur)?{id:c.ouvreur,v:-c.bonus,serie:1}:null):coqSuite(et,maintenant), l=et.joueurs.map(function(j){ return j.id; }); et.bonus=null; et.sort=null;
+  et.debutLe=maintenant; et.pid='el'+et.code+Math.floor(maintenant/1000).toString(36);   /* le même nom de partie sur tous les téléphones : elle ne compte qu'une fois */
+  if(s){ et.premier=s.id; et.bonus={id:s.id,v:s.v,serie:s.serie,n:1+coqHasard(1e9)}; coqJ(et,s.id).score=s.v; return c?coqNom(et,s.id)+' a gagné la partie 1 : il ouvre la partie 2'+(s.v?', à −'+Math.abs(s.v):'')+'.':'On enchaîne : '+coqNom(et,s.id)+' commence, à −'+Math.abs(s.v)+'.'; }
+  var a=l.filter(function(x){ return x!==et.ouvreur; }); if(!a.length) a=l; et.premier=et.ouvreur=a[coqHasard(a.length)]; et.sort={id:et.premier,n:1+coqHasard(1e9)};
+  return '🎲 Tirage au sort : '+coqNom(et,et.premier)+' commence.';
+}
+/* le bonus de celui qui vient de gagner : −10, puis −20 s'il regagne. Pas après une pause de deux heures, sauf si l'hôte le veut. */
+var COQ_PAUSE=2*36e5;
+function coqSuite(et,maintenant){
+  var s=et.suite, r=et.regles.suite; if(!s||!coqJ(et,s.id)||r===false) return null; if(r!==true&&maintenant-s.fin>COQ_PAUSE) return null;
+  return {id:s.id,serie:s.serie,v:s.serie>=2?-20:-10};
+}
 function coqFinPartie(et,gagnant){
+  et.suite={id:gagnant,serie:et.bonus&&et.bonus.id===gagnant?et.bonus.serie+1:1,fin:et.maj};
   et.phase='finpartie'; et.gagnant=gagnant; et.classement=coqClassement(et);
   coqLog(et,'Partie terminée : '+coqNom(et,gagnant)+' gagne !','fin');
 }
@@ -343,6 +383,15 @@ function coqFinPartie(et,gagnant){
 function coqClassement(et){
   return et.joueurs.slice().sort(function(x,y){ return (y.id===et.gagnant)-(x.id===et.gagnant)||(y.sorti||1e6)-(x.sorti||1e6)||(x.parti?1:0)-(y.parti?1:0)||x.score-y.score; })
     .map(function(j){ return {id:j.id,score:j.score,sorti:j.sorti||null,parti:!!j.parti}; });
+}
+
+/* la fiche d'une partie finie : ce qu'il faut à chaque téléphone pour la ranger dans ses parties.
+   La table garde les quatre dernières : un téléphone éteint à la fin la retrouve en revenant. */
+function coqFiche(et){
+  var b=et.bonus, c=et.regles.champ; return {pid:et.pid,mode:et.regles.mode,limite:et.regles.limite,debut:et.debutLe||0,fin:(et.suite&&et.suite.fin)||et.maj,gagnant:et.gagnant,
+    joueurs:et.joueurs.map(function(j){ return {id:j.id,nom:j.nom,coul:j.coul}; }),bonus:b?{id:b.id,v:b.v,serie:b.serie}:null,classement:et.classement,
+    manches:et.historique.map(function(m){ return {scores:m.scores,coq:m.coq,h:m.h||0}; }),pouvoirs:et.regles.mode==='folklore'?{partie:et.regles.partie,manche:et.regles.manche}:null,
+    champ:et.regles.mode==='championnat'&&c?{id:c.id,nom:c.nom,par:c.par,journee:c.journee,partie:c.partie}:null};
 }
 
 /* ---------------- LA RÉVÉLATION ----------------
@@ -421,10 +470,11 @@ function agirCoq(et0,moi,a,maintenant){
   function non(err){ return {ok:false,err:err}; }
   function oui(){
     var g=0; et.maj=maintenant;
-    while(et.pouvoir&&coqSansCible(et)&&g++<9){ coqLog(et,({joker:'Joker',etoile:'★ Étoile',roinoir:'👑 Roi noir',damenoire:'Dame noire',damerouge:'Dame rouge',valetnoir:'🗡️ Valet noir',valetrouge:'🗡️ Valet rouge'}[et.pouvoir.type])+(/^dame/.test(et.pouvoir.type)?' : rien de nouveau à regarder, le jeu continue.':' : personne à viser, le jeu continue.'),'jeu'); coqFinPouvoir(et); }
+    while(et.pouvoir&&coqSansCible(et)&&g++<9){ coqLog(et,({joker:'Joker',etoile:'★ Étoile',roinoir:'👑 Roi noir',damenoire:'Dame noire',damerouge:'Dame rouge',valetnoir:'🗡️ Valet noir',valetrouge:'🗡️ Valet rouge'}[et.pouvoir.type])+(/^dame/.test(et.pouvoir.type)?' : aucune carte à regarder, le jeu continue.':' : personne à viser, le jeu continue.'),'jeu'); coqFinPouvoir(et); }
     /* plus rien à coller sur la dernière carte : on compte sans attendre */
     if(et.phase==='jeu'&&et.etape==='fin'&&!et.pouvoir&&(et.interdit||coqDessus(et).r==='E'||!coqActifs(et).some(function(id){ return (et.mains[id]||[]).some(Boolean); }))) coqDecompte(et);
     if(et.bilan&&!et.bilan.h) et.bilan.h=maintenant;
+    var hd=et.historique[et.historique.length-1]; if(hd&&!hd.h) hd.h=maintenant;
     coqRegleTemps(et,maintenant); return {ok:true,etat:et};
   }
   var j=coqJ(et,moi); if(!a||typeof a!=='object') return non('');
@@ -437,10 +487,15 @@ function agirCoq(et0,moi,a,maintenant){
     if(j){ if(j.parti) return non('Tu as quitté cette partie. Attends la prochaine.'); if(a.nom&&a.nom!==j.nom) j.nom=a.nom; return oui(); }
     if(et.phase!=='salon') return non('La partie a déjà commencé.');
     if(et.joueurs.length>=COQ_MAX) return non('La table est pleine ('+COQ_MAX+' joueurs).');
-    var pris=et.joueurs.map(function(x){ return x.coul; });
-    et.joueurs.push({id:moi,nom:a.nom||'Joueur',coul:COQ_COULEURS.filter(function(c){ return pris.indexOf(c)<0; })[0]||'#fff',score:0,elimine:false});
-    coqLog(et,(a.nom||'Un joueur')+' rejoint la table.','info');
+    var pris=et.joueurs.map(function(x){ return x.coul; }), nom0=a.nom||'Joueur', noms=et.joueurs.map(function(x){ return x.nom.toLowerCase(); }), nk=2; a.nom=nom0; while(noms.indexOf(a.nom.toLowerCase())>=0) a.nom=nom0.slice(0,13)+' '+nk++; /* le même prénom deux fois : Samy, puis Samy 2 */
+    et.joueurs.push({id:moi,nom:a.nom,coul:COQ_COULEURS.filter(function(c){ return pris.indexOf(c)<0; })[0]||'#fff',score:0,elimine:false});
+    coqLog(et,a.nom+' rejoint la table.','info');
     return oui();
+
+  case 'nom':   /* je corrige mon prénom, avant la partie */
+    var nv=String(a.nom||'').trim().slice(0,16); if(et.phase!=='salon'||!j||!nv||nv===j.nom) return non('');
+    if(et.joueurs.some(function(x){ return x!==j&&x.nom.toLowerCase()===nv.toLowerCase(); })) return non('Ce prénom est déjà pris à cette table.');
+    coqLog(et,j.nom+' s’appelle maintenant '+nv+'.','info'); j.nom=nv; return oui();
 
   case 'quitterSalon':
     if(et.phase!=='salon'||!j) return non('');
@@ -464,14 +519,21 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.phase!=='salon') return non('Trop tard pour changer les règles.');
     if(et.hote!==moi) return non('Seul celui qui a créé la table règle la partie.');
     var r=a.regles||{};
-    if(r.mode==='classique'||r.mode==='folklore') et.regles.mode=r.mode;
+    if(r.mode==='classique') r.mode='libre'; if(COQ_MODES.indexOf(r.mode)>=0) et.regles.mode=r.mode;
     if(r.temps!=null) et.regles.temps=Number(r.temps)?Math.max(10,Math.min(120,Math.round(Number(r.temps)))):0;
     if(r.limite) et.regles.limite=Math.max(20,Math.min(500,Number(r.limite)||100));
+    if(r.suite===true||r.suite===false) et.regles.suite=r.suite;
+    if(r.champ) et.regles.champ=coqChamp(r.champ,moi);
+    if(et.regles.mode==='championnat'){ if(!et.regles.champ) et.regles.champ=coqChamp({},moi); et.regles.limite=et.regles.champ.limite; }
     if(Array.isArray(r.partie)) et.regles.partie=COQ_FOLK_PARTIE.filter(function(k){ return r.partie.indexOf(k)>=0; });
     if(Array.isArray(r.manche)) et.regles.manche=COQ_FOLK_MANCHE.filter(function(k){ return r.manche.indexOf(k)>=0; });
     if(r.nbPartie!=null) et.regles.nbPartie=Math.max(0,Math.min(4,Math.round(Number(r.nbPartie)||0)));
     if(r.nbManche!=null) et.regles.nbManche=Math.max(0,Math.min(3,Math.round(Number(r.nbManche)||0)));
     return oui();
+
+  case 'champ':   /* la partie est rangée dans le championnat de l'hôte : le classement à jour, pour tout le monde */
+    if(!et.regles.champ||et.regles.champ.par!==moi||(et.phase!=='finpartie'&&et.phase!=='salon')) return non('');
+    et.regles.champ=coqChamp(a.champ,moi); if(a.range) et.rangee=et.pid; return oui();
 
   case 'roue':
     if(et.phase!=='salon'||et.hote!==moi) return non('');
@@ -486,7 +548,7 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.joueurs.length<2) return non('Il faut au moins 2 joueurs.');
     if(et.regles.mode==='folklore'&&!et.regles.partie.length&&!et.regles.manche.length)
       return non('Tourne la roue du folklore d’abord.');
-    coqLancerManche(et);
+    var dit=coqOuvrir(et,maintenant); coqLancerManche(et); coqLog(et,dit,'sort');
     return oui();
 
   case 'choisir':   /* traître, témoin, mauvais œil, vendetta */
@@ -516,9 +578,10 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.phase!=='depart') return non('');
     if(!et.mains[moi]) return non('');
     et.prets[moi]=true;
+    if(coqValse(et)&&et.mains[moi][a.donne]){ et.donne=et.donne||{}; et.donne[moi]=et.mains[moi][a.donne].u; }
     if(et.regarde&&et.regarde[moi]) a.vues=et.regarde[moi];
     if(Array.isArray(a.vues)){ et.sait=et.sait||{}; et.sait[moi]=[]; a.vues.slice(0,coqNbVues(et,moi)).forEach(function(i){ coqVoir(et,moi,et.mains[moi][i]); }); }
-    if(et.folk&&et.folk.melange===moi){ if(et.sait&&et.sait[moi]) et.sait[moi]=[]; coqNumeros(coqMelanger(et.mains[moi])); coqLog(et,coqNom(et,moi)+' a mélangé sa main (le grand mélange).','folk'); }
+    if(et.folk&&et.folk.melange===moi){ if(et.sait&&et.sait[moi]) et.sait[moi]=[]; var dn=et.donne&&et.donne[moi], cd=dn!=null&&et.mains[moi].filter(function(c){ return c&&c.u===dn; })[0]; coqNumeros(coqMelanger(et.mains[moi])); if(cd) et.donne[moi]=cd.u; coqLog(et,coqNom(et,moi)+' a mélangé sa main (le grand mélange).','folk'); }
     if(coqActifs(et).every(function(id){ return et.prets[id]; })) coqDebutJeu(et);
     return oui();
 
@@ -526,7 +589,7 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.pouvoir&&et.pouvoir.par!==moi) return non('Attends : '+coqNom(et,et.pouvoir.par)+' utilise un pouvoir.');
     if(et.phase!=='jeu'||et.tour!==moi||et.etape!=='debut') return non('Tu ne peux coquer qu’à ton tour, avant de piocher.');
     if(et.coq) return non('Quelqu’un a déjà coqué.');
-    if(coqA(et,'coqtard')&&et.manche<4) return non('Coq bridé : pas de coq avant la 4e manche.');
+    if(coqBride(et)) return non('Coq bridé : pas de coq avant le 4e tour de table. On en est au '+(et.tdt===1?'1er':et.tdt+'e')+'.');
     var autres=coqActifs(et).filter(function(x){ return x!==moi; });
     et.coq={par:moi,restants:autres,joue:false};
     coqLog(et,'🐓 TOC TOC ! '+coqNom(et,moi)+' coque. Il joue son tour, puis chacun joue une dernière fois.','coq');
@@ -598,9 +661,10 @@ function agirCoq(et0,moi,a,maintenant){
   case 'rejouer':
     if(et.phase!=='finpartie') return non('');
     if(coqDevoile(et,maintenant)) return non('Les cartes se dévoilent encore chez les autres.');
+    if(et.pid&&et.historique.length) et.passees=(et.passees||[]).concat([coqFiche(et)]).slice(-4);
     et.joueurs=et.joueurs.filter(function(x){ return !x.parti; });
     et.joueurs.forEach(function(x){ x.score=0; x.elimine=false; delete x.sorti; delete x.rates; });
-    et.manche=0; et.historique=[]; et.gagnant=null; et.phase='salon'; et.bilan=null; et.donneur=-1; et.premier=null; et.classement=null; et.cptTirs={};
+    et.manche=0; et.historique=[]; et.gagnant=null; et.phase='salon'; et.bilan=null; et.donneur=-1; et.premier=null; et.classement=null; et.cptTirs={}; et.bonus=null; et.sort=null; et.pid=null; et.rangee=null; delete et.regles.suite;
     coqLog(et,'Nouvelle partie à la même table.','info');
     return oui();
   }
@@ -632,7 +696,7 @@ function coqPartir(et,id){
 }
 function coqPasserHote(et){ var h=et.joueurs.filter(function(x){ return !x.parti&&x.id!==et.hote&&!(x.rates>=2); })[0]||et.joueurs.filter(function(x){ return !x.parti&&x.id!==et.hote; })[0]; if(h) et.hote=h.id; }
 
-/* temps écoulé : la carte piochée est jetée et son pouvoir se lance tout seul, au hasard (Wass, 27 décembre) */
+/* temps écoulé : la carte piochée est jetée. Un pouvoir laissé sans réponse part tout seul, au hasard. */
 function coqTempsEcoule(et,maintenant){
   function pour(id,x){ x.auto=true; var r=agirCoq(et,id,x,maintenant); if(r.ok) et=r.etat; return r.ok; }
   function rate(id){ var j=coqJ(et,id); j.rates=(j.rates||0)+1; if(j.rates===2&&et.hote===id){ coqPasserHote(et); } }
@@ -643,13 +707,15 @@ function coqTempsEcoule(et,maintenant){
   }
   if(et.phase==='depart'){ coqActifs(et).forEach(function(id){ if(et.phase==='depart'&&!et.prets[id]) pour(id,{type:'pret'}); }); return et; }
   if(et.phase!=='jeu') return et;
-  if(et.pouvoir){ var p=et.pouvoir; if(p.attendVu){ delete et.vus[p.par]; coqFinPouvoir(et); return et; } rate(p.par); return coqAuto(et,maintenant); }
+  if(et.pouvoir){ var p=et.pouvoir; if(p.attendVu){ delete et.vus[p.par]; coqFinPouvoir(et); return et; } if(!p.tard) rate(p.par); return coqAuto(et,maintenant); }
   if(et.etape==='fin'){ coqDecompte(et); return et; }
   var id=et.tour; rate(id);
   if(et.etape==='decider'&&et.tenue){
     var l=et.mains[id].map(function(x,i){ return x?i:-1; }).filter(function(i){ return i>=0; });
     if(coqA(et,'echange')&&l.length) pour(id,{type:'echanger',i:l[coqHasard(l.length)]}); else pour(id,{type:'jeter'});
-    return et.pouvoir&&et.pouvoir.par===id&&!et.pouvoir.attendVu?coqAuto(et,maintenant):et;
+    /* son pouvoir se lance : il a dix secondes pour choisir à qui, ensuite il part tout seul (Wass, 27 décembre) */
+    if(et.pouvoir&&et.pouvoir.par===id&&!et.pouvoir.attendVu){ if(coqAbsent(et,id)) return coqAuto(et,maintenant); et.pouvoir.tard=true; }
+    return et;
   }
   coqLog(et,'⏱️ Temps écoulé : '+coqNom(et,id)+' passe son tour.','temps');
   coqFinTour(et); return et;
@@ -666,7 +732,7 @@ function coqAuto(et,maintenant){
   while((p=mienne())&&g++<3){
     var a=coqActifs(et).filter(function(x){ return x===id||!coqIntouchable(et,x); }), autres=coqCibles(et,p), neuve=function(c){ return !coqConnait(et,id,c); }, l, x={passer:true};
     if((p.type==='roinoir'||p.type==='etoile')&&autres.length) x={cible:un(autres)};
-    else if(p.type==='damerouge'||p.type==='damenoire'){ l=cartes([id],neuve); if(!l.length&&p.type==='damenoire') l=cartes(a,neuve); if(l.length) x={slot:un(l)}; }
+    else if(p.type==='damerouge'||p.type==='damenoire'){ l=cartes([id],neuve); if(!l.length&&p.type==='damenoire') l=cartes(a,neuve); if(!l.length) l=cartes([id]); if(!l.length&&p.type==='damenoire') l=cartes(a); if(l.length) x={slot:un(l)}; }
     else if(p.type==='valetnoir'||p.type==='valetrouge'){ a=coqMelanger(a.filter(function(q){ return cartes([q]).length; })); if(a.length>1) x={slot1:un(cartes([a[0]])),slot2:un(cartes([a[1]]))}; }
     if(!pour(x)&&!pour({passer:true})){ coqFinPouvoir(et); break; }
   }
@@ -690,8 +756,7 @@ function coqCibles(et,p){
 /* un pouvoir qui ne peut viser personne (à deux, quand l'autre a coqué) : la partie ne s'arrête pas pour rien */
 function coqSansCible(et){
   var p=et.pouvoir, moi=p.par, a=coqActifs(et), libre=function(id){ return id===moi||!coqIntouchable(et,id); }, cartes=function(id){ return (et.mains[id]||[]).some(Boolean); };
-  var neuves=function(id){ return (et.mains[id]||[]).some(function(c){ return c&&!coqConnait(et,moi,c); }); };
-  if(p.attendVu||p.type==='joker') return false; if(p.type==='damerouge') return !neuves(moi); if(p.type==='damenoire') return !a.some(function(id){ return libre(id)&&neuves(id); });
+  if(p.attendVu||p.type==='joker') return false; if(p.type==='damerouge') return !cartes(moi); if(p.type==='damenoire') return !a.some(function(id){ return libre(id)&&cartes(id); });
   if(p.type==='roinoir'||p.type==='etoile') return !coqCibles(et,p).length;
   return a.filter(function(id){ return libre(id)&&cartes(id); }).length<2;
 }
@@ -728,14 +793,12 @@ function coqPouvoirAction(et,moi,a,oui,non){
   }
   if(type==='damerouge'){
     var s=a.slot; if(!slotOk(s)||s.j!==moi) return non('Touche une de tes cartes.');
-    if(coqConnait(et,moi,et.mains[s.j][s.i])) return non('Tu connais déjà cette carte : choisis-en une autre.');
     et.vus[moi]=[{j:s.j,i:s.i,c:et.mains[s.j][s.i]}]; p.attendVu=true; coqVoir(et,moi,et.mains[s.j][s.i]);
     coqLog(et,coqNom(et,moi)+' regarde une de ses cartes.','jeu');
     return oui();
   }
   if(type==='damenoire'){
     var s2=a.slot; if(!slotOk(s2)) return non(coqIntouchable(et,a.slot&&a.slot.j)?'Le coqueur est intouchable.':'Touche une carte.');
-    if(coqConnait(et,moi,et.mains[s2.j][s2.i])) return non('Tu connais déjà cette carte : choisis-en une autre.');
     if(s2.j!==moi&&coqProtege(et,s2.j,moi)){ coqFinPouvoir(et); return oui(); }
     et.vus[moi]=[{j:s2.j,i:s2.i,c:et.mains[s2.j][s2.i]}]; p.attendVu=true; coqVoir(et,moi,et.mains[s2.j][s2.i]);
     coqLog(et,coqNom(et,moi)+' regarde '+(s2.j===moi?'une de ses cartes':'une carte de '+coqNom(et,s2.j))+'.','jeu');
@@ -779,10 +842,9 @@ function coqPouvoirAction(et,moi,a,oui,non){
 }
 
 /* collage raté ou trop tardif : la carte revient à sa place sans que personne la voie. Les autres
-   voient seulement laquelle a bougé (geste). Aucune sanction, mais un seul essai par carte tombée. */
+   voient seulement laquelle a bougé (geste). Pas la bonne : une carte de pénalité. Trop tard : aucune sanction. */
 function coqRate(et,moi,s,carte,tard,oui){
-  var dessus=coqDessus(et), nb=tard?0:coqA(et,'colleplus')?2:COQ_PENALITE, k=nb?coqDonnerCarte(et,moi,nb):0;
-  if(!et.essaye||et.essaye.u!==dessus.u) et.essaye={u:dessus.u,l:[]}; et.essaye.l.push(moi);
+  var nb=tard?0:coqA(et,'colleplus')?2:COQ_PENALITE, k=nb?coqDonnerCarte(et,moi,nb):0;
   et.geste={n:((et.geste&&et.geste.n)||0)+1,par:moi,j:s.j,i:s.i,u:carte.u,tard:!!tard};
   coqLog(et,(tard?'⏳ '+coqNom(et,moi)+' a voulu coller, trop tard.':'❌ '+coqNom(et,moi)+' a voulu coller, ce n’était pas la bonne carte.')+(k?' '+k+' carte'+(k>1?'s':'')+' de pénalité.':''),tard?'tard':'rate');
   return oui();
@@ -807,7 +869,6 @@ function coqColler(et,moi,a,maintenant,oui,non){
     return non('Trop tard : une autre carte est tombée.');
   }
   if(et.interdit) return non('★ Une étoile collée interdit le collage pour l’instant.');
-  if(et.essaye&&et.essaye.u===dessus.u&&et.essaye.l.indexOf(moi)>=0) return non('Un seul essai par carte tombée.');
   if(!coqFenetreOuverte(et,dessus,maintenant)) return coqRate(et,moi,s,carte,true,oui);
   if(coqCollable(et,carte,dessus)) return coqRate(et,moi,s,carte,false,oui);
   coqSortir(et,moi,s,a.donner);
@@ -833,14 +894,16 @@ function coqSortir(et,moi,s,donner){
 /* ---------------- CE QUE CHACUN A LE DROIT DE VOIR ----------------
    Le serveur garde l'état complet et n'envoie que cette vue. Une carte cachée n'a plus
    que son numéro (u), tiré au hasard à chaque manche. moi=null : quelqu'un qui n'est pas à la table. */
+function coqUn(k,v){ var o={}; o[k]=v; return o; }
 function coqVue(et0,moi){
   var et=coqClone(et0), f=et.folk, rg=et.phase==='depart'&&moi&&!et.prets[moi]&&et.regarde&&et.regarde[moi]||[];
   function dos(c){ return c?{u:c.u}:c; }
-  et.pioche={length:et.pioche.length}; et.defausse=et.defausse.slice(-12); if(moi&&et.sait) et.connu=et.sait[moi]||[]; delete et.sait; delete et.cptTirs;
+  et.pioche={length:et.pioche.length}; et.defausse=et.defausse.slice(-12); delete et.sait; delete et.cptTirs;
   Object.keys(et.mains).forEach(function(id){ et.mains[id]=et.mains[id].map(function(c,i){ return id===moi&&rg.indexOf(i)>=0?c:dos(c); }); });
   if(et.tenue&&(et.tour!==moi||!moi)) et.tenue=dos(et.tenue);
   var vus=moi&&et.vus&&et.vus[moi]; et.vus={}; if(vus) et.vus[moi]=vus; et.regarde={}; if(rg.length) et.regarde[moi]=rg;
   et.choix=et.choix.map(function(c){ return c.type==='traitre'&&c.par!==moi?{type:'secret',par:null,fait:c.fait}:c; });
+  if(et.donne) et.donne=moi&&et.donne[moi]!=null?coqUn(moi,et.donne[moi]):null;   /* la valse : chacun sait seulement ce qu'il donne */
   if(f){ if(f.traitre&&f.traitre.id!==moi) delete f.traitre; if(f.baraka&&f.baraka.id!==moi&&!f.baraka.utilise) delete f.baraka; if(f.miroir&&f.miroir!==moi) delete f.miroir; }
   return et;
 }
@@ -865,7 +928,7 @@ async function servirCoq(q,S){
   if(q.a==='creer'){
     var nom=String(q.nom||'').trim().slice(0,16)||'Joueur';
     for(var k=0;k<8;k++){
-      code=coqCodeTable(); var et=coqNouvelEtat(code,moi,nom); if(q.temps!=null) et=agirCoq(et,moi,{type:'regles',regles:{temps:q.temps}},S.maintenant()).etat; cles={}; cles[moi]=emp;
+      code=coqCodeTable(); var et=coqNouvelEtat(code,moi,nom); var rg=q.regles&&typeof q.regles==='object'?q.regles:{}; if(q.temps!=null) rg.temps=q.temps; et=agirCoq(et,moi,{type:'regles',regles:rg},S.maintenant()).etat||et; cles={}; cles[moi]=emp;
       if(await S.creer(code,et,cles)) return {code:code,etat:coqVue(et,moi),version:1,maintenant:S.maintenant()};
     }
     return {err:'Impossible de créer la table, réessaie.'};

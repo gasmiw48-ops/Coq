@@ -248,12 +248,13 @@ var ajouterJoueurNomAvant=ajouterJoueurNom;
 ajouterJoueurNom=function(nom){
   nom=(nom||'').trim(); if(!nom) return null;
   var p=registre().filter(function(x){ return x.nom.toLowerCase()===nom.toLowerCase(); })[0];
-  if(p&&!joueur(D,p.id)&&!D.joueurs.some(function(j){ return j.nom.toLowerCase()===nom.toLowerCase(); })){
+  if(p&&D.joueurs.length<12&&!dansMesJoueurs(p.id)&&!D.joueurs.some(function(j){ return j.nom.toLowerCase()===nom.toLowerCase(); })){
     var j={id:p.id,nom:p.nom,couleur:p.couleur}; D.joueurs.push(j); return j; }
   var nj=ajouterJoueurNomAvant(nom); if(nj) fusionnerProfils([nj]); return nj;
 };
 /* les profils connus mais absents de ce championnat, à ajouter d'une touche */
-function profilsAbsents(){ return registre().filter(function(p){ return !joueur(D,p.id); }); }
+function dansMesJoueurs(id){ return D.joueurs.some(function(j){ return j.id===id; }); }
+function profilsAbsents(){ return registre().filter(function(p){ return !dansMesJoueurs(p.id)&&!D.joueurs.some(function(j){ return j.nom.toLowerCase()===p.nom.toLowerCase(); }); }); }
 function blocProfilsAbsents(ctx){
   var l=profilsAbsents(); if(!l.length) return D.joueurs.length?'':bandeVideHTML('bande-in-'+ctx);
   return '<div class="pa"><span class="pa-t">Profils :</span>'+l.map(function(p){
@@ -262,7 +263,7 @@ function blocProfilsAbsents(ctx){
 document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('[data-pa]'); if(!t) return;
   var v=t.getAttribute('data-pa').split('|'), ctx=v[0], p=registre().filter(function(x){ return x.id===v[1]; })[0]; if(!p) return;
-  if(!joueur(D,p.id)) D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur});
+  if(!dansMesJoueurs(p.id)){ if(D.joueurs.length>=12){ toast('Douze joueurs au maximum.'); return; } D.joueurs.push({id:p.id,nom:p.nom,couleur:p.couleur}); }
   if(ctx==='fk'){ if(!folkBrouillon) folkBrouillon=[]; if(folkBrouillon.indexOf(p.id)<0) folkBrouillon.push(p.id); }
   else if(ctx==='lb'){ if(!libreBrouillon) libreBrouillon=[]; if(libreBrouillon.indexOf(p.id)<0) libreBrouillon.push(p.id); }
   else { if(!brouillon) brouillon=[]; if(brouillon.indexOf(p.id)<0) brouillon.push(p.id); }
@@ -278,7 +279,7 @@ function tousLesChamps(){
 /* un prénom = un joueur : son identifiant a pu changer d'une soirée à l'autre, on rattache tout par le prénom */
 function memesIds(id,champs){
   var noms={}, cle=function(n){ return String(n||'').toLowerCase().trim(); }, voir=function(x){ if(x&&x.id&&x.nom) noms[x.id]=cle(x.nom); };
-  champs.forEach(function(d){ ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){ (f.classement||[]).forEach(voir); }); (d.profils||[]).forEach(voir); });
+  champs.forEach(function(d){ ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){ (f.classement||[]).forEach(voir); }); (d.profils||[]).forEach(voir); (d.enligne||[]).forEach(voir); });
   registre().forEach(voir); champs.forEach(function(d){ (d.joueurs||[]).forEach(voir); });
   var nom=noms[id]; if(!nom||D.joueurs.filter(function(j){ return cle(j.nom)===nom; }).length>1) return [id];
   return Object.keys(noms).filter(function(k){ return noms[k]===nom; });
@@ -294,7 +295,7 @@ function statsUniverselles(id){
       (p.manches||[]).forEach(function(mc){ var sc=Number((mc.scores||{})[i]); if(isNaN(sc)) return;
         s.manches++; s.points+=sc; if(sc<=0) s.mg++; if(mc.coq===i){ s.coqT++; if(sc<=0) s.coqR++; } });
     };
-    partiesJouees(d).forEach(function(p){ compte('champ',p); });
+    partiesJouees(d).concat(d.enligneC||[]).forEach(function(p){ compte('champ',p); });
     ((d.libre&&d.libre.historique)||[]).forEach(function(p){ if(p.fait) compte('libre',p); });
     ((d.folklore&&d.folklore.historique)||[]).forEach(function(f){
       var l=(f.classement||[]).map(function(c){ return c.id; }), q=lui(l), i=l.indexOf(q); if(!q) return; vu=true;

@@ -19,7 +19,7 @@ async function servirCoq(q,S){
   if(q.a==='creer'){
     var nom=String(q.nom||'').trim().slice(0,16)||'Joueur';
     for(var k=0;k<8;k++){
-      code=coqCodeTable(); var et=coqNouvelEtat(code,moi,nom); if(q.temps!=null) et=agirCoq(et,moi,{type:'regles',regles:{temps:q.temps}},S.maintenant()).etat; cles={}; cles[moi]=emp;
+      code=coqCodeTable(); var et=coqNouvelEtat(code,moi,nom); var rg=q.regles&&typeof q.regles==='object'?q.regles:{}; if(q.temps!=null) rg.temps=q.temps; et=agirCoq(et,moi,{type:'regles',regles:rg},S.maintenant()).etat||et; cles={}; cles[moi]=emp;
       if(await S.creer(code,et,cles)) return {code:code,etat:coqVue(et,moi),version:1,maintenant:S.maintenant()};
     }
     return {err:'Impossible de créer la table, réessaie.'};

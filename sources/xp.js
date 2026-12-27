@@ -154,10 +154,11 @@ function noteTexte(x){ return x===10?'10':x.toFixed(1).replace('.',','); }
 /* ---------- TENIR LE CARNET À JOUR ---------- */
 function xpPartiesDe(d){
   var l=[], S=function(x){ return x===undefined||x===null?'':String(x); };
-  (d.journees||[]).forEach(function(jr){ (jr.parties||[]).forEach(function(p){ if(p.joueurs&&p.joueurs.length) l.push({pid:S(p.id),m:'c',p:p,lim:d.limite,q:p.fin||jr.date||0,sous:'Championnat, journée '+jr.num}); }); });
-  if(d.libre){ (d.libre.historique||[]).forEach(function(p){ l.push({pid:S(p.id),m:'l',p:p,lim:p.limite||d.limite,q:p.fin||p.debut||0,sous:'Partie libre'}); });
+  (d.journees||[]).forEach(function(jr){ (jr.parties||[]).forEach(function(p){ if(p.joueurs&&p.joueurs.length) l.push({pid:S(p.id),m:'c',p:p,lim:d.limite,q:p.fin||jr.date||0,sous:'Championnat, journée '+jr.num+(p.enligne?', en ligne':'')}); }); });
+  (d.enligneC||[]).forEach(function(p){ l.push({pid:S(p.id),m:'c',p:p,lim:p.limite||100,q:p.fin||0,sous:'Championnat en ligne'}); });
+  if(d.libre){ (d.libre.historique||[]).forEach(function(p){ l.push({pid:S(p.id),m:'l',p:p,lim:p.limite||d.limite,q:p.fin||p.debut||0,sous:'Partie libre'+(p.enligne?' en ligne':'')}); });
     if(d.libre.partie) l.push({pid:S(d.libre.partie.id),m:'l',p:d.libre.partie,lim:d.libre.partie.limite||d.limite,q:d.libre.partie.fin||0,vive:1,sous:'Partie libre'}); }
-  if(d.folklore){ (d.folklore.historique||[]).forEach(function(f){ if(f.classement&&f.classement.length) l.push({pid:S(f.pid)||'h'+f.date,m:'f',f:f,q:f.date||0,sous:'Folklore'}); });
+  if(d.folklore){ (d.folklore.historique||[]).forEach(function(f){ if(f.classement&&f.classement.length) l.push({pid:S(f.pid)||'h'+f.date,m:'f',f:f,q:f.date||0,sous:'Folklore'+(f.enligne?' en ligne':'')}); });
     var F=d.folklore.partie; if(F&&F.joueurs&&F.joueurs.length) l.push({pid:S(F.debut||F.id),m:'f',p:F,lim:d.limite,q:F.fin||0,vive:1,sous:'Folklore'}); }
   (d.tournois||[]).forEach(function(t){ (t.tours||[]).forEach(function(tr){ (tr.tables||[]).forEach(function(tb){
     l.push({pid:S(tb.id),m:'t',p:tb,lim:t.limite,q:tb.fin||t.cree||0,sous:t.nom||'Tournoi',inv:(t.invites||[]).map(function(x){ return x.id; })}); }); }); });
@@ -166,7 +167,7 @@ function xpPartiesDe(d){
 function xpNomDe(d,id,f){
   for(var i=0;i<d.joueurs.length;i++) if(d.joueurs[i].id===id) return d.joueurs[i];
   var c=null; if(f) (f.classement||[]).forEach(function(x){ if(x.id===id&&x.nom) c={id:id,nom:x.nom}; });
-  registre().concat(d.profils||[]).forEach(function(x){ if(x.id===id) c={id:id,nom:x.nom,couleur:x.couleur}; });
+  registre().concat(d.profils||[],d.enligne||[]).forEach(function(x){ if(x.id===id) c={id:id,nom:x.nom,couleur:x.couleur}; });
   return c;
 }
 var XPCH=false;
@@ -346,6 +347,7 @@ function xpTitresHTML(){ return '<div class="xp-titres">'+NIVEAUX.map(function(t
    ============================================================ */
 var FIN={vus:{},ouvert:false,pid:null,l:[],i:0,t0:0,raf:0,T:null,fini:true,auto:false,min:null,prev:null,sons:{}};
 function finPrevoir(pid){
+  if(typeof emFinPlusTard==='function'&&emFinPlusTard(pid)) return;   /* en ligne : après la révélation des cartes */
   clearTimeout(FIN.prev); FIN.attend=pid;
   FIN.prev=setTimeout(function(){ if(FIN.attend!==pid) return; FIN.attend=null;
     if(document.querySelector('.fen-tir.sur-table')) { finPrevoir(pid); return; }
