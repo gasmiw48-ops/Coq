@@ -308,16 +308,35 @@ function miroirSurveiller(){
   document.addEventListener('input',function(){ miroirEnvoyer(false); },true);
   window.addEventListener('scroll',function(){ miroirEnvoyer(false); },{passive:true});
 }
+/* On ne touche qu'à ce qui a changé : une roue ou une machine en train de tourner continue de tourner,
+   et ce qui est dessiné (le disque de la roue, la 3D) n'est pas effacé à chaque message. */
+function miroirPoser(el,html){ if(!el) return; var t=document.createElement('template'); t.innerHTML=html; miroirFondre(el,t.content); }
+function miroirPareil(x,y){ return x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||x.id===y.id); }
+function miroirFondre(a,b){
+  var x=a.firstChild, y=b.firstChild, sx, sy;
+  while(y){ sy=y.nextSibling; if(!x) a.appendChild(y); else { sx=x.nextSibling; if(miroirPareil(x,y)) miroirMaj(x,y); else a.replaceChild(y,x); x=sx; } y=sy; }
+  while(x){ sx=x.nextSibling; a.removeChild(x); x=sx; }
+}
+function miroirMaj(x,y){
+  if(x.nodeType!==1){ if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; return; }
+  var i, n; for(i=x.attributes.length-1;i>=0;i--){ n=x.attributes[i].name; if(!y.hasAttribute(n)) x.removeAttribute(n); }
+  for(i=0;i<y.attributes.length;i++){ n=y.attributes[i]; if(x.getAttribute(n.name)!==n.value) x.setAttribute(n.name,n.value); }
+  if(x.id==='tb3d'||x.id==='fruitvue') return; /* la 3D se monte sur place */
+  miroirFondre(x,y);
+}
 /* côté PC : afficher l'écran reçu */
 function miroirRecu(p){
   if(!MIROIR.actif||!p.e) return;
   var e=p.e; MIROIR.dernier=Date.now(); MIROIR.etat=e.etat;
-  $('#app').innerHTML=e.app; $('#modale').innerHTML=e.modale; $('#nav').innerHTML=e.nav;
+  miroirPoser($('#app'),e.app); miroirPoser($('#modale'),e.modale); miroirPoser($('#nav'),e.nav);
+  if(typeof rnPoser==='function') try{ rnPoser(); }catch(er){}
   if(e.amb) document.body.setAttribute('data-ambiance',e.amb);
   var k=0; document.querySelectorAll('#app input,#modale input,#app select,#modale select').forEach(function(i){
     var v=e.champs[k++]; if(v===undefined) return; if(i.type==='checkbox') i.checked=v==='1'; else i.value=v; });
   var h=document.documentElement; window.scrollTo(0,Math.round(e.defile*Math.max(0,h.scrollHeight-window.innerHeight)));
   if(typeof apresRender3D==='function') try{ apresRender3D(); }catch(er){}
+  if(typeof encSuivre==='function') try{ encSuivre(); }catch(er){}
+  if(typeof arbTableMaj==='function') try{ arbTableMaj(); }catch(er){}
   miroirBarre(e.accueil?'L’autre appareil est sur l’écran d’accueil':'');
 }
 function miroirDemander(){

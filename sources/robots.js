@@ -7,17 +7,17 @@
 var RO={l:{},minuteurs:[],coup:0,vite:1};
 var RO_NOMS=['Marius','Fanny','César','Zoé','Titin','Rose','Bastien'];
 /* la table reste dans ce téléphone */
-var TR_ROBOTS={ lire:function(){ return Promise.resolve(EL.etat?{etat:EL.etat,version:EL.version}:null); }, creer:function(){ return Promise.resolve(true); },
+var TR_ROBOTS={
   ecrire:function(code,v,etat){ setTimeout(function(){ roGarder(); roReflechir(); },0); return Promise.resolve(v+1); }, ecouter:function(){ return function(){}; }, chatLire:function(){ return Promise.resolve([]); }, chatEcrire:function(){ return Promise.resolve([]); }, signal:function(){ return {envoyer:function(){},fermer:function(){}}; } };
 function jouerRobots(n){
-  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom), noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
+  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
   for(var k=0;k<n;k++){ var id='robot'+k, r=agirCoq(et,id,{type:'rejoindre',nom:noms[k]}); if(r.ok){ et=r.etat; RO.l[id]={sur:.80+.06*(k%3),vu:{},tours:0}; } }
   var d=agirCoq(et,EL.moi,{type:'demarrer'}); if(d.ok) et=d.etat; if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=et; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; SA.bil=null; renderEL(); roReflechir();
 }
 /* la partie en cours est gardée : on peut la reprendre plus tard */
 function roGarder(){ try{ var et=EL.etat; if(!et||et.phase==='finpartie') localStorage.removeItem('coq:robots'); else localStorage.setItem('coq:robots',JSON.stringify({moi:EL.moi,etat:et,l:RO.l})); }catch(e){} }
 function roGardee(){ try{ var g=JSON.parse(localStorage.getItem('coq:robots')); return g&&g.moi&&g.etat&&g.etat.joueurs?g:null; }catch(e){ return null; } }
-function roReprendre(){ var g=roGardee(); if(!g) return; roArreter(); EL.robots=true; EL.moi=g.moi; RO.l=g.l; RO.cle=null; if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=g.etat; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; SA.bil=null; renderEL(); roReflechir(); }
+function roReprendre(){ var g=roGardee(); if(!g) return; roArreter(); EL.robots=true; EL.moi=g.moi; RO.l=g.l; RO.cle=null; if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=g.etat; EL.etat.chrono=null; coqRegleTemps(EL.etat,Date.now()); EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; SA.bil=null; renderEL(); roReflechir(); }
 function roArreter(){ RO.minuteurs.forEach(clearTimeout); RO.minuteurs=[]; RO.l={}; EL.robots=false; }
 function roPlus(f,ms){ var c=RO.coup, t=setTimeout(function(){ if(!EL.robots||!EL.ouvert||c!==RO.coup) return; if(document.hidden){ roPlus(f,600); return; } f(); },ms*RO.vite); RO.minuteurs.push(t); if(RO.minuteurs.length>60) RO.minuteurs.splice(0,30); }
 /* un robot joue un coup : le même chemin que pour un joueur */

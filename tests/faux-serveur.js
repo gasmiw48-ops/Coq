@@ -1,0 +1,6 @@
+// le vrai code du serveur (moteur + serveur-coq.js) derrière l'adresse de Supabase, avec les messages sur les canaux privés
+module.exports=async function(ctx,o){ o=o||{}; const pages=[], L=require('./serveur-local.js')({lent:o.lent||0,prevenir:o.muet?null:ms=>ms.forEach(m=>pages.forEach(p=>p.evaluate(m=>{ const c=(window.__canaux||{})[m.topic]; if(c) c({payload:m.payload}); },m).catch(()=>{})))}); L.demandes=[]; L.reponses=[];
+  await ctx.route(/functions\/v1\/coq-table/,async r=>{ const q=JSON.parse(r.request().postData()||'{}'); L.demandes.push(q); if(L.coupe) return r.abort(); const x=await L.servir(q); L.reponses.push([q.moi,x]); r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(x)}); });
+  await ctx.route(/rest\/v1\/coq_chat/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+  await ctx.addInitScript(()=>{ window.__canaux={}; window.supabase={createClient:()=>({channel:nom=>{ const ch={on:(t,f,cb)=>{ if(t==='broadcast'&&f.event==='etat') window.__canaux[nom]=cb; return ch; },subscribe:cb=>{ if(cb) setTimeout(()=>cb('SUBSCRIBED'),30); return ch; },send:()=>{}}; return ch; },removeChannel:()=>{}})}; });
+  ctx.on('page',p=>pages.push(p)); return L; };

@@ -132,3 +132,13 @@
 #enligne.salle .el-fig::before{content:"";width:100%;max-width:52px;aspect-ratio:96/139;border-radius:5px;background-image:var(--sa-cartes);background-size:700% 800%;background-position:var(--fig)}
 @media (prefers-reduced-motion:reduce){ .es-j{animation:none} }
 @media (min-width:900px){ .ea-corps{grid-template-columns:1fr 1fr;max-width:860px;gap:14px 26px;align-items:start} .ea-corps>*{grid-column:1} .ea-robots{grid-column:2;grid-row:1/7;margin-top:22px} .ea-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:0} .ea-hero img{height:clamp(300px,50vh,560px);object-position:50% 42%} .ea-t{left:max(24px,calc(50vw - 430px))} #enligne:not(.salle) .el-in>.es-coqs,#enligne:not(.salle) .el-in>.el-aide{grid-column:1/-1} .es-coqs{grid-template-columns:repeat(auto-fill,minmax(96px,110px));gap:14px} .es-j img,.es-j>span{width:88px;height:88px} .es-lancer{position:static;margin-top:14px} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs~*{grid-column:2} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs+.el-bloc{grid-column:1;grid-row:span 5} #enligne.salle .el-figs{max-width:520px} }
+/* ---------- le chrono du tour : un anneau qui se vide ---------- */
+.el-temps{--p:1;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(closest-side,#141A40 74%,transparent 76%),conic-gradient(#F5B841 calc(var(--p)*360deg),rgba(255,232,190,.20) 0)}
+.el-temps b{font-family:var(--disp,system-ui);font-size:19px;line-height:1;color:#FFE9BE;font-variant-numeric:tabular-nums}
+.el-temps.urg{background:radial-gradient(closest-side,#3A1020 74%,transparent 76%),conic-gradient(#FF5A45 calc(var(--p)*360deg),rgba(255,120,100,.24) 0)}
+.el-temps.urg b{color:#FFC4B8}
+.el-statut .el-temps{float:right;margin:0 0 4px 10px}
+.ea-temps{display:grid;gap:2px;margin-top:4px}
+.ea-temps p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--el-gris)}
+#enligne .el-seg-temps{gap:6px;flex-wrap:wrap}
+#enligne .el-seg-temps button{flex:1 1 46px;min-height:46px;padding:0 4px;font-size:14.5px;white-space:nowrap}

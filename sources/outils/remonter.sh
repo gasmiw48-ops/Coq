@@ -5,7 +5,7 @@ set -e
 R="$(cd "$(dirname "$0")/../.." && pwd)"; A="${ATELIER:-/home/claude}"
 mkdir -p "$A/tests" "$A/polices" "$A/sh" "$A/livrables" "$A/accueil"
 cp "$R"/sources/*.js "$R"/sources/*.css "$R"/sources/*.html "$R"/sources/*.py "$A/"
-cp -r "$R/sources/enligne3d" "$R/sources/logo" "$A/"; cp -r "$R/tests/." "$A/tests/"; cp "$R"/accueil/*.webp "$A/accueil/"
+cp -r "$R/sources/enligne3d" "$R/sources/logo" "$R/sources/serveur" "$A/"; cp -r "$R/tests/." "$A/tests/"; cp "$R"/accueil/*.webp "$A/accueil/"
 [ "$R" = "$A/coq" ] || ln -sfn "$R" "$A/coq"
 # les sculptures Blender, et les fichiers 3D du jeu (sans l'empreinte dans le nom)
 mkdir -p "$A/refonte3d/jeu" "$A/refonte3d/cartes" "$A/refonte3d/sorties"; cp -r "$R/sources/refonte3d/." "$A/refonte3d/"

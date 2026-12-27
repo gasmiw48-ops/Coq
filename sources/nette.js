@@ -27,7 +27,7 @@ function rnDisque(){
 }
 /* pose le disque dans la page, et éclaire le quartier gagnant */
 function rnPoser(){
-  var c=document.getElementById('roue'); if(!c||!c.getContext||c.__fait) return; c.__fait=true; var x=c.getContext('2d'), S=c.width, d=rnDisque(), g=parseInt(c.getAttribute('data-g'),10), n=ROUE.length, pas=2*Math.PI/n, U=RN.U; x.drawImage(d,0,0,S,S);
+  var c=document.getElementById('roue'); if(!c||!c.getContext) return; var d=rnDisque(), f=RN.cle+c.getAttribute('data-g'); if(c.__fait===f) return; c.__fait=f; var x=c.getContext('2d'), S=c.width, g=parseInt(c.getAttribute('data-g'),10), n=ROUE.length, pas=2*Math.PI/n, U=RN.U; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,S,S); x.drawImage(d,0,0,S,S);
   if(g>=0){ var a=g*pas-Math.PI/2; x.translate(S/2,S/2); x.fillStyle='rgba(8,4,24,.44)'; x.beginPath(); x.moveTo(0,0); x.arc(0,0,2.03*U,a+pas,a+2*Math.PI); x.closePath(); x.fill(); x.save(); x.beginPath(); x.moveTo(0,0); x.arc(0,0,2.03*U,a,a+pas); x.closePath(); x.strokeStyle='#FFE27A'; x.shadowColor='#FFB23E'; x.shadowBlur=34; x.lineWidth=7; x.stroke(); x.stroke(); x.restore(); }
 }
 function rnRoue(angle,gagnante){

@@ -4,7 +4,10 @@ import bpy, sys, numpy as np, math; import fr_outils; from fr_outils import *; i
 VR=X.VR
 BOIS=('#8A3E18',.40,0.,1.,1); NOYER=('#5E2611',.40,0.,1.,1); LAITON=('#E9A83C',.20,1.,0.,2); OR=('#FFC34D',.14,1.,0.,2); NUIT=('#12205E',.34,0.,.6,4); IVOIRE=('#F6E7C8',.32,0.,1.,4)
 FEUTRE=('#0E5B50',.93,0.,0.,0)
+EXP=2.  # 2 : ovale ; plus grand : rectangle aux coins ronds (table vue d'en haut)
 def ov(a,b,n):  # ovale : points et normales
+    if EXP!=2.:  # points à égale distance, sinon les coins manquent de matière
+        t=np.linspace(0,TAU,8001); c,s=np.cos(t),np.sin(t); Q=np.stack([a*np.sign(c)*np.abs(c)**(2/EXP),b*np.sign(s)*np.abs(s)**(2/EXP)],-1); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]; q=np.linspace(0,l[-1],n,endpoint=False); P=np.stack([np.interp(q,l,Q[:,i]) for i in (0,1)],-1); u=np.abs(P)/[a,b]; return P,nrm(np.sign(P)*u**(EXP-1)/[a,b])
     t=np.linspace(0,TAU,n,endpoint=False); P=np.stack([a*np.cos(t),b*np.sin(t)],-1); N=nrm(np.stack([np.cos(t)/a,np.sin(t)/b],-1)); return P,N
 def ceinture(a,b,prof,n=144):  # un profil (écart, hauteur) qui fait le tour de l'ovale
     P,N=ov(a,b,n); V=np.concatenate([np.c_[P+N*d,np.full(n,z)] for d,z in prof]); return Su(V,grille(len(prof),n)[:,::-1])
@@ -46,6 +49,47 @@ def chevalet(l=2.04):
     for x in np.linspace(-l/2+.14,l/2-.14,3): f.a(tube([(x,.070,.075),(x,.098,.150),(x,.128,.225)],.0105,9),*LAITON)
     f.a(tube([(-l/2+.07,.128,.228),(0,.128,.228),(l/2-.07,.128,.228)],.0135,10),*LAITON); [f.a(boule(.020,(s*(l/2-.07),.128,.228),14,9),*OR) for s in (-1,1)]
     g=Fr(); g.l(barre(l-.16,[(-.1865,.0325),(-.1865,.0415),(-.178,.0415),(-.178,.0325)],2),'#FFFFFF',1.); return f,g
+# ---------- vue d'en haut : table aux coins ronds, plateau à plat, plaque du nom, socle du coq, ponton, pointu ----------
+def table_haut(a,b,rose):
+    global EXP; EXP=3.6; f=table(a,b,rose); EXP=2.; return f
+def rr0(l,h,r,n=7): return np.concatenate([np.stack([sx*(l/2-r)+r*np.cos(t),sy*(h/2-r)+r*np.sin(t)],-1) for sx,sy,a in ((1,1,0),(-1,1,PI/2),(-1,-1,PI),(1,-1,1.5*PI)) for t in [np.linspace(a,a+PI/2,n)]])
+def cadre0(B,prof): m=len(B); N=nrm(np.roll(B,-1,0)-np.roll(B,1,0)); N=np.stack([N[:,1],-N[:,0]],-1); return Su(np.concatenate([np.c_[B+N*d,np.full(m,z)] for d,z in prof]),grille(len(prof),m)[:,::-1])
+def plateau_haut():
+    global INC; k=INC; INC=0.; f,i=sabot(); INC=k; return f,i
+PLQ=(1.44,.50)
+def plaque_haut():  # la plaque du nom : émail bleu nuit cerclé de laiton, le texte est écrit par le jeu
+    f=Fr(); B=rr0(*PLQ,.12); f.a(cadre0(B,[(.030,-.03),(.036,.020),(.022,.046),(.0,.050),(-.018,.040),(-.022,.028)]),*LAITON); f.a(plaque(B*.985,.030,.004),*NUIT); f.a(cadre0(rr0(PLQ[0]-.085,PLQ[1]-.085,.085),[(-.004,.029),(-.003,.0345),(.003,.0345),(.004,.029)]),*OR)
+    for x in (-1,1): f.a(boule((.017,.017,.011),(x*(PLQ[0]/2-.055),0,.034),10,7),*OR)
+    return f
+def socle_haut():  # le petit podium rond du coq
+    f=Fr(); f.a(rev(arr([(1e-3,.085),(.300,.085),(.318,.070),(.340,.074),(.372,.070),(.384,.045),(.372,.020),(.400,.010),(.404,-.02)],.012,4)[::-1],56),*LAITON); f.a(rev([(1e-3,.0875),(.296,.0875),(.302,.083)][::-1],56),*NUIT); return f
+def ponton(l,h,pas=.44):  # des planches usées par le sel, posées en travers
+    f=Fr(); g=np.random.default_rng(5); n=int(round(h/pas)); C=['#8C6A4C','#7D5C41','#9A7857','#6F513A','#866349']
+    for i in range(n):
+        y=-h/2+pas*(i+.5); e=pas/2-.016; d=arr([(-e,-.10),(-e,-.004),(-e+.016,.006),(e-.016,.006),(e,-.004),(e,-.10)],.008,2); S=barre(l*(1+.012*g.uniform(-1,1)),d,18); S.V[:,1]+=y; S.V[:,2]+=g.uniform(-.006,.006); c=mx(C[g.integers(5)],C[g.integers(5)],br(S.V*[.35,5,1],2.,i)); c=c*(.80+.34*br(S.V*[.25,8.,1.],3.,i+7))[:,None]; f.a(S,c,.82,0.,.0,1)
+        for x in (-l/2+.35,0.,l/2-.35):
+            for q in (-.10,.10): f.a(boule((.017,.017,.006),(x+g.uniform(-.01,.01),y+q,.007),8,5),'#4A3B30',.55,.6,0.,2)
+    return f
+def bitte():  # une bitte d'amarrage et son bout lové
+    f=Fr(); f.a(rev(arr([(1e-3,.40),(.10,.40),(.155,.375),(.150,.325),(.095,.300),(.085,.12),(.13,.045),(.17,.03),(.175,.0)],.02,4)[::-1],36),'#1C2A5E',.32,.55,.7,4)
+    for k in range(3): f.a(tube(np.c_[cercle(.105+.004*k,40,(0,0,.17+.048*k),(0,0,1))],.026,8),'#E9D9B4',.85,0.,0.,0)
+    t=np.linspace(0,TAU*3.2,130); r=.22+.052*t/TAU; f.a(tube(np.stack([.36+r*np.cos(t),-.05+r*np.sin(t),np.full(130,.028)],-1),.027,8),'#E4D3AC',.85,0.,0.,0); return f
+def pointu(L_=3.7,l=.68,c1='#1F62B8',c2='#F4EFE2',c3='#D8392B'):  # la barque marseillaise, pointue des deux bouts
+    f=Fr(); n=44; t=np.linspace(0,1,n); x=(t-.5)*L_; w=l*np.clip(np.sin(PI*np.clip(t,0,1)),0,1)**.62; w[[0,-1]]=.012; z=.36+.20*np.abs(2*t-1)**2.4; k=11; a=np.linspace(-1,1,k)
+    def coque(e,h0): W=np.maximum(w-e,.004); return np.concatenate([np.stack([np.full(k,X),a*W[i]*(1-.30*(1-np.abs(a))**0*0),(h0+(z[i]-h0)*np.abs(a)**2.6)],-1) for i,X in enumerate(x*(1-e*.25))])
+    q=grille(n,k,False); V=coque(0,-.10); h=(V[:,2]+.1)/(.1+np.repeat(z,k)); cl=np.where((h>.80)[:,None],hx(c2),np.where((h>.70)[:,None],hx(c3),hx(c1))); f.a(Su(V,q),cl,.30,0.,.8,4); f.a(Su(coque(.045,-.04),q[:,::-1]),'#B98A55',.50,0.,.3,1)
+    for s in (-1,1): f.a(tube(np.stack([x,s*np.maximum(w-.018,.0),z+.012],-1),.030,8),'#8A3E18',.36,0.,1.,1)
+    for X,e in ((-1.05,.17),(-.15,.20),(.80,.18)): W=np.interp(X,x,w)-.05; S=barre(2*W,arr([(-e/2,-.02),(-e/2,.02),(e/2,.02),(e/2,-.02),(-e/2,-.02)],.01,2)[:-1],3); S.V=S.V[:,[1,0,2]]+[X,0,.24]; f.a(S,'#C99A62',.45,0.,.5,1)
+    for i in range(5): S=barre(L_*.62,arr([(-.045,-.008),(-.045,.008),(.045,.008),(.045,-.008),(-.045,-.008)],.004,2)[:-1],2); S.V+=[0,(i-2)*.105,-.005]; f.a(S,'#A87A48',.55,0.,.2,1)
+    for s in (-1,1):  # les avirons, rangés dedans
+        P=np.array([(-1.15,s*.20,.285),(.95,s*.30,.30)]); f.a(tube(np.linspace(P[0],P[1],12),.020,8),'#E2C48C',.45,0.,.4,1); S=tube(np.linspace(P[1],P[1]+[.36,s*.015,.0],8),np.r_[.02,.045,.066,.074,.076,.072,.055,.02],10,.22,haut=(0,0,1.)); f.a(S,c3,.35,0.,.6,4)
+    for s in (-1,1): f.a(boule((.05,.05,.075),(s*(L_/2-.02),0,.60),12,8),c3,.3,0.,.8,4)
+    f.a(tube(cb([(1.55,0,.50),(1.35,.12,.30),(1.22,-.06,.24),(1.30,.05,.23),(1.18,.10,.24)],30),.018,7),'#E9D9B4',.85,0.,0.,0); return f
+def boules():  # la partie de pétanque attend
+    f=Fr(); 
+    for x,y,s in ((0,0,1),(.30,.10,2),(.16,-.24,3)):
+        S=globe(30,20,r=(.135,.135,.135)); d=repere((math.sin(s*2.1),math.cos(s*1.7),.5)); h=(S.V@d)[:,2]/.135; g=np.exp(-((np.abs(h)-.18)/.030)**2)+np.exp(-((np.abs(h)-.52)/.030)**2); S.V=S.V*(1-.018*g)[:,None]+[x,y,.13]; f.a(S,mx('#B9C2CE','#5E6672',g),.22,1.,0.,2)
+    f.a(boule(.052,(.46,-.16,.050),16,10),'#E8392B',.35,0.,.9,4); return f
 INC=.36   # le sabot penche vers nous
 def sabot():
     f=Fr(); W,H=1.40,.98; co,si=math.cos(INC),math.sin(INC)
@@ -93,10 +137,13 @@ def poser(P,nom,f,maxi=None,portee=.9,cache=None,**info):
     N=np.vstack(N); F=np.vstack(F2); ao=L.occ(VV,N,sc,96,portee); return P.ajoute(nom,VV@VR.T,F,N@VR.T,col=np.hstack([np.vstack([p['c'] for p in O]),ao[:,None]]),mat=np.clip(np.vstack([p['m'] for p in O]),0,1),**info)
 def teint(P,nom,l):
     q=np.cumsum([0]+[len(p['V']) for p in l]); V=np.vstack([p['V'] for p in l]); G=np.vstack([p['F']+q[i] for i,p in enumerate(l)]); M=np.vstack([p['m'] for p in l]); P.ajoute(nom,V@VR.T,G,col=np.hstack([np.vstack([p['c'] for p in l]),np.clip(M[:,:1]/1.6,0,1)]))
-TEL=(2.30,3.95); PC=(4.30,3.30)
+TEL=(2.30,3.95); PC=(4.30,3.30); HTEL=(2.46,4.62); HPC=(5.25,3.36)
+def haut(P):  # les formes de la vue d'en haut
+    poser(P,'sa_haut_tel',table_haut(*HTEL,1.5),portee=.5); poser(P,'sa_haut_pc',table_haut(*HPC,1.75),portee=.5); f,i=plateau_haut(); poser(P,'sa_plateau',f,portee=.35); poser(P,'sa_plaque',plaque_haut(),portee=.2); poser(P,'sa_socle',socle_haut(),portee=.25)
+    poser(P,'sa_ponton_pc',ponton(13.2,9.4),portee=.3); poser(P,'sa_ponton_tel',ponton(6.2,12.4),portee=.3); poser(P,'sa_bitte',bitte(),portee=.4); poser(P,'sa_pointu',pointu(),portee=.6); poser(P,'sa_boules',boules(),portee=.4); return dict(tel=list(HTEL),pc=list(HPC),plaque=list(PLQ),plateau=i)
 def main():
     fr_outils.LEGER=True; P=Paquet(); poser(P,'sa_table_tel',table(*TEL,1.35),portee=.5); poser(P,'sa_table_pc',table(*PC,1.75),portee=.5); f,g=chevalet(); poser(P,'sa_chevalet',f,portee=.25); P.ajoute('sa_neon',g.e[0]['V']@VR.T,g.e[0]['F']); f,i=sabot(); poser(P,'sa_sabot',f,portee=.35); f,v,e=lanterne(); poser(P,'sa_lanterne',f,portee=.3); teint(P,'sa_lanterne_v',v.v); teint(P,'sa_lanterne_e',e.e); poser(P,'sa_echarpe',echarpe(),portee=.12); poser(P,'sa_couronne',couronne(),portee=.2); poser(P,'sa_etoile',etoile(),portee=.2)
-    P.ecrire('jeu/salle.bin',info=dict(salle=dict(tel=list(TEL),pc=list(PC),sabot=i,chevalet=2.04)))
+    P.ecrire('jeu/salle.bin',info=dict(salle=dict(tel=list(TEL),pc=list(PC),sabot=i,chevalet=2.04,haut=haut(P))))
 def voir():
     from outils import neuf, vide, camera, rendre; import fr_rendu as R; neuf(); R.studio()
     f=table(*TEL,1.35); f.o+=[dict(p,V=p['V']+[0,-.10,0]) for p in sabot()[0].o]; c,g=chevalet(); f.o+=[dict(p,V=p['V']+[0,-3.0,0]) for p in c.o]; f.e+=[dict(p,V=p['V']+[0,-3.0,0],m=p['m']*2) for p in g.e]; f.o+=[dict(p,V=p['V']@np.array([[.85,.5,0],[-.5,.85,0],[0,0,1.]])+[1.2,2.3,0]) for p in c.o]; f.o+=[dict(p,V=p['V']@np.array([[.85,-.5,0],[.5,.85,0],[0,0,1.]])+[-1.2,2.3,0]) for p in c.o]

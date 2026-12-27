@@ -165,14 +165,14 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('scroll',function(e){ var t=e.target; if(!t||!t.classList) return; if(t.classList.contains('tb-cote')) ENC.gauche=t.scrollLeft; else if(t.id!=='tb') return;
     if(ENC.el&&Date.now()-ENC.t>350){ ENC.survol=null; ENC.fixe=null; encMaj(); } },true);
   window.addEventListener('resize',function(){ if(ENC.el) encMaj(true); });
-  setTimeout(function(){ var m=document.getElementById('modale'); if(!m||typeof MutationObserver==='undefined') return;
-    new MutationObserver(function(){
-      var tb=encTable(); if(!tb){ if(ENC.el||ENC.fixe||ENC.survol||ENC.gauche){ clearTimeout(ENC.min); ENC.fixe=ENC.survol=ENC.muet=ENC.dist=null; ENC.gauche=0; encRetirer(true); } return; }
-      var bande=tb.querySelector('.tb-cote'); if(bande&&ENC.gauche&&bande.scrollLeft!==ENC.gauche) bande.scrollLeft=ENC.gauche;
-      /* en Direct : ce que l'autre appareil ouvre ou ferme s'ouvre ou se ferme ici aussi */
-      if(typeof MIROIR!=='undefined'&&MIROIR.actif){ var o=tb.querySelector('[data-enc].ouv'), d=o?o.getAttribute('data-enc'):null; if(d!==ENC.dist){ ENC.dist=d; ENC.fixe=d; if(ENC.cle!==d) { encMaj(); return; } } }
-      if(ENC.fixe||ENC.survol) encMaj(true);
-    }).observe(m,{childList:true});
-  },0);
+  setTimeout(function(){ var m=document.getElementById('modale'); if(m&&typeof MutationObserver!=='undefined') new MutationObserver(encSuivre).observe(m,{childList:true}); },0);
+}
+/* la page sous l'encadré vient de changer (en Direct, sync.js l'appelle après chaque message) */
+function encSuivre(){
+  var tb=encTable(); if(!tb){ if(ENC.el||ENC.fixe||ENC.survol||ENC.gauche){ clearTimeout(ENC.min); ENC.fixe=ENC.survol=ENC.muet=ENC.dist=null; ENC.gauche=0; encRetirer(true); } return; }
+  var bande=tb.querySelector('.tb-cote'); if(bande&&ENC.gauche&&bande.scrollLeft!==ENC.gauche) bande.scrollLeft=ENC.gauche;
+  /* en Direct : ce que l'autre appareil ouvre ou ferme s'ouvre ou se ferme ici aussi */
+  if(typeof MIROIR!=='undefined'&&MIROIR.actif){ var o=tb.querySelector('[data-enc].ouv'), d=o?o.getAttribute('data-enc'):null; if(d!==ENC.dist){ ENC.dist=d; ENC.fixe=d; if(ENC.cle!==d) { encMaj(); return; } } }
+  if(ENC.fixe||ENC.survol) encMaj(true);
 }
 window.__ENC__={etat:function(){ return {fixe:ENC.fixe,survol:ENC.survol,cle:ENC.cle}; }, dits:DITS, dit:ditDe};
