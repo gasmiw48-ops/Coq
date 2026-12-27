@@ -967,7 +967,7 @@ function monterTB3(){
   if((!T3_TB||T3_TB.fini)&&n3TableVient()){ if(tb) tb.classList.remove('ok3d'); return; }
   try{
     if(!T3_TB||T3_TB.fini) T3_TB=tb3Creer(boite); else if(T3_TB.neuf){ if(T3_TB.boite.parentNode!==boite) boite.appendChild(T3_TB.boite); if(T3_TB.toile.hote!==T3_TB) n3Prendre(T3_TB,'tb3-c'); } else if(T3_TB.canvas.parentNode!==boite) boite.appendChild(T3_TB.canvas);
-    if(tb) tb.classList.add('ok3d'); tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
+    if(tb){ tb.classList.add('ok3d'); tb.classList.toggle('stade',!!T3_TB.stade); } tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
   }catch(e){ try{ tb3Detruire(T3_TB); }catch(x){} T3_TB={echec:true,fini:true}; if(tb) tb.classList.remove('ok3d'); if(window.console) console.warn('table 3D',e); }
 }
 /* pendant que les points se tapent sur l'autre appareil, ils flottent déjà au-dessus des colonnes */

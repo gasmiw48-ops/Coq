@@ -19,7 +19,7 @@ var DITS={
   silence:'Interdit de parler. Celui qui parle prend 5 points.',
   colleplus:'On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes.',
   petitemain:'Tout le monde joue avec 3 cartes au lieu de 4.',
-  echange:'Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement.',
+  echange:'Interdit de jeter la carte piochée : on l’échange contre une des siennes. Sans carte en main, on la jette directement.',
   coqfeu:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité.',
   zorna:'Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points.',
   chaos:'La roue est relancée à chaque manche : les pouvoirs changent tout le temps.',

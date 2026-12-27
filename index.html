@@ -3601,6 +3601,7 @@ body[data-theme="aube"] .tbi-k{text-transform:none;letter-spacing:0;font-size:12
 #tb3d{position:absolute;inset:0;z-index:0;overflow:hidden;display:none}
 .tb.tb3.ok3d{background:#0A1024;overflow:hidden;gap:10px}
 .tb.tb3.ok3d #tb3d{display:block}
+.tb.tb3.ok3d.stade #tb3d::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(6,12,34,.66),rgba(6,12,34,0));pointer-events:none}   /* le toit blanc du stade : le titre reste lisible */
 .tb3-c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
 .tb3-c.neuf{animation:tb3-entre .9s ease-out both}
 .tb3-c:active{cursor:grabbing}
@@ -19344,7 +19345,7 @@ var DITS={
   silence:'Interdit de parler. Celui qui parle prend 5 points.',
   colleplus:'On peut coller une carte à 1 point d’écart (un 7 sur un 8). Mais un collage raté coûte 2 cartes.',
   petitemain:'Tout le monde joue avec 3 cartes au lieu de 4.',
-  echange:'Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement.',
+  echange:'Interdit de jeter la carte piochée : on l’échange contre une des siennes. Sans carte en main, on la jette directement.',
   coqfeu:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus, et la carte de pénalité.',
   zorna:'Chaque collage réussi se fête à voix haute (un youyou, un « zorna ! »). Oublié : 2 points.',
   chaos:'La roue est relancée à chaque manche : les pouvoirs changent tout le temps.',
@@ -23893,7 +23894,7 @@ function monterTB3(){
   if((!T3_TB||T3_TB.fini)&&n3TableVient()){ if(tb) tb.classList.remove('ok3d'); return; }
   try{
     if(!T3_TB||T3_TB.fini) T3_TB=tb3Creer(boite); else if(T3_TB.neuf){ if(T3_TB.boite.parentNode!==boite) boite.appendChild(T3_TB.boite); if(T3_TB.toile.hote!==T3_TB) n3Prendre(T3_TB,'tb3-c'); } else if(T3_TB.canvas.parentNode!==boite) boite.appendChild(T3_TB.canvas);
-    if(tb) tb.classList.add('ok3d'); tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
+    if(tb){ tb.classList.add('ok3d'); tb.classList.toggle('stade',!!T3_TB.stade); } tbiRanger(); T3_TB.cadreSale=true; tb3Maj(T3_TB,data);
   }catch(e){ try{ tb3Detruire(T3_TB); }catch(x){} T3_TB={echec:true,fini:true}; if(tb) tb.classList.remove('ok3d'); if(window.console) console.warn('table 3D',e); }
 }
 /* pendant que les points se tapent sur l'autre appareil, ils flottent déjà au-dessus des colonnes */

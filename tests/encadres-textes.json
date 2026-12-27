@@ -186,14 +186,14 @@
   "Pioche imposée",
   "partie",
   "sans",
-  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement."
+  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Sans carte en main, on la jette directement."
  ],
  [
   "echange",
   "Pioche imposée",
   "partie",
   "avec",
-  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement."
+  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Sans carte en main, on la jette directement."
  ],
  [
   "traitre",
