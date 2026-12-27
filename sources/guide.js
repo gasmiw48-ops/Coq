@@ -173,10 +173,15 @@ function guideSecrets(){
     +'<div class="gd-sst">Les remèdes</div>'+gNote('Un seul est tiré par rôle et par partie : '+Object.keys(REMEDES).map(function(k){ return REMEDES[k].t.toLowerCase(); }).join(' · ')+'.');
 }
 function guideEnLigne(){
-  return '<div class="gd-ets">'+gEtape(1,'Crée une table','Menu → <b>Jouer en ligne</b>. Tu obtiens un code.')
-      +gEtape(2,'Envoie le code','Tes amis ouvrent l’app, « Jouer en ligne », et tapent le code. De 2 à '+COQ_MAX+' joueurs.')
-      +gEtape(3,'Choisis le mode','Classique ou folklore, la limite de points et le chrono par tour.')
+  return '<div class="gd-ets">'+gEtape(1,'Choisis le mode','Dans le menu, touche le globe, <b>Partie en ligne</b> : libre, folklore ou championnat.')
+      +gEtape(2,'Invite','Crée la table et envoie le lien ou le code. De 2 à '+COQ_MAX+' joueurs, chacun sur son téléphone.')
+      +gEtape(3,'Règle la table','Le chrono par tour et la limite de points. En championnat, la limite est celle du championnat.')
       +gEtape(4,'Jouez','L’app distribue, arbitre et compte. Les cartes cachées restent sur le serveur : impossible de voir celles des autres.')+'</div>'
+    +'<div class="gd-sst">Les trois modes</div>'
+    +gPuces([['\u{1F3AE}','Libre','La partie se range dans les parties libres de chaque joueur, avec son XP.','mode classique xp historique'],
+      ['\u{1F3A1}','Folklore','L’hôte tourne la roue dans le salon : tout le monde la voit. Les pouvoirs s’appliquent tout seuls. Il peut ajouter les fruits défendus et les rôles secrets.','roue pouvoirs machine fruits roles'],
+      ['\u{1F3C6}','Championnat','La partie compte pour le championnat de l’hôte : la bonne journée, les points au classement, le bonus de la partie 2. Si ton prénom n’y est pas, on te demande qui tu es.','journee points classement hote']])
+    +'<div class="gd-sst">À la table</div>'
     +gPuces([['\u{1F440}','La table vue d’en haut','Tes cartes sont en bas, celles des autres autour. Le bouton en haut à droite remet la vue assise.','camera aerienne dessus'],
       ['\u2728','Ce qui s’éclaire','Doré : tu as le droit d’y toucher. Blanc : la carte que tu as choisie. Bleu qui clignote : une carte vient d’être échangée.','couleur contour surbrillance echange lumiere'],
       ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Avec la carte d’un autre aussi, même s’il a coqué : tu lui donnes une des tiennes. Tu peux coller pendant qu’un autre utilise son pouvoir.','collage coller toucher'],
@@ -189,9 +194,14 @@ function guideEnLigne(){
       ['\u{1F3AD}','La fin de manche','Les plus gros totaux se dévoilent d’abord. Les deux derniers montrent une carte chacun son tour. « Passer » saute la scène, seulement sur ton téléphone.','reveler devoiler score suspense compter'],
       ['\u2696\uFE0F','Égalité','Le coqueur gagne. Sauf s’il lui reste un roi rouge et qu’un autre n’a plus de carte : son coq est raté. Le gagnant commence la manche suivante.','meme score zero commence'],
       ['\u{1F6AA}','Partir','Le bouton ‹ te laisse le choix : revenir plus tard, ou abandonner. L’hôte peut enlever quelqu’un qui ne joue plus.','quitter abandonner absent enlever'],
-      ['\u{1F916}','Contre les robots','De 1 à 3 coqs robots, pour jouer seul.','ordinateur solo entrainement seul'],
-      ['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.'],
-      ['\u{1F910}','Pouvoirs absents','En ligne, ceux qui se jouent à voix haute (silence, zorna, sultan, ambianceur) ne sortent pas.']]);
+      ['\u{1F916}','Contre les robots','De 1 à 3 coqs robots, pour jouer seul. Avec le mode folklore, tu tournes d’abord la roue.','ordinateur solo entrainement seul'],
+      ['\u{1F4DE}','Appel vocal','Parlez-vous pendant la partie, chacun avec son téléphone.','parler micro voix'],['\u{1F4AC}','Discussion','Un chat à la table, avec des réactions.']])
+    +'<div class="gd-sst">Le folklore en ligne</div>'
+    +gPuces([['\u{1F446}','Tes boutons','Ce que tu peux faire est au-dessus de ta barre : ton fruit, ton rôle secret, pêcher, voler une carte, faire objection.','fruit role pickpocket avocat pecheur chantage cousin bouton'],
+      ['\u{1F353}','Ton fruit','Avant la partie, tu choisis une carte sur quatre. Toi seul vois ce qu’elle cache, jusqu’à ce que tu t’en serves.','fruit defendu secret'],
+      ['\u{1F3AD}','Ton rôle secret','Un handicap et son remède. L’app vérifie toute seule si tu as trouvé le remède. À la fin de la manche, tout se dévoile.','role secret remede handicap'],
+      ['\u{1F4E3}','Pouvoirs à voix haute','Silence, sultan, chanson… L’hôte les autorise dans le salon : lancez l’appel vocal. Quelqu’un oublie ? Touche « Signaler », la table vote.','voix signaler voter sultan silence zorna'],
+      ['\u{1F91A}','Seul absent','« Une main sous la table » : elle ne se joue qu’avec de vraies cartes.','main absent']]);
 }
 function guideRelier(){
   return '<div class="gd-ets">'+gEtape(1,'Crée un code','Sur l’appareil qui a les bonnes données : <b>Réglages → Téléphone ↔ PC</b>.')

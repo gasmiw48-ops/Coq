@@ -98,6 +98,7 @@
 #enligne .em-m:focus-visible{outline:3px solid var(--el-creme);outline-offset:2px}
 @keyframes em-monte{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
 #enligne .es-mode .em-m,#enligne .em-m.vu{animation:none}
+#enligne .es-mode .em-m b{font-size:clamp(12px,3.35vw,16px);letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){ #enligne .em-m{animation:none} }
 .em-t{margin:-2px 0 2px;min-height:2.8em;font-size:14.5px;line-height:1.4;color:var(--el-gris)}
 .es-mode .em-t{margin:10px 0 0;min-height:0}
@@ -248,3 +249,98 @@
 @media (min-width:900px){ .sa-tot b{font-size:64px} .sa-ann b{font-size:92px} }
 @media (max-height:480px){ .sa-tot b{font-size:34px} .sa-passer{align-self:flex-end} }
 @media (prefers-reduced-motion:reduce){ .sa-tot b.coup{animation:none} .sa-ann{animation-name:sa-ann2} @keyframes sa-ann2{0%,80%{opacity:1}100%{opacity:0}} }
+
+/* ============================================================
+   LE FOLKLORE EN LIGNE
+   ============================================================ */
+/* le salon : la roue tourne, les pouvoirs tombent l'un après l'autre */
+.ef-salon{margin-top:16px;padding-top:4px;border-top:1px solid var(--el-bord)}
+.ef-salon:first-child{margin-top:0;padding-top:0;border-top:0}
+.ef-roue{position:relative;width:min(236px,62vw);aspect-ratio:1;margin:14px auto 12px}
+.ef-disque{position:absolute;inset:11.5%;border-radius:50%;background:conic-gradient(#E8483A 0 45deg,#F5B841 0 90deg,#2B9F8A 0 135deg,#4F6FE0 0 180deg,#EE5C93 0 225deg,#8E5BD8 0 270deg,#F28A2E 0 315deg,#39B89F 0);box-shadow:inset 0 0 26px rgba(20,8,40,.55)}
+.ef-disque span{position:absolute;inset:0;display:grid;justify-content:center;align-content:start;padding-top:9%;font-size:clamp(19px,5.6vw,25px);line-height:1;transform:rotate(var(--a))}
+.ef-roue img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ef-roue .ef-ai{inset:auto;left:50%;top:-3%;width:17%;height:auto;transform:translateX(-50%)}
+.ef-roue.tourne .ef-disque{animation:ef-tour 2.6s cubic-bezier(.12,.62,.12,1) both;animation-delay:var(--d)}
+@keyframes ef-tour{from{transform:rotate(0)}to{transform:rotate(1845deg)}}
+.ef-pv{animation:ef-tombe .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes ef-tombe{from{opacity:0;transform:translateY(-18px) scale(.96)}to{opacity:1;transform:none}}
+#enligne .ef-t{margin:16px 0 2px}
+#enligne .el-pv{border-bottom:1px solid rgba(255,255,255,.07)}
+#enligne .el-pv p{color:var(--el-gris);font-size:14.5px;line-height:1.4}
+.ef-regles{margin-top:18px;border-top:1px solid var(--el-bord)}
+.ef-ligne{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.ef-ligne:last-child{border-bottom:0;padding-bottom:0}
+.ef-ligne>div{flex:1;min-width:0;text-align:left}
+.ef-ligne b{display:block;font-size:15.5px}
+.ef-ligne small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--el-gris)}
+.ef-ligne .el-pm{flex:none}
+.ef-ligne .el-pm b{display:inline}
+.ef-ligne .lb-tog{flex:none;width:52px;height:32px;margin:0}
+.ef-ligne .lb-tog i{width:24px;height:24px}
+.ef-ligne .lb-tog.on i{left:23px}
+/* choisir une carte sur quatre, écrire sa loi */
+#enligne .ef-quatre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#enligne .ef-dos{padding:0;border:0;background:none;box-shadow:none;border-radius:12px;transition:transform .15s}
+#enligne .ef-dos:hover,#enligne .ef-dos:active{transform:translateY(-6px)}
+#enligne .ef-dos .elc,#enligne .ef-dos .sa-mini{width:100%;height:auto;aspect-ratio:96/139;border-radius:9px}
+#enligne .ef-loi{width:100%;margin-bottom:10px}
+#enligne .ef-lois{justify-content:center;margin-bottom:12px}
+.el-fen p{text-wrap:balance}
+.ef-fruit img{display:block;width:min(190px,48vw);height:auto;margin:-6px auto 2px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+#enligne .ef-reste{font-size:14.5px;color:#FFD98A}
+#enligne .ef-non{padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;color:var(--el-gris)}
+#enligne .ef-hand{font-size:17px;font-weight:700;color:#FFB9AC}
+#enligne .ef-rem{padding:11px 14px;border-radius:12px;background:rgba(57,184,159,.15);font-size:15.5px;color:var(--el-creme)}
+#enligne .ef-rem b{display:block;font-size:13.5px;color:#8FE6CF}
+#enligne .ef-enjeu{font-size:14px;color:var(--el-gris)}
+#enligne.salle .ef-fig::before{content:none}
+#enligne.salle .el-fen .ef-fig{padding:12px 4px;font-size:14px;min-height:46px;place-items:center;background:#0F1530}
+#enligne.salle .el-fen .el-figs{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.ef-peche{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px;max-height:44vh;overflow:auto;padding:4px;margin:0 0 12px}
+#enligne .ef-peche button{display:grid;place-items:center;padding:0;border:0;background:none;box-shadow:none}
+.ef-peche .sa-mini{width:54px;height:78px;border-radius:7px}
+#enligne .ef-peche button:hover .sa-mini,#enligne .ef-peche button:focus-visible .sa-mini{box-shadow:0 0 0 3px var(--el-or)}
+.ef-sig{padding:11px 0;border-top:1px solid rgba(255,255,255,.08);text-align:left}
+.ef-sig>b{display:block;margin-bottom:8px;font-size:15.5px}
+#enligne .ef-sig p{margin:-4px 0 8px;font-size:14px;text-align:left}
+#enligne .ef-vues{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ef-vues small{display:block;margin-top:5px;font-size:13px;color:var(--el-gris)}
+#enligne .ef-vues.quatre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#enligne .ef-vues.quatre .elc{width:100%;height:auto;aspect-ratio:96/139}
+/* pendant la partie : ce que je peux faire, au-dessus de ma barre */
+.ef-dock{display:flex;gap:7px;margin:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 2px 0}
+.ef-dock::-webkit-scrollbar{display:none}
+.ef-dock>:first-child{margin-left:auto}
+#enligne:not(.salle) .ef-dock{flex-wrap:wrap;justify-content:center;margin:0 0 7px}
+#enligne:not(.salle) .ef-dock>:first-child{margin-left:0}
+#enligne .ef-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 9px;border-radius:999px;border:1px solid rgba(255,226,170,.22);background:rgba(14,18,46,.78);color:#C9CDE2;font-family:var(--ui,system-ui);font-size:14.5px;font-weight:700;box-shadow:none}
+#enligne .ef-b.ok{border-color:rgba(245,184,65,.75);color:#FFE9BE}
+#enligne .ef-b.vif{background:#F5B841;border-color:transparent;color:#241A05;animation:ef-vif .7s ease-in-out infinite alternate}
+@keyframes ef-vif{from{box-shadow:0 0 0 0 rgba(245,184,65,.5)}to{box-shadow:0 0 0 7px rgba(245,184,65,0)}}
+#enligne .ef-b.gueri{border-color:rgba(57,184,159,.7);color:#A9F0DD}
+.ef-b i{font-style:normal;font-size:20px;line-height:1}
+.ef-b img{width:32px;height:32px;margin:-4px 0;object-fit:contain}
+.ef-b:not(.ok) img{filter:saturate(.45) brightness(.8)}
+.ef-b small{min-width:19px;padding:2px 4px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12.5px;text-align:center}
+#enligne .ef-b{flex:none;white-space:nowrap}
+@media (max-width:640px),(max-height:480px){ #enligne.salle .ef-b.sec{padding:0 9px} #enligne.salle .ef-b.sec .ef-n{display:none} #enligne.salle .ef-b.sec:not(:has(small)){width:44px;justify-content:center;padding:0} }
+#enligne.salle .el-folkbar{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*max(12px,env(safe-area-inset-left,0px)));padding:2px max(12px,env(safe-area-inset-left,0px)) 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 26px),transparent)}
+#enligne.salle .el-folkbar::-webkit-scrollbar{display:none}
+#enligne .el-folkbar span{flex:none;white-space:nowrap}
+#enligne .el-folkbar .mien{border-color:var(--el-or);background:rgba(245,184,65,.22);color:#FFE9BE}
+.ef-vote{align-self:center;width:min(100%,420px);margin:6px auto 0;padding:11px 14px;border-radius:16px;background:rgba(20,24,58,.94);border:1px solid rgba(255,140,120,.55);text-align:center;box-shadow:0 10px 26px rgba(4,6,22,.5)}
+#enligne .ef-vote p{margin:0 0 8px;font-size:15.5px;line-height:1.35;color:var(--el-creme)}
+.ef-vote>div{display:flex;justify-content:center;gap:9px}
+#enligne .ef-vote .el-btn{margin:0;min-width:112px}
+.ef-vote small{font-size:14px;color:var(--el-gris)}
+.ef-annonce{position:absolute;z-index:6;left:50%;top:42%;display:grid;justify-items:center;gap:2px;padding:34px 54px;background:radial-gradient(closest-side,rgba(8,10,34,.82) 40%,rgba(8,10,34,0));pointer-events:none;text-align:center;animation:ef-fruit 2.3s both}
+.ef-annonce img{width:min(200px,50vw);height:auto;filter:drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+.ef-annonce i{font-style:normal;font-size:96px;line-height:1}
+.ef-annonce b{font-family:var(--disp,system-ui);font-size:26px;line-height:1.1;color:#FFE9BE;text-shadow:0 2px 12px rgba(8,8,30,.8)}
+.ef-annonce span{font-size:16px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(8,8,30,.9)}
+@keyframes ef-fruit{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-66%) scale(.94)}}
+@media (prefers-reduced-motion:reduce){ .ef-roue.tourne .ef-disque,.ef-pv,#enligne .ef-b.vif{animation:none} .ef-annonce{animation-duration:2.3s;animation-timing-function:steps(1)} }
+@media (min-width:900px) and (min-height:481px){ #enligne.salle.haut .ef-dock{position:absolute;left:calc(100% + 14px);bottom:0;width:max-content;max-width:min(440px,calc(50vw - 316px));flex-wrap:wrap;overflow:visible} #enligne.salle.haut .ef-dock>:first-child{margin-left:0} #enligne.salle.haut .sa-bas:has(.el-actions) .ef-dock{bottom:78px} #enligne.salle:not(.haut) .ef-dock{flex-wrap:wrap;justify-content:center} #enligne.salle:not(.haut) .ef-dock>:first-child{margin-left:0} }
+@media (max-height:480px){ .ef-fruit img{width:112px;margin-top:0} #enligne .ef-fruit h2{margin:0 0 4px} }
+@media (max-height:480px) and (orientation:landscape){ #enligne.salle.haut .el-folkbar{align-self:flex-end;max-width:262px;margin-left:0} #enligne.salle .ef-dock{flex-wrap:wrap;justify-content:flex-end;gap:5px} #enligne.salle .ef-dock>:first-child{margin-left:0} #enligne .ef-b{min-height:40px;font-size:13.5px} }

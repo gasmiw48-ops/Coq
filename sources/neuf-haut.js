@@ -15,7 +15,7 @@ function saMontrer(sc){
   var h=!!sc.aer; sc.moi.G.visible=!h; sc.sabot.visible=!h; sc.lant.visible=!h||!sc.tel; if(h) sc.tables.tel.visible=sc.tables.pc.visible=false; if(sc.H) sc.H.g.visible=h; if(!h&&sc.moi.tapis) sc.moi.tapis.visible=false;
   if(sc.uMer){ sc.uMer.vh.value=h?1:0; if(h&&!sc.tel) sc.uMer.quai.value.set(0,0,6.6,4.6); else sc.uMer.quai.value.set(0,0,0,0); }
   sc.cle.position.set(h?-4.4:-4.6,SA.Y+(h?9.8:9.4),h?-3.2:5.2);
-  Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id]; [A.corps3,A.neon,A.gelee,A.nom,A.face].forEach(function(o){ o.visible=!h; }); A.ch.G.visible=!h; if(h) saAdvHaut(sc,A,coqJ(EL.etat,id)); if(A.plq){ A.plq.visible=A.socle.visible=h; if(!h) A.anneau.visible=A.tapis.visible=false; } A.coq.scale.setScalar(h?.62:1.36); if(!h) A.G.rotation.x=0; });
+  Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id]; [A.corps3,A.neon,A.gelee,A.nom,A.face].forEach(function(o){ o.visible=!h; }); A.ch.G.visible=!h; if(h) saAdvHaut(sc,A,saJ(id)); if(A.plq){ A.plq.visible=A.socle.visible=h; if(!h) A.anneau.visible=A.tapis.visible=false; } A.coq.scale.setScalar(h?.62:1.36); if(!h) A.G.rotation.x=0; });
 }
 function saRetirer(sc,A){ sc.g.remove(A.G); sc.g.remove(A.ch.G); if(A.plq){ sc.g.remove(A.plq); sc.g.remove(A.tapis); } }
 /* la place prise en haut par la barre, l'appel et les pouvoirs du folklore ; en bas par mes boutons */
@@ -135,7 +135,7 @@ function saAdvHaut(sc,A,j){
   A.socle=new THREE.Mesh(n3Geo('sa_socle'),sc.matB); A.socle.castShadow=A.socle.receiveShadow=true; A.G.add(A.socle); A.anneau=saAnneauTemps(); A.anneau.position.y=.012; A.G.add(A.anneau); A.tapis=saTapis(sc); A.tapis.material.uniforms.c.value.set(n3Franc(j.coul)); A.tapis.material.uniforms.c.value.set('#FFB83E');
 }
 function saAdvPlacerHaut(sc,A,p){
-  saAdvHaut(sc,A,coqJ(EL.etat,A.id));
+  saAdvHaut(sc,A,saJ(A.id));
   A.S=p.cs; A.x=p.cx; A.z=p.cz; A.haut=.12; A.coqY=.088; A.px=p.px; A.pz=p.pz; A.G.position.set(p.cx,.004,p.cz); A.G.rotation.set(0,0,0); A.G.scale.setScalar(p.cs); A.plq.position.set(p.px,.012,p.pz); A.plq.scale.setScalar(p.ps); A.plq.rotation.x=.10; A.plq.position.y=.03;
   var c=A.ch; c.x=p.x; c.z=p.z; c.a=p.a; c.e=p.e; c.pas=p.pas; c.inc=.04; c.long=0; A.cote=p.cote; A.txtH=null; A.ps=p.ps;
 }
@@ -144,7 +144,7 @@ function saTapisPlacer(sc,ch,t){ var n=Math.max(1,ch.n||4), e=ch.e, pas=ch.pas, 
 /* la plaque : le nom à gauche, les points à droite */
 function saEcrireHaut(A,j,o){
   var cle=[j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
-  var x=t.getContext('2d'), p='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif', d=o.parti?'parti':o.mort?'éliminé':String(o.pts), tl=o.mort?88:150, w; x.clearRect(0,0,680,210); x.textBaseline='middle'; x.textAlign='right'; x.fillStyle=o.mort?'#E9A79C':'#FFC95C'; x.font='800 condensed '+tl+'px '+p; w=x.measureText(d).width; x.fillText(d,654,112);
+  var x=t.getContext('2d'), p='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif', d=o.cousin?'':o.parti?'parti':o.mort?'éliminé':String(o.pts), tl=o.mort?88:150, w; x.clearRect(0,0,680,210); x.textBaseline='middle'; x.textAlign='right'; x.fillStyle=o.mort?'#E9A79C':'#FFC95C'; x.font='800 condensed '+tl+'px '+p; w=x.measureText(d).width; x.fillText(d,654,112);
   var place=680-26-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
   var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,26,sous?80:112); if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,28,164); } A.texH.needsUpdate=true;
 }
