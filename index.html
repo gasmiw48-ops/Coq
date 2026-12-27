@@ -6957,7 +6957,7 @@ function commentaire(p,lim,jf){
     return '\u{1F3C6} '+n(p.premier)+' survit à tout le monde'
       +(ec!==null&&ec<=15?', de justesse !':' !');
   }
-  if(sortis.length>1) return '\u{1F480} Double élimination : '+sortis.map(n).join(' et ')+' sautent ensemble';
+  if(sortis.length>1) return '\u{1F480} '+(sortis.length===2?'Double':sortis.length===3?'Triple':'Grosse')+' élimination : '+sortis.map(n).join(', ').replace(/, ([^,]*)$/,' et $1')+' sautent ensemble';
   if(sortis.length===1){
     var s=sortis[0];
     return '\u{1F480} '+n(s)+' saute à '+t[s]+' points'
@@ -10890,8 +10890,8 @@ var REGLES=[
    effet:'On part à l’aveugle complet. Le hasard reprend ses droits.'},
 
   {cle:'coqtard', emo:'\u{1F512}', nom:'Coq bridé', c:'#FFD23F', ton:'interdit',
-   court:'Pas de coq avant le 4e tour', fache:['coqdouble'],
-   regle:'À chaque manche, interdit de coquer pendant les trois premiers tours de table. Quand le quatrième commence, tout le monde peut coquer.',
+   court:'Coquer à partir du 4e tour', fache:['coqdouble'],
+   regle:'On ne peut coquer qu’à partir du début du quatrième tour de table. Avant, personne ne coque.',
    effet:'Fini les coqs éclair. Les scores montent avant que ça se décide.'},
 
   {cle:'coqdouble',emo:'\u{1F4A5}', nom:'Coq à quitte ou double', c:'#FF3B8E', ton:'chaos',
@@ -11076,7 +11076,7 @@ var REGLES=[
    effet:'Il subit en silence.'},
   {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
    court:'Il pioche 2, garde la pire', fache:['echange'],
-   regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes, garde la plus forte en points et jette l’autre.',
+   regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes. Il garde la plus haute en points et remet l’autre dans la pioche, n’importe où sauf au-dessus.',
    effet:'Les yeux plus gros que le ventre.'},
   {cle:'pacte', cat:'manche', emo:'\u{1F91D}', nom:'Le pacte', c:'#5BE37A', ton:'cadeau',
    court:'Deux joueurs alliés',
@@ -12622,7 +12622,7 @@ var ROLES_SECRETS={
   gele:{emo:'\u{1F976}',nom:'Le gelé',titre:'GELÉ',
     handicap:'TU NE PEUX PLUS UTILISER LE POUVOIR DES VALETS',sans:['valet']},
   desseche:{emo:'\u{1F335}',nom:'Le desséché',titre:'DESSÉCHÉ',
-    handicap:'TU NE PEUX PAS JETER DE CARTES ROUGES',sans:['roirouge','rouge2']},
+    handicap:'SI TU PIOCHES UNE CARTE ROUGE, TU DOIS LA GARDER',sans:['roirouge','rouge2']},
   fige:{emo:'\u{1F9CA}',nom:'Le figé',titre:'FIGÉ',
     handicap:'INTERDIT DE COQUER CETTE MANCHE',sans:['coq']},
   eclipse:{emo:'\u{1F311}',nom:'L’éclipsé',titre:'ÉCLIPSÉ',
@@ -15002,7 +15002,7 @@ function coqLancerManche(et){
   var nb=coqA(et,'main5')?5:(coqA(et,'petitemain')?3:4);
   actifs.forEach(function(id){ et.mains[id]=[]; for(var i=0;i<nb;i++) et.mains[id].push(et.pioche.pop()); });
   if(coqA(et,'cousin')){ et.mains[COQ_COUSIN]=[]; for(var k=0;k<4;k++) et.mains[COQ_COUSIN].push(et.pioche.pop()); }
-  et.fx={}; et.der={}; et.derFig=null; et.dc=null; et.signal=null; et.force=null; et.montree=null; et.montre=null; et.dernierPv=null;
+  et.fx={}; et.der={}; et.derFig=null; et.dc=null; et.signal=null; et.force=null; et.remise=null; et.montree=null; et.montre=null; et.dernierPv=null;
   et.tenue=null; et.pouvoir=null; et.coq=null; et.bloques={}; et.prets={}; et.vus={}; et.fenetre=null;
   et.interdit=false; et.bilan=null; et.echange=null; et.sait={}; et.file=[]; et.apres=null; et.geste=null; et.couverte=null; et.donne=null; et.tdt=null; et.debut=null;
   et.phase=et.choix.length?'choix':'depart';
@@ -15119,7 +15119,7 @@ function coqFini(et){ return !!(et.coq&&et.coq.joue&&!et.coq.restants.length); }
 function coqFinTour(et){
   var id=et.tour; et.nt=(et.nt||0)+1;
   if(et.echange&&et.echange.reste!=null&&--et.echange.reste<=0) et.echange=null;
-  et.tenue=null; et.pouvoir=null; et.apres=null; et.etape='debut'; et.force=null; if(et.fx&&et.fx.glisse) delete et.fx.glisse[id];
+  et.tenue=null; et.pouvoir=null; et.apres=null; et.etape='debut'; et.force=null; et.remise=null; if(et.fx&&et.fx.glisse) delete et.fx.glisse[id];
   if(et.coq){ if(id===et.coq.par&&!et.coq.joue) et.coq.joue=true; else coqRetirerRestant(et,id); if(coqFini(et)){ coqDerniere(et); return; } }
   coqRemelanger(et); if(!et.pioche.length){ coqLog(et,'Plus aucune carte à piocher : la manche s’arrête.','manche'); coqDerniere(et); return; }
   /* la nectarine : le même joueur rejoue */
@@ -15206,10 +15206,9 @@ function coqOuvrir(et,maintenant){
   var a=l.filter(function(x){ return x!==et.ouvreur; }); if(!a.length) a=l; et.premier=et.ouvreur=a[coqHasard(a.length)]; et.sort={id:et.premier,n:1+coqHasard(1e9)};
   return '🎲 Tirage au sort : '+coqNom(et,et.premier)+' commence.';
 }
-/* le bonus de celui qui vient de gagner : −10, puis −20 s'il regagne. Pas après une pause de deux heures, sauf si l'hôte le veut. */
-var COQ_PAUSE=2*36e5;
+/* le bonus de celui qui vient de gagner : −10, puis −20 s'il regagne. Seulement si l'hôte l'allume dans le salon (Wass, 27 décembre : « B non »). */
 function coqSuite(et,maintenant){
-  var s=et.suite, r=et.regles.suite; if(!s||!coqJ(et,s.id)||r===false) return null; if(r!==true&&maintenant-s.fin>COQ_PAUSE) return null;
+  var s=et.suite, r=et.regles.suite; if(!s||!coqJ(et,s.id)||r!==true) return null;
   return {id:s.id,serie:s.serie,v:s.serie>=2?-20:-10};
 }
 function coqFinPartie(et,gagnant){
@@ -15452,19 +15451,19 @@ function agirCoq(et0,moi,a,maintenant){
     if(et.fenetre&&et.fenetre.ferme==null) et.fenetre.ferme=maintenant;
     var faible=null; if(coqQui(et,'gourmand')===moi&&(faible=coqTirerCarte(et))&&coqPoints(faible,et,moi)>coqPoints(c,et,moi)){ var gx=c; c=faible; faible=gx; }
     et.tenue=c; et.etape='decider'; coqVoir(et,moi,c);
-    if(faible){   /* il garde la plus forte, l'autre tombe sur la défausse avec son pouvoir */
-      et.force=moi; var gav=coqDessus(et); coqVoir(et,moi,faible); coqPoser(et,faible,moi,maintenant); coqJete(et,moi,faible,false,gav); coqLog(et,'Le gourmand '+coqNom(et,moi)+' pioche deux cartes et jette la plus faible, '+coqNomCarte(faible)+'.','folk');
-      var gp=coqPouvoirDe(et,faible,moi); if(gp) et.pouvoir={type:gp,par:moi,carte:faible,colle:true,etapeAvant:'decider'};
+    if(faible){   /* il garde la plus haute ; l'autre, quelle qu'elle soit, retourne dans la pioche, jamais au-dessus et sans pouvoir (Wass, 27 décembre) */
+      et.force=moi; et.pioche.splice(coqHasard(Math.max(1,et.pioche.length)),0,faible); et.remise={par:moi,c:faible};
+      coqLog(et,'Le gourmand '+coqNom(et,moi)+' pioche deux cartes. Il garde la plus haute, l’autre retourne dans la pioche.','folk');
     }
     return oui();
 
   case 'jeter':
     if(et.pouvoir) return non('Attends : '+coqNom(et,et.pouvoir.par)+' utilise un pouvoir.');
     if(et.phase!=='jeu'||et.tour!==moi||et.etape!=='decider') return non('');
-    var plein=et.mains[moi].some(Boolean), glisse=et.fx&&et.fx.glisse&&et.fx.glisse[moi];
+    var plein=coqEchangeable(et,moi), glisse=et.fx&&et.fx.glisse&&et.fx.glisse[moi];
     if(plein&&!glisse&&!a.auto){
       if(coqA(et,'echange')) return non('Pioche imposée : tu dois l’échanger contre une de tes cartes.');
-      if(et.force===moi) return non('Le gourmand garde la plus forte : échange-la contre une de tes cartes.');
+      if(et.force===moi) return non('Le gourmand garde la plus haute : échange-la contre une de tes cartes.');
       if(coqRole(et,moi)==='desseche'&&et.tenue.c==='r') return non('Desséché : tu ne jettes pas de carte rouge. Garde-la.');
       var mj=coqCopie(et,moi); if(mj&&mj.q==='echanger') return non('Marionnette : tu copies '+coqNom(et,mj.par)+', échange ta carte n°'+(mj.i+1)+'.');
     }
@@ -15488,7 +15487,6 @@ function agirCoq(et0,moi,a,maintenant){
     if(sortie){ coqPoser(et,sortie,moi,maintenant); coqLog(et,(a.auto?'⏱️ Temps écoulé : ':'')+coqNom(et,moi)+' garde sa pioche et jette '+coqNomCarte(sortie)+'.',a.auto?'temps':'jeu'); }
     else coqLog(et,coqNom(et,moi)+' garde sa pioche.','jeu');
     m[a.i]=et.tenue; et.tenue=null; if(sortie) coqJete(et,moi,sortie,false,ave);
-    if(sortie&&sortie.c==='r'&&coqRole(et,moi)==='desseche') coqLog(et,coqNom(et,moi)+' jette une carte rouge à contrecœur.'+coqPenalite(et,moi,1),'folk');
     if(sortie&&sortie.r==='E'&&coqInconnue(et,moi,sortie)){ coqEtoileSurprise(et,moi,sortie); return oui(); }
     /* règlement : une figure, un joker ou une étoile posés sur la défausse lancent leur pouvoir, d'où qu'ils viennent */
     var pvs=coqPouvoirDe(et,sortie,moi);
@@ -15551,6 +15549,7 @@ function coqDevoile(et,maintenant){ return !et.solo&&!!(et.bilan&&et.bilan.h)&&m
 function coqPartir(et,id){
   var j=coqJ(et,id), l=(et.mains&&et.mains[id]||[]).filter(Boolean), tour=et.phase==='jeu'&&et.tour===id; if(!j||j.parti) return;
   j.parti=true; if(!j.elimine){ j.elimine=true; j.sorti=et.manche; }
+  if(et.signal){ if(et.signal.cible===id) et.signal=null; else ['oui','non'].forEach(function(v){ et.signal[v]=et.signal[v].filter(function(x){ return x!==id; }); }); }   /* il était accusé, ou il avait voté */
   coqLog(et,j.nom+' a quitté la partie.','info');
   if(et.hote===id) coqPasserHote(et);
   if(et.phase==='finpartie'){ et.classement=coqClassement(et); return; }
@@ -15767,9 +15766,13 @@ function coqPasDeCollage(et,moi,s){
   if(r==='champignon') return 'Empoisonné : tu ne peux plus coller.'; if(r==='escargot'&&!(et.fenetre&&et.fenetre.ferme!=null)) return 'Escargot : attends que le joueur suivant ait pioché.'; return '';
 }
 /* la marionnette refait le geste du joueur d'avant */
+/* a-t-il au moins une carte à échanger ? Une carte pétrifiée ne bouge pas */
+function coqEchangeable(et,moi){ return (et.mains[moi]||[]).some(function(c){ return c&&!coqFigee(et,c); }); }
 function coqCopie(et,moi){
   if(coqRole(et,moi)!=='marionnette') return null; var p=coqSuivant(et,moi,-coqSens(et)), d=et.der&&et.der[p], m=et.mains[moi]; if(!d||p===moi) return null;
-  if(d.q==='echanger'&&(!m[d.i]||coqFigee(et,m[d.i]))) return null; return {q:d.q,i:d.i,par:p};
+  if(d.q==='echanger'&&(!m[d.i]||coqFigee(et,m[d.i]))) return null;
+  if(d.q==='jeter'&&(et.force===moi||coqA(et,'echange'))&&coqEchangeable(et,moi)) return null;   /* gourmand ou pioche imposée : il doit garder sa pioche, il ne peut pas copier celui qui jette */
+  return {q:d.q,i:d.i,par:p};
 }
 /* la carte quitte la main ; celle d'un autre joueur est remplacée par une des miennes */
 function coqSortir(et,moi,s,donner){
@@ -15899,7 +15902,7 @@ function coqRoleAction(et,moi,a,maintenant,oui,non){
     var d=et.dc, top=coqDessus(et); if(!d||!top||top.u!==d.c.u||maintenant-d.h>COQ_AVOCAT*1000) return non('Trop tard pour plaider.'); if(d.par===moi) return non('Tu ne plaides pas contre toi.');
     var mp=et.mains[d.par], mj=et.mains[d.j]; if(!mp||!mj||(d.g&&(!mj[d.i]||mj[d.i].u!==d.g.u))||(!d.g&&mj[d.i])) return non('Trop tard : les cartes ont déjà bougé.');
     var P=et.pouvoir&&et.pouvoir.carte&&et.pouvoir.carte.u===d.c.u, F=(et.file||[]).some(function(p){ return p.carte&&p.carte.u===d.c.u; }); if(d.pv&&!P&&!F) return non('Trop tard : son pouvoir est déjà parti.'); if(P&&et.pouvoir.fait) return non('Trop tard : son pouvoir est déjà parti.');
-    et.defausse.pop(); f.fait[k]=true; et.interdit=false; et.fenetre=d.fen||null; et.couverte=null; if(d.g){ while(mp.length<=d.k) mp.push(null); mp[d.k]=mj[d.i]; } while(mj.length<=d.i) mj.push(null); mj[d.i]=d.c; et.dc=null; et.file=(et.file||[]).filter(function(p){ return !(p.carte&&p.carte.u===d.c.u); });
+    et.defausse.pop(); f.fait[k]=true; et.interdit=false; et.fenetre=d.fen||null; et.couverte=null; if(d.g){ while(mp.length<=d.k) mp.push(null); if(mp[d.k]){ var libre=mp.findIndex(function(x){ return !x; }); d.k=libre<0?mp.length:libre; } mp[d.k]=mj[d.i]; }   /* sa place a pu être reprise par une carte de pénalité */ while(mj.length<=d.i) mj.push(null); mj[d.i]=d.c; et.dc=null; et.file=(et.file||[]).filter(function(p){ return !(p.carte&&p.carte.u===d.c.u); });
     coqLog(et,'\u2696\uFE0F Objection ! L’avocat '+coqNom(et,moi)+' annule le collage '+coqDe(et,d.par)+'.','folk'); if(P) coqFinPouvoir(et); return oui();
   }
   return non('');
@@ -15950,10 +15953,12 @@ function coqFruitQuand(et,moi,k){
   if(k==='kaze'&&!(et.folk&&et.folk.manche.length)) return 'Pas de pouvoir de manche en jeu.'; if(k==='kenbun'&&!et.pioche.length) return 'La pioche est vide.';
   if(k==='pika'&&!et.mains[moi].some(Boolean)) return 'Tu n’as plus de carte.'; return '';
 }
+/* le muet, le DJ et le figé ne coquent pas. S'il ne restait plus personne pour coquer (à deux joueurs), la manche ne finirait jamais : l'interdit tombe */
+function coqSansCoq(et,id){ return coqQui(et,'muet')===id?'Le muet n’a pas le droit de coquer.':coqQui(et,'dj')===id?'Le DJ n’a pas le droit de coquer.':coqRole(et,id)==='fige'?'Figé : tu ne peux pas coquer cette manche.':''; }
 /* pourquoi ce joueur ne peut pas coquer ('' : il peut) */
 function coqPasDeCoq(et,id){
   if(coqBride(et)) return 'Coq bridé : pas de coq avant le 4e tour de table. On en est au '+(et.tdt===1?'1er':et.tdt+'e')+'.';
-  if(coqQui(et,'muet')===id) return 'Le muet n’a pas le droit de coquer.'; if(coqQui(et,'dj')===id) return 'Le DJ n’a pas le droit de coquer.'; if(coqRole(et,id)==='fige') return 'Figé : tu ne peux pas coquer cette manche.';
+  var sans=coqSansCoq(et,id); if(sans&&coqActifs(et).some(function(q){ return !coqSansCoq(et,q); })) return sans;
   if(et.fx&&et.fx.yoru) return 'Couvre-feu : pas de coq avant le prochain tour '+coqDe(et,et.fx.yoru)+'.'; return '';
 }
 function coqFruitAction(et,moi,a,maintenant,oui,non){
@@ -16046,6 +16051,7 @@ function coqVue(et0,moi){
   if(moi&&coqQui(et,'vieuxport')===moi&&!f.fait.vieuxport&&coqAMoi(et,moi)) et.peche=et.defausse.slice();
   et.pioche={length:et.pioche.length}; et.defausse=et.defausse.slice(-12); delete et.sait; delete et.cptTirs; delete et.fruitsPaquet; et.dernierPv=et.dernierPv?{contre:et.dernierPv.contre}:null; delete et.montre;
   if(et.dc) et.dc={par:et.dc.par,u:et.dc.c.u,h:et.dc.h,pv:et.dc.pv};
+  if(et.remise&&et.remise.par!==moi) delete et.remise;   /* la carte que le gourmand a remise dans la pioche : lui seul l'a vue */
   if(et.fruits) Object.keys(et.fruits).forEach(function(id){ var x=et.fruits[id]; if(id!==moi&&!(x&&x.vu)) delete et.fruits[id]; });
   Object.keys(et.mains).forEach(function(id){ et.mains[id]=et.mains[id].map(function(c,i){ return (id===moi&&rg.indexOf(i)>=0)||(c&&et.montree&&et.montree.u===c.u)?c:dos(c); }); });   /* la main dans le sac : cette carte-là, tout le monde la voit */
   if(et.tenue&&(et.tour!==moi||!moi)) et.tenue=dos(et.tenue);
@@ -16364,10 +16370,12 @@ function vueSalonEL(){
   return h;
 }
 /* qui commencera : le gagnant d'avant si on enchaîne, sinon le sort */
+/* coq bridé : on coque à partir du début du 4e tour de table */
+function elBride(et){ return 'Coq bridé : on coque à partir du 4e tour de table, on en est au '+(et.tdt===1?'1er':et.tdt+'e'); }
 function suiteEL(et,hote){
   var s=et.suite, j=s&&coqJ(et,s.id), x=j&&coqSuite(et,elMaintenant()); if(!j) return '<p class="el-aide es-sort">Un tirage au sort dira qui commence.</p>';
-  return '<div class="el-bloc es-suite"><div><b>'+(x?'On enchaîne':'Nouvelle série')+'</b><p>'+(x?esc(j.nom)+' a gagné'+(s.serie>1?' '+s.serie+' fois de suite':'')+' et commence à \u2212'+Math.abs(x.v)+'.':'Pas de bonus. Un tirage au sort dira qui commence.')+'</p></div>'
-    +'<button class="lb-tog'+(x?' on':'')+'" role="switch" aria-checked="'+!!x+'" aria-label="Enchaîner avec le bonus du gagnant" '+(hote?'data-el-suite':'disabled')+'><i></i></button></div>';
+  return '<div class="el-bloc es-suite"><div><b>Bonus du gagnant</b><p>'+(x?esc(j.nom)+' a gagné'+(s.serie>1?' '+s.serie+' fois de suite':'')+' : il commence à \u2212'+Math.abs(x.v)+'.':'Éteint : un tirage au sort dira qui commence.')+'</p></div>'
+    +'<button class="lb-tog'+(x?' on':'')+'" role="switch" aria-checked="'+!!x+'" aria-label="Bonus du gagnant" '+(hote?'data-el-suite':'disabled')+'><i></i></button></div>';
 }
 function nbBoutons(cle,v,min,max,actif){
   return '<span class="el-pm"><button '+(actif&&v>min?'data-el-nb="'+cle+'" data-d="-1"':'disabled')+'>−</button><b>'+v+'</b>'
@@ -16510,11 +16518,11 @@ function statutEL(et){
   var coqTxt=!et.coq?'':N3.sSalle?(et.coq.par===EL.moi?' Tu as coqué, dernier tour.':' '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour.'):' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour';
   if(et.tour===moi){
     var non=et.coq||coqBride(et)?'':coqPasDeCoq(et,moi), ob=et.etape==='decider'&&efOblige(et); if(ob) return ob.t+coqTxt;
-    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche.'+(et.coq?coqTxt:coqBride(et)?' Coq bridé : tour de table '+et.tdt+' sur 3.':non?' '+esc(non):' Pour coquer, tape deux fois sur la table.');
+    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche.'+(et.coq?coqTxt:coqBride(et)?' '+elBride(et)+'.':non?' '+esc(non):' Pour coquer, tape deux fois sur la table.');
     if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes ou sur la défausse.'+coqTxt;
     if(et.etape==='debut') return t3pret()
-      ?'<b>À toi.</b> Touche la pioche'+(et.coq||non?'':coqBride(et)?'. Coq bridé : tour de table '+et.tdt+' sur 3':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
-      :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':coqBride(et)?'. Coq bridé : tour de table '+et.tdt+' sur 3':', ou toque sur la table pour coquer')+'.'+coqTxt;
+      ?'<b>À toi.</b> Touche la pioche'+(et.coq||non?'':coqBride(et)?'. '+elBride(et):', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
+      :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':coqBride(et)?'. '+elBride(et):', ou toque sur la table pour coquer')+'.'+coqTxt;
     if(et.etape==='decider') return t3pret()
       ?'<b>Touche la défausse</b> pour jeter ta pioche, ou une de tes cartes pour l’échanger.'+coqTxt
       :'<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;
@@ -17141,7 +17149,7 @@ var EF_TEXTES={
   chanson:'Le chanteur doit chanter chaque fois qu’il colle. Sinon, la table le signale : une carte de pénalité.',
   muet:'Le muet ne parle pas et ne coque pas. S’il parle, la table le signale : une carte de pénalité.',
   pickpocket:'Une fois dans la manche, à son tour, le pickpocket prend une carte au hasard chez un voisin et lui en donne une.',
-  gourmand:'À chaque tour, le gourmand pioche deux cartes, garde la plus forte et jette l’autre.',
+  gourmand:'À chaque tour, le gourmand pioche deux cartes. Il garde la plus haute ; l’autre retourne dans la pioche, jamais au-dessus.',
   chantage:'Un maître chanteur, que personne ne connaît, oblige une fois un joueur à lui montrer une carte.',
   vieuxport:'À chaque manche, un pêcheur peut une fois, au lieu de piocher, reprendre la carte de son choix dans la défausse.',
   derby:'Dès la manche 2, les deux premiers au classement prennent double s’ils ne gagnent pas la manche.',
@@ -17190,7 +17198,7 @@ function efRoleFiche(et){
   return (R?'<div class="el-gros">'+R.emo+'</div><h2>'+esc(R.nom)+'</h2><p class="ef-hand">'+esc(EF_ROLES[r.k]||R.handicap)+'</p>'+(r.ok?'<p class="ef-rem ok">Tu es guéri : ton handicap a disparu.</p>':'<p class="ef-rem"><b>Ton remède</b> '+esc((REMEDES[r.rem]||{}).t||'')+'</p>')
     :'<div class="el-gros">\u{1F607}</div><h2>Épargné</h2><p>Tu n’as pas de rôle secret cette manche.</p>')+'<p class="ef-enjeu">En jeu cette manche : '+jeu.map(function(x){ return x.emo+' '+esc(x.nom); }).join(', ')+'. Personne ne sait qui.</p>';
 }
-var EF_ROLES={champignon:'Tu ne peux plus coller.',parano:'Tu dois coquer cette manche, sinon tu prends 10 points.',marionnette:'Tu copies le joueur d’avant toi : s’il échange sa 2e carte, tu échanges ta 2e ; s’il jette, tu jettes.',coeur:'Tes dames n’ont plus de pouvoir.',escargot:'Tu ne colles qu’après la pioche du joueur suivant.',muet:'Interdit de parler : la table te signale, 2 points à chaque fois.',dechu:'Ton roi rouge vaut 13 au lieu de 0.',aimant:'C’est toi qui pioches les cartes de pénalité des autres.',gele:'Tes valets n’ont plus de pouvoir.',desseche:'Tu ne peux pas jeter une pioche rouge. Une de tes cartes rouges jetée te coûte une carte.',fige:'Interdit de coquer cette manche.',eclipse:'Ton roi noir vaut 20 au lieu de 13.',mordu:'Tes 7 valent 17.',leste:'Tes as valent 11 au lieu de 1.'};
+var EF_ROLES={champignon:'Tu ne peux plus coller.',parano:'Tu dois coquer cette manche, sinon tu prends 10 points.',marionnette:'Tu copies le joueur d’avant toi : s’il échange sa 2e carte, tu échanges ta 2e ; s’il jette, tu jettes.',coeur:'Tes dames n’ont plus de pouvoir.',escargot:'Tu ne colles qu’après la pioche du joueur suivant.',muet:'Interdit de parler : la table te signale, 2 points à chaque fois.',dechu:'Ton roi rouge vaut 13 au lieu de 0.',aimant:'C’est toi qui pioches les cartes de pénalité des autres.',gele:'Tes valets n’ont plus de pouvoir.',desseche:'Si tu pioches une carte rouge, tu dois la garder.',fige:'Interdit de coquer cette manche.',eclipse:'Ton roi noir vaut 20 au lieu de 13.',mordu:'Tes 7 valent 17.',leste:'Tes as valent 11 au lieu de 1.'};
 
 /* ---------- ce que je peux faire maintenant ---------- */
 var EF_BOUTONS={pickpocket:['\u{1F9E4}','Voler une carte'],chantage:['\u{1F4F8}','Faire chanter'],vieuxport:['\u{1F3A3}','Pêcher'],avocat:['\u2696\uFE0F','Objection !'],cousin:['\u{1F9D4}','Cousin']};
@@ -17212,10 +17220,10 @@ function efDockHTML(et){
 
 /* une fois piochée, la carte n'est pas toujours libre : un pouvoir peut m'obliger à la garder ou à la jeter */
 function efOblige(et){
-  var moi=EL.moi, t=et.tenue, m=et.mains[moi]||[], c; if(!efFolk(et)||!t||!m.some(Boolean)) return null;
+  var moi=EL.moi, t=et.tenue, m=et.mains[moi]||[], c; if(!efFolk(et)||!t||!coqEchangeable(et,moi)) return null;
   if(et.fx&&et.fx.glisse&&et.fx.glisse[moi]) return {q:'jeter',t:'<b>Banane glissante.</b> Jette ta pioche sur la défausse.'};
   if(c=coqCopie(et,moi)) return c.q==='jeter'?{q:'jeter',t:'<b>Marionnette.</b> '+esc(coqNom(et,c.par))+' a jeté : jette ta pioche aussi.'}:{q:'echanger',i:c.i,t:'<b>Marionnette.</b> Comme '+esc(coqNom(et,c.par))+', pose-la sur ta carte n°'+(c.i+1)+'.'};
-  if(et.force===moi) return {q:'echanger',t:'<b>Gourmand.</b> Tu gardes la plus forte : pose-la sur une de tes cartes.'};
+  if(et.force===moi) return {q:'echanger',t:'<b>Gourmand.</b> Tu gardes la plus haute : pose-la sur une de tes cartes.'+(et.remise&&et.remise.par===moi&&et.remise.c.r?' L’autre ('+esc(coqNomCarte(et.remise.c))+') est dans la pioche.':'')};
   if(coqA(et,'echange')) return {q:'echanger',t:'<b>Pioche imposée.</b> Pose-la sur une de tes cartes.'};
   if(coqRole(et,moi)==='desseche'&&t.c==='r') return {q:'echanger',t:'<b>Desséché.</b> Carte rouge : pose-la sur une de tes cartes.'};
   return null;
@@ -19327,7 +19335,7 @@ var DITS={
   roi2:'Le roi noir fait piocher 2 cartes au lieu d’une.',
   troisvues:'Au départ, chacun regarde 3 de ses cartes au lieu de 2.',
   aveugle:'Personne ne regarde ses cartes au départ.',
-  coqtard:'Pas de coq pendant les 3 premiers tours de table. Dès que le 4e commence, tout le monde peut coquer.',
+  coqtard:'On ne peut coquer qu’à partir du début du 4e tour de table. Avant, personne ne coque.',
   coqdouble:'Coq réussi : 5 points en moins. Coq raté : 10 points en plus.',
   inverse:'On joue dans le sens inverse des aiguilles d’une montre.',
   damesko:'Les dames n’ont plus aucun pouvoir, ni la rouge ni la noire. Un joker devenu dame non plus.',
@@ -19382,7 +19390,7 @@ var DITS={
   chouchou:function(q){ return q.j('Le chouchou')+' regarde 3 de ses cartes au départ, au lieu de 2.'; },
   puni:function(q){ return q.j('Le puni')+' ne regarde qu’une seule de ses cartes au départ.'; },
   muet:function(q){ return q.j('Le muet')+' n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.'; },
-  gourmand:function(q){ return q.j('Le gourmand')+' pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre.'; },
+  gourmand:function(q){ return q.j('Le gourmand')+' pioche 2 cartes à chaque tour, garde la plus haute et remet l’autre dans la pioche, pas au-dessus.'; },
   pacte:function(q){ return (q.id&&q.id2?q.j()+' et '+q.j2()+' sont alliés':'Deux joueurs sont alliés')+' : si l’un gagne la manche, l’autre enlève 5 points.'; },
   chantage:'Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne.',
   de:function(q){ return Number(q.x)>0?'Le dé a fait '+q.x+' : le gagnant de la manche enlève '+q.or(2*Number(q.x)+' points')+'.':'Le gagnant de la manche enlève deux fois le chiffre du dé.'; },
@@ -19685,7 +19693,7 @@ function guideEnLigne(){
       ['\u270A','Coquer','À ton tour, avant de piocher, tape deux fois sur la table.','toc toquer'],
       ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, ta carte piochée est jetée. Si elle a un pouvoir, tu as 10 secondes pour choisir à qui ; ensuite il part tout seul. Après deux tours ratés, on ne t’attend plus que 4 secondes.','temps minuteur secondes'],
       ['\u23F3','Dernière chance','Après le dernier tour, il reste 5 secondes pour coller sur la dernière carte. Ensuite, on compte.','fin manche derniere carte'],
-      ['\u{1F3B2}','Qui commence','Un tirage au sort. Si vous rejouez tout de suite, le gagnant commence à −10, puis à −20 s’il regagne.','tirage sort premier bonus enchainer rejouer'],
+      ['\u{1F3B2}','Qui commence','Un tirage au sort, puis le gagnant de la manche. Dans le salon, l’hôte peut allumer un bonus : le gagnant de la partie commence la suivante à −10, puis à −20 s’il regagne.','tirage sort premier bonus enchainer rejouer'],
       ['\u{1F0CF}','Pioche finie','La défausse est remélangée, sauf la carte du dessus, et on continue.','melanger pioche vide'],
       ['\u{1F3AD}','La fin de manche','Les plus gros totaux se dévoilent d’abord. Les deux derniers montrent une carte chacun son tour. « Passer » saute la scène, seulement sur ton téléphone.','reveler devoiler score suspense compter'],
       ['\u2696\uFE0F','Égalité','Le coqueur gagne. Sauf s’il lui reste un roi rouge et qu’un autre n’a plus de carte : son coq est raté. Le gagnant commence la manche suivante.','meme score zero commence'],
@@ -21107,7 +21115,7 @@ function ecrTiroir(){ var z=document.getElementById('tiroir'); return !!z&&z.cla
    même ciel que les images. Si quoi que ce soit manque, l'app garde
    l'ancienne 3D : rien ne casse.
    ============================================================ */
-var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.d19d9813.webp", "ciel-tel.webp": "3d/ciel-tel.166ddb75.webp", "el-accueil.webp": "3d/el-accueil.9cfe167e.webp", "el-mode-championnat.webp": "3d/el-mode-championnat.085c80a0.webp", "el-mode-folklore.webp": "3d/el-mode-folklore.c32a8f4d.webp", "el-mode-libre.webp": "3d/el-mode-libre.750ab0db.webp", "figures.webp": "3d/figures.7c9cd2f4.webp", "fr-ame.bin": "3d/fr-ame.c94ed3b7.bin", "fr-bari.bin": "3d/fr-bari.529725d1.bin", "fr-doku.bin": "3d/fr-doku.d99ac159.bin", "fr-fusen.bin": "3d/fr-fusen.cc96ab5b.bin", "fr-futa.bin": "3d/fr-futa.41125a7b.bin", "fr-goro.bin": "3d/fr-goro.3d58756a.bin", "fr-gura.bin": "3d/fr-gura.d97348a1.bin", "fr-haki.bin": "3d/fr-haki.0ced096b.bin", "fr-hane.bin": "3d/fr-hane.9fbb492b.bin", "fr-hebi.bin": "3d/fr-hebi.92f1e80d.bin", "fr-hie.bin": "3d/fr-hie.1b4c1259.bin", "fr-ishi.bin": "3d/fr-ishi.412a9c16.bin", "fr-jiki.bin": "3d/fr-jiki.3c520609.bin", "fr-kage.bin": "3d/fr-kage.edcc3efe.bin", "fr-kawa.bin": "3d/fr-kawa.d550cb11.bin", "fr-kaze.bin": "3d/fr-kaze.b01ef2fd.bin", "fr-kenbun.bin": "3d/fr-kenbun.1b7443b0.bin", "fr-mane.bin": "3d/fr-mane.e142cf42.bin", "fr-memo.bin": "3d/fr-memo.fb0a0488.bin", "fr-mera.bin": "3d/fr-mera.088574d9.bin", "fr-mitsu.bin": "3d/fr-mitsu.28ea85a4.bin", "fr-moku.bin": "3d/fr-moku.1267f07b.bin", "fr-nami.bin": "3d/fr-nami.087bac90.bin", "fr-ope.bin": "3d/fr-ope.765c3858.bin", "fr-pika.bin": "3d/fr-pika.6afe1b08.bin", "fr-ryu.bin": "3d/fr-ryu.85ff7829.bin", "fr-sube.bin": "3d/fr-sube.5caa93b1.bin", "fr-suke.bin": "3d/fr-suke.ebf06c30.bin", "fr-toge.bin": "3d/fr-toge.8a21f21e.bin", "fr-toki.bin": "3d/fr-toki.d9c7061b.bin", "fr-tori.bin": "3d/fr-tori.3ff90688.bin", "fr-yami.bin": "3d/fr-yami.73010fa1.bin", "fr-yomi.bin": "3d/fr-yomi.dcc6fed7.bin", "fr-yoru.bin": "3d/fr-yoru.106a7635.bin", "fv-ame.webp": "3d/fv-ame.08b6dcdb.webp", "fv-bari.webp": "3d/fv-bari.7f9fd7c2.webp", "fv-doku.webp": "3d/fv-doku.a1408dc5.webp", "fv-fusen.webp": "3d/fv-fusen.11f91c2a.webp", "fv-futa.webp": "3d/fv-futa.abc67f08.webp", "fv-goro.webp": "3d/fv-goro.0f253d6f.webp", "fv-gura.webp": "3d/fv-gura.c4811f21.webp", "fv-haki.webp": "3d/fv-haki.9d5e591e.webp", "fv-hane.webp": "3d/fv-hane.b0f443ef.webp", "fv-hebi.webp": "3d/fv-hebi.1fa1f675.webp", "fv-hie.webp": "3d/fv-hie.f5bd1983.webp", "fv-ishi.webp": "3d/fv-ishi.cb89f56e.webp", "fv-jiki.webp": "3d/fv-jiki.368f0f72.webp", "fv-kage.webp": "3d/fv-kage.fbb724d5.webp", "fv-kawa.webp": "3d/fv-kawa.0c27fed6.webp", "fv-kaze.webp": "3d/fv-kaze.c30558e0.webp", "fv-kenbun.webp": "3d/fv-kenbun.335fd530.webp", "fv-mane.webp": "3d/fv-mane.b1617f94.webp", "fv-memo.webp": "3d/fv-memo.c6ce1df9.webp", "fv-mera.webp": "3d/fv-mera.9a81c5bc.webp", "fv-mitsu.webp": "3d/fv-mitsu.4b2d3a22.webp", "fv-moku.webp": "3d/fv-moku.45214bb2.webp", "fv-nami.webp": "3d/fv-nami.8b8676de.webp", "fv-ope.webp": "3d/fv-ope.04c539bb.webp", "fv-pika.webp": "3d/fv-pika.1c7f9dc3.webp", "fv-ryu.webp": "3d/fv-ryu.74f9024c.webp", "fv-sube.webp": "3d/fv-sube.2d853a8f.webp", "fv-suke.webp": "3d/fv-suke.2da6c6f1.webp", "fv-toge.webp": "3d/fv-toge.e9eb91b4.webp", "fv-toki.webp": "3d/fv-toki.f84ea38e.webp", "fv-tori.webp": "3d/fv-tori.f3e9079f.webp", "fv-yami.webp": "3d/fv-yami.fda28b39.webp", "fv-yomi.webp": "3d/fv-yomi.4ee1507d.webp", "fv-yoru.webp": "3d/fv-yoru.e5883d0e.webp", "globe.bin": "3d/globe.404d1e2d.bin", "grain.webp": "3d/grain.a1f869d7.webp", "leger.bin": "3d/leger.8777d4bf.bin", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "pq-0.webp": "3d/pq-0.6e6be2fc.webp", "pq-1.webp": "3d/pq-1.6243b4ce.webp", "pq-2.webp": "3d/pq-2.4bb44e43.webp", "pq-3.webp": "3d/pq-3.75c997cc.webp", "pq-4.webp": "3d/pq-4.82996eee.webp", "pq-5.webp": "3d/pq-5.c0a83afa.webp", "pq-6.webp": "3d/pq-6.c5c325eb.webp", "pq-7.webp": "3d/pq-7.d2c2296b.webp", "rn-aiguille.webp": "3d/rn-aiguille.d0a225ef.webp", "rn-amp-a.webp": "3d/rn-amp-a.563a0406.webp", "rn-amp-b.webp": "3d/rn-amp-b.d828d5ad.webp", "rn-boule.webp": "3d/rn-boule.cf4ea96d.webp", "rn-cadre-m.webp": "3d/rn-cadre-m.110cfe3e.webp", "rn-cadre.webp": "3d/rn-cadre.0e028637.webp", "rn-pied.webp": "3d/rn-pied.a2c5e4ed.webp", "salle.bin": "3d/salle.f47bfba5.bin", "stade-pc-rive.webp": "3d/stade-pc-rive.52dff066.webp", "stade-pc.webp": "3d/stade-pc.963c86a6.webp", "stade-tel-rive.webp": "3d/stade-tel-rive.b8d73f47.webp", "stade-tel.webp": "3d/stade-tel.c1db9b2b.webp", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
+var N3={etat:'rien',promesse:null,f:null,info:null,img:{},geo:{},tex:{},b:null}, N3_FI={"ciel-pc-rive.webp": "3d/ciel-pc-rive.698ed919.webp", "ciel-pc.webp": "3d/ciel-pc.02bca4d1.webp", "ciel-table-rive.webp": "3d/ciel-table-rive.964c7b67.webp", "ciel-table.webp": "3d/ciel-table.f6604371.webp", "ciel-tel-rive.webp": "3d/ciel-tel-rive.d19d9813.webp", "ciel-tel.webp": "3d/ciel-tel.166ddb75.webp", "el-accueil.webp": "3d/el-accueil.9cfe167e.webp", "el-mode-championnat.webp": "3d/el-mode-championnat.085c80a0.webp", "el-mode-folklore.webp": "3d/el-mode-folklore.c32a8f4d.webp", "el-mode-libre.webp": "3d/el-mode-libre.750ab0db.webp", "figures.webp": "3d/figures.7c9cd2f4.webp", "fr-ame.bin": "3d/fr-ame.c94ed3b7.bin", "fr-bari.bin": "3d/fr-bari.529725d1.bin", "fr-doku.bin": "3d/fr-doku.d99ac159.bin", "fr-fusen.bin": "3d/fr-fusen.cc96ab5b.bin", "fr-futa.bin": "3d/fr-futa.41125a7b.bin", "fr-goro.bin": "3d/fr-goro.3d58756a.bin", "fr-gura.bin": "3d/fr-gura.d97348a1.bin", "fr-haki.bin": "3d/fr-haki.0ced096b.bin", "fr-hane.bin": "3d/fr-hane.9fbb492b.bin", "fr-hebi.bin": "3d/fr-hebi.92f1e80d.bin", "fr-hie.bin": "3d/fr-hie.1b4c1259.bin", "fr-ishi.bin": "3d/fr-ishi.412a9c16.bin", "fr-jiki.bin": "3d/fr-jiki.3c520609.bin", "fr-kage.bin": "3d/fr-kage.edcc3efe.bin", "fr-kawa.bin": "3d/fr-kawa.d550cb11.bin", "fr-kaze.bin": "3d/fr-kaze.b01ef2fd.bin", "fr-kenbun.bin": "3d/fr-kenbun.1b7443b0.bin", "fr-mane.bin": "3d/fr-mane.e142cf42.bin", "fr-memo.bin": "3d/fr-memo.fb0a0488.bin", "fr-mera.bin": "3d/fr-mera.088574d9.bin", "fr-mitsu.bin": "3d/fr-mitsu.28ea85a4.bin", "fr-moku.bin": "3d/fr-moku.1267f07b.bin", "fr-nami.bin": "3d/fr-nami.087bac90.bin", "fr-ope.bin": "3d/fr-ope.765c3858.bin", "fr-pika.bin": "3d/fr-pika.6afe1b08.bin", "fr-ryu.bin": "3d/fr-ryu.85ff7829.bin", "fr-sube.bin": "3d/fr-sube.5caa93b1.bin", "fr-suke.bin": "3d/fr-suke.ebf06c30.bin", "fr-toge.bin": "3d/fr-toge.8a21f21e.bin", "fr-toki.bin": "3d/fr-toki.d9c7061b.bin", "fr-tori.bin": "3d/fr-tori.3ff90688.bin", "fr-yami.bin": "3d/fr-yami.73010fa1.bin", "fr-yomi.bin": "3d/fr-yomi.dcc6fed7.bin", "fr-yoru.bin": "3d/fr-yoru.106a7635.bin", "fv-ame.webp": "3d/fv-ame.08b6dcdb.webp", "fv-bari.webp": "3d/fv-bari.7f9fd7c2.webp", "fv-doku.webp": "3d/fv-doku.a1408dc5.webp", "fv-fusen.webp": "3d/fv-fusen.11f91c2a.webp", "fv-futa.webp": "3d/fv-futa.abc67f08.webp", "fv-goro.webp": "3d/fv-goro.0f253d6f.webp", "fv-gura.webp": "3d/fv-gura.c4811f21.webp", "fv-haki.webp": "3d/fv-haki.9d5e591e.webp", "fv-hane.webp": "3d/fv-hane.b0f443ef.webp", "fv-hebi.webp": "3d/fv-hebi.1fa1f675.webp", "fv-hie.webp": "3d/fv-hie.f5bd1983.webp", "fv-ishi.webp": "3d/fv-ishi.cb89f56e.webp", "fv-jiki.webp": "3d/fv-jiki.368f0f72.webp", "fv-kage.webp": "3d/fv-kage.fbb724d5.webp", "fv-kawa.webp": "3d/fv-kawa.0c27fed6.webp", "fv-kaze.webp": "3d/fv-kaze.c30558e0.webp", "fv-kenbun.webp": "3d/fv-kenbun.335fd530.webp", "fv-mane.webp": "3d/fv-mane.b1617f94.webp", "fv-memo.webp": "3d/fv-memo.c6ce1df9.webp", "fv-mera.webp": "3d/fv-mera.9a81c5bc.webp", "fv-mitsu.webp": "3d/fv-mitsu.4b2d3a22.webp", "fv-moku.webp": "3d/fv-moku.45214bb2.webp", "fv-nami.webp": "3d/fv-nami.8b8676de.webp", "fv-ope.webp": "3d/fv-ope.04c539bb.webp", "fv-pika.webp": "3d/fv-pika.1c7f9dc3.webp", "fv-ryu.webp": "3d/fv-ryu.74f9024c.webp", "fv-sube.webp": "3d/fv-sube.2d853a8f.webp", "fv-suke.webp": "3d/fv-suke.2da6c6f1.webp", "fv-toge.webp": "3d/fv-toge.e9eb91b4.webp", "fv-toki.webp": "3d/fv-toki.f84ea38e.webp", "fv-tori.webp": "3d/fv-tori.f3e9079f.webp", "fv-yami.webp": "3d/fv-yami.fda28b39.webp", "fv-yomi.webp": "3d/fv-yomi.4ee1507d.webp", "fv-yoru.webp": "3d/fv-yoru.e5883d0e.webp", "globe.bin": "3d/globe.404d1e2d.bin", "grain.webp": "3d/grain.a1f869d7.webp", "leger.bin": "3d/leger.8777d4bf.bin", "lut.png": "3d/lut.5fa324fe.png", "menu.bin": "3d/menu.55053111.bin", "perdu.bin": "3d/perdu.0da13ea4.bin", "pq-0.webp": "3d/pq-0.6e6be2fc.webp", "pq-1.webp": "3d/pq-1.6243b4ce.webp", "pq-2.webp": "3d/pq-2.4bb44e43.webp", "pq-3.webp": "3d/pq-3.75c997cc.webp", "pq-4.webp": "3d/pq-4.82996eee.webp", "pq-5.webp": "3d/pq-5.c0a83afa.webp", "pq-6.webp": "3d/pq-6.c5c325eb.webp", "pq-7.webp": "3d/pq-7.d2c2296b.webp", "rn-aiguille.webp": "3d/rn-aiguille.d0a225ef.webp", "rn-amp-a.webp": "3d/rn-amp-a.563a0406.webp", "rn-amp-b.webp": "3d/rn-amp-b.d828d5ad.webp", "rn-boule.webp": "3d/rn-boule.cf4ea96d.webp", "rn-cadre-m.webp": "3d/rn-cadre-m.110cfe3e.webp", "rn-cadre.webp": "3d/rn-cadre.0e028637.webp", "rn-pied.webp": "3d/rn-pied.a2c5e4ed.webp", "salle.bin": "3d/salle.f47bfba5.bin", "stade-pc-rive.webp": "3d/stade-pc-rive.52dff066.webp", "stade-pc.webp": "3d/stade-pc.963c86a6.webp", "stade-tel-rive.webp": "3d/stade-tel-rive.b8d73f47.webp", "stade-tel.webp": "3d/stade-tel.c1db9b2b.webp", "table.bin": "3d/table.12e250b0.bin"}; /* noms datés par l'assembleur : un fichier qui change change de nom */
 function n3Voulu(){ try{ return localStorage.getItem('coq:3dneuve')!=='0'; }catch(e){ return true; } }
 function n3Regler(oui){ try{ localStorage.setItem('coq:3dneuve',oui?'1':'0'); }catch(e){} }
 function n3Pret(){ return N3.etat==='ok'&&n3Voulu(); }
@@ -21218,9 +21226,9 @@ function n3Cadre(sc,r,ou){ var k=r<.85?'tel':ou||'pc'; if(sc.stade) k='stade-'+(
 function n3PoserMer(sc){
   if(sc.stade){ n3PoserPelouse(sc); return; }
   var imp=[],pil=[],i; for(i=0;i<8;i++){ imp.push(new THREE.Vector4(0,0,-99,0)); pil.push(new THREE.Vector4(0,0,0,0)); } sc.imp=imp; sc.impN=0; sc.pil=pil; var C=sc.uCiel;
-  var u=sc.uMer={tR:{value:null},tV:{value:n3Vagues()},res:{value:new THREE.Vector2(1,1)},t:{value:0},a:C.a,rS:C.rS,tRive:C.tRive,dS:C.dS,tFond:C.tFond,zFond:C.zFond,imp:{value:imp},pil:{value:pil},hc:{value:1},on:{value:0},re:{value:1},vh:{value:0},quai:{value:new THREE.Vector4(0,0,0,0)}};
+  var u=sc.uMer={tR:{value:null},tV:{value:n3Vagues()},res:{value:new THREE.Vector2(1,1)},t:{value:0},a:C.a,rS:C.rS,tRive:C.tRive,dS:C.dS,tFond:C.tFond,zFond:C.zFond,imp:{value:imp},pil:{value:pil},hc:{value:1},on:{value:0},re:{value:1},vh:{value:0},quai:{value:new THREE.Vector4(0,0,0,0)},ecu:{value:0}};
   var m=new THREE.Mesh(new THREE.PlaneGeometry(5200,5200),new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 vP;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader:'precision highp float;uniform sampler2D tR,tV,tRive;uniform vec2 res;uniform float t,hc,on,re,vh;uniform vec4 imp[8],pil[8],quai;varying vec3 vP;'+N3_CIEL
+    fragmentShader:'precision highp float;uniform sampler2D tR,tV,tRive;uniform vec2 res;uniform float t,hc,on,re,vh,ecu;uniform vec4 imp[8],pil[8],quai;varying vec3 vP;'+N3_CIEL
       +'void main(){vec2 p=vP.xz;vec3 V=cameraPosition-vP;float di=length(V);V/=di;'
       /* quatre houles qui se croisent */
       +'vec3 v1=texture2D(tV,p/27.+vec2(t*.006,t*.010)).rgb-.5,v2=texture2D(tV,vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)/14.3+vec2(-t*.013,t*.011)).rgb-.5,v3=texture2D(tV,vec2(.5*p.x+.87*p.y,-.87*p.x+.5*p.y)/5.1+vec2(t*.034,-t*.022)).rgb-.5,v4=texture2D(tV,vec2(.94*p.x-.34*p.y,.34*p.x+.94*p.y)/2.05+vec2(-t*.05,-t*.07)).rgb-.5;'
@@ -21235,7 +21243,7 @@ function n3PoserMer(sc){
       +'float F=.045+.955*pow(1.-nv,5.);F=min(F*1.08,.92);vec3 pr=mix(vec3(.006,.020,.075),vec3(.012,.075,.130),smoothstep(-.25,.30,h));pr+=vec3(.02,.16,.17)*smoothstep(.10,.36,h)*.35;if(vh>.5){float ca=1.-abs(v3.z+v4.z*.7+v2.z*.45)*3.4;ca=pow(max(ca,0.),2.6);pr=mix(vec3(.004,.105,.165),vec3(.012,.30,.33),smoothstep(-.34,.36,h+v3.z*.35))+vec3(.05,.24,.22)*ca*.55;if(quai.z>0.){vec2 qb=abs(p-quai.xy-vec2(.75,.55))-quai.zw;pr*=mix(.34,1.,smoothstep(-.25,.85,length(max(qb,0.))+min(max(qb.x,qb.y),0.)));}}pr*=mix(vec3(.20,.26,.5),vec3(1.),a);vec3 c=mix(pr,r,F);'
       /* l'écume au pied des colonnes */
       +'float d=99.;for(int i=0;i<8;i++){if(pil[i].z<=0.)continue;d=min(d,length(p-pil[i].xy)-pil[i].z);}if(d<2.4){float br=(v4.z+v3.z*.7)*.62,e=d+br+.03*sin(t*1.3);float ec=smoothstep(.34,.04,e)*.9;ec=max(ec,smoothstep(.085,.0,abs(e+v2.z*.6-.92-.06*sin(t*.9)))*.42);c=mix(c,vec3(1.,.80,.70)*mix(.10,.85,a),ec*.72*smoothstep(-.4,.35,v4.z+v3.z+.2));}if(quai.z>0.){vec2 qa=abs(p-quai.xy)-quai.zw;float dq=length(max(qa,0.))+min(max(qa.x,qa.y),0.),bq=(v4.z+v3.z*.8)*.55,eq=dq+bq+.05*sin(t*1.1+p.y*.8);float fq=max(smoothstep(.42,.05,eq)*.9,smoothstep(.10,.0,abs(eq-.95-.08*sin(t*.8)))*.35);c=mix(c,vec3(1.,.93,.86)*mix(.12,.80,a),fq*.70*smoothstep(-.45,.3,v4.z+v3.z+.2));}'
-      +'c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*ond*.10;if(di>70.)c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));float kk=max(dot(-V,dS),0.);k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*mix(dot(k2,vec3(.3,.5,.2)),.62,smoothstep(.985,.9965,kk))),vec3(1.9,.98,.34),f2)+vec3(.20,.25,.42)*(pow(kk,900.)*.55+pow(kk,90.)*.20)*smoothstep(.60,.30,a),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
+      +'if(ecu>0.){float fo=abs(v3.z+v4.z*.8+v2.z*.6);fo=smoothstep(.30,.02,fo-ecu*.10)*(.55+.9*(v4.z+.5));c=mix(c,vec3(1.,.90,.86)*mix(.12,.85,a),clamp(fo*ecu*1.05,0.,.86)*smoothstep(60.,14.,di));}c+=mix(vec3(.10,.14,.30),vec3(1.,.6,.42),a)*ond*.10;if(di>70.)c=mix(c,n3Ciel(normalize(vec3(-V.x,.015,-V.z)),4.),smoothstep(70.,420.,di)*.55);vec2 qr=vec2((atan(-V.x,V.z)-zFond.x)*zFond.z,1.+asin(-V.y)/.0698);if(qr.y>0.&&qr.x>0.&&qr.x<1.){vec4 rv=texture2D(tRive,vec2(qr.x,min(qr.y,.995)));vec3 k2=rv.rgb*rv.rgb*2.4;float f2=smoothstep(1.35,2.1,k2.r)*smoothstep(.55,.25,k2.b/(k2.r+.01));float kk=max(dot(-V,dS),0.);k2=mix(mix(vec3(.030,.055,.170)*(.25+1.15*mix(dot(k2,vec3(.3,.5,.2)),.62,smoothstep(.985,.9965,kk))),vec3(1.9,.98,.34),f2)+vec3(.20,.25,.42)*(pow(kk,900.)*.55+pow(kk,90.)*.20)*smoothstep(.60,.30,a),k2,a);c=mix(c,k2,smoothstep(.35,.65,rv.a));}gl_FragColor=vec4(c,1.);}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=50; sc.scene.add(m); sc.mer=m;
 }
 /* ---------- ce qui se reflète dans le laiton : le ciel, la mer et les grandes lampes du plateau ---------- */
@@ -21273,12 +21281,12 @@ function n3Alleger(f){
    ============================================================ */
 function n3Matiere(o){
   o=o||{}; var m=new THREE.MeshPhysicalMaterial({color:'#fff',roughness:1,metalness:1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.88,side:o.plume?THREE.DoubleSide:THREE.FrontSide});
-  var U=m.userData.u={uGl:o.lueur||{value:new THREE.Color(0,0,0)},uLa:o.lampe||{value:new THREE.Vector4(0,0,0,0)},uTe:{value:new THREE.Color('#fff')},uEc:{value:0},uFe:{value:.42},uMe:{value:o.mer?1:0},uSo:{value:1}}; if(!o.plume) U.uG={value:n3Grain()}; else { U.uRo={value:0}; U.uOr={value:0}; U.uRa={value:new THREE.Color()}; U.uRb={value:new THREE.Color()}; U.uRc={value:new THREE.Color()}; U.uRd={value:new THREE.Color()}; }
+  var U=m.userData.u={uGl:o.lueur||{value:new THREE.Color(0,0,0)},uLa:o.lampe||{value:new THREE.Vector4(0,0,0,0)},uTe:{value:new THREE.Color('#fff')},uEc:{value:0},uFe:{value:.42},uMe:{value:o.mer?1:0},uSo:{value:1},uGr:{value:0}}; if(!o.plume) U.uG={value:n3Grain()}; else { U.uRo={value:0}; U.uOr={value:0}; U.uRa={value:new THREE.Color()}; U.uRb={value:new THREE.Color()}; U.uRc={value:new THREE.Color()}; U.uRd={value:new THREE.Color()}; }
   m.onBeforeCompile=function(s){
     Object.keys(U).forEach(function(k){ s.uniforms[k]=U[k]; });
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC,aM;varying vec4 vC,vM;varying vec3 vO,vNo,vWo;'+(o.plume?'attribute vec4 aX;attribute vec2 aU;varying vec4 vX;varying vec2 vU;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;vM=aM;vO=position;vNo=normal;'+(o.plume?'vX=aX;vU=aU;':'')).replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;\n#endif\nvWo=(modelMatrix*w4).xyz;}');
     var f=s.fragmentShader;
-    f=f.replace('#include <common>','#include <common>\nvarying vec4 vC,vM;varying vec3 vO,vNo,vWo;uniform vec4 uLa;uniform vec3 uTe,uGl;uniform float uEc,uMe,uSo,uFe;uniform mat3 normalMatrix;'+(o.plume?'varying vec4 vX;varying vec2 vU;uniform float uRo,uOr;uniform vec3 uRa,uRb,uRc,uRd;':'uniform highp sampler2DArray uG;')+'\nfloat n3Ru,n3Ao,n3Ve;vec3 n3Lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}');
+    f=f.replace('#include <common>','#include <common>\nvarying vec4 vC,vM;varying vec3 vO,vNo,vWo;uniform vec4 uLa;uniform vec3 uTe,uGl;uniform float uEc,uMe,uSo,uFe,uGr;uniform mat3 normalMatrix;'+(o.plume?'varying vec4 vX;varying vec2 vU;uniform float uRo,uOr;uniform vec3 uRa,uRb,uRc,uRd;':'uniform highp sampler2DArray uG;')+'\nfloat n3Ru,n3Ao,n3Ve;vec3 n3Lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}');
     f=f.replace('#include <map_fragment>',o.plume?
       'vec3 ba=n3Lin(vC.rgb);n3Ao=vC.a;n3Ru=vM.r;n3Ve=vM.b;float n3Fa=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));'
       +'if(uRo>.5&&vX.z>.5){float lu=smoothstep(.0,.62,pow(dot(ba,vec3(.35,.5,.15)),.45));ba=vX.y>.5?mix(uRa,uRb,lu):mix(uRc,uRd,lu);}'
@@ -21287,7 +21295,7 @@ function n3Matiere(o){
       'vec3 ba=n3Lin(vC.rgb);n3Ao=vC.a;n3Ru=vM.r;n3Ve=vM.b;int id=int(vM.a*8.+.5);vec4 gr=vec4(.5);vec3 n3T=vec3(1.,0.,0.),n3B=vec3(0.,1.,0.);'
       +'if(id>0){vec3 an=abs(vNo),dx=dFdx(vO)*.5,dy=dFdy(vO)*.5,q=vO*.5;vec2 uv,ux,uy;if(an.y>an.x&&an.y>an.z){uv=q.xz;ux=dx.xz;uy=dy.xz;n3B=vec3(0.,0.,1.);}else if(an.x>an.z){uv=q.zy;ux=dx.zy;uy=dy.zy;n3T=vec3(0.,0.,1.);}else{uv=q.xy;ux=dx.xy;uy=dy.xy;}gr=textureGrad(uG,vec3(uv,float(min(id,4)-1)),ux,uy);}'
       +'if(id==1){ba*=mix(vec3(.13,.09,.09),vec3(1.12,1.02,.90),gr.r);n3Ru+=(1.-gr.g)*.15;}else if(id==2){ba*=mix(.70,1.06,gr.r);n3Ru=n3Ru*.72+(.50-gr.r)*.13;}else if(id==4)ba*=mix(.42,1.16,gr.r);else if(id==5)ba*=mix(.72,1.12,gr.r);'
-      +'else if(id==3){ba*=mix(vec3(.60,.46,.34),vec3(1.05,1.04,1.02),gr.r);if(uMe>.5){float zz=abs(vWo.y)+(gr.r-.5)*.8,mo=1.-smoothstep(.05,.66,zz),ms=(1.-smoothstep(.12,.54,zz))*smoothstep(.36,.62,gr.g);ba=mix(ba,vec3(.102,.061,.032),mo*.62);ba=mix(ba,vec3(.028,.068,.016),ms*.85);n3Ru=mix(n3Ru,.24,mo);n3Ve=mo*.6;}}diffuseColor.rgb=ba*diffuse*(id==4?uTe:vec3(1.));')
+      +'else if(id==3){ba*=mix(vec3(.60,.46,.34),vec3(1.05,1.04,1.02),gr.r);if(uMe>.5){float zz=abs(vWo.y)+(gr.r-.5)*.8,mo=1.-smoothstep(.05,.66,zz),ms=(1.-smoothstep(.12,.54,zz))*smoothstep(.36,.62,gr.g);ba=mix(ba,vec3(.102,.061,.032),mo*.62);ba=mix(ba,vec3(.028,.068,.016),ms*.85);n3Ru=mix(n3Ru,.24,mo);n3Ve=mo*.6;}}diffuseColor.rgb=ba*diffuse*(id==4?uTe:vec3(1.));if(uGr>0.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.96,1.06)*(.035+.62*dot(diffuseColor.rgb,vec3(.30,.55,.15))),uGr);')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(n3Ru,.05,1.);').replace('#include <metalnessmap_fragment>',o.plume?'float metalnessFactor=n3Me;':'float metalnessFactor=vM.g;')
     .replace('#include <normal_fragment_maps>',o.plume?'':'if(id>0){vec3 nP=normalize(vNo)+(n3T*(gr.b-.5)+n3B*(gr.a-.5))*(id==3?1.1:id==1?.55:.30);normal=normalize(normalMatrix*nP);}')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*'+(o.plume?'uEc':'(uEc+(id==5?uFe:0.))')+';')
@@ -21362,11 +21370,11 @@ function n3Vider(sc){
    L'IMAGE : reflet, scène, halo, puis la table des couleurs
    ============================================================ */
 function n3Post(sc){
-  if(sc.toile.post) return sc.toile.post; var P=sc.toile.post=tb3Post(sc); P.fin=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{i:{value:null},h:{value:null},l:{value:n3Lut()},f:{value:0},e:{value:0},x:{value:1.17},t:{value:0},ep:{value:new THREE.Vector3(.5,.5,1)},er:{value:new THREE.Vector2(0,0)},no:{value:0},ra:{value:1},p0:{value:new THREE.Vector4()},p1:{value:new THREE.Vector4()},k0:{value:new THREE.Vector4()},k1:{value:new THREE.Vector4()}},vertexShader:TB3_PLEIN,
-    fragmentShader:'precision highp float;uniform sampler2D i,h;uniform highp sampler3D l;uniform float f,e,x,t;uniform vec3 ep;uniform vec2 er;uniform float no,ra;uniform vec4 p0,p1,k0,k1;varying vec2 vU;'
+  if(sc.toile.post) return sc.toile.post; var P=sc.toile.post=tb3Post(sc); P.fin=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{i:{value:null},h:{value:null},l:{value:n3Lut()},f:{value:0},e:{value:0},x:{value:1.17},t:{value:0},ep:{value:new THREE.Vector3(.5,.5,1)},er:{value:new THREE.Vector2(0,0)},no:{value:0},ra:{value:1},ea:{value:new THREE.Vector4(0,0,0,1)},p0:{value:new THREE.Vector4()},p1:{value:new THREE.Vector4()},k0:{value:new THREE.Vector4()},k1:{value:new THREE.Vector4()}},vertexShader:TB3_PLEIN,
+    fragmentShader:'precision highp float;uniform sampler2D i,h;uniform highp sampler3D l;uniform float f,e,x,t;uniform vec3 ep;uniform vec2 er;uniform float no,ra;uniform vec4 p0,p1,k0,k1,ea;varying vec2 vU;'+TB3_BRUIT.replace('float no(','float nE(')
       /* un projecteur : une tache de lumière et son faisceau, qui tombe du haut de l'image */
       +'vec2 spot(vec4 p,float g,float dx){vec2 r=vec2(ra,1.),d=(vU-p.xy)*r/p.zw;float l=exp(-pow(dot(d,d)*.62,2.6));vec2 a=vec2(p.x*.6+.2+dx,1.32)*r,b=p.xy*r-a;float L=length(b);b/=L;vec2 q=vU*r-a;float t=dot(q,b)/L,w=abs(q.x*b.y-q.y*b.x),R=mix(.03,min(p.z,p.w*1.6)*.95,clamp(t,0.,1.));return vec2(l,smoothstep(R,R*.35,w)*smoothstep(0.,.35,t)*smoothstep(1.05,.70,t))*g;}'
-      +'void main(){vec2 u=vU;vec2 dv=(vU-ep.xy)*vec2(ep.z,1.);float ds=length(dv);if(er.y>0.){float w=exp(-pow((ds-er.x)*11.,2.))*er.y;u-=dv/(ds+.001)*vec2(1./ep.z,1.)*w*.045;}vec3 c=max(texture2D(i,u).rgb,0.);if(f>0.)c+=texture2D(h,u).rgb*f;vec2 q=vU-.5;c*=1.-dot(q,q)*.42;c+=e*vec3(1.,.5,.16)*(exp(-ds*ds*16.)*1.1+.045);if(no>0.){vec2 a=spot(p0,k0.w,-.10),b=spot(p1,k1.w,.10);float m=min(1.,a.x+b.x);vec3 s=c*(vec3(.050,.066,.150)*(1.-m)+(k0.rgb*a.x+k1.rgb*b.x)*1.04);s+=(k0.rgb*a.y+k1.rgb*b.y)*.050+(k0.rgb*a.x+k1.rgb*b.x)*.012;c=mix(c,s,no);}c*=x;'
+      +'void main(){vec2 u=vU;vec2 dv=(vU-ep.xy)*vec2(ep.z,1.);float ds=length(dv);if(er.y>0.){float w=exp(-pow((ds-er.x)*11.,2.))*er.y;u-=dv/(ds+.001)*vec2(1./ep.z,1.)*w*.045;}float eau=0.,bE=0.;vec2 rE=vU*vec2(ra,1.);if(ea.x+ea.z>0.){for(int k=0;k<2;k++){float ec=k==0?7.:15.;vec2 g=rE*ec+vec2(float(k)*3.7,t*(k==0?.50:.14)),id=floor(g),o=fract(g)-.5-(vec2(h21(id+3.),h21(id+9.))-.5)*.46;float R=.09+.22*h21(id+5.),go=smoothstep(R,R*.45,length(o*vec2(1.,.80)))*step(1.-ea.z*.62,h21(id+float(k)*19.));u-=o*go*(k==0?.10:.05);}bE=ea.y+.030*sin(rE.x*5.+t*5.)+.018*sin(rE.x*13.-t*8.);eau=smoothstep(bE+.012,bE-.012,vU.y)*ea.x;u+=eau*(vec2(nE(rE*6.+t*3.),nE(rE*6.+9.-t*3.))-.5)*.10;}vec3 c=max(texture2D(i,u).rgb,0.);if(f>0.)c+=texture2D(h,u).rgb*f;if(eau>0.){float f1=nE(rE*vec2(3.2,2.4)+vec2(t*1.1,t*4.)),f2=nE(rE*vec2(9.,6.5)+vec2(-t*2.,t*6.5)),f3=nE(rE*24.+vec2(t*3.,t*9.)),fo=smoothstep(.40,.60,f1*.42+f2*.34+f3*.24);vec3 w=mix(vec3(.010,.17,.21)*(.5+f1)+c*.30,mix(vec3(.55,.56,.70),vec3(1.12,.97,.90),f2*.65+f3*.35),fo*.88)*mix(.18,1.,ea.w);c=mix(c,w,eau*.97)+smoothstep(.022,.0,abs(vU.y-bE))*.42*ea.x*ea.w;}vec2 q=vU-.5;c*=1.-dot(q,q)*.42;c+=e*vec3(1.,.5,.16)*(exp(-ds*ds*16.)*1.1+.045);if(no>0.){vec2 a=spot(p0,k0.w,-.10),b=spot(p1,k1.w,.10);float m=min(1.,a.x+b.x);vec3 s=c*(vec3(.050,.066,.150)*(1.-m)+(k0.rgb*a.x+k1.rgb*b.x)*1.04);s+=(k0.rgb*a.y+k1.rgb*b.y)*.050+(k0.rgb*a.x+k1.rgb*b.x)*.012;c=mix(c,s,no);}c*=x;'
       +'vec3 k=clamp((log2(max(c,vec3(1e-6))/.18)+12.47)/16.5,0.,1.);c=texture(l,k*(32./33.)+.5/33.).rgb;float n=fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(c+n*.012,1.);}'}); return P;
 }
 function n3Rendre(sc){
@@ -21389,12 +21397,13 @@ function n3Rendre(sc){
     f.t.value=P.im.texture; f.s.value=2.2; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.s.value=0; f.t.value=P.a.texture; f.d.value.set(0,1/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam);
     f.t.value=P.b.texture; f.d.value.set(2.4/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.t.value=P.a.texture; f.d.value.set(0,2.4/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam); }
   var uf=P.fin.uniforms, B=sc.boum; if(B&&B.t<1.1){ var v=sc.v3.copy(B.p).project(C); uf.ep.value.set((v.x+1)/2,(v.y+1)/2,sc.w/sc.h); uf.e.value=Math.pow(Math.max(0,1-B.t/.16),1.6)*.75; uf.er.value.set(B.t*1.25,Math.pow(Math.max(0,1-B.t/.8),1.5)*tb3Doux(B.t/.12)); } else { uf.e.value=0; uf.er.value.y=0; }
+  var le=sc.lentille; uf.ea.value.set(le?le.o:0,le?le.y:0,le?le.m:0,u.a.value); if(le) uf.ra.value=sc.w/sc.h;
   uf.no.value=sc.noir||0; if(sc.noir&&sc.sp){ uf.ra.value=sc.w/sc.h; [0,1].forEach(function(k){ var q=sc.sp[k]; uf['p'+k].value.set(q.x,q.y,q.r[0],q.r[1]); uf['k'+k].value.set(q.c[0],q.c[1],q.c[2],q.w); }); }
   P.quad.material=P.fin; uf.i.value=P.im.texture; uf.h.value=P.b.texture; uf.f.value=sc.qual>=1?.30:0; uf.t.value=sc.temps; r.setRenderTarget(null); r.render(P.sc,P.cam);
 }
 /* la base : même squelette que tb3Base, nouveau ciel, nouvelle mer, nouvelles lumières, nouveau coq */
 function n3Base(sc){
-  sc.neuf=true; sc.stade=!!N3.pourMenu&&n3AuStade(); sc.cam.near=.2; sc.cam.far=3000; n3PoserCiel(sc); n3Studio(sc); n3PoserMer(sc);
+  sc.neuf=true; sc.stade=N3.pourMenu?n3AuStade():!!N3.pourTable&&n3TableStade(); sc.cam.near=.2; sc.cam.far=3000; n3PoserCiel(sc); n3Studio(sc); n3PoserMer(sc);
   sc.cle=new THREE.DirectionalLight('#FFE6CC',2.1); sc.cle.position.set(-5.6,8.6,9.4); sc.cle.castShadow=true; sc.cle.shadow.mapSize.set(1536,1536); sc.cle.shadow.bias=-.0006; sc.cle.shadow.normalBias=.02; sc.scene.add(sc.cle); sc.scene.add(sc.cle.target);
   sc.rives=[['#FF8A34',4.2,[-6.2,6.,-4.]],['#FFA04A',4.6,[6.,6.8,-3.8]],['#BFD0FF',.7,[6.2,4.2,8.]]].map(function(l){ var d=new THREE.DirectionalLight(l[0],l[1]); d.position.set(l[2][0],l[2][1],l[2][2]); d.userData.i=l[1]; sc.scene.add(d); return d; });
   sc.contre=new THREE.DirectionalLight('#FF9A30',0); sc.contre.position.set(0,1.2,-12); sc.scene.add(sc.contre); if(sc.stade) n3StadeLumieres(sc);
@@ -21462,7 +21471,7 @@ function n3ChargerStade(){
 function n3AuStade(){ return !!N3.stade&&n3Decor()==='stade'; }
 function n3DecorMettre(k){
   try{ localStorage.setItem('coq:decor',k==='stade'?'stade':'mer'); }catch(e){}
-  function refaire(){ try{ mn3Liberer(); mn3Preparer(); }catch(e){} } if(k==='stade'&&!N3.stade) n3ChargerStade().then(function(ok){ if(ok) refaire(); else toast('Le stade n’a pas pu se charger. Vérifie ta connexion, puis choisis-le encore.'); }); else refaire();
+  function refaire(){ try{ mn3Liberer(); mn3Preparer(); }catch(e){} try{ if(modeTable) dessinerTable(); }catch(e){} } if(k==='stade'&&!N3.stade) n3ChargerStade().then(function(ok){ if(ok) refaire(); else toast('Le stade n’a pas pu se charger. Vérifie ta connexion, puis choisis-le encore.'); }); else refaire();
 }
 /* ---------- la lumière : quatre rangées de projecteurs, blanches et froides ---------- */
 function n3StadeLumieres(sc){
@@ -21506,13 +21515,13 @@ function n3PasStade(sc,dt,T){
 var DECORS=[{cle:'mer',nom:'La mer'},{cle:'stade',nom:'Le stade'}];
 function reglagesDecorHTML(){
   if(T3.etat==='non'||N3.etat==='non'||!mn3Voulu()||!n3Voulu()) return ''; var t=n3Decor();
-  return '<div style="margin:16px 0 8px"><b>Décor du menu 3D</b><br><span style="font-size:12.5px;color:var(--dim2)">Les colonnes sur la mer, ou dans un stade un soir de match. Le choix reste sur cet appareil.</span></div>'
+  return '<div style="margin:16px 0 8px"><b>Décor du menu et du mode table</b><br><span style="font-size:12.5px;color:var(--dim2)">Sur la mer, ou dans un stade un soir de match. Quand un joueur perd, l’animation suit le décor.</span></div>'
     +'<div class="ac-l">'+DECORS.map(function(x){ return '<button class="ac'+(x.cle===t?' on':'')+'" data-decor-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>'; }).join('')+'</div>'
     +'<button class="btn" data-menu3d-ouvrir="1" style="width:100%;margin-top:10px">Voir le menu</button>';
 }
 document.addEventListener('click',function(e){
   var c=e.target.closest&&e.target.closest('[data-decor-choix]'); if(!c) return; var k=c.getAttribute('data-decor-choix'); if(k===n3Decor()) return; $$('[data-decor-choix]').forEach(function(b){ var on=b===c; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
-  retour('clic'); n3DecorMettre(k); toast('Décor du menu : '+c.querySelector('b').textContent.toLowerCase());
+  retour('clic'); n3DecorMettre(k); toast('Décor : '+c.querySelector('b').textContent.toLowerCase());
 });
 
 /* ============================================================
@@ -21706,7 +21715,7 @@ var N3_TONS=['#C8261F','#EDA31A','#0F7A66','#22327C','#E0587A','#5E3FAE','#D9661
 var TB3_E=1; /* tout est un peu plus grand dans la nouvelle 3D */
 function tb3Mesures(neuf){ var I=neuf&&N3.info.table; TB3_E=neuf?1.266:1; TB3_L=neuf?I.l:1.96; TB3_H=neuf?I.h:1.62; TB3_P=neuf?I.p:1.12; TB3_PAS=neuf?2.98:2.36; TB3_S=neuf?I.S:TB3_H+.115; TB3_R=neuf?.80:.56; TB3_RL=neuf?.748:.5; TB3_COIF=neuf?.285:.17; }
 function n3TablePrete(){ return n3Pret()&&!!N3.tableOk; }
-function n3ChargerTable(){ if(N3.table) return N3.table; return N3.table=Promise.all([n3Paquet('table.bin'),n3Image('ciel-table.webp'),n3Image('ciel-table-rive.webp')]).then(function(){ N3.tableOk=true; return true; },function(e){ if(window.console) console.info('nouvelle 3D : table absente',e&&e.message||e); return false; }); }
+function n3ChargerTable(){ if(N3.table) return N3.table; return N3.table=Promise.all([n3Paquet('table.bin'),n3Image('ciel-table.webp'),n3Image('ciel-table-rive.webp'),n3Decor()==='stade'?n3ChargerStade():null]).then(function(){ N3.tableOk=true; return true; },function(e){ if(window.console) console.info('nouvelle 3D : table absente',e&&e.message||e); return false; }); }
 /* la même teinte, plus dense : le rendu délave les couleurs très claires */
 function n3Franc(c){ var h={}, k=new THREE.Color(c); k.getHSL(h); k.setHSL(h.h,Math.min(1,h.s*1.25+.1),h.l*.80); return '#'+k.getHexString(); }
 /* la table est ouverte avant que ses formes soient là : on garde la grille quelques secondes,
@@ -21716,12 +21725,15 @@ function n3TableVient(){
   if(!N3.tAtt){ N3.tAtt=Date.now(); var re=function(){ if(document.getElementById('tb3d')) monterTB3(); }; setTimeout(re,7100); n3Charger().then(function(ok){ return ok?n3ChargerTable():false; }).then(function(ok){ if(!ok) N3.tableRatee=true; re(); }); }
   return Date.now()-N3.tAtt<7000;
 }
+/* le décor de la table : celui que l'appareil a choisi. L'écran copié sur le PC suit le téléphone, même si le PC a l'autre décor */
+function n3TableDecor(k){ N3.decTable=k==='stade'?'stade':'mer'; if(N3.decTable==='stade'&&!N3.stade&&n3Pret()) n3ChargerStade().then(function(ok){ if(ok&&document.getElementById('tb3d')) monterTB3(); }); }
+function n3TableStade(){ return N3.decTable==='stade'&&!!N3.stade; }
 function n3Rien(o){ o=o||{}; o.dispose=function(){}; return o; }
 function n3ColScore(sc,j,lim){
   var I=N3.info.table, G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, U;
   var c={G:G,neuf:true,sc:sc,j:j,lim:lim,id:j.id,aff:0,affiche:null,niv:0,nivV:0,ag:0,ch:0,px:0,pz:0,vx:0,vz:0,tx:0,tz:0,tvx:0,tvz:0,crise:0,braise:0,fumeT:0,rec:0,recV:0,pulse:0,choc:0,gris:0,lampe:la};
   c.matL=n3Rien({emissiveIntensity:.8}); c.matA=n3Rien({emissiveIntensity:.5}); c.matM=n3Rien(); c.matG=n3Rien(); c.pilier=new THREE.Object3D(); G.add(c.pilier);
-  c.matP=n3Matiere({lampe:la,mer:true}); var corps=new THREE.Mesh(n3Geo('ts_fixe'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps);
+  c.matP=n3Matiere({lampe:la,mer:!sc.stade}); var corps=new THREE.Mesh(n3Geo('ts_fixe'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps);
   c.matE=n3Matiere({}); c.matE.userData.u.uTe.value.set(j.c); G.add(new THREE.Mesh(n3Geo('ts_barrette'),c.matE)); c.neon=new THREE.Mesh(n3Geo('ts_neon'),n3Lumiere(j.c,4)); G.add(c.neon);
   c.face=new THREE.Mesh(new THREE.PlaneGeometry(2.20,1.82),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})); c.face.position.set(0,1.15,I.p/2+.068); c.face.renderOrder=2; G.add(c.face);
   c.matC=n3Matiere({}); c.chiffres=new THREE.Group(); c.chiffres.position.set(0,1.055,I.p/2+.050); c.nb=new THREE.Mesh(new THREE.BufferGeometry(),c.matC); c.nb.castShadow=true; c.chiffres.add(c.nb); G.add(c.chiffres);
@@ -21755,10 +21767,10 @@ function n3FaceScore(col){
   if(!col.texF){ col.texF=new THREE.CanvasTexture(c); col.texF.colorSpace=THREE.SRGBColorSpace; col.texF.anisotropy=8; col.face.material.map=col.texF; col.face.material.needsUpdate=true; } col.texF.needsUpdate=true;
 }
 function n3PasColScore(sc,c,dt,T){
-  var a=sc.uCiel.a.value, k=1-c.gris*.72, L=c.matL.emissiveIntensity, r=Math.max(0,c.aff/c.lim), dg=c.mort?0:Math.max(0,Math.min(1,(r-.8)/.12)), u=c.matS.userData.u, R=sc.rouge||(sc.rouge=new THREE.Color('#E0140A')), K=sc.coK||(sc.coK=new THREE.Color());
-  c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar((1.1+L*2.2)*Math.max(.05,1-c.gris)); c.matP.color.setScalar(k); c.matE.color.setScalar(k*(1-c.gris*.4)); u.uTe.value.set(c.j.c).lerp(R,dg); u.uEc.value=.05+dg*(.5+.5*Math.sin(T*6))*1.4+c.crise*2;
+  var a=sc.uCiel.a.value, k=1-c.gris*.30, L=c.matL.emissiveIntensity, r=Math.max(0,c.aff/c.lim), dg=c.mort?0:Math.max(0,Math.min(1,(r-.8)/.12)), u=c.matS.userData.u, R=sc.rouge||(sc.rouge=new THREE.Color('#E0140A')), K=sc.coK||(sc.coK=new THREE.Color());
+  c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar((1.1+L*2.2)*Math.max(.05,1-c.gris)); c.matP.color.setScalar(k); c.matE.color.setScalar(k*(1-c.gris*.25)); n3Griser(c,c.gris); u.uTe.value.set(c.j.c).lerp(R,dg); u.uEc.value=.05+dg*(.5+.5*Math.sin(T*6))*1.4+c.crise*2;
   c.lampe.value.set(c.G.position.x,c.G.position.y+TB3_S+sc.hp-.10,c.G.position.z,c.mort?0:(1.7+c.pulse*1.2)*(1.3-.3*a)); c.plafond.material.color.copy(c.plafond.material.userData.c).multiplyScalar(c.mort?.1:2.2+c.pulse); c.halo.material.opacity*=.55;
-  c.bern.position.y=-c.G.position.y; c.bern.visible=c.G.position.y>.35;
+  c.bern.position.y=-c.G.position.y; c.bern.visible=!sc.stade&&c.G.position.y>.35;
 }
 /* un bord sombre derrière les lettres : lisibles sur le ciel comme sur la fumée */
 function n3Contour(){
@@ -21774,6 +21786,225 @@ function n3Bulle(sc,txt,coul,taille){
 function n3Gouttes(K){
   K.go.material.dispose(); K.go.material=new THREE.MeshStandardMaterial({color:'#fff',roughness:.10,envMapIntensity:1.2}); K.go.material.onBeforeCompile=function(s){ s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor*(max(vColor.r,max(vColor.g,vColor.b))>1.6?1.:.24);diffuseColor.rgb=min(diffuseColor.rgb,vec3(1.));'); };
   var e=K.ec.material; e.metalness=0; e.roughness=.03; e.envMapIntensity=2.4; e.opacity=.44; e.emissiveIntensity=0;
+}
+
+/* ============================================================
+   CE QUI ARRIVE AU JOUEUR QUI PERD (idées de Wass, 27 décembre)
+   Au stade : l'arbitre arrive en courant et lui colle un carton rouge, ou un
+   ballon explose son score. À la mer : un requin croque sa jauge, ou un tsunami
+   l'emporte. Ensuite sa colonne devient grise, et le reste.
+   Les formes sont dans 3d/perdu.bin (refonte3d/perdu.py). Si elles ne sont pas
+   là, la jauge explose comme avant : rien ne casse.
+   Le choix ne dépend que de la partie : l'écran copié sur le PC montre la même chose.
+   ============================================================ */
+var N3_PERDRE={arbitre:{d:4.7,e:4.5},ballon:{d:3.1,e:1.25},requin:{d:4.7,e:4.6},tsunami:{d:4.9,e:4.9}};
+function n3PerduPret(){ return !!(N3.f&&N3.f.requin&&N3.f.ballon&&N3.f.arb_tenue&&N3.f.carton&&N3.f.algues); }
+function n3ChargerPerdu(){ return N3.perdu||(N3.perdu=n3Paquet('perdu.bin').then(function(){ return true; },function(){ N3.perdu=null; return false; })); }
+/* la table est ouverte : on va chercher les formes tranquillement, puis on prépare les programmes de la carte graphique */
+function n3PerduVenir(sc){
+  if(sc.perduOk||sc.lent) return; if(!n3PerduPret()){ n3ChargerPerdu().then(function(ok){ if(ok&&!sc.fini) setTimeout(function(){ n3PerduVenir(sc); },400); }); return; }
+  sc.perduOk=true; try{ n3PerduAtelier(sc); if(sc.toile.hote===sc&&sc.post){ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); } }catch(e){ sc.perduOk=false; if(window.console) console.info('fins de partie 3D',e&&e.message||e); return; }
+  Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.mort&&!c.trace&&!c.vif) n3PerduTrace(sc,c); });
+}
+function n3PerduAtelier(sc){
+  var A=sc.atelier={}; if(sc.stade){ A.arbitre=n3Arbitre(sc); A.ballons=[]; for(var i=0;i<3;i++){ var b=new THREE.Mesh(n3Geo('ballon'),A.matB||(A.matB=n3Matiere({}))); b.visible=false; b.castShadow=true; b.frustumCulled=false; b.scale.setScalar(.54); sc.monde.add(b); A.ballons.push(b); } }
+  else { A.requin=n3Requin(sc); A.vague=n3Vague(sc); }
+  A.matC=n3Matiere({});
+}
+/* laquelle ? les deux du décor, à tour de rôle ; plusieurs perdants d'un coup : la vague les prend tous, ou une volée de ballons */
+function n3PerduChoix(sc,data,n){
+  if(!sc.neuf||!sc.perduOk||sc.lent||!n) return null; var h=0, id=String(data.id||''), i, deja=data.js.filter(function(j){ return j.h; }).length-n; for(i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))%9973;
+  if(sc.perduVeut) return sc.perduVeut; if(n>1) return sc.stade?'ballon':'tsunami'; return (sc.stade?['arbitre','ballon']:['requin','tsunami'])[(h+deja)%2];
+}
+/* un joueur vient de tomber : il attend son tour */
+function n3PerduFile(sc,c){ c.vif=true; c.crise=.0001; (sc.perduF=sc.perduF||[]).push(c); sc.perduT0=sc.temps; tb3Face(c); tb3Son('crise2'); sc.actif=Math.max(sc.actif,sc.temps+14); }
+function n3PerduStop(sc,c){ if(sc.perduF) sc.perduF=sc.perduF.filter(function(x){ return x!==c; }); (sc.perdus||[]).slice().forEach(function(o){ o.l=o.l.filter(function(x){ return x!==c; }); if(!o.l.length){ n3PerduFinir(sc,o); } }); c.vif=false; n3PerduEffacer(c); }
+function n3PerduEffacer(c){ if(c.trace){ if(c.trace.parent) c.trace.parent.remove(c.trace); c.trace=null; } c.chiffres.visible=true; }
+function n3PerduFinir(sc,o){ sc.perdus=sc.perdus.filter(function(x){ return x!==o; }); try{ o.fin&&o.fin(); }catch(e){} }
+function n3PasPerdu(sc,dt,T){
+  var F=sc.perduF, K=sc.perduK; if(!sc.perdus) sc.perdus=[];
+  if(F&&F.length&&T>=(sc.perduT||0)){
+    if(!K) K=sc.stade?'ballon':'requin'; var P=N3_PERDRE[K], tous=K==='tsunami';
+    if(!tous||F.length>=(sc.perduN||1)||T>sc.perduT0+3.2){ var l=tous?F.splice(0):[F.shift()], o={k:K,l:l,t:0,c:l[0]}; sc.perduT=T+P.e; sc.drame=l[0].id; sc.perdus.push(o); n3PerduActes[K](sc,o); }
+  }
+  sc.perdus.slice().forEach(function(o){ var a=o.t; o.t+=dt; try{ o.pas(o.t,dt,a); }catch(e){ if(window.console) console.warn('fin de partie 3D',e); o.l.forEach(function(c){ if(!c.mort) tb3Boum(sc,c); c.vif=false; }); o.t=99; } if(o.t>=(o.d||N3_PERDRE[o.k].d+(o.k==='ballon'?1.2:0))){ o.l.forEach(function(c){ c.vif=false; }); n3PerduFinir(sc,o); } });
+}
+/* une fois, quand l'aiguille passe l'instant x */
+function n3Quand(a,t,x){ return a<x&&t>=x; }
+function n3Entre(t,a,b){ return tb3Doux((t-a)/(b-a)); }
+/* la colonne s'éteint pour de bon : cassée, ou vidée si la jauge reste debout */
+function n3Eteindre(sc,c,debout){
+  if(debout){ c.mort=true; c.crise=0; c.braise=0; c.debout=true; tb3Face(c); c.J.visible=true; c.reste.visible=false; } else { c.debout=false; tb3Casser(sc,c,false); }
+  if(!sc.lent) sc.coqE.peur=Math.max(1,sc.coqE.peur||0);
+}
+/* ce qui reste de l'histoire sur la colonne : un carton collé, ou des algues */
+function n3PerduTrace(sc,c,neuf){
+  if(!n3PerduPret()||c.trace) return; var m, A=sc.atelier||{}; A.matC=A.matC||n3Matiere({});
+  if(sc.stade){ if(!c.mort) return; n3Eteindre0(sc,c); m=new THREE.Mesh(n3Geo('carton'),A.matC); m.position.set(.10,sc.hp*.50,TB3_R+.05); m.rotation.set(0,0,-.13); m.castShadow=true; m.scale.setScalar(Math.min(1.15,sc.hp*.80)); c.J.add(m); }
+  else { m=new THREE.Mesh(n3Geo('algues'),A.matC); c.G.add(m); } c.trace=m; if(neuf) c.traceT=0;
+}
+function n3Eteindre0(sc,c){ c.debout=true; c.J.visible=true; c.reste.visible=false; c.coiffe.visible=true; if(c.coiffe.parent!==c.J){ sc.projectiles=sc.projectiles.filter(function(p){ return p.c!==c; }); c.J.add(c.coiffe); } c.coiffe.position.set(0,sc.hp,0); c.coiffe.rotation.set(0,0,0); }
+/* le joueur touché devient gris : bois, laiton, chiffres, barrette */
+function n3Griser(c,k){ [c.matP,c.matE,c.matS,c.matC].forEach(function(m){ m.userData.u.uGr.value=k; }); }
+
+/* où regarde la caméra pendant l'histoire : décalage vers le joueur, hauteur, recul */
+var N3_VUE={arbitre:[.10,-.45,.97],ballon:[.24,-.30,.90],requin:[.16,-.20,1.0],tsunami:[0,.35,1.12]};
+function n3PerduVue(sc,o,B){ var r=N3_VUE[o.k], q=o.c.G.position, m=sc.rangs>1?.45:1; return {x:B.x+(q.x-B.x)*r[0]*m,y:B.y+r[1]*m,z:B.z,d:B.d*(1+(r[2]-1)*m),pit:B.pit+(o.k==='arbitre'?.035:0),yaw:0,ox:B.ox,oy:B.oy}; }
+
+/* ---------- l'eau et l'herbe qui giclent ---------- */
+function n3Goutte(sc,x,y,z,vx,vy,vz,s,c,g,vie){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); sc.gouttes.push({p:new THREE.Vector3(x,y,z),v:new THREE.Vector3(vx,vy,vz),s:s,c:c,vie:vie||9,t:0,g:g||9.8}); }
+function n3Gerbe(sc,x,z,f,y){
+  if(sc.lent) return; var A=sc.uCiel.a.value, c=new THREE.Color(.50+.42*A,.62+.32*A,.86+.16*A), n=Math.round([18,30,48,78][sc.qual]*Math.min(1.5,f)), i, a, k; y=y||0; if(y<.3) tb3Impact(sc,x,z,1.6*f);
+  for(i=0;i<n;i++){ a=Math.random()*6.283; k=Math.random(); n3Goutte(sc,x+Math.cos(a)*(.2+.7*f*k),y+.05,z+Math.sin(a)*(.2+.7*f*k),Math.cos(a)*tb3Alea(.7,3.1)*f,tb3Alea(3.0,8.6)*Math.sqrt(f)*(1-.5*k),Math.sin(a)*tb3Alea(.7,3.1)*f,Math.random()<.2?tb3Alea(.05,.085):tb3Alea(.014,.045),c); }
+  for(i=0;i<[3,5,8,11][sc.qual]*Math.min(1.5,f);i++){ a=Math.random()*6.283; tb3Fume(sc,{x:x+Math.cos(a)*.6*f,y:y+.2,z:z+Math.sin(a)*.5*f,vx:Math.cos(a)*tb3Alea(.4,1.7)*f,vy:tb3Alea(1.8,4.6)*Math.sqrt(f),vz:Math.sin(a)*tb3Alea(.3,1.2)*f,s0:.45*f,s1:tb3Alea(1.5,2.6)*f,vie:tb3Alea(.55,1.15),a:.62,c0:[.62+.42*A,.66+.32*A,.80+.22*A],c1:[.50+.40*A,.56+.32*A,.74+.24*A],add:0}); }
+}
+function n3Mottes(sc,x,z,f){ if(sc.lent) return; for(var i=0;i<[3,5,7,9][sc.qual]*f;i++){ var v=Math.random(); n3Goutte(sc,x+tb3Alea(-.1,.1),.04,z+tb3Alea(-.1,.1),tb3Alea(-1.3,1.3)*f,tb3Alea(1.2,3.4),tb3Alea(-1,1)*f,tb3Alea(.014,.036),new THREE.Color(.03+.05*v,.20+.22*v,.03),9.8); } }
+
+/* ---------- un chemin : une ligne de points, et la place exacte à telle distance du départ ---------- */
+function n3Chemin(l){ var L=[0], i; for(i=1;i<l.length;i++) L.push(L[i-1]+l[i].distanceTo(l[i-1])); return {p:l,l:L,n:L[L.length-1]}; }
+function n3Sur(ch,d,p,f){ var L=ch.l, P=ch.p, n=P.length, a=0, b=n-1, m; d=Math.max(-20,d); if(d<=0){ f.subVectors(P[1],P[0]).normalize(); p.copy(P[0]).addScaledVector(f,d); return; } if(d>=ch.n){ f.subVectors(P[n-1],P[n-2]).normalize(); p.copy(P[n-1]).addScaledVector(f,d-ch.n); return; } while(b-a>1){ m=(a+b)>>1; if(L[m]<=d) a=m; else b=m; } var k=(d-L[a])/(L[b]-L[a]||1); p.lerpVectors(P[a],P[b],k); f.subVectors(P[Math.min(n-1,b+1)],P[Math.max(0,a-1)]).normalize(); }
+
+/* ============================================================ LE REQUIN */
+function n3Requin(sc){
+  var d=N3.f.requin, P=d.piv, B=d.noms.map(function(n,i){ var b=new THREE.Bone(); b.position.set(P[i][0],P[i][1],P[i][2]); return b; }), g=new THREE.Group(), K=1.16; B[5].position.set(P[5][0]-P[0][0],P[5][1]-P[0][1],P[5][2]-P[0][2]); B[0].add(B[5]); for(var i=0;i<5;i++) g.add(B[i]);
+  var m=new THREE.SkinnedMesh(n3Geo('requin'),n3Matiere({})); g.add(m); g.updateMatrixWorld(true); m.bind(new THREE.Skeleton(B)); m.frustumCulled=false; m.castShadow=true; g.os=B; g.x=P.slice(0,5).map(function(p){ return P[0][0]-p[0]; }); g.k=K; g.visible=false; sc.monde.add(g); return g;
+}
+/* chaque vertèbre se pose sur le chemin, à sa distance de la tête : le corps se courbe tout seul */
+function n3RequinPose(sc,q,ch,d,T,nage,gueule){
+  var V=q.V||(q.V={p:new THREE.Vector3(),f:new THREE.Vector3(),h:new THREE.Vector3(),b:new THREE.Vector3(),u:new THREE.Vector3(),m:new THREE.Matrix4(),e:new THREE.Vector3()}), k=q.k, i;
+  for(i=0;i<5;i++){ n3Sur(ch,d-q.x[i]*k,V.p,V.f); V.h.set(V.f.x,0,V.f.z); if(V.h.lengthSq()<1e-5) V.h.set(1,0,0); V.h.normalize(); V.b.set(-V.h.z,0,V.h.x); /* à droite du requin */ V.u.crossVectors(V.b,V.f).normalize();
+    var o=Math.sin(T*9-i*1.05)*nage*(.06+.10*i), an=Math.cos(T*9-i*1.05)*nage*(.05+.07*i); V.p.addScaledVector(V.b,o); V.f.addScaledVector(V.b,-an).normalize(); V.b.crossVectors(V.f,V.u).normalize(); V.m.makeBasis(V.f,V.u,V.b); var b=q.os[i]; b.quaternion.setFromRotationMatrix(V.m); b.position.copy(V.p); b.scale.setScalar(k); }
+  /* au repos la gueule est ouverte de 30° : 0 la ferme, 1 l'ouvre en grand */
+  q.os[5].rotation.set(0,0,.54-gueule*.86); q.os[0].rotateZ(gueule*.20-.04);
+}
+/* il mord : le verre éclate dans sa gueule, le jus gicle, le couvercle part avec lui */
+function n3Croquer(sc,c,dx,dz){
+  var g=c.G.position, y=g.y+TB3_S, hp=sc.hp, i, a, coul=new THREE.Color(n3Franc(c.j.c)); n3Eteindre(sc,c,false); c.coiffe.visible=false;
+  for(i=0;i<sc.nEclats*.55;i++){ if(sc.eclats.length>=sc.nEclats) sc.eclats.shift(); a=Math.random()*6.283; sc.eclats.push({p:new THREE.Vector3(g.x+Math.cos(a)*TB3_R*.8,y+Math.random()*hp,g.z+Math.sin(a)*TB3_R*.8),v:new THREE.Vector3(Math.cos(a)*tb3Alea(1,3.4)+dx*2.4,tb3Alea(.8,4.6),Math.sin(a)*tb3Alea(1,3)+dz*1.4+.8),r:new THREE.Euler(Math.random()*6,Math.random()*6,0),w:new THREE.Vector3(tb3Alea(-15,15),tb3Alea(-15,15),tb3Alea(-15,15)),s:tb3Alea(.08,.26)}); }
+  for(i=0;i<sc.nGouttes*.5;i++){ a=Math.random()*6.283; n3Goutte(sc,g.x+Math.cos(a)*.5,y+Math.random()*hp*.8,g.z+Math.sin(a)*.5,Math.cos(a)*tb3Alea(.6,3.2)+dx*2.2,tb3Alea(1.4,6),Math.sin(a)*tb3Alea(.6,2.6)+dz*1.2+.5,tb3Alea(.03,.10),coul.clone().multiplyScalar(1.05),10.5); }
+  sc.secousse=.62; sc.ralenti=.26; c.recV+=dx*4.4; tb3Son('croc');
+  Object.keys(sc.cols).forEach(function(q){ var o=sc.cols[q]; if(o===c||o.mort) return; o.tvx+=dx*1.6; o.ag=1; });
+}
+/* ============================================================ LA VAGUE : un rouleau de mer entier, qui se dresse, se ferme et casse */
+function n3Vague(sc){
+  var nu=[44,60,84,108][sc.qual], nx=[40,56,80,110][sc.qual], g=new THREE.BufferGeometry(), P=[], I=[], i, j; for(j=0;j<=nx;j++) for(i=0;i<=nu;i++) P.push(i/nu,j/nx*2-1,0); for(j=0;j<nx;j++) for(i=0;i<nu;i++){ var a=j*(nu+1)+i, b=a+nu+1; I.push(a,b,a+1,a+1,b,b+1); } g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I);
+  var C=sc.uCiel, u={t:{value:0},zc:{value:-60},H:{value:0},cu:{value:0},la:{value:30},ec:{value:0},o:{value:1},tV:{value:n3Vagues()},a:C.a,rS:C.rS,dS:C.dS,tFond:C.tFond,zFond:C.zFond,st:C.st};
+  var m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,transparent:true,
+    vertexShader:'uniform float t,zc,H,cu,la;varying vec3 vP,vN;varying vec2 vS;varying float vH,vL;'
+      +'float hn(float x){return sin(x*.31+1.3)*.5+sin(x*.83+t*.25)*.3+sin(x*1.9-t*.4)*.2;}'
+      /* s : le long de la coupe. Dos, crête, lèvre dessus, lèvre dessous, face, pied */
+      +'vec2 coupe(float s,float x,out float l){float n=hn(x),h=H*(.94+.10*n)*(1.-.30*pow(abs(x)/la,3.)),z0=zc+n*1.1-pow(abs(x)/la,2.)*5.,k=clamp(cu+.22*hn(x*1.7+4.),0.,1.);vec2 c=vec2(z0+.40*h,.50*h),r=vec2(.40*h,.50*h);l=0.;float pi=3.14159,f0=pi*.5,ft=f0-k*1.75;'
+      +'if(s<.32){float q=s/.32;return vec2(c.x-(1.-q)*(5.+h*2.3)*(1.-.35*q),h*pow(smoothstep(0.,1.,q*.94+.06*q*q),1.15));}'
+      +'if(s<.46){float q=(s-.32)/.14,f=mix(f0,ft,q);l=q;return c+r*vec2(cos(f),sin(f))*vec2(1.+.30*q,1.)+vec2(k*h*.10*q,0.);}'
+      +'if(s<.56){float q=(s-.46)/.10,f=mix(ft,f0,q);l=1.-q;float e=1.-.13*q;return c+r*e*vec2(cos(f),sin(f))*vec2(1.+.30*(1.-q),1.)+vec2(k*h*.10*(1.-q),0.);}'
+      +'if(s<.90){float q=(s-.56)/.34,f=mix(f0,pi*1.5,q);return c+r*mix(.87,1.,q)*vec2(cos(f)*(1.-.12*sin(q*pi)),sin(f));}'
+      +'float q=(s-.90)/.10;return vec2(c.x+q*(1.2+h*.55),mix(.0,-.06,q));}'
+      +'void main(){float s=position.x,x=position.y*la,l,l2,e=.006;vec2 p=coupe(s,x,l),ps=coupe(min(1.,s+e),x,l2)-coupe(max(0.,s-e),x,l2),px=(coupe(s,x+.25,l2)-coupe(s,x-.25,l2))*2.;vec3 S=vec3(0.,ps.y,ps.x),X=vec3(1.,px.y,px.x);vN=normalize(cross(X,S)+vec3(0.,1e-5,0.));vP=vec3(x,p.y,p.x);vS=vec2(s,x);vH=p.y/max(H,.01);vL=l;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}',
+    fragmentShader:'precision highp float;varying vec3 vP,vN;varying vec2 vS;varying float vH,vL;uniform sampler2D tV;uniform float t,H,cu,ec,o;'+N3_CIEL+TB3_BRUIT
+      +'void main(){vec3 V=normalize(cameraPosition-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;float av=step(.45,vS.x);'
+      /* l'eau est aspirée vers le haut de la face */
+      +'vec2 q=vec2(vP.x*.16,vS.x*5.2*.55+t*.55);vec3 v1=texture2D(tV,q).rgb-.5,v2=texture2D(tV,q*vec2(2.7,1.6)+vec2(.3,t*.4)).rgb-.5,v3=texture2D(tV,vP.xz*.11+t*.02).rgb-.5;N=normalize(N+vec3(v1.x*.55+v2.x*.40,v1.y*.30+v2.y*.24,0.)*(.35+.65*av));'
+      +'float nv=max(dot(N,V),0.),F=.03+.97*pow(1.-nv,5.);vec3 R=reflect(-V,N);R.y=abs(R.y)+.02;vec3 ci=n3Ciel(normalize(R),3.);'
+      /* le soleil est derrière : la crête, plus mince, s'allume en vert */
+      +'float mi=smoothstep(.30,1.02,vH)*(.55+.45*av),so=.35+.65*pow(max(dot(-V,dS),0.),3.);vec3 pr=mix(vec3(.003,.030,.070),vec3(.008,.100,.145),smoothstep(-.3,.35,v1.z+v2.z*.5));pr=mix(pr,vec3(.030,.40,.36)*(.55+1.1*so),mi*mi*mix(.35,1.,a));pr*=mix(vec3(.22,.28,.50),vec3(1.),a);vec3 c=mix(pr,ci,min(F*1.05,.85));'
+      /* l'écume : la lèvre, les traînées de la face, le bouillon du pied */
+      +'float w1=texture2D(tV,vec2(vP.x*.115+.02*sin(vS.x*30.),vS.x*1.35+t*.10)).z-.5,w2=texture2D(tV,vec2(vP.x*.37+.3,vS.x*4.1+t*.27)).z-.5,w3=texture2D(tV,vec2(vP.x*1.05+.6,vS.x*10.5+t*.62)).z-.5,br=.5+w1*.95+w2*.62+w3*.42,fil=1.-smoothstep(.0,.085,abs(w1+w2*.55+w3*.22)),e=fil*(.30+.45*smoothstep(-.1,.35,w2+w3))*mix(.35,1.,av);e=max(e,smoothstep(.55,.98,vL*1.05+(br-.5)*.85));e=max(e,smoothstep(.30,.02,vH+(br-.5)*.50)*av);e=max(e,smoothstep(.95,1.02,vH+(br-.5)*.10)*.85);e=max(e,smoothstep(1.02-ec*1.15,1.30-ec*1.05,br+.22));e=clamp(e,0.,1.);'
+      +'float cl=clamp(.46+.42*N.y+w2*1.5+w3*1.7+w1*.6,0.,1.);vec3 bl=mix(vec3(.30,.33,.50),vec3(1.10,.90,.80),cl)*mix(.15,.98,a);c=mix(c,bl,e);c=mix(c,n3Ciel(normalize(vec3(-V.x,.02,-V.z)),4.),smoothstep(46.,150.,length(cameraPosition-vP))*.75);float al=o*smoothstep(.0,.05,vS.x)*smoothstep(1.,.965,vS.x);if(o<.99)al*=smoothstep(1.-o-.25,1.-o+.15,br*.6+e*.4);gl_FragColor=vec4(c,al);}'}));
+  m.frustumCulled=false; m.renderOrder=55; m.visible=false; m.u=u; sc.scene.add(m); return m;
+}
+/* ============================================================ L'ARBITRE : le coq du jeu, tout blanc, en jaune et noir, avec de vraies pattes qui courent */
+function n3Arbitre(sc){
+  var g0=n3Geo('coq_corps'), cl=['arb_corps','arb_pd','arb_pg'], i; if(!N3.geo.arb_corps){ var ix=g0.index.array, si=g0.attributes.skinIndex.array, sw=g0.attributes.skinWeight.array, po=g0.attributes.position.array, L=[[],[],[]]; for(i=0;i<ix.length;i+=3){ var a=ix[i], w=si[a*4]===0&&sw[a*4]>200?(po[a*3+2]>0?1:2):0; L[w].push(ix[i],ix[i+1],ix[i+2]); }
+    cl.forEach(function(n,k){ var g=N3.geo[n]=new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(new Uint32Array(L[k]),1)); Object.keys(g0.attributes).forEach(function(q){ g.setAttribute(q,g0.attributes[q]); }); g.boundingSphere=g0.boundingSphere; }); }
+  var q=n3Coq(sc), G=new THREE.Group(), d=N3.f.coq_corps, pt=d.piv[d.noms.indexOf('tete')], M=n3Matiere({}); q.peau.geometry=N3.geo.arb_corps; n3Robe(q,1); G.add(q); q.G=G;
+  q.pattes=[['arb_pd',.10],['arb_pg',-.10]].map(function(p){ var h=new THREE.Group(), m=new THREE.Mesh(N3.geo[p[0]],q.matiere); h.position.set(.028,.31,p[1]); m.position.set(-.028,-.31,-p[1]); m.frustumCulled=false; m.castShadow=true; h.add(m); q.add(h); return h; });
+  var te=new THREE.Mesh(n3Geo('arb_tenue'),M); te.castShadow=true; te.frustumCulled=false; q.corps.add(te); var si2=new THREE.Mesh(n3Geo('arb_sifflet'),M); si2.position.set(-pt[0],-pt[1],-pt[2]); si2.frustumCulled=false; q.tete.add(si2);
+  q.ailes.forEach(function(a,k){ a.position.z+=k?-.036:.036; a.rotation.order='ZXY'; }); var ca=q.carton=new THREE.Mesh(n3Geo('carton'),M); ca.scale.setScalar(.40); ca.castShadow=true; ca.frustumCulled=false; ca.visible=false; q.add(ca);
+  G.visible=false; G.scale.setScalar(2.05); sc.monde.add(G); return q;
+}
+/* ses gestes : course (0 à 1), carton levé (0 à 1), souffle dans le sifflet */
+function n3ArbitrePose(sc,q,T,dt,cours,leve,siffle){
+  var w=T*19, s=Math.sin(w), b=Math.abs(Math.cos(w))*cours; q.pattes[0].rotation.z=s*1.02*cours; q.pattes[1].rotation.z=-s*1.02*cours; q.position.y=b*.085; q.corps.rotation.z=-.20*cours+.10*leve+siffle*.03*Math.sin(T*60); q.corps.rotation.x=s*.05*cours;
+  q.cou.rotation.z=.16*cours+.10*leve+Math.sin(w*2)*.05*cours; q.tete.rotation.z=.05*cours+siffle*.05; q.cou.scale.y=1+siffle*.05; q.queue.rotation.z=-.10*cours+Math.sin(w*2+1)*.07*cours; q.barb.forEach(function(x,i){ x.rotation.z=Math.sin(w*2+i)*.22*cours; });
+  /* l'aile du côté de la caméra porte le carton ; l'autre bat la cadence */
+  var bat=.20*cours*(1+Math.sin(w)), k=q.main||0, sg=k?-1:1; q.ailes[k].rotation.x=-sg*(leve*2.62+bat*(1-leve)); q.ailes[1-k].rotation.x=sg*(bat+leve*.12); q.ailes[k].rotation.z=-.62*leve; /* l'aile levée part vers l'avant */ n3FinCoq({},q,T);
+}
+
+/* ============================================================ LES QUATRE HISTOIRES */
+var n3PerduActes={
+  /* il traverse la pelouse, siffle, lève le carton ; le carton part et se colle sur la jauge, qui se vide */
+  arbitre:function(sc,o){
+    var c=o.c, g=c.G.position, q=sc.atelier.arbitre, G=q.G, devant=0; Object.keys(sc.cols).forEach(function(k){ devant=Math.max(devant,sc.cols[k].G.position.z); });
+    var cote=g.x>-.4?1:-1, bas=g.y<2, z=devant+(bas?1.95:2.35), x1=g.x-cote*(bas?1.86:1.30), x0=-cote*((sc.demi||9)+1.4), px=x0, tr=1.12+Math.min(.42,Math.abs(x0-x1)*.022), ca=q.carton, V=new THREE.Vector3(), W=new THREE.Vector3(), Q=new THREE.Quaternion(), vol=null; if(Math.abs(x0-x1)<6) x0=x1-cote*6; var x2=x0; /* il reste du côté du milieu : on le voit en entier, même si le joueur est au bord */
+    G.visible=true; ca.visible=false; q.main=cote>0?0:1; o.fin=function(){ G.visible=false; ca.visible=false; if(ca.parent!==q) q.add(ca); }; tb3Son('sifflet1');
+    o.pas=function(t,dt,a){
+      var T=sc.temps, k=Math.min(1,t/tr), va=t<tr?1-Math.pow(1-k,1.3):1, cours=t<tr-.12?1:Math.max(0,1-(t-tr+.12)/.18), leve=n3Entre(t,1.62,1.90)*(1-n3Entre(t,2.72,3.0)), dep=t>3.12, face=cote>0?0:Math.PI, si=(t>1.46&&t<2.10)?1:0;
+      if(dep){ var u=(t-3.12)/1.35; cours=Math.min(1,(t-3.12)/.15); px=x1-cote*u*u*Math.abs(x1-x2)*.8-cote*u*2.4; face+=Math.PI*n3Entre(t,3.02,3.26)*(cote>0?-1:1); } else px=x0+(x1-x0)*va;
+      G.position.set(px,0,z); var but=face-cote*(dep?0:.42*(1-cours*.55)+.10*leve), dr=but-G.rotation.y; G.rotation.y=t<.05?but:G.rotation.y+dr*Math.min(1,dt*(dep?14:9)); n3ArbitrePose(sc,q,T,dt,cours,leve,si); if(cours>.5&&(o.pa=(o.pa||0)-dt)<=0){ o.pa=.165; n3Mottes(sc,px-cote*.1,z,.8); }
+      if(n3Quand(a,t,1.48)) tb3Son('sifflet2'); if(n3Quand(a,t,1.72)) ca.visible=true;
+      if(n3Quand(a,t,1.90)) tb3Envol(sc,c,'Carton rouge','#FF7A66',1.15,.1); if(n3Quand(a,t,3.85)) tb3Envol(sc,c,'Éliminé','#FF7A66',1.2,.1);
+      if(ca.visible&&!vol&&ca.parent===q){ /* au bout de l'aile levée */ q.updateMatrixWorld(true); q.ailes[q.main].dedans.updateWorldMatrix(true,false); V.set(-.10,.02,q.main?-.60:.60).applyMatrix4(q.ailes[q.main].dedans.matrixWorld); q.worldToLocal(V); ca.position.copy(V); ca.position.y+=.06; ca.rotation.set(0,(1-n3Entre(t,1.72,2.02))*4.2+cote*.42,Math.sin(T*7)*.05); ca.scale.setScalar(.42*n3Entre(t,1.72,1.88)); }
+      if(!vol&&t>=2.66){ sc.monde.updateMatrixWorld(true); ca.getWorldPosition(V); ca.getWorldQuaternion(Q); sc.monde.add(ca); ca.position.copy(V); ca.quaternion.copy(Q); vol={p:V.clone(),e:.42*2.05,q:Q.clone()}; tb3Son('carton'); }
+      if(vol&&!c.trace){ var u2=Math.min(1,(t-2.66)/.38), e=u2*u2*(3-2*u2), S=Math.min(1.15,sc.hp*.80); W.set(.10,sc.hp*.50,TB3_R+.05); c.J.localToWorld(W); ca.position.lerpVectors(vol.p,W,e); ca.position.y+=Math.sin(u2*Math.PI)*1.1; ca.position.z+=Math.sin(u2*Math.PI)*1.3; ca.scale.setScalar(vol.e+(S-vol.e)*e); ca.rotation.set(0,0,-.13); ca.rotateY((1-e)*9.4*cote);
+        if(u2>=1){ ca.visible=false; q.add(ca); n3Eteindre(sc,c,true); n3PerduTrace(sc,c,true); c.recV-=cote*2.2; c.choc=.12; sc.secousse=.34; tb3Son('claque'); n3Mottes(sc,g.x,g.z+1,.5); } }
+    }; },
+
+  /* un tir à bout portant : le ballon passe à côté de la caméra, les chiffres volent, la jauge explose */
+  ballon:function(sc,o){
+    var c=o.c, g=c.G.position, b=sc.atelier.ballons.filter(function(x){ return !x.visible; })[0]||sc.atelier.ballons[0], C=sc.cam.position, s=g.x>0?-1:1, r=.54, B=new THREE.Vector3(g.x,g.y+1.08,g.z+TB3_P/2+r+.04), A=new THREE.Vector3(g.x+s*Math.min(4.6,(sc.demi||9)*.55),Math.max(.6,C.y-3.2),C.z-3.0), M=new THREE.Vector3(g.x+s*2.6,g.y+3.0,(A.z+B.z)*.5), v=null, bouts=[], t1=.94, rebond=0;
+    o.fin=function(){ b.visible=false; bouts.forEach(function(m){ sc.monde.remove(m.o); }); c.chiffres.visible=true; };
+    o.pas=function(t,dt,a){
+      if(n3Quand(a,t,.24)){ tb3Son('tir'); b.visible=true; } if(t<.24) return;
+      if(t<t1){ var u=(t-.24)/(t1-.24), i=1-u; b.position.set(A.x*i*i+2*M.x*u*i+B.x*u*u,A.y*i*i+2*M.y*u*i+B.y*u*u,A.z*i*i+2*M.z*u*i+B.z*u*u); b.rotation.x-=dt*15; b.rotation.y+=dt*6*s; return; }
+      if(!v){ v=new THREE.Vector3(s*tb3Alea(1.6,2.6),tb3Alea(3.4,4.4),tb3Alea(4.2,5.2)); b.position.copy(B); n3ScoreEnMorceaux(sc,c,bouts); c.chiffres.visible=false; c.recV+=s*1.4; tb3Boum(sc,c); }
+      v.y-=9.8*dt; b.position.addScaledVector(v,dt); b.rotation.x+=dt*v.z*1.6; b.rotation.z-=dt*v.x*1.6; if(b.position.y<r&&v.y<0){ b.position.y=r; if(v.y<-1.2){ tb3Son('rebond'); n3Mottes(sc,b.position.x,b.position.z,.6); } v.y*=-.58; v.x*=.86; v.z*=.86; } if(b.position.z>C.z-1) b.visible=false;
+      bouts.forEach(function(m){ m.v.y-=9.8*dt; m.o.position.addScaledVector(m.v,dt); m.o.rotation.x+=m.w.x*dt; m.o.rotation.y+=m.w.y*dt; m.o.rotation.z+=m.w.z*dt; if(m.o.position.y<.22&&m.v.y<0){ m.o.position.y=.22; m.v.y*=-.42; m.v.x*=.72; m.v.z*=.72; m.w.multiplyScalar(.6); } m.o.scale.setScalar(m.e*(1-n3Entre(t,t1+1.5,t1+1.95))); });
+      if(n3Quand(a,t,t1+1.25)){ c.chiffres.visible=true; c.choc=.35; }
+    }; },
+
+  /* l'aileron passe devant, tourne autour de sa proie, disparaît ; puis il jaillit de derrière, gueule ouverte, face à nous */
+  requin:function(sc,o){
+    var c=o.c, g=c.G.position, q=sc.atelier.requin, k=q.k, s=g.x>-.4?1:-1, l=[], i, u, dev=0; Object.keys(sc.cols).forEach(function(n){ dev=Math.max(dev,sc.cols[n].G.position.z); });
+    var devant=g.y<2, serre=sc.rangs>1&&devant, B=new THREE.Vector3(g.x,g.y+TB3_S+sc.hp*.50+.40*k,g.z-.46*k), rec=serre?2.9:4.7, y0=-2.7, fz=dev+2.5, dz=devant?0:dev-g.z;
+    /* la nage, vue de haut : devant tout le monde, puis le tour de la colonne */
+    var T0=[[-8.2,fz-g.z+.7],[-4.2,fz-g.z+.15],[-.6,fz-g.z],[2.3,1.3+dz*.4],[2.9,-1.9],[1.9,-rec-.9],[.85,-rec-.75],[.55,-rec]].map(function(p){ return new THREE.Vector3(g.x+s*p[0],0,g.z+p[1]); }), cu=new THREE.CatmullRomCurve3(T0,false,'centripetal'), N0=54; cu.getSpacedPoints(N0).forEach(function(p,n){ u=n/N0; p.y=-1.50-1.2*n3Entre(u,.50,.72); l.push(p); });
+    /* le bond : une parabole qui part de sous l'eau, passe par la jauge et retombe devant */
+    var n0=l.length, P0=l[n0-1]; P0.y=y0; var tb=.62, vz=(B.z-P0.z)/tb, z1=dev+3.9, tr=(z1-B.z)/vz, A=B.y-y0, C=B.y+.4, g2=(tr*A/tb+C)/(tr*(tb+tr)), vy=(A-g2*tb*tb)/tb, vx=(B.x-P0.x)/tb, dur=tb+tr+.75, N1=64; for(i=1;i<=N1;i++){ u=i/N1*dur-tb; l.push(new THREE.Vector3(B.x+vx*u*(u<0?1:1.5),B.y+vy*u-g2*u*u,B.z+vz*u)); }
+    var ch=n3Chemin(l), Ln=ch.l[n0-1], t0=2.02, tm=t0+tb, eau1=false, eau2=false; o.d=t0+tb+tr+1.15; q.visible=true; o.fin=function(){ q.visible=false; }; tb3Son('aileron');
+    o.pas=function(t,dt,a){
+      var d, w, T=sc.temps, gu, te=q.os[0].position, p=q.os[1].position; if(t<t0) d=Ln*(1-Math.pow(1-t/t0,1.12)); else { w=Math.min(N1-.001,(t-t0)/dur*N1); i=Math.floor(w); d=ch.l[n0-1+i]+(ch.l[n0+i]-ch.l[n0-1+i])*(w-i); }
+      gu=t<t0?.10:t<tm-.04?n3Entre(t,t0+.04,t0+.34)*1.12:1.12*(1-n3Entre(t,tm-.04,tm+.055)); n3RequinPose(sc,q,ch,d,T,t<t0?.9:t<tm?.25:.6,gu);
+      if(t<t0&&p.y>-1.62&&(o.si=(o.si||0)-dt)<=0){ o.si=.085; tb3Impact(sc,p.x,p.z,.42); for(i=0;i<2+sc.qual;i++) n3Goutte(sc,p.x+tb3Alea(-.15,.15),.05,p.z+tb3Alea(-.12,.12),-s*tb3Alea(.2,1.2),tb3Alea(.6,1.9),tb3Alea(-.9,.9),tb3Alea(.010,.026),new THREE.Color(.86,.93,1.)); }
+      if(!eau1&&t>t0&&te.y>-.5){ eau1=true; n3Gerbe(sc,te.x,te.z,1.3); tb3Son('plouf'); } if(eau1&&t<tm+.12&&(o.so=(o.so||0)-dt)<=0){ o.so=.06; n3Gerbe(sc,P0.x+(B.x-P0.x)*.3,P0.z+(B.z-P0.z)*.3,.45); /* l'eau ruisselle de sa gueule */ for(i=0;i<3+sc.qual*2;i++) n3Goutte(sc,te.x+tb3Alea(-.8,.8),te.y-tb3Alea(.3,.9),te.z+tb3Alea(-.4,.9),tb3Alea(-.6,.6),tb3Alea(-.4,1),tb3Alea(1,3),tb3Alea(.012,.034),new THREE.Color(.86,.93,1.)); }
+      if(n3Quand(a,t,tm-.13)) sc.ralenti=Math.max(sc.ralenti,.46); /* un temps suspendu, la jauge entre ses dents */
+      if(n3Quand(a,t,tm+.02)){ n3Croquer(sc,c,s*.25,1.4); tb3Envol(sc,c,'Éliminé','#FF7A66',1.2,.1); }
+      if(!eau2&&t>tm+.2&&te.y<.4){ eau2=true; n3Gerbe(sc,te.x,te.z,1.7); tb3Son('plouf'); sc.secousse=Math.max(sc.secousse,.42); } if(eau2&&q.os[4].position.y>-.4&&(o.s2=(o.s2||0)-dt)<=0){ o.s2=.07; n3Gerbe(sc,te.x*.4+q.os[3].position.x*.6,te.z*.5+q.os[3].position.z*.5,.5); }
+      if(q.visible&&t>tm+.5&&q.os[4].position.y<-1.5) q.visible=false;
+    }; },
+
+  /* la mer se lève derrière tout le monde, passe, et n'emporte que les perdants */
+  tsunami:function(sc,o){
+    var m=sc.atelier.vague, u=m.u, haut=0, dev=0, fond=0; Object.keys(sc.cols).forEach(function(k){ var p=sc.cols[k].G.position; haut=Math.max(haut,p.y); dev=Math.max(dev,p.z); fond=Math.min(fond,p.z); }); var HM=haut+TB3_S+sc.hp+(haut>2?2.4:3.9), tc=2.05, LE=sc.lentille={o:0,y:1.2,m:0}; m.visible=true; u.la.value=Math.max(26,(sc.demi||9)*3.4); u.o.value=1; u.ec.value=0; o.fin=function(){ m.visible=false; sc.lentille=null; sc.coqE.fort=0; if(sc.uMer.ecu) sc.uMer.ecu.value=0; }; tb3Son('vague');
+    o.pas=function(t,dt,a){
+      u.t.value=sc.temps; var k=Math.min(1,t/tc), e=Math.pow(k,1.25);
+      if(t<tc){ u.zc.value=-52+(fond-2.6-HM*.55+52)*e; u.H.value=HM*(.16+.84*n3Entre(t,0,tc*.92)); u.cu.value=n3Entre(t,tc*.52,tc*1.02); u.ec.value=.10*n3Entre(t,tc*.7,tc); }
+      else { var q2=Math.min(1,(t-tc)/.46); u.zc.value=fond-2.6-HM*.55+(dev-fond+HM*.55+9)*q2*q2*(.4+.6*q2)+q2*2.4; u.H.value=HM*(1-.42*q2); u.cu.value=1; u.ec.value=Math.min(1,.10+q2*1.6); }
+      /* elle arrive jusqu'à nous : l'écran passe sous l'eau, puis elle se retire en laissant des gouttes */
+      LE.o=n3Entre(t,tc+.09,tc+.25); LE.y=1.25-1.55*n3Entre(t,tc+.72,tc+1.42); LE.m=n3Entre(t,tc+.3,tc+.4)*(1-n3Entre(t,tc+1.5,tc+2.7)); if(t>tc+1.45) LE.o=0; if(t>tc+.5) m.visible=false;
+      if(sc.uMer.ecu) sc.uMer.ecu.value=n3Entre(t,tc+.30,tc+.5)*(1-n3Entre(t,tc+1.5,tc+2.8));
+      if(t<tc&&t>.35&&(o.br=(o.br||0)-dt)<=0){ o.br=sc.qual>1?.045:.09; var x=tb3Alea(-1,1)*(sc.demi||9)*1.2, hh=u.H.value; tb3Fume(sc,{x:x,y:hh*.98,z:u.zc.value+hh*.42,vx:0,vy:.6,vz:tb3Alea(1.5,3.5),s0:.5,s1:tb3Alea(1.4,2.6),vie:.8,a:.42,c0:[.96,.88,.86],c1:[.7,.66,.74],add:0}); }
+      /* elle frappe : les gerbes montent contre chaque colonne, tout le monde tangue */
+      if(n3Quand(a,t,tc+.10)){ sc.secousse=1; tb3Son('fracas'); sc.coqE.peur=1.6; sc.coqE.fort=3.2; Object.keys(sc.cols).forEach(function(id,i){ var c=sc.cols[id], p=c.G.position; n3Gerbe(sc,p.x,p.z+.4,.8,p.y+1.2); c.recV+=(i%2?1:-1)*1.5; c.tvz+=4; c.ag=1; }); }
+      if(n3Quand(a,t,tc+.34)) o.l.forEach(function(c){ var g=c.G.position; n3Eteindre(sc,c,false); n3PerduTrace(sc,c,true); for(var i=0;i<14;i++) n3Goutte(sc,g.x+tb3Alea(-.6,.6),g.y+TB3_S+tb3Alea(0,1),g.z,tb3Alea(-2,2),tb3Alea(1,5),tb3Alea(1,4),tb3Alea(.03,.09),new THREE.Color(n3Franc(c.j.c)),10); });
+      if(n3Quand(a,t,tc+1.35)) o.l.forEach(function(c){ tb3Envol(sc,c,'Éliminé','#FF7A66',1.2,.1); });
+      /* ça ruisselle */
+      if(t>tc+.9&&t<tc+2.6&&(o.ru=(o.ru||0)-dt)<=0){ o.ru=.05; Object.keys(sc.cols).forEach(function(id){ var p=sc.cols[id].G.position; if(Math.random()<.75) n3Goutte(sc,p.x+tb3Alea(-1.25,1.25),p.y+tb3Alea(.1,2.3),p.z+TB3_P/2+.06,0,0,.15,tb3Alea(.014,.034),new THREE.Color(.72,.84,1),7); }); }
+    }; }
+};
+/* les vrais chiffres du score partent en morceaux */
+function n3ScoreEnMorceaux(sc,c,l){
+  var s=(c.affiche<0?'-':'')+Math.abs(c.affiche||0), e=c.echC||1, L=0, M=n3Matiere({}), X=[]; M.color.copy(c.matC.color); s.split('').forEach(function(ch){ X.push([ch,L]); L+=N3.av[ch]||.6; });
+  X.forEach(function(q){ var av=N3.av[q[0]]||.6, o=new THREE.Group(), m=new THREE.Mesh(n3Geo('g_'+q[0]),M), p=new THREE.Vector3((q[1]+av/2-L/2)*e,0,.05); m.position.set(-av/2,-N3.cap/2,0); m.castShadow=true; o.add(m); c.chiffres.localToWorld(p.divideScalar(c.chiffres.scale.x||1)); o.position.copy(p); o.scale.setScalar(e); sc.monde.add(o); l.push({o:o,e:e,v:new THREE.Vector3(tb3Alea(-2.6,2.6)+(q[1]-L/2)*2.2,tb3Alea(3.6,6.2),tb3Alea(2.2,4.6)),w:new THREE.Vector3(tb3Alea(-9,9),tb3Alea(-7,7),tb3Alea(-8,8))}); });
 }
 
 /* ============================================================
@@ -22731,7 +22962,7 @@ function tb3Donnees(c,p,lim,t,actifs,ch,ordre){
   }catch(e){}
   var gain={}; if(p.fait) try{ xpPartie(p).forEach(function(x){ gain[x.id]=x.xp; }); }catch(e){}
   return {id:(modeTable?modeTable.source:'')+'|'+(p.id||p.debut||'')+'|'+c.titre+'|'+p.joueurs.length,
-    lim:lim,man:(p.manches||[]).length+1,fait:!!p.fait,pv:pv,
+    lim:lim,man:(p.manches||[]).length+1,fait:!!p.fait,pv:pv,dec:n3Decor(),
     coq:der&&der.coq?{id:der.coq,ok:Number(der.scores[der.coq])<=0}:null,
     js:ordre.map(function(id){ var j=c.jf(id)||{nom:'?',couleur:'#999'};
       var hors=actifs.indexOf(id)<0&&!(p.fait&&p.premier===id);
@@ -23101,14 +23332,14 @@ function tb3PasJauge(sc,c,dt,T){
   /* la chaleur : 0 jusqu'à 55 %, orange, puis rouge qui bout */
   var ch=c.mort?0:Math.max(0,Math.min(1,(r-.55)/.37)); if(c.crise>0) ch=1; c.ch+=(ch-c.ch)*Math.min(1,dt*3);
   u.h.value=Math.max(.0001,Math.min(sc.hp-.03,c.niv*sc.hp)); c.liq.visible=c.niv>.004; u.ag.value=Math.min(1,c.ag+c.ch*.25+c.crise); u.ch.value=c.ch; u.pe.value.set(c.tx,c.tz); u.ec.value=1+c.pulse*.3+c.ch*.12+c.crise*c.crise*1.7;
-  c.matV.uniforms.ch.value=c.ch; c.matV.uniforms.fis.value=c.crise>0?c.crise:0;
+  c.matV.uniforms.ch.value=c.ch; c.matV.uniforms.fis.value=c.crise>0&&!(c.vif&&sc.perduK==='arbitre')?c.crise:0;
   /* elle tremble quand elle bout, et de plus en plus pendant la crise */
   var J=c.J, tr=L?0:Math.max(0,c.ch-.72)*.028+c.crise*c.crise*.1; J.position.x=Math.sin(T*61+c.r0)*tr; J.position.z=Math.cos(T*53+c.r0)*tr*.6; J.rotation.z=Math.sin(T*47)*tr*.45;
   c.coiffe.position.y=sc.hp+(L?0:Math.max(0,c.ch-.72)*.05*Math.abs(Math.sin(T*23+c.r0))+c.crise*.2*Math.abs(Math.sin(T*37))); c.coiffe.rotation.z=Math.sin(T*31)*tr*1.6;
   c.soupape.visible=!(sc.coqE.id===c.id&&sc.coq.visible);
   if(!L&&!c.mort&&c.ch>.75){ c.fumeT-=dt; if(c.fumeT<=0){ c.fumeT=c.crise>0?.045:.24; var a=Math.random()*6.28; tb3Fume(sc,{x:g.x+Math.cos(a)*TB3_R*1.05,y:g.y+TB3_S+sc.hp+.06,z:g.z+Math.sin(a)*TB3_R*1.05,vx:Math.cos(a)*(.5+c.crise*1.6),vy:.5+c.crise,vz:Math.sin(a)*(.5+c.crise*1.6),s0:.1,s1:.55+c.crise*.3,vie:.95,a:.26,c0:[.85,.86,.95],c1:[.5,.5,.6],add:0}); } }
   /* la crise : une bonne seconde d'alarme, et boum */
-  if(c.crise>0){ c.crise+=dt/1.25; if(c.crise>=1){ c.crise=0; tb3Boum(sc,c); } }
+  if(c.crise>0){ if(c.vif) c.crise=Math.min(.60,c.crise+dt/2.4); else { c.crise+=dt/1.25; if(c.crise>=1){ c.crise=0; tb3Boum(sc,c); } } }
   /* les braises et la fumée qui restent */
   if(c.mort&&c.reste.visible){ c.braise=Math.max(0,c.braise-dt/7); var b=c.braise*(.75+.25*Math.sin(T*9+c.r0)); c.matB.color.setRGB(.03+2.1*b*b+.35*b,.02+.55*b*b+.05*b,.03+.06*b);
     if(!L&&c.braise>0){ c.fumeT-=dt; if(c.fumeT<=0){ c.fumeT=.16+(1-c.braise)*.4; tb3Fume(sc,{x:g.x+(Math.random()-.5)*.5,y:g.y+TB3_S+.15,z:g.z+(Math.random()-.5)*.4,vx:.12,vy:.75,vz:0,s0:.25,s1:1.25,vie:2.3,a:.34*c.braise+.05,c0:[.2,.13,.12],c1:[.09,.09,.13],add:0}); } } }
@@ -23176,7 +23407,7 @@ function tb3Boum(sc,c){
 }
 /* la colonne passe à l'état cassé (avec ou sans spectacle) */
 function tb3Casser(sc,c,neuf){ c.mort=true; tb3Face(c); c.crise=0; c.J.visible=false; c.reste.visible=true; c.braise=neuf&&!sc.lent?1:0; if(!neuf||sc.lent) c.coiffe.visible=false; c.niv=0; c.nivV=0; c.matB.color.setRGB(.03,.02,.03); }
-function tb3Reparer(sc,c){ c.mort=false; c.crise=0; c.braise=0; sc.projectiles=sc.projectiles.filter(function(p){ return p.c!==c; }); c.J.add(c.coiffe); c.coiffe.visible=true; c.coiffe.position.set(0,sc.hp,0); c.coiffe.rotation.set(0,0,0); c.J.visible=true; c.reste.visible=false; c.niv=0; }
+function tb3Reparer(sc,c){ if(c.neuf) n3PerduStop(sc,c); c.mort=false; c.debout=false; c.crise=0; c.braise=0; sc.projectiles=sc.projectiles.filter(function(p){ return p.c!==c; }); c.J.add(c.coiffe); c.coiffe.visible=true; c.coiffe.position.set(0,sc.hp,0); c.coiffe.rotation.set(0,0,0); c.J.visible=true; c.reste.visible=false; c.niv=0; }
 function tb3PasParticules(sc,dt){
   var K=sc.kP, M=sc.m4, Q=sc.q, V=sc.v3, U=sc.un, n=0, haut=sc.haut||(sc.haut=new THREE.Vector3(0,1,0));
   if(sc.eclats.length||K.ec.count){
@@ -23192,15 +23423,27 @@ function tb3PasParticules(sc,dt){
       K.iP.setXYZW(n,p.x,p.y,p.z,p.s0+(p.s1-p.s0)*e); var al=p.a*Math.min(1,k*9)*Math.pow(1-k,p.add?1.1:1.35); K.iC.setXYZW(n,p.c0[0]+(p.c1[0]-p.c0[0])*e,p.c0[1]+(p.c1[1]-p.c0[1])*e,p.c0[2]+(p.c1[2]-p.c0[2])*e,al); K.iR.setXY(n,p.r,p.add); n++; });
     K.fg.instanceCount=n; K.iP.needsUpdate=K.iC.needsUpdate=K.iR.needsUpdate=true; }
   sc.projectiles=sc.projectiles.filter(function(o){ var m=o.m; o.v.y-=9.8*dt; m.position.addScaledVector(o.v,dt); m.rotation.x+=o.w.x*dt; m.rotation.y+=o.w.y*dt; m.rotation.z+=o.w.z*dt;
+    if(sc.stade){ if(m.position.y<.10&&o.v.y<0){ m.position.y=.10; o.n=(o.n||0)+1; if(o.n<3) n3Mottes(sc,m.position.x,m.position.z,1.2/o.n); o.v.y*=-.38; o.v.x*=.55; o.v.z*=.55; o.w.multiplyScalar(.45); m.rotation.x*=.4; m.rotation.z*=.4; if(o.n>3){ m.rotation.x=m.rotation.z=0; m.position.y=.06; return false; } } return true; }
     if(m.position.y<-.1&&!o.eau){ o.eau=true; tb3Impact(sc,m.position.x,m.position.z,1.5); for(var i=0;i<14;i++){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); var a=Math.random()*6.28; sc.gouttes.push({p:new THREE.Vector3(m.position.x+Math.cos(a)*.4,.05,m.position.z+Math.sin(a)*.4),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.6,1.6),tb3Alea(2,4.6),Math.sin(a)*tb3Alea(.6,1.6)),s:tb3Alea(.02,.05),c:new THREE.Color(.55,.68,.95),vie:9,t:0,g:9.8}); } }
     if(m.position.y<-1.6){ m.visible=false; if(m.parent) m.parent.remove(m); return false; } return true; });
   var B=sc.boum; if(B){ B.t+=dt; sc.feu.position.copy(B.p); sc.feu.position.z+=.9; sc.feu.intensity=B.t<1.5?40*Math.pow(1-B.t/1.5,2.6):0; var k=Math.min(1,B.t/1.15), z=1-Math.pow(1-k,2.6); K.on.visible=k<1; K.on.scale.setScalar(.4+z*7.5); K.on.material.uniforms.k.value=k; if(B.t>2.2) sc.boum=null; }
 }
 /* le son sort une seule fois, de l'appareil choisi comme haut-parleur */
-function tb3Son(nom){ try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) return; if(typeof sonOk!=='undefined'&&!sonOk) return; reveillerAudio(); if(!audio) return;
+function tb3Son(nom){ var i; try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) return; if(typeof sonOk!=='undefined'&&!sonOk) return; reveillerAudio(); if(!audio) return;
   if(nom==='boum'){ souffle(1.25,.34); souffle(.18,.3); glisse(170,28,1.05,'sine',.5); glisse(92,24,.75,'triangle',.34,.02); [2100,3100,2600,3900].forEach(function(f,i){ note(f,.16,'triangle',.035,.05+i*.055); }); vibrer([0,120,40,60]); }
-  else if(nom==='crise'){ glisse(130,760,1.22,'sawtooth',.045); for(var i=0;i<9;i++) note(240+i*62,.07,'square',.022,i*i*.0017+i*.115); }
-  else if(nom==='monte'){ glisse(210,470,.55,'sine',.045); } }catch(e){} }
+  else if(nom==='crise'){ glisse(130,760,1.22,'sawtooth',.045); for(i=0;i<9;i++) note(240+i*62,.07,'square',.022,i*i*.0017+i*.115); }
+  else if(nom==='monte'){ glisse(210,470,.55,'sine',.045); }
+  else if(nom==='crise2'){ glisse(150,430,.8,'triangle',.05); }
+  else if(nom==='sifflet1'||nom==='sifflet2'){ var n=nom==='sifflet1'?9:24; for(i=0;i<n;i++){ note(2480+(i%2)*210,.034,'square',.016,i*.026); note(2510+(i%2)*190,.034,'triangle',.06,i*.026); } souffle(n*.026,.03); }
+  else if(nom==='carton'){ souffle(.34,.07); glisse(420,980,.30,'sine',.03); }
+  else if(nom==='claque'){ souffle(.09,.34); note(172,.13,'triangle',.34); note(88,.22,'sine',.34,.01); vibrer([0,50]); }
+  else if(nom==='tir'){ note(98,.17,'sine',.5); souffle(.07,.30); glisse(900,240,.52,'sine',.02,.05); }
+  else if(nom==='rebond'){ note(118,.10,'sine',.20); souffle(.05,.06); }
+  else if(nom==='aileron'){ [0,.17,.60,.77,1.12,1.27].forEach(function(d,i){ note(i%2?46:52,.17,'sine',.42,d); }); souffle(1.5,.045); }
+  else if(nom==='croc'){ souffle(.10,.40); [0,.04,.085,.13].forEach(function(d,i){ note(760-i*140,.045,'square',.07,d); }); glisse(230,46,.34,'sawtooth',.16); [2100,3100,2600].forEach(function(f,i){ note(f,.14,'triangle',.035,.06+i*.05); }); vibrer([0,90,30,50]); }
+  else if(nom==='plouf'){ souffle(.75,.24); glisse(260,52,.34,'sine',.20); }
+  else if(nom==='vague'){ souffle(2.5,.13); glisse(34,64,2.1,'sine',.34); }
+  else if(nom==='fracas'){ souffle(1.9,.44); souffle(.35,.30); glisse(128,28,1.1,'sine',.46); vibrer([0,160,40,90]); } }catch(e){} }
 
 /* ============================================================
    LA SCÈNE
@@ -23234,7 +23477,7 @@ function tb3Creer(boite){
   try{ mn3Liberer(); }catch(e){}   /* une seule grande scène à la fois */
   /* la nouvelle 3D a sa propre boîte : la page peut être redessinée autour */
   var beau=n3TablePrete(); tb3Mesures(beau); if(beau){ var hd=document.createElement('div'); hd.className='n3-hote'; boite.appendChild(hd); boite=hd; }
-  var sc=tb3Base(boite,!beau), canvas=sc.canvas; if(sc.neuf){ sc.hp=N3.info.table.hv; sc.coq.scale.setScalar(1.42); n3Prendre(sc,'tb3-c'); }
+  N3.pourTable=true; var sc; try{ sc=tb3Base(boite,!beau); } finally{ N3.pourTable=false; } var canvas=sc.canvas; if(sc.neuf){ sc.hp=N3.info.table.hv; sc.coq.scale.setScalar(1.42); n3Prendre(sc,'tb3-c'); setTimeout(function(){ if(!sc.fini) n3PerduVenir(sc); },1600); }
   tb3Geometries(sc);
   tb3Gestes(sc);
   try{ sc.obs=new ResizeObserver(function(){ sc.cadreSale=true; }); sc.obs.observe(sc.neuf?sc.boite:canvas); }catch(e){}
@@ -23304,7 +23547,7 @@ function tb3Cadrer(sc){
   if(r!==sc.rangs){ sc.rangs=r; sc.ordre.forEach(function(id,i){ var c=sc.cols[id]; if(c){ var p=tb3Place(sc,i); c.G.position.set(p.x,p.y,p.z); c.G.rotation.y=p.ry; c.dep=null; } }); }
   /* les coins de ce qu'il faut voir */
   var pts=[]; for(var i=0;i<n;i++){ var p=tb3Place(sc,i); [-1,1].forEach(function(s){ (sc.neuf?[-.30,TB3_S+sc.hp+TB3_COIF+(i===0?1.82:.36)]:[-.18,TB3_S+sc.hp+TB3_COIF+(i===0?1.3:.12)]).forEach(function(y){ pts.push(new THREE.Vector3(p.x+s*(TB3_L/2+.12),p.y+y,p.z+TB3_P/2)); }); }); }
-  sc.base=tb3Viser(sc,pts,sc.neuf?(r>1?.10:.030):r>1?.2:.155,1); sc.pts=pts;
+  sc.base=tb3Viser(sc,pts,sc.neuf?(r>1?.10:.030):r>1?.2:.155,1); sc.pts=pts; sc.demi=sc.base.d*Math.tan(sc.cam.fov*Math.PI/360)*sc.cam.aspect;
   if(!sc.vue) sc.vue=Object.assign({},sc.base,{d:sc.base.d*(sc.lent?1:1.55),pit:sc.base.pit+(sc.lent?0:.3)});
   var s=sc.cle.shadow.camera, e=Math.max(6,Math.ceil(n/r)*1.5+1)*TB3_E; s.left=-e; s.right=e; s.top=7+r; s.bottom=-5; s.near=1; s.far=30; s.updateProjectionMatrix();
 }
@@ -23329,7 +23572,7 @@ function tb3A(sc,dt,f){ sc.file.push({t:sc.temps+dt,f:f}); }
 function tb3Maj(sc,data){
   var neuf=sc.pid!==data.id, L=sc.lent;
   if(neuf){
-    Object.keys(sc.cols).forEach(function(k){ tb3Oter(sc,sc.cols[k]); }); sc.cols={}; sc.file=[]; sc.pid=data.id; sc.focus=null; sc.vue=null; sc.rangs=0; sc.coqE.id=null; sc.coq.visible=false; sc.pvVus=null; tb3Confettis(sc,false); sc.gagnant=null; sc.fiche=null; sc.finT=0; sc.prochBoum=0;
+    Object.keys(sc.cols).forEach(function(k){ tb3Oter(sc,sc.cols[k]); }); sc.cols={}; sc.file=[]; sc.pid=data.id; sc.focus=null; sc.vue=null; sc.rangs=0; sc.coqE.id=null; sc.coq.visible=false; sc.pvVus=null; tb3Confettis(sc,false); sc.gagnant=null; sc.fiche=null; sc.finT=0; sc.prochBoum=0; if(sc.perdus) sc.perdus.slice().forEach(function(o){ n3PerduFinir(sc,o); }); sc.perduF=[]; sc.perduT=0;
   }
   sc.data=data;
   var dans={}; data.js.forEach(function(j){ dans[j.id]=1; }); Object.keys(sc.cols).forEach(function(k){ if(!dans[k]){ tb3Oter(sc,sc.cols[k]); delete sc.cols[k]; } });
@@ -23340,6 +23583,7 @@ function tb3Maj(sc,data){
   if(neuf||avant.length!==voulu.length) sc.ordre.forEach(function(id,i){ var c=sc.cols[id], p=tb3Place(sc,i); c.G.position.set(p.x,p.y,p.z); c.G.rotation.y=p.ry; c.dep=null; c.px=p.x; c.pz=p.z; c.vx=c.vz=0; });
   /* ceux qui viennent de tomber : il faut laisser le temps à chaque explosion */
   var morts=neuf?0:data.js.filter(function(j){ var c=sc.cols[j.id]; return j.h&&!c.mort&&!c.neuve; }).length;
+  if(morts){ sc.perduK=n3PerduChoix(sc,data,morts); sc.perduN=morts; }
   /* les scores qui bougent, du plus petit au plus gros : le suspense à la fin */
   var ch=data.js.filter(function(j){ var c=sc.cols[j.id]; return c.promis!==j.t||c.neuve; }).map(function(j){ return {j:j,d:j.t-sc.cols[j.id].promis}; }).sort(function(a,b){ return a.d-b.d; });
   var t=neuf?(L?0:.55):.1, manche=!neuf&&sc.man!==undefined&&data.man===sc.man+1; sc.man=data.man;
@@ -23355,7 +23599,7 @@ function tb3Maj(sc,data){
   /* ceux qui n'ont rien pris : la manche gagnée se voit aussi */
   if(manche&&!L) data.js.forEach(function(j){ var c=sc.cols[j.id]; if(!ch.some(function(x){ return x.j.id===j.id; })&&!j.h&&j.m[j.m.length-1]===0&&!(data.coq&&data.coq.ok&&data.coq.id===j.id)) tb3A(sc,.05,function(){ c.pulse=1.4; tb3Envol(sc,c,'0','#7FE3C6',1.1); }); });
   data.js.forEach(function(j){ var c=sc.cols[j.id]; c.j=j; c.lim=data.lim; if(!ch.some(function(x){ return x.j.id===j.id; })&&c.vise===j.t&&c.tc>=c.duree) tb3Statut(sc,c); });
-  var fin=t+(ch.length?(L?0:1.5):0)+(morts&&!L?2.6+(morts-1)*1.05:0), reste=Math.max(0,(sc.finT||0)-sc.temps);
+  var fin=t+(ch.length?(L?0:1.5):0)+(morts&&!L?(sc.perduK?.7+N3_PERDRE[sc.perduK].d+(sc.perduK==='tsunami'?0:(morts-1)*N3_PERDRE[sc.perduK].e):2.6+(morts-1)*1.05):0), reste=Math.max(0,(sc.finT||0)-sc.temps);
   if(ch.length){ fin=Math.max(fin,reste); sc.finT=sc.temps+fin; } else fin=reste;
   if(manche&&data.coq&&sc.cols[data.coq.id]) tb3A(sc,data.coq.ok?.05:(morts?1:t+.7),function(){ tb3Envol(sc,sc.cols[data.coq.id],data.coq.ok?'Coq réussi':'Coq raté',data.coq.ok?'#FFD36B':'#FF7A66',1.25); if(!data.coq.ok&&!L) sc.secousse=Math.max(sc.secousse,.25); });
   if(!neuf) tb3A(sc,fin,function(){ tb3Ordonner(sc); });
@@ -23375,7 +23619,8 @@ function tb3Statut(sc,c,direct){
   var j=c.j;
   if(j.h&&!c.mort&&!c.crise){
     if(!direct&&c.attente>sc.temps) return;
-    if(direct||sc.lent){ tb3Face(c); tb3Casser(sc,c,false); }
+    if(direct||sc.lent){ tb3Face(c); tb3Casser(sc,c,false); if(sc.perduOk) n3PerduTrace(sc,c); }
+    else if(sc.neuf&&sc.perduOk&&sc.perduK){ n3PerduFile(sc,c); return; }
     else { /* plusieurs éliminés d'un coup : chacun son explosion */
       var t=Math.max(sc.temps,sc.prochBoum); sc.prochBoum=t+1.05; c.crise=.0001; c.attente=t; if(t>sc.temps){ c.crise=0; tb3A(sc,t-sc.temps,function(){ if(c.j.h&&!c.mort){ c.crise=.0001; sc.drame=c.id; tb3Face(c); tb3Son('crise'); } }); } else { sc.drame=c.id; tb3Face(c); tb3Son('crise'); }
       sc.actif=Math.max(sc.actif,t+12); return; }
@@ -23383,7 +23628,8 @@ function tb3Statut(sc,c,direct){
   if(!c.crise) tb3Face(c);
 }
 function tb3Ordonner(sc){
-  if(!sc.data) return; var v=sc.data.js.map(function(j){ return j.id; }), av=sc.ordre.slice(); if(v.join()===av.join()) return;
+  if(!sc.data) return; if((sc.perdus&&sc.perdus.length)||(sc.perduF&&sc.perduF.length)){ tb3A(sc,.35,function(){ tb3Ordonner(sc); }); return; }
+  var v=sc.data.js.map(function(j){ return j.id; }), av=sc.ordre.slice(); if(v.join()===av.join()) return;
   sc.ordre=v; v.forEach(function(id,i){ var c=sc.cols[id], p=tb3Place(sc,i), g=c.G.position; if(Math.abs(g.x-p.x)+Math.abs(g.y-p.y)+Math.abs(g.z-p.z)<.02) return;
     var monte=i<av.indexOf(id); if(sc.lent){ g.set(p.x,p.y,p.z); c.G.rotation.y=p.ry; return; }
     c.dep={t:0,d:1.25+Math.abs(i-av.indexOf(id))*.12,a:g.clone(),b:p,ra:c.G.rotation.y,z:monte?1.55:-.95,y:monte?.5:0}; tb3Impact(sc,g.x,g.z,.6); });
@@ -23443,6 +23689,7 @@ function tb3Pas(sc,dt){
   tb3PasCiel(sc,dt,T);
   Object.keys(sc.cols).forEach(function(k){ tb3PasColonne(sc,sc.cols[k],dt,T); });
   if(sc.neuf){ for(var ip=0;ip<8;ip++){ var kc=sc.cols[sc.ordre[ip]]; sc.pil[ip].set(kc?kc.G.position.x:0,kc?kc.G.position.z:0,kc&&kc.G.position.y<2?.46:0,0); } }
+  if(sc.neuf) n3PasPerdu(sc,dt,T);
   tb3PasCoq(sc,dt,T); tb3PasParticules(sc,dt); tb3PasProjecteur(sc,dt,T);
   /* bulles */
   if(sc.bulles&&sc.bulles.length) sc.bulles=sc.bulles.filter(function(s){ var u=s.userData; u.t+=dt; var k=u.t/2, p=u.c.G.position; if(k>=1){ sc.scene.remove(s); s.material.map.dispose(); s.material.dispose(); return false; }
@@ -23477,7 +23724,7 @@ function tb3PasColonne(sc,c,dt,T){
 function tb3PasCoq(sc,dt,T){
   var q=sc.coq, E=sc.coqE; if(!q.visible||!E.id||!sc.cols[E.id]) return; var c=sc.cols[E.id], p=c.G.position;
   /* une explosion à côté : il sursaute */
-  E.peur=Math.max(0,(E.peur||0)-dt*.95); E.haut=E.peur>0?Math.sin((1-E.peur)*Math.PI)*.75:0;
+  E.peur=Math.max(0,(E.peur||0)-dt*.95); E.haut=E.peur>0?Math.sin(Math.max(0,1-E.peur)*Math.PI)*.75*(E.fort||1):0;
   var but=sc.v3.set(p.x+c.J.position.x,p.y+tb3Sommet(c)+E.haut*.8,p.z), vol=0;
   if(E.t<1){ E.t=Math.min(1,E.t+dt/1.35); var u=tb3Doux(E.t); q.position.lerpVectors(E.de,but,u); q.position.y+=Math.sin(E.t*Math.PI)*(sc.neuf&&!sc.debout?.55:1.5); q.position.z+=Math.sin(E.t*Math.PI)*(sc.neuf?1.3:.8); vol=Math.sin(Math.min(1,E.t*1.12)*Math.PI);
     var dx=but.x-E.de.x; E.cap=dx>=0?.25:Math.PI-.25; if(E.t>=1) c.choc=.09; }
@@ -23502,7 +23749,8 @@ function tb3PasConfettis(sc,dt,T){
 function tb3PasCamera(sc,dt,T){
   var B=sc.base, V=sc.vue; if(!B||!V) return; var but=B, v=2.4;
   var id=sc.focus||(sc.gagnant&&!sc.lent?sc.gagnant:null), c=id&&sc.cols[id], dr=sc.drame&&sc.cols[sc.drame];
-  if(dr&&!sc.focus){ if(dr.crise>0){ var q=dr.G.position; but={x:B.x+(q.x-B.x)*.5,y:B.y+(q.y+TB3_S+sc.hp*.4-B.y)*.35,z:B.z,d:B.d*.8,pit:B.pit-.02,yaw:0,ox:B.ox+(sc.w/2-(sc.libre.x+sc.libre.w/2)-B.ox)*.4,oy:B.oy+(sc.h/2-(sc.libre.y+sc.libre.h/2)-B.oy)*.4}; v=2.6; c=null; } else if(dr.mort&&!sc.boum) sc.drame=null; }
+  var act=sc.perdus&&sc.perdus[sc.perdus.length-1]; if(act&&!sc.focus){ but=n3PerduVue(sc,act,B); v=act.k==='tsunami'?1.6:2.4; c=null; if(sc.drame&&dr&&dr.mort) sc.drame=null; }
+  else if(dr&&!sc.focus){ if(dr.crise>0){ var q=dr.G.position; but={x:B.x+(q.x-B.x)*.5,y:B.y+(q.y+TB3_S+sc.hp*.4-B.y)*.35,z:B.z,d:B.d*.8,pit:B.pit-.02,yaw:0,ox:B.ox+(sc.w/2-(sc.libre.x+sc.libre.w/2)-B.ox)*.4,oy:B.oy+(sc.h/2-(sc.libre.y+sc.libre.h/2)-B.oy)*.4}; v=2.6; c=null; } else if(dr.mort&&!sc.boum) sc.drame=null; }
   if(c){ var p=c.G.position, w=sc.focus?1:.55, Z=sc.libre, zh=Z.h, zy=Z.y;
     if(sc.focus&&sc.w<900&&sc.ficheY) zh=Math.max(150,sc.ficheY-Z.y-6);
     var coq=sc.neuf?(sc.coqE.id===c.id?1.9:.66):sc.coqE.id===c.id?1.35:.25, ht=TB3_S+sc.hp+TB3_COIF+coq, fh=(sc.h/2)/Math.tan(sc.cam.fov*Math.PI/360), dd=Math.max((ht+.25)*fh/zh,(TB3_L+.5)*fh/Z.w)*1.04+TB3_P/2;
@@ -23580,7 +23828,7 @@ function tb3Boucle(sc){
     if(sc.neuf&&sc.toile.perdu){ tb3Detruire(sc); monterTB3(); return; } /* la carte graphique a lâché : on refait la scène */
     if(document.hidden||(sc.neuf&&sc.toile.hote!==sc)||ecrTiroir()){ der=t; return; }
     var brut=t-der, calme=sc.temps>sc.actif&&!sc.main&&!sc.focus; if(brut<n3Pas(sc,calme)) return; der=t;
-    if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum)==='lourd'){ tb3Abandon(sc); return; } }
+    if(sc.neuf){ if(!calme&&n3Cadence(sc,brut,!sc.main&&!sc.boum&&!(sc.perdus&&sc.perdus.length))==='lourd'){ tb3Abandon(sc); return; } }
     else if(!calme&&brut<400&&!window.__tb3Patient){ sc.cad.n++; sc.cad.s+=brut; if(sc.cad.n>=50){ var m=sc.cad.s/50; sc.cad={n:0,s:0}; if(sc.temps>1&&m>31){ if(sc.qual>0){ sc.qual--; sc.cadreSale=true; } else if(m>95){ tb3Abandon(sc); return; } } } }
     try{ tb3Pas(sc,Math.min(.06,brut/1000)); tb3Rendre(sc); }catch(e){ if(!n3Lache(sc)) tb3Abandon(sc); }
   }
@@ -23639,7 +23887,8 @@ function monterTB3(){
   var boite=document.getElementById('tb3d'); if(!boite) return; var tb=document.getElementById('tb');
   if(!t3pret()||(T3_TB&&T3_TB.echec)){ if(tb) tb.classList.remove('ok3d'); boite.innerHTML=''; return; }
   var data; try{ data=JSON.parse(boite.getAttribute('data-scene')); }catch(e){ return; }
-  if(T3_TB&&!T3_TB.fini&&(T3_TB.theme!==themeApp()||(T3_TB.neuf?(T3_TB.toile.perdu||!n3Pret()):(n3TablePrete()&&T3_TB.temps<1)))) tb3Detruire(T3_TB);
+  n3TableDecor(data.dec);
+  if(T3_TB&&!T3_TB.fini&&(T3_TB.theme!==themeApp()||(T3_TB.neuf&&!!T3_TB.stade!==n3TableStade())||(T3_TB.neuf?(T3_TB.toile.perdu||!n3Pret()):(n3TablePrete()&&T3_TB.temps<1)))) tb3Detruire(T3_TB);
   boite.querySelectorAll('canvas').forEach(function(c){ if((!T3_TB||c!==T3_TB.canvas)&&!(N3.R&&c===N3.R.canvas)) c.remove(); });
   if((!T3_TB||T3_TB.fini)&&n3TableVient()){ if(tb) tb.classList.remove('ok3d'); return; }
   try{
@@ -23668,7 +23917,8 @@ window.__TB3__={
   manche:function(sc,coq,fin){ var p=modeTable.source==='folk'?folkloreEtat().partie:libreEtat().partie; p.manches.push({scores:sc,coq:coq||null}); if(fin){ p.fait=true; p.premier=fin; } dessinerTable(); },
   folk:function(regles,roles){ var j=D.joueurs.map(function(x){ return x.id; }); folkloreEtat().partie={id:'essaif',joueurs:j,regles:regles,manches:[],elimines:[],scores:{},tirs:[],live:true,fait:false,premier:null,roles:roles}; ouvrirTable('folk'); },
   annule:function(){ var p=modeTable.source==='folk'?folkloreEtat().partie:libreEtat().partie; p.manches.pop(); p.fait=false; p.premier=null; dessinerTable(); },
-  regle:function(k){ folkloreEtat().partie.regles.push(k); dessinerTable(); }
+  regle:function(k){ folkloreEtat().partie.regles.push(k); dessinerTable(); },
+  choix:function(d,n){ return n3PerduChoix(T3_TB,d,n); }, monter:function(){ monterTB3(); }
 };
 
 /* ============================================================

@@ -38,7 +38,7 @@ var EF_TEXTES={
   chanson:'Le chanteur doit chanter chaque fois qu’il colle. Sinon, la table le signale : une carte de pénalité.',
   muet:'Le muet ne parle pas et ne coque pas. S’il parle, la table le signale : une carte de pénalité.',
   pickpocket:'Une fois dans la manche, à son tour, le pickpocket prend une carte au hasard chez un voisin et lui en donne une.',
-  gourmand:'À chaque tour, le gourmand pioche deux cartes, garde la plus forte et jette l’autre.',
+  gourmand:'À chaque tour, le gourmand pioche deux cartes. Il garde la plus haute ; l’autre retourne dans la pioche, jamais au-dessus.',
   chantage:'Un maître chanteur, que personne ne connaît, oblige une fois un joueur à lui montrer une carte.',
   vieuxport:'À chaque manche, un pêcheur peut une fois, au lieu de piocher, reprendre la carte de son choix dans la défausse.',
   derby:'Dès la manche 2, les deux premiers au classement prennent double s’ils ne gagnent pas la manche.',
@@ -87,7 +87,7 @@ function efRoleFiche(et){
   return (R?'<div class="el-gros">'+R.emo+'</div><h2>'+esc(R.nom)+'</h2><p class="ef-hand">'+esc(EF_ROLES[r.k]||R.handicap)+'</p>'+(r.ok?'<p class="ef-rem ok">Tu es guéri : ton handicap a disparu.</p>':'<p class="ef-rem"><b>Ton remède</b> '+esc((REMEDES[r.rem]||{}).t||'')+'</p>')
     :'<div class="el-gros">\u{1F607}</div><h2>Épargné</h2><p>Tu n’as pas de rôle secret cette manche.</p>')+'<p class="ef-enjeu">En jeu cette manche : '+jeu.map(function(x){ return x.emo+' '+esc(x.nom); }).join(', ')+'. Personne ne sait qui.</p>';
 }
-var EF_ROLES={champignon:'Tu ne peux plus coller.',parano:'Tu dois coquer cette manche, sinon tu prends 10 points.',marionnette:'Tu copies le joueur d’avant toi : s’il échange sa 2e carte, tu échanges ta 2e ; s’il jette, tu jettes.',coeur:'Tes dames n’ont plus de pouvoir.',escargot:'Tu ne colles qu’après la pioche du joueur suivant.',muet:'Interdit de parler : la table te signale, 2 points à chaque fois.',dechu:'Ton roi rouge vaut 13 au lieu de 0.',aimant:'C’est toi qui pioches les cartes de pénalité des autres.',gele:'Tes valets n’ont plus de pouvoir.',desseche:'Tu ne peux pas jeter une pioche rouge. Une de tes cartes rouges jetée te coûte une carte.',fige:'Interdit de coquer cette manche.',eclipse:'Ton roi noir vaut 20 au lieu de 13.',mordu:'Tes 7 valent 17.',leste:'Tes as valent 11 au lieu de 1.'};
+var EF_ROLES={champignon:'Tu ne peux plus coller.',parano:'Tu dois coquer cette manche, sinon tu prends 10 points.',marionnette:'Tu copies le joueur d’avant toi : s’il échange sa 2e carte, tu échanges ta 2e ; s’il jette, tu jettes.',coeur:'Tes dames n’ont plus de pouvoir.',escargot:'Tu ne colles qu’après la pioche du joueur suivant.',muet:'Interdit de parler : la table te signale, 2 points à chaque fois.',dechu:'Ton roi rouge vaut 13 au lieu de 0.',aimant:'C’est toi qui pioches les cartes de pénalité des autres.',gele:'Tes valets n’ont plus de pouvoir.',desseche:'Si tu pioches une carte rouge, tu dois la garder.',fige:'Interdit de coquer cette manche.',eclipse:'Ton roi noir vaut 20 au lieu de 13.',mordu:'Tes 7 valent 17.',leste:'Tes as valent 11 au lieu de 1.'};
 
 /* ---------- ce que je peux faire maintenant ---------- */
 var EF_BOUTONS={pickpocket:['\u{1F9E4}','Voler une carte'],chantage:['\u{1F4F8}','Faire chanter'],vieuxport:['\u{1F3A3}','Pêcher'],avocat:['\u2696\uFE0F','Objection !'],cousin:['\u{1F9D4}','Cousin']};
@@ -109,10 +109,10 @@ function efDockHTML(et){
 
 /* une fois piochée, la carte n'est pas toujours libre : un pouvoir peut m'obliger à la garder ou à la jeter */
 function efOblige(et){
-  var moi=EL.moi, t=et.tenue, m=et.mains[moi]||[], c; if(!efFolk(et)||!t||!m.some(Boolean)) return null;
+  var moi=EL.moi, t=et.tenue, m=et.mains[moi]||[], c; if(!efFolk(et)||!t||!coqEchangeable(et,moi)) return null;
   if(et.fx&&et.fx.glisse&&et.fx.glisse[moi]) return {q:'jeter',t:'<b>Banane glissante.</b> Jette ta pioche sur la défausse.'};
   if(c=coqCopie(et,moi)) return c.q==='jeter'?{q:'jeter',t:'<b>Marionnette.</b> '+esc(coqNom(et,c.par))+' a jeté : jette ta pioche aussi.'}:{q:'echanger',i:c.i,t:'<b>Marionnette.</b> Comme '+esc(coqNom(et,c.par))+', pose-la sur ta carte n°'+(c.i+1)+'.'};
-  if(et.force===moi) return {q:'echanger',t:'<b>Gourmand.</b> Tu gardes la plus forte : pose-la sur une de tes cartes.'};
+  if(et.force===moi) return {q:'echanger',t:'<b>Gourmand.</b> Tu gardes la plus haute : pose-la sur une de tes cartes.'+(et.remise&&et.remise.par===moi&&et.remise.c.r?' L’autre ('+esc(coqNomCarte(et.remise.c))+') est dans la pioche.':'')};
   if(coqA(et,'echange')) return {q:'echanger',t:'<b>Pioche imposée.</b> Pose-la sur une de tes cartes.'};
   if(coqRole(et,moi)==='desseche'&&t.c==='r') return {q:'echanger',t:'<b>Desséché.</b> Carte rouge : pose-la sur une de tes cartes.'};
   return null;

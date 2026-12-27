@@ -14,7 +14,7 @@ function n3ChargerStade(){
 function n3AuStade(){ return !!N3.stade&&n3Decor()==='stade'; }
 function n3DecorMettre(k){
   try{ localStorage.setItem('coq:decor',k==='stade'?'stade':'mer'); }catch(e){}
-  function refaire(){ try{ mn3Liberer(); mn3Preparer(); }catch(e){} } if(k==='stade'&&!N3.stade) n3ChargerStade().then(function(ok){ if(ok) refaire(); else toast('Le stade n’a pas pu se charger. Vérifie ta connexion, puis choisis-le encore.'); }); else refaire();
+  function refaire(){ try{ mn3Liberer(); mn3Preparer(); }catch(e){} try{ if(modeTable) dessinerTable(); }catch(e){} } if(k==='stade'&&!N3.stade) n3ChargerStade().then(function(ok){ if(ok) refaire(); else toast('Le stade n’a pas pu se charger. Vérifie ta connexion, puis choisis-le encore.'); }); else refaire();
 }
 /* ---------- la lumière : quatre rangées de projecteurs, blanches et froides ---------- */
 function n3StadeLumieres(sc){
@@ -58,11 +58,11 @@ function n3PasStade(sc,dt,T){
 var DECORS=[{cle:'mer',nom:'La mer'},{cle:'stade',nom:'Le stade'}];
 function reglagesDecorHTML(){
   if(T3.etat==='non'||N3.etat==='non'||!mn3Voulu()||!n3Voulu()) return ''; var t=n3Decor();
-  return '<div style="margin:16px 0 8px"><b>Décor du menu 3D</b><br><span style="font-size:12.5px;color:var(--dim2)">Les colonnes sur la mer, ou dans un stade un soir de match. Le choix reste sur cet appareil.</span></div>'
+  return '<div style="margin:16px 0 8px"><b>Décor du menu et du mode table</b><br><span style="font-size:12.5px;color:var(--dim2)">Sur la mer, ou dans un stade un soir de match. Quand un joueur perd, l’animation suit le décor.</span></div>'
     +'<div class="ac-l">'+DECORS.map(function(x){ return '<button class="ac'+(x.cle===t?' on':'')+'" data-decor-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>'; }).join('')+'</div>'
     +'<button class="btn" data-menu3d-ouvrir="1" style="width:100%;margin-top:10px">Voir le menu</button>';
 }
 document.addEventListener('click',function(e){
   var c=e.target.closest&&e.target.closest('[data-decor-choix]'); if(!c) return; var k=c.getAttribute('data-decor-choix'); if(k===n3Decor()) return; $$('[data-decor-choix]').forEach(function(b){ var on=b===c; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
-  retour('clic'); n3DecorMettre(k); toast('Décor du menu : '+c.querySelector('b').textContent.toLowerCase());
+  retour('clic'); n3DecorMettre(k); toast('Décor : '+c.querySelector('b').textContent.toLowerCase());
 });

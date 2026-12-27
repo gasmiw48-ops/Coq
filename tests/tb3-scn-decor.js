@@ -1,0 +1,2 @@
+// le mode table suit le décor : une manche notée, puis une photo
+module.exports=async({page,pas,photo})=>{ await page.evaluate(()=>{ const T=__TB3__; const n=T.partie().joueurs; T.manche(Object.fromEntries(n.map((j,i)=>[j,[12,0,33,26,8,19][i%6]])),n[1]); T.manche(Object.fromEntries(n.map((j,i)=>[j,[31,18,40,0,22,5][i%6]])),n[3]); }); await pas(9); await photo('a'); console.log(await page.evaluate(()=>JSON.stringify({stade:__TB3__.scene().stade,rangs:__TB3__.scene().rangs,aube:__TB3__.scene().aube.toFixed(2)}))); };

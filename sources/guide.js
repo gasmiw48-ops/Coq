@@ -189,7 +189,7 @@ function guideEnLigne(){
       ['\u270A','Coquer','À ton tour, avant de piocher, tape deux fois sur la table.','toc toquer'],
       ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, ta carte piochée est jetée. Si elle a un pouvoir, tu as 10 secondes pour choisir à qui ; ensuite il part tout seul. Après deux tours ratés, on ne t’attend plus que 4 secondes.','temps minuteur secondes'],
       ['\u23F3','Dernière chance','Après le dernier tour, il reste 5 secondes pour coller sur la dernière carte. Ensuite, on compte.','fin manche derniere carte'],
-      ['\u{1F3B2}','Qui commence','Un tirage au sort. Si vous rejouez tout de suite, le gagnant commence à −10, puis à −20 s’il regagne.','tirage sort premier bonus enchainer rejouer'],
+      ['\u{1F3B2}','Qui commence','Un tirage au sort, puis le gagnant de la manche. Dans le salon, l’hôte peut allumer un bonus : le gagnant de la partie commence la suivante à −10, puis à −20 s’il regagne.','tirage sort premier bonus enchainer rejouer'],
       ['\u{1F0CF}','Pioche finie','La défausse est remélangée, sauf la carte du dessus, et on continue.','melanger pioche vide'],
       ['\u{1F3AD}','La fin de manche','Les plus gros totaux se dévoilent d’abord. Les deux derniers montrent une carte chacun son tour. « Passer » saute la scène, seulement sur ton téléphone.','reveler devoiler score suspense compter'],
       ['\u2696\uFE0F','Égalité','Le coqueur gagne. Sauf s’il lui reste un roi rouge et qu’un autre n’a plus de carte : son coq est raté. Le gagnant commence la manche suivante.','meme score zero commence'],

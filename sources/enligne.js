@@ -305,10 +305,12 @@ function vueSalonEL(){
   return h;
 }
 /* qui commencera : le gagnant d'avant si on enchaîne, sinon le sort */
+/* coq bridé : on coque à partir du début du 4e tour de table */
+function elBride(et){ return 'Coq bridé : on coque à partir du 4e tour de table, on en est au '+(et.tdt===1?'1er':et.tdt+'e'); }
 function suiteEL(et,hote){
   var s=et.suite, j=s&&coqJ(et,s.id), x=j&&coqSuite(et,elMaintenant()); if(!j) return '<p class="el-aide es-sort">Un tirage au sort dira qui commence.</p>';
-  return '<div class="el-bloc es-suite"><div><b>'+(x?'On enchaîne':'Nouvelle série')+'</b><p>'+(x?esc(j.nom)+' a gagné'+(s.serie>1?' '+s.serie+' fois de suite':'')+' et commence à \u2212'+Math.abs(x.v)+'.':'Pas de bonus. Un tirage au sort dira qui commence.')+'</p></div>'
-    +'<button class="lb-tog'+(x?' on':'')+'" role="switch" aria-checked="'+!!x+'" aria-label="Enchaîner avec le bonus du gagnant" '+(hote?'data-el-suite':'disabled')+'><i></i></button></div>';
+  return '<div class="el-bloc es-suite"><div><b>Bonus du gagnant</b><p>'+(x?esc(j.nom)+' a gagné'+(s.serie>1?' '+s.serie+' fois de suite':'')+' : il commence à \u2212'+Math.abs(x.v)+'.':'Éteint : un tirage au sort dira qui commence.')+'</p></div>'
+    +'<button class="lb-tog'+(x?' on':'')+'" role="switch" aria-checked="'+!!x+'" aria-label="Bonus du gagnant" '+(hote?'data-el-suite':'disabled')+'><i></i></button></div>';
 }
 function nbBoutons(cle,v,min,max,actif){
   return '<span class="el-pm"><button '+(actif&&v>min?'data-el-nb="'+cle+'" data-d="-1"':'disabled')+'>−</button><b>'+v+'</b>'
@@ -451,11 +453,11 @@ function statutEL(et){
   var coqTxt=!et.coq?'':N3.sSalle?(et.coq.par===EL.moi?' Tu as coqué, dernier tour.':' '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour.'):' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour';
   if(et.tour===moi){
     var non=et.coq||coqBride(et)?'':coqPasDeCoq(et,moi), ob=et.etape==='decider'&&efOblige(et); if(ob) return ob.t+coqTxt;
-    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche.'+(et.coq?coqTxt:coqBride(et)?' Coq bridé : tour de table '+et.tdt+' sur 3.':non?' '+esc(non):' Pour coquer, tape deux fois sur la table.');
+    if(N3.sSalle&&et.etape==='debut') return '<b>À toi.</b> Glisse une carte depuis la pioche.'+(et.coq?coqTxt:coqBride(et)?' '+elBride(et)+'.':non?' '+esc(non):' Pour coquer, tape deux fois sur la table.');
     if(N3.sSalle&&et.etape==='decider') return '<b>Pose-la</b> sur une de tes cartes ou sur la défausse.'+coqTxt;
     if(et.etape==='debut') return t3pret()
-      ?'<b>À toi.</b> Touche la pioche'+(et.coq||non?'':coqBride(et)?'. Coq bridé : tour de table '+et.tdt+' sur 3':', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
-      :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':coqBride(et)?'. Coq bridé : tour de table '+et.tdt+' sur 3':', ou toque sur la table pour coquer')+'.'+coqTxt;
+      ?'<b>À toi.</b> Touche la pioche'+(et.coq||non?'':coqBride(et)?'. '+elBride(et):', ou tape deux fois sur la table pour toquer (coquer)')+'.'+coqTxt
+      :'<b>À toi de jouer.</b> Pioche'+(et.coq?'':coqBride(et)?'. '+elBride(et):', ou toque sur la table pour coquer')+'.'+coqTxt;
     if(et.etape==='decider') return t3pret()
       ?'<b>Touche la défausse</b> pour jeter ta pioche, ou une de tes cartes pour l’échanger.'+coqTxt
       :'<b>Jette ta pioche</b> ou touche une de tes cartes pour l’échanger.'+coqTxt;

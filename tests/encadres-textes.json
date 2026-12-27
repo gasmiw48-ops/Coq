@@ -60,14 +60,14 @@
   "Coq bridé",
   "partie",
   "sans",
-  "Interdit de coquer avant la manche 4."
+  "On ne peut coquer qu’à partir du début du 4e tour de table. Avant, personne ne coque."
  ],
  [
   "coqtard",
   "Coq bridé",
   "partie",
   "avec",
-  "Interdit de coquer avant la manche 4."
+  "On ne peut coquer qu’à partir du début du 4e tour de table. Avant, personne ne coque."
  ],
  [
   "coqdouble",
@@ -116,14 +116,14 @@
   "La valse",
   "partie",
   "sans",
-  "Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer."
+  "Regarde tes cartes, puis donne-en une, face cachée, à ton voisin de gauche."
  ],
  [
   "valse",
   "La valse",
   "partie",
   "avec",
-  "Chacun donne une carte, face cachée, à son voisin de gauche. Une seule fois, avant de jouer."
+  "Elle s’est jouée à la manche 1. Plus rien à faire."
  ],
  [
   "roirouge",
@@ -186,14 +186,14 @@
   "Pioche imposée",
   "partie",
   "sans",
-  "Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes."
+  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement."
  ],
  [
   "echange",
   "Pioche imposée",
   "partie",
   "avec",
-  "Interdit de jeter la carte piochée : il faut l’échanger contre une des siennes."
+  "Interdit de jeter la carte piochée : on l’échange contre une des siennes. Plus de carte ? On la jette directement."
  ],
  [
   "traitre",
@@ -830,14 +830,14 @@
   "Le gourmand",
   "manche",
   "sans",
-  "Le gourmand pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre."
+  "Le gourmand pioche 2 cartes à chaque tour, garde la plus haute et remet l’autre dans la pioche, pas au-dessus."
  ],
  [
   "gourmand",
   "Le gourmand",
   "manche",
   "avec",
-  "Momo pioche 2 cartes à chaque tour, garde la plus forte et jette l’autre."
+  "Momo pioche 2 cartes à chaque tour, garde la plus haute et remet l’autre dans la pioche, pas au-dessus."
  ],
  [
   "pacte",

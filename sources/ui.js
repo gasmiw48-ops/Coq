@@ -1185,7 +1185,7 @@ function commentaire(p,lim,jf){
     return '\u{1F3C6} '+n(p.premier)+' survit à tout le monde'
       +(ec!==null&&ec<=15?', de justesse !':' !');
   }
-  if(sortis.length>1) return '\u{1F480} Double élimination : '+sortis.map(n).join(' et ')+' sautent ensemble';
+  if(sortis.length>1) return '\u{1F480} '+(sortis.length===2?'Double':sortis.length===3?'Triple':'Grosse')+' élimination : '+sortis.map(n).join(', ').replace(/, ([^,]*)$/,' et $1')+' sautent ensemble';
   if(sortis.length===1){
     var s=sortis[0];
     return '\u{1F480} '+n(s)+' saute à '+t[s]+' points'
@@ -5118,8 +5118,8 @@ var REGLES=[
    effet:'On part à l’aveugle complet. Le hasard reprend ses droits.'},
 
   {cle:'coqtard', emo:'\u{1F512}', nom:'Coq bridé', c:'#FFD23F', ton:'interdit',
-   court:'Pas de coq avant le 4e tour', fache:['coqdouble'],
-   regle:'À chaque manche, interdit de coquer pendant les trois premiers tours de table. Quand le quatrième commence, tout le monde peut coquer.',
+   court:'Coquer à partir du 4e tour', fache:['coqdouble'],
+   regle:'On ne peut coquer qu’à partir du début du quatrième tour de table. Avant, personne ne coque.',
    effet:'Fini les coqs éclair. Les scores montent avant que ça se décide.'},
 
   {cle:'coqdouble',emo:'\u{1F4A5}', nom:'Coq à quitte ou double', c:'#FF3B8E', ton:'chaos',
@@ -5304,7 +5304,7 @@ var REGLES=[
    effet:'Il subit en silence.'},
   {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
    court:'Il pioche 2, garde la pire', fache:['echange'],
-   regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes, garde la plus forte en points et jette l’autre.',
+   regle:'Avant chaque manche, la machine désigne le gourmand : à chaque tour, il pioche deux cartes. Il garde la plus haute en points et remet l’autre dans la pioche, n’importe où sauf au-dessus.',
    effet:'Les yeux plus gros que le ventre.'},
   {cle:'pacte', cat:'manche', emo:'\u{1F91D}', nom:'Le pacte', c:'#5BE37A', ton:'cadeau',
    court:'Deux joueurs alliés',
@@ -6850,7 +6850,7 @@ var ROLES_SECRETS={
   gele:{emo:'\u{1F976}',nom:'Le gelé',titre:'GELÉ',
     handicap:'TU NE PEUX PLUS UTILISER LE POUVOIR DES VALETS',sans:['valet']},
   desseche:{emo:'\u{1F335}',nom:'Le desséché',titre:'DESSÉCHÉ',
-    handicap:'TU NE PEUX PAS JETER DE CARTES ROUGES',sans:['roirouge','rouge2']},
+    handicap:'SI TU PIOCHES UNE CARTE ROUGE, TU DOIS LA GARDER',sans:['roirouge','rouge2']},
   fige:{emo:'\u{1F9CA}',nom:'Le figé',titre:'FIGÉ',
     handicap:'INTERDIT DE COQUER CETTE MANCHE',sans:['coq']},
   eclipse:{emo:'\u{1F311}',nom:'L’éclipsé',titre:'ÉCLIPSÉ',
