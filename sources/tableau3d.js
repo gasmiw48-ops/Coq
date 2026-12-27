@@ -31,7 +31,7 @@ function tb3Donnees(c,p,lim,t,actifs,ch,ordre){
   try{
     if(p.regles&&p.regles.length&&!p.fait){
       var R=reglesManche(p).slice(); pouvoirsManche(p).forEach(function(k){ if(R.indexOf(k)<0) R.push(k); });
-      R.forEach(function(k){ var r=regleDe(k); if(r) pv.push({k:k,e:r.emo,n:r.nom,s:r.court,c:r.c}); });
+      R.forEach(function(k){ var r=regleDe(k); if(r) pv.push({k:k,e:r.emo,n:r.nom,s:courtPour(r,p),c:r.c}); });
     }
   }catch(e){}
   var gain={}; if(p.fait) try{ xpPartie(p).forEach(function(x){ gain[x.id]=x.xp; }); }catch(e){}

@@ -1365,7 +1365,7 @@ function tableInfos(p,c){
     pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
     var cartes=R.map(function(cle){ var r=regleDe(cle); if(!r) return '';
       return '<button class="tbi-p'+(r.cat==='manche'?' m':'')+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
-        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></span><span class="tbi-c">'+esc(r.court)+'</span>'
+        +'<span class="tbi-k">'+(r.cat==='manche'?'manche':'partie')+'</span></span><span class="tbi-c">'+esc(courtPour(r,p))+'</span>'
         +'<span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'; }).join('');
     if(cartes) h+='<div class="tbi-pv">'+cartes+'</div>';
   }
@@ -1395,7 +1395,7 @@ function tableInfos3D(p,c){
         var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
       if(cle==='derby') des=duoDerby(p).map(function(id){ return nom(c.jf(id)); }).join(' et ');
       cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
-        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(r.court)+'</span><span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'); });
+        +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(courtPour(r,p))+'</span><span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'); });
   }
   tv.forEach(function(x){ if(vus[x.k]) return; var j=x.id?c.jf(x.id):null; qui+='<span class="tbi-t"'+(j?' style="--c:'+j.couleur+'"':'')+'>'+x.emo+' '+esc(x.titre)+' : <b>'+esc(x.v)+'</b></span>'; });
   (p.fruits||[]).forEach(function(f){ if(!f.revele) return; var F=fruitDe(f.cle), j=c.jf(f.qui)||{nom:'?'}; if(F) qui+=puceFruit(F,f,j); });
@@ -5349,7 +5349,7 @@ var REGLES=[
    effet:'Ce que tu crois voir n’est peut-être pas ce que tu as.'},
   {cle:'derby', emo:'\u{1F3DF}\uFE0F', nom:'Le derby', c:'#4D7CFF', ton:'chaos',
    court:'Les 2 premiers prennent double',
-   regle:'Avant chaque manche, les deux joueurs qui ont le moins de points (les deux premiers) sont en derby : s’ils ne gagnent pas la manche, leurs points de la manche comptent double. L’app compte toute seule.',
+   regle:'Dès la manche 2, les deux premiers (ceux qui ont le moins de points) prennent double s’ils ne gagnent pas la manche. À la manche 1, tout le monde commence à zéro : le derby ne compte pas. L’app compte toute seule.',
    effet:'En haut du classement, le vertige.'},
   {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
    court:'Chaque collage s’annonce', fache:['silence','zorna','muet'],
@@ -5817,7 +5817,7 @@ function ecranFolkPartie(F){
   var bandeau=reglesManche(p).map(function(cle){
     var r=regleDe(cle);
     return '<div class="fb" style="--c:'+r.c+'"><span class="fbe">'+r.emo+'</span>'
-      +'<span class="fbn">'+esc(r.court)+'</span></div>';
+      +'<span class="fbn">'+esc(courtPour(r,p,true))+'</span></div>';
   }).join('');
   var cartes=p.joueurs.map(function(id){
     var j=joueur(D,id), total=t[id], hors=actifs.indexOf(id)<0;
@@ -6442,6 +6442,16 @@ function duoDerby(p){
   if(p.fait||!p.regles||reglesManche(p).indexOf('derby')<0) return []; var act=encoreEnJeu(p,D.limite); if(act.length<3||!p.manches.length) return [];
   var t=cumuls(p), s=act.map(function(id){ return t[id]; }).sort(function(a,b){ return a-b; })[1], d=act.filter(function(id){ return t[id]<=s; }); return d.length<act.length?d:[];
 }
+/* pourquoi le derby ne compte pas cette manche : 'm1' (tout le monde commence à zéro), 'duo' (plus que deux joueurs), 'egal' ('' : il compte) */
+function derbyDort(p){
+  if(!p||p.fait||!p.regles) return ''; if(!p.manches.length) return 'm1';
+  return encoreEnJeu(p,D.limite).length<3?'duo':duoDerby(p).length?'':'egal';
+}
+/* la phrase courte d'un pouvoir, vraie pour cette manche ; « seul » : le nom du pouvoir n'est pas écrit à côté */
+function courtPour(r,p,seul){
+  var t=r.cle==='derby'?{m1:'ne compte pas à la manche 1',duo:'à deux, il ne compte plus',egal:'égalité, il ne compte pas'}[derbyDort(p)]:'';
+  return !t?r.court:seul?'Derby : '+t:t.charAt(0).toUpperCase()+t.slice(1);
+}
 function effetsManche(p,act){
   if(!p.tirs) p.tirs=[];
   var t=p.tirs[p.manches.length]=p.tirs[p.manches.length]||{};
@@ -6659,7 +6669,7 @@ function dessinerFolkManche(){
   }).join('')+(neg?'<p class="aide" style="margin:2px 0 10px">Il finit en dessous de zéro ? Tape le nombre puis touche \u2212.</p>':'');
   var rappels=reglesManche(p).map(function(cle){
     var r=regleDe(cle);
-    return '<div class="fr" style="--c:'+r.c+'">'+r.emo+' '+esc(r.court)+'</div>';
+    return '<div class="fr" style="--c:'+r.c+'">'+r.emo+' '+esc(courtPour(r,p,true))+'</div>';
   }).join('');
   $('#modale').innerHTML='<div class="ov" id="ov"><div class="feuille">'
     +'<div class="poignee"></div>'

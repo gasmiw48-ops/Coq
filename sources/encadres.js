@@ -36,7 +36,9 @@ var DITS={
   etoilefilante:'L’étoile vaut 0 point au lieu de 15. Son pouvoir ne change pas.',
   mirage:'La dame rouge peut regarder une carte d’un adversaire au lieu d’une des siennes.',
   derby:function(q){ return q.d.length?q.d.join(q.d.length>2?', ':' et ')+' prennent le double de leurs points, sauf celui qui gagne la manche.'
-    :'Les deux premiers du classement prennent le double de leurs points, sauf s’ils gagnent la manche.'+(q.m<2?' Ça commence à la manche 2.':''); },
+    :q.dort==='duo'?'Vous n’êtes plus que deux : le derby ne compte plus.':q.dort==='egal'?'Tout le monde est à égalité : le derby ne compte pas cette manche.'
+    :q.dort==='m1'?'Pas à la manche 1 : tout le monde commence à zéro. Ensuite, les deux premiers prennent double, sauf s’ils gagnent la manche.'
+    :'Les deux premiers du classement prennent le double de leurs points, sauf s’ils gagnent la manche.'; },
   tchatche:'Chaque collage s’annonce avec une phrase (« je colle ton 8, cousin »). Sans phrase : 5 points.',
   cousin:'4 cartes cachées sont posées au centre. Chacun peut en échanger une à son tour, et tout le monde peut coller dessus.',
   /* ---------- pouvoirs de manche (la machine) ---------- */
@@ -91,7 +93,7 @@ function ditDe(cle,p,jf){
   var t=p&&p.regles?(tirsDe(p)||{}):{}, T=TIRS[cle]||{}, carte=T.carte===true, id2=T.paire?t[T.paire]:null, idv=T.victime?t[T.victime]:null;
   var nom=function(id,sinon){ var j=id&&jf?jf(id):null; return j?'<i style="color:'+j.couleur+'">'+esc(j.nom)+'</i>':(sinon||'?'); };
   return fin(d({m:((p&&p.manches)||[]).length+1, x:carte?t[cle]:null, id:carte?null:t[cle], id2:id2, idv:idv,
-    d:cle==='derby'&&p?duoDerby(p).map(function(id){ return nom(id); }):[],
+    d:cle==='derby'&&p?duoDerby(p).map(function(id){ return nom(id); }):[], dort:cle==='derby'&&p?derbyDort(p):'',
     j:function(s){ return nom(carte?null:t[cle],s); }, j2:function(s){ return nom(id2,s); }, v:function(s){ return nom(idv,s); },
     de:function(s){ var j=t[cle]&&jf?jf(t[cle]):null; return j?(/^[aeiouàâéèêëîïôöùûü]/i.test(j.nom)?'d’':'de ')+nom(t[cle]):s; },
     or:function(x){ return '<i class="or">'+esc(x)+'</i>'; }}));
