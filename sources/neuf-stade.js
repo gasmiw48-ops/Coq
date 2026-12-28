@@ -1,21 +1,11 @@
 /* ============================================================
    LE MENU AU STADE (idée de Wass)
-   Les mêmes colonnes et le même coq, plantés dans la pelouse d'un grand stade
+   Un des décors de neuf-themes.js : les mêmes colonnes et le même coq, dans un grand stade
    au toit blanc en vagues, un soir de match. Le décor se choisit dans
    Réglages > Ambiance : la mer ou le stade.
    Images : 3d/stade-*.webp (refonte3d/stade.py). Aucun logo, aucune devise
    ni aucun sponsor de club : les panneaux ne parlent que du jeu.
    ============================================================ */
-var N3_STADE={'stade-tel':[-21,21,0,20],'stade-pc':[-48,48,0,20]};
-function n3Decor(){ try{ return localStorage.getItem('coq:decor')==='stade'?'stade':'mer'; }catch(e){ return 'mer'; } }
-function n3ChargerStade(){
-  return N3.stadeP||(N3.stadeP=Promise.all(['stade-tel','stade-pc','stade-tel-rive','stade-pc-rive'].map(function(n){ return n3Image(n+'.webp'); })).then(function(){ return N3.stade=true; },function(){ N3.stadeP=null; return false; }));
-}
-function n3AuStade(){ return !!N3.stade&&n3Decor()==='stade'; }
-function n3DecorMettre(k){
-  try{ localStorage.setItem('coq:decor',k==='stade'?'stade':'mer'); }catch(e){}
-  function refaire(){ try{ mn3Liberer(); mn3Preparer(); }catch(e){} try{ if(modeTable) dessinerTable(); }catch(e){} } if(k==='stade'&&!N3.stade) n3ChargerStade().then(function(ok){ if(ok) refaire(); else toast('Le stade n’a pas pu se charger. Vérifie ta connexion, puis choisis-le encore.'); }); else refaire();
-}
 /* ---------- la lumière : quatre rangées de projecteurs, blanches et froides ---------- */
 function n3StadeLumieres(sc){
   sc.cle.color.set('#F3F6FF'); [['#DCE8FF',4.4],['#E9F1FF',4.6],['#BFE6C6',.8]].forEach(function(l,i){ var d=sc.rives[i]; d.color.set(l[0]); d.intensity=d.userData.i=l[1]; }); sc.contre.color.set('#BFD8FF');
@@ -55,10 +45,10 @@ function n3PasStade(sc,dt,T){
   tb3Fume(sc,{x:x+tb3Alea(-.12,.12),y:.15,z:z,vx:(b?-.22:.26)+tb3Alea(-.12,.12),vy:tb3Alea(1.5,2.1),vz:tb3Alea(-.1,.1),s0:.35,s1:tb3Alea(3.2,4.6),vie:tb3Alea(4.2,5.6),a:.40,c0:k,c1:[k[0]*.62,k[1]*.68,k[2]*.8],add:0});
 }
 /* ---------- le choix, dans Réglages > Ambiance ---------- */
-var DECORS=[{cle:'mer',nom:'La mer'},{cle:'stade',nom:'Le stade'}];
+var DECORS=Object.keys(N3_DEC).map(function(k){ return {cle:k,nom:N3_DEC[k].nom}; });
 function reglagesDecorHTML(){
   if(T3.etat==='non'||N3.etat==='non'||!mn3Voulu()||!n3Voulu()) return ''; var t=n3Decor();
-  return '<div style="margin:16px 0 8px"><b>Décor du menu et du mode table</b><br><span style="font-size:12.5px;color:var(--dim2)">Sur la mer, ou dans un stade un soir de match. Quand un joueur perd, l’animation suit le décor.</span></div>'
+  return '<div style="margin:16px 0 8px"><b>Décor du menu et du mode table</b><br><span style="font-size:12.5px;color:var(--dim2)">La mer, un stade un soir de match, une place du Panier ou le Vieux-Port la nuit. Quand un joueur perd ou gagne, l’animation suit le décor.</span></div>'
     +'<div class="ac-l">'+DECORS.map(function(x){ return '<button class="ac'+(x.cle===t?' on':'')+'" data-decor-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>'; }).join('')+'</div>'
     +'<button class="btn" data-menu3d-ouvrir="1" style="width:100%;margin-top:10px">Voir le menu</button>';
 }

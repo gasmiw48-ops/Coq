@@ -54,7 +54,7 @@ var DITS={
   prolong:'Après un coq, les autres jouent chacun 2 tours. Celui qui a coqué ne rejoue pas.',
   decouvert:'Chacun garde une de ses cartes retournée, visible de tous.',
   rappel:'Au début du 3e tour de table, chacun regarde une de ses cartes.',
-  dedomm:'Chaque fois qu’un valet, une dame, un roi noir ou une étoile te vise, tu regardes une de tes cartes.',
+  dedomm:function(q){ return 'Chaque fois qu’un valet, une dame, un roi noir ou une étoile vise '+q.j('le joueur dédommagé')+', il regarde une de ses cartes.'; },
   cinq:'Un 5 jeté ou échangé pendant un tour change le sens du jeu.',
   boulet:function(q){ return q.q.length?q.q.join(' et ')+(q.q.length>1?' commencent':' commence')+' la manche avec une carte de plus : '+(q.q.length>1?'ils sont premiers.':'c’est le premier.'):'Le premier du classement commence avec une carte de plus. Rien pour l’instant : tout le monde est à égalité.'; },
   maintendue:function(q){ return q.q.length?q.q.join(' et ')+(q.q.length>1?' regardent':' regarde')+' 3 cartes au départ : '+(q.q.length>1?'ils sont derniers.':'c’est le dernier.'):'Le dernier du classement regarde 3 cartes au départ. Rien pour l’instant : tout le monde est à égalité.'; },

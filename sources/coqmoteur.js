@@ -34,7 +34,7 @@ var COQ_VOIX_SEULE=['silence','zorna','tchatche','ambianceur','sultan','chanson'
 var COQ_RIRES=3;   /* interdit de rire : trois cartes au plus par joueur et par manche (Wass) */
 var COQ_MENTEUR=12;   /* secondes pour dire « je te crois » ou « tu mens » */
 /* ceux où un joueur est désigné, sans rien choisir au départ */
-var COQ_DESIGNES=['quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson','vieuxport','chantage',
+var COQ_DESIGNES=['quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson','vieuxport','dedomm','chantage',
   'bombe','coffre','detective','empoisonne','cameleon','mire','tortue','mulet','menteur','juge','zig'];
 var COQ_MODES=['championnat','folklore','libre'];   /* demandés par Wass le 27 décembre */
 var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','aveugle1'],['troisvues','aveugle1'],
@@ -186,7 +186,8 @@ function coqDonnerCarte(et,id,n){
 function coqMire(et,par){ var c=coqQui(et,'mire'), j=c&&coqJ(et,c); return c&&c!==par&&j&&!j.elimine&&et.mains[c]&&!coqIntouchable(et,c)?c:null; }
 /* il a gagné le droit de regarder une de ses cartes (rappel, dédommagement, porte-bonheur, mirabelle) */
 function coqGagneVue(et,id,n){ if(!et.mains[id]) return; et.voirs=et.voirs||{}; et.voirs[id]=Math.min(9,(et.voirs[id]||0)+(n||1)); }
-function coqDedommage(et,id,par){ if(id!==par&&coqA(et,'dedomm')&&et.mains[id]&&et.mains[id].some(Boolean)) coqGagneVue(et,id); }
+/* le dédommagement : un seul joueur, tiré au sort à chaque manche (Wass, 28 décembre) ; une manche commencée avant garde l'ancienne règle, pour tous */
+function coqDedommage(et,id,par){ var d=coqQui(et,'dedomm'); if(d&&d!==id) return; if(id!==par&&coqA(et,'dedomm')&&et.mains[id]&&et.mains[id].some(Boolean)) coqGagneVue(et,id); }
 /* sa pioche reste cachée : la pioche aveugle, ou la poire */
 function coqNoir(et,id){ return coqA(et,'noire')||!!(et.fx&&et.fx.poir&&et.fx.poir[id]); }
 function coqAuCoffre(et,c){ return !!(c&&et.fx&&et.fx.coffre&&et.fx.coffre.u===c.u); }

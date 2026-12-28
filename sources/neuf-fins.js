@@ -13,8 +13,10 @@ Object.assign(N3_PERDRE,{foudre:{d:4.4,e:4.2,n:.62},canon:{d:5.1,e:5.0},pieuvre:
 Object.assign(N3_VUE,{foudre:[.20,.78,1.07],canon:[.10,.30,1.05],pieuvre:[.26,.95,1.16],tourbillon:[.30,-.30,.93],enrage:[.36,1.15,1.0],tacle:[.30,-.55,.97],civiere:[.12,-.45,.98],'var':[.26,.85,1.02],projo:[.16,.55,1.05]});
 var N3_PIT={arbitre:.035,tourbillon:.17,pieuvre:.02,tacle:.05,civiere:.03};
 /* les histoires de chaque décor ; « bas » : seulement pour une colonne posée au sol, pas pour celles de la rangée du haut */
-var N3_FINS={mer:['pieuvre','foudre','canon','tourbillon','enrage'],stade:['tacle','civiere','var','projo','enrage']}, N3_BAS={tacle:1,civiere:1,tourbillon:1};
-var N3_FINS_BIN={mer:['fins-commun.bin','fins-mer.bin','fins-lumiere.bin'],stade:['fins-commun.bin','fins-stade.bin']};
+var N3_FINS={mer:['pieuvre','foudre','canon','tourbillon','enrage'],stade:['tacle','civiere','var','projo','enrage'],panier:['foudre','enrage'],nuit:['foudre','enrage']}, N3_BAS={tacle:1,civiere:1,tourbillon:1};
+/* plusieurs perdants d'un coup : celles qui savent les prendre l'un après l'autre */
+var N3_PLUS={mer:['tsunami','foudre'],stade:['ballon','projo','enrage'],panier:['foudre','enrage'],nuit:['foudre','enrage']};
+var N3_FINS_BIN={mer:['fins-commun.bin','fins-mer.bin','fins-lumiere.bin'],stade:['fins-commun.bin','fins-stade.bin'],panier:['fins-commun.bin'],nuit:['fins-commun.bin']};
 function n3DecorDe(sc){ return sc.decorK||(sc.stade?'stade':'mer'); }
 var N3_FINS_PRET=true;   /* vrai quand elles auront été vues sur téléphone, de 2 à 8 joueurs, seules et à plusieurs */
 function n3FinsVenir(sc){
@@ -85,7 +87,7 @@ function n3Briser(sc,c,p,dx,dz){
   var i, a, coul=new THREE.Color(n3Franc(c.j.c)); n3Eteindre(sc,c,false); c.coiffe.visible=false; n3FinSon('chute'); sc.secousse=.85; if(sc.lent) return;
   for(i=0;i<sc.nEclats*.8;i++){ if(sc.eclats.length>=sc.nEclats) sc.eclats.shift(); a=Math.random()*6.283; sc.eclats.push({p:new THREE.Vector3(p.x+Math.cos(a)*.5,p.y+Math.random()*.7,p.z+Math.sin(a)*.6),v:new THREE.Vector3(Math.cos(a)*tb3Alea(.8,4)+dx*2,tb3Alea(1.4,5.6),Math.sin(a)*tb3Alea(.8,3.4)+dz*1.6),r:new THREE.Euler(Math.random()*6,Math.random()*6,0),w:new THREE.Vector3(tb3Alea(-15,15),tb3Alea(-15,15),tb3Alea(-15,15)),s:tb3Alea(.09,.30)}); }
   for(i=0;i<sc.nGouttes*.6;i++){ a=Math.random()*6.283; n3Goutte(sc,p.x+Math.cos(a)*.6,p.y+Math.random()*.4,p.z+Math.sin(a)*.6,Math.cos(a)*tb3Alea(.8,4.4)+dx*2,tb3Alea(1.4,6),Math.sin(a)*tb3Alea(.8,3.8)+dz*1.8,tb3Alea(.03,.10),coul.clone().multiplyScalar(1.05),10.5); }
-  if(sc.stade) for(i=0;i<5;i++) n3Mottes(sc,p.x+tb3Alea(-.8,.8),p.z+tb3Alea(-.6,.6),1.6); tb3Envol(sc,c,'Éliminé','#FF7A66',1.2,.1); c.recV+=dx*2;
+  if(sc.terre) for(i=0;i<5;i++) n3Mottes(sc,p.x+tb3Alea(-.8,.8),p.z+tb3Alea(-.6,.6),1.6); tb3Envol(sc,c,'Éliminé','#FF7A66',1.2,.1); c.recV+=dx*2;
 }
 /* un mot qui ne coule pas avec la colonne */
 function n3EnvolFixe(sc,c,txt,y){ tb3Envol(sc,c,txt,'#FF7A66',1.2,.1); var b=sc.bulles[sc.bulles.length-1]; if(b) b.userData.fixe=y; }

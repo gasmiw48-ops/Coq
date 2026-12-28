@@ -5422,9 +5422,9 @@ var REGLES=[
    regle:'Au début du troisième tour de table, chacun regarde une de ses cartes, celle qu’il veut.',
    effet:'Un petit coup de pouce à la mémoire.'},
   {cle:'dedomm', emo:'\u{1FA79}', nom:'Dédommagement', c:'#E86AA0', ton:'cadeau',
-   court:'Visé par un pouvoir : une carte vue',
-   regle:'Chaque fois qu’un valet, une dame, un roi noir ou une étoile te vise, tu regardes une de tes cartes.',
-   effet:'On te tape dessus, mais tu apprends.'},
+   court:'L’élu regarde une carte quand on le vise',
+   regle:'Avant chaque manche, un joueur est tiré au sort. Pendant la manche, chaque fois qu’un valet, une dame, un roi noir ou une étoile le vise, il regarde une de ses cartes.',
+   effet:'On lui tape dessus, mais il apprend.'},
   {cle:'cinq', emo:'\u{1F503}', nom:'Le 5 tourne', c:'#5BE37A', ton:'chaos',
    court:'Un 5 posé change le sens',
    regle:'Quand un 5 arrive sur la défausse pendant un tour, jeté ou échangé, le sens du jeu change. Collé, il ne fait rien.',
@@ -6119,6 +6119,7 @@ var TIRS={
   zig:{emo:'\u{1F61D}',titre:'Le gros zig',qui:'le gros zig',phrase:'est le gros zig : ni collage, ni accord, erreur = 2 cartes'},
   /* pouvoirs de roue qui désignent quand même quelqu'un avant chaque manche */
   vieuxport:{emo:'\u2693',titre:'Le pêcheur',qui:'le pêcheur du Vieux-Port',phrase:'est le pêcheur : il peut fouiller la défausse une fois',chaque:true},
+  dedomm:{emo:'\u{1FA79}',titre:'Le dédommagement',qui:'le joueur dédommagé',phrase:'est dédommagé : si un pouvoir le vise, il regarde une de ses cartes',chaque:true},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
     carte:'TU AS LA BARAKA',dit:'Une fois dans la manche, tu peux annuler un pouvoir lancé contre toi : valet, dame noire, roi noir ou étoile.'}
 };

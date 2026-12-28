@@ -7,7 +7,7 @@
 var TB3_E=1; /* tout est un peu plus grand dans la nouvelle 3D */
 function tb3Mesures(neuf){ var I=neuf&&N3.info.table; TB3_E=neuf?1.266:1; TB3_L=neuf?I.l:1.96; TB3_H=neuf?I.h:1.62; TB3_P=neuf?I.p:1.12; TB3_PAS=neuf?2.98:2.36; TB3_S=neuf?I.S:TB3_H+.115; TB3_R=neuf?.80:.56; TB3_RL=neuf?.748:.5; TB3_COIF=neuf?.285:.17; }
 function n3TablePrete(){ return n3Pret()&&!!N3.tableOk; }
-function n3ChargerTable(){ if(N3.table) return N3.table; return N3.table=Promise.all([n3Paquet('table.bin'),n3Image('ciel-table.webp'),n3Image('ciel-table-rive.webp'),n3Decor()==='stade'?n3ChargerStade():null]).then(function(){ N3.tableOk=true; return true; },function(e){ if(window.console) console.info('nouvelle 3D : table absente',e&&e.message||e); return false; }); }
+function n3ChargerTable(){ if(N3.table) return N3.table; return N3.table=Promise.all([n3Paquet('table.bin'),n3Image('ciel-table.webp'),n3Image('ciel-table-rive.webp'),n3ChargerDecor(n3Decor())]).then(function(){ N3.tableOk=true; return true; },function(e){ if(window.console) console.info('nouvelle 3D : table absente',e&&e.message||e); return false; }); }
 /* la même teinte, plus dense : le rendu délave les couleurs très claires */
 function n3Franc(c){ var h={}, k=new THREE.Color(c); k.getHSL(h); k.setHSL(h.h,Math.min(1,h.s*1.25+.1),h.l*.80); return '#'+k.getHexString(); }
 /* la table est ouverte avant que ses formes soient là : on garde la grille quelques secondes,
@@ -18,14 +18,13 @@ function n3TableVient(){
   return Date.now()-N3.tAtt<7000;
 }
 /* le décor de la table : celui que l'appareil a choisi. L'écran copié sur le PC suit le téléphone, même si le PC a l'autre décor */
-function n3TableDecor(k){ N3.decTable=k==='stade'?'stade':'mer'; if(N3.decTable==='stade'&&!N3.stade&&n3Pret()) n3ChargerStade().then(function(ok){ if(ok&&document.getElementById('tb3d')) monterTB3(); }); }
-function n3TableStade(){ return N3.decTable==='stade'&&!!N3.stade; }
+function n3TableDecor(k){ N3.decTable=N3_DEC[k]?k:'mer'; if(!n3DecorLa(N3.decTable)&&n3Pret()) n3ChargerDecor(N3.decTable).then(function(ok){ if(ok&&document.getElementById('tb3d')) monterTB3(); }); }
 function n3Rien(o){ o=o||{}; o.dispose=function(){}; return o; }
 function n3ColScore(sc,j,lim){
   var I=N3.info.table, G=new THREE.Group(), la={value:new THREE.Vector4(0,0,0,0)}, U;
   var c={G:G,neuf:true,sc:sc,j:j,lim:lim,id:j.id,aff:0,affiche:null,niv:0,nivV:0,ag:0,ch:0,px:0,pz:0,vx:0,vz:0,tx:0,tz:0,tvx:0,tvz:0,crise:0,braise:0,fumeT:0,rec:0,recV:0,pulse:0,choc:0,gris:0,lampe:la};
   c.matL=n3Rien({emissiveIntensity:.8}); c.matA=n3Rien({emissiveIntensity:.5}); c.matM=n3Rien(); c.matG=n3Rien(); c.pilier=new THREE.Object3D(); G.add(c.pilier);
-  c.matP=n3Matiere({lampe:la,mer:!sc.stade}); var corps=new THREE.Mesh(n3Geo('ts_fixe'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps);
+  c.matP=n3Matiere({lampe:la,mer:!sc.terre}); var corps=new THREE.Mesh(n3Geo('ts_fixe'),c.matP); corps.castShadow=corps.receiveShadow=true; G.add(corps);
   c.matE=n3Matiere({}); c.matE.userData.u.uTe.value.set(j.c); G.add(new THREE.Mesh(n3Geo('ts_barrette'),c.matE)); c.neon=new THREE.Mesh(n3Geo('ts_neon'),n3Lumiere(j.c,4)); G.add(c.neon);
   c.face=new THREE.Mesh(new THREE.PlaneGeometry(2.20,1.82),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})); c.face.position.set(0,1.15,I.p/2+.068); c.face.renderOrder=2; G.add(c.face);
   c.matC=n3Matiere({}); c.chiffres=new THREE.Group(); c.chiffres.position.set(0,1.055,I.p/2+.050); c.nb=new THREE.Mesh(new THREE.BufferGeometry(),c.matC); c.nb.castShadow=true; c.chiffres.add(c.nb); G.add(c.chiffres);
@@ -62,7 +61,7 @@ function n3PasColScore(sc,c,dt,T){
   var a=sc.uCiel.a.value, k=1-c.gris*.30, L=c.matL.emissiveIntensity, r=Math.max(0,c.aff/c.lim), dg=c.mort?0:Math.max(0,Math.min(1,(r-.8)/.12)), u=c.matS.userData.u, R=sc.rouge||(sc.rouge=new THREE.Color('#E0140A')), K=sc.coK||(sc.coK=new THREE.Color());
   c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar((1.1+L*2.2)*Math.max(.05,1-c.gris)); c.matP.color.setScalar(k); c.matE.color.setScalar(k*(1-c.gris*.25)); n3Griser(c,c.gris); u.uTe.value.set(c.j.c).lerp(R,dg); u.uEc.value=.05+dg*(.5+.5*Math.sin(T*6))*1.4+c.crise*2;
   c.lampe.value.set(c.G.position.x,c.G.position.y+TB3_S+sc.hp-.10,c.G.position.z,c.mort?0:(1.7+c.pulse*1.2)*(1.3-.3*a)); c.plafond.material.color.copy(c.plafond.material.userData.c).multiplyScalar(c.mort?.1:2.2+c.pulse); c.halo.material.opacity*=.55;
-  c.bern.position.y=-c.G.position.y; c.bern.visible=!sc.stade&&c.G.position.y>.35;
+  c.bern.position.y=-c.G.position.y; c.bern.visible=!sc.terre&&c.G.position.y>.35;
 }
 /* un bord sombre derrière les lettres : lisibles sur le ciel comme sur la fumée */
 function n3Contour(){

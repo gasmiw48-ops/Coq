@@ -18,13 +18,13 @@ function n3PerduVenir(sc){
 }
 function n3PerduAtelier(sc){
   var A=sc.atelier={}; if(sc.stade){ A.arbitre=n3Arbitre(sc); A.ballons=[]; for(var i=0;i<3;i++){ var b=new THREE.Mesh(n3Geo('ballon'),A.matB||(A.matB=n3Matiere({}))); b.visible=false; b.castShadow=true; b.frustumCulled=false; b.scale.setScalar(.54); sc.monde.add(b); A.ballons.push(b); } }
-  else { A.requin=n3Requin(sc); A.vague=n3Vague(sc); }
+  else if(!sc.terre){ A.requin=n3Requin(sc); A.vague=n3Vague(sc); }
   A.matC=n3Matiere({});
 }
 /* laquelle ? les deux du décor, à tour de rôle ; plusieurs perdants d'un coup : la vague les prend tous, ou une volée de ballons */
 function n3PerduChoix(sc,data,n){
   if(!sc.neuf||!sc.perduOk||sc.lent||!n) return null; var h=0, id=String(data.id||''), i, deja=data.js.filter(function(j){ return j.h; }).length-n; for(i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))%9973;
-  if(sc.perduVeut) return sc.perduVeut; if(sc.finsOk){ if(n>1) return (sc.stade?['ballon','projo','enrage']:['tsunami','foudre'])[(h+deja)%(sc.stade?3:2)]; var l=n3FinsOrdre(sc,h), haut=sc.rangs>1&&data.js.some(function(j){ var c=sc.cols[j.id]; return j.h&&c&&!c.mort&&c.G.position.y>2; }); if(haut) l=l.filter(function(k){ return !N3_BAS[k]; }); return l[deja%l.length]; } if(n>1) return sc.stade?'ballon':'tsunami'; return (sc.stade?['arbitre','ballon']:['requin','tsunami'])[(h+deja)%2];
+  if(sc.perduVeut) return sc.perduVeut; if(sc.finsOk){ if(n>1){ var pl=N3_PLUS[n3DecorDe(sc)]; return pl[(h+deja)%pl.length]; } var l=n3FinsOrdre(sc,h), haut=sc.rangs>1&&data.js.some(function(j){ var c=sc.cols[j.id]; return j.h&&c&&!c.mort&&c.G.position.y>2; }); if(haut) l=l.filter(function(k){ return !N3_BAS[k]; }); return l[deja%l.length]; } if(sc.terre&&!sc.stade) return null; if(n>1) return sc.stade?'ballon':'tsunami'; return (sc.stade?['arbitre','ballon']:['requin','tsunami'])[(h+deja)%2];
 }
 /* un joueur vient de tomber : il attend son tour */
 function n3PerduFile(sc,c){ c.vif=true; c.crise=.0001; (sc.perduF=sc.perduF||[]).push(c); sc.perduT0=sc.temps; tb3Face(c); tb3Son('crise2'); sc.actif=Math.max(sc.actif,sc.temps+14); }
@@ -50,7 +50,7 @@ function n3Eteindre(sc,c,debout){
 /* ce qui reste de l'histoire sur la colonne : un carton collé, ou des algues */
 function n3PerduTrace(sc,c,neuf){
   if(!n3PerduPret()||c.trace) return; var m, A=sc.atelier||{}; A.matC=A.matC||n3Matiere({});
-  if(sc.stade){ if(!c.mort) return; n3Eteindre0(sc,c); m=new THREE.Mesh(n3Geo('carton'),A.matC); m.position.set(.10,sc.hp*.50,TB3_R+.05); m.rotation.set(0,0,-.13); m.castShadow=true; m.scale.setScalar(Math.min(1.15,sc.hp*.80)); c.J.add(m); }
+  if(sc.terre){ if(!c.mort) return; n3Eteindre0(sc,c); m=sc.stade?new THREE.Mesh(n3Geo('carton'),A.matC):n3TraceMot(sc); m.position.set(.10,sc.hp*.50,TB3_R+.05); m.rotation.set(0,0,-.13); m.castShadow=!!sc.stade; m.scale.setScalar(Math.min(1.15,sc.hp*.80)); c.J.add(m); }
   else { m=new THREE.Mesh(n3Geo('algues'),A.matC); c.G.add(m); } c.trace=m; if(neuf) c.traceT=0;
 }
 function n3Eteindre0(sc,c){ c.debout=true; c.J.visible=true; c.reste.visible=false; c.coiffe.visible=true; if(c.coiffe.parent!==c.J){ sc.projectiles=sc.projectiles.filter(function(p){ return p.c!==c; }); c.J.add(c.coiffe); } c.coiffe.position.set(0,sc.hp,0); c.coiffe.rotation.set(0,0,0); }
@@ -68,7 +68,7 @@ function n3GerbeEau(sc,x,z,f,y){
   for(i=0;i<n;i++){ a=Math.random()*6.283; k=Math.random(); n3Goutte(sc,x+Math.cos(a)*(.2+.7*f*k),y+.05,z+Math.sin(a)*(.2+.7*f*k),Math.cos(a)*tb3Alea(.7,3.1)*f,tb3Alea(3.0,8.6)*Math.sqrt(f)*(1-.5*k),Math.sin(a)*tb3Alea(.7,3.1)*f,Math.random()<.2?tb3Alea(.05,.085):tb3Alea(.014,.045),c); }
   for(i=0;i<[3,5,8,11][sc.qual]*Math.min(1.5,f);i++){ a=Math.random()*6.283; tb3Fume(sc,{x:x+Math.cos(a)*.6*f,y:y+.2,z:z+Math.sin(a)*.5*f,vx:Math.cos(a)*tb3Alea(.4,1.7)*f,vy:tb3Alea(1.8,4.6)*Math.sqrt(f),vz:Math.sin(a)*tb3Alea(.3,1.2)*f,s0:.45*f,s1:tb3Alea(1.5,2.6)*f,vie:tb3Alea(.55,1.15),a:.62,c0:[.62+.42*A,.66+.32*A,.80+.22*A],c1:[.50+.40*A,.56+.32*A,.74+.24*A],add:0}); }
 }
-function n3Mottes(sc,x,z,f){ if(sc.lent) return; for(var i=0;i<[3,5,7,9][sc.qual]*f;i++){ var v=Math.random(); n3Goutte(sc,x+tb3Alea(-.1,.1),.04,z+tb3Alea(-.1,.1),tb3Alea(-1.3,1.3)*f,tb3Alea(1.2,3.4),tb3Alea(-1,1)*f,tb3Alea(.014,.036),new THREE.Color(.03+.05*v,.20+.22*v,.03),9.8); } }
+function n3Mottes(sc,x,z,f){ if(sc.lent) return; for(var i=0;i<[3,5,7,9][sc.qual]*f;i++){ n3Goutte(sc,x+tb3Alea(-.1,.1),.04,z+tb3Alea(-.1,.1),tb3Alea(-1.3,1.3)*f,tb3Alea(1.2,3.4),tb3Alea(-1,1)*f,tb3Alea(.014,.036),n3MotteC(sc),9.8); } }
 
 /* ---------- un chemin : une ligne de points, et la place exacte à telle distance du départ ---------- */
 function n3Chemin(l){ var L=[0], i; for(i=1;i<l.length;i++) L.push(L[i-1]+l[i].distanceTo(l[i-1])); return {p:l,l:L,n:L[L.length-1]}; }
