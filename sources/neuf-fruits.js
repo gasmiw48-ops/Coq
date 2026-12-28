@@ -40,8 +40,8 @@ function n3MonterFruit(boite,cle){
   }
   if(sc.cleF!==cle) n3PoserFruit(sc,cle); n3Loger(sc,boite);
   if(!boite.__n3doigt){ boite.__n3doigt=true; var gl=null, dt0=0;
-    boite.addEventListener('pointerdown',function(e){ gl=e.clientX; dt0=performance.now(); sc.vit=0; sc.libre3=0; try{ boite.setPointerCapture(e.pointerId); }catch(x){} });
-    boite.addEventListener('pointermove',function(e){ if(gl===null) return; var d=(e.clientX-gl)*.011, n=performance.now(); sc.ang+=d; sc.vit=d/Math.max(.008,(n-dt0)/1000); dt0=n; gl=e.clientX; sc.libre3=0; sc.actif=sc.temps+4; });
+    boite.addEventListener('pointerdown',function(e){ var sc=N3.sFruit; if(!sc||sc.fini) return; gl=e.clientX; dt0=performance.now(); sc.vit=0; sc.libre3=0; try{ boite.setPointerCapture(e.pointerId); }catch(x){} });
+    boite.addEventListener('pointermove',function(e){ var sc=N3.sFruit; if(gl===null||!sc||sc.fini) return; var d=(e.clientX-gl)*.011, n=performance.now(); sc.ang+=d; sc.vit=d/Math.max(.008,(n-dt0)/1000); dt0=n; gl=e.clientX; sc.libre3=0; sc.actif=sc.temps+4; });
     ['pointerup','pointercancel'].forEach(function(n){ boite.addEventListener(n,function(){ gl=null; }); }); boite.__n3tient=function(){ return gl!==null; }; }
 }
 function n3PasFruit(sc,dt,T){

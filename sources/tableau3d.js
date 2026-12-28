@@ -916,23 +916,24 @@ function tb3Abandon(sc){
   tb3Detruire(sc); T3_TB={echec:true,fini:true}; var tb=document.getElementById('tb'); if(tb) tb.classList.remove('ok3d'); try{ toast('La 3D est trop lourde pour cet appareil : retour au mode table normal'); if(modeTable) dessinerTable(); }catch(e){} }
 function tb3Detruire(sc){
   if(!sc||sc.fini) return; sc.fini=true; try{ if(sc.obs) sc.obs.disconnect(); }catch(e){}
-  if(sc.neuf){ n3Vider(sc); if(T3_TB===sc) T3_TB=null; return; }
+  if(sc.neuf){ n3Vider(sc); if(T3_TB===sc) T3_TB=null; try{ if(sc.boite.className==='n3-hote'&&sc.boite.parentNode) sc.boite.parentNode.removeChild(sc.boite); }catch(e){} return; }
   try{ Object.keys(TB3_GL).forEach(function(k){ TB3_GL[k].g.dispose(); delete TB3_GL[k]; }); ['im','ref','a','b'].forEach(function(k){ sc.post[k].dispose(); }); sc.r.dispose(); sc.r.forceContextLoss(); }catch(e){}
   if(sc.canvas.parentNode) sc.canvas.parentNode.removeChild(sc.canvas); if(T3_TB===sc) T3_TB=null;
 }
 
 /* ---------- les gestes : tourner, zoomer, toucher un joueur ---------- */
 function tb3Gestes(sc){
-  var c=sc.neuf?sc.boite:sc.canvas, P={}, bouge=0, ecart=0;
+  var c=sc.neuf?sc.boite:sc.canvas, P={}, bouge=0, ecart=0, d0=null;
   c.style.touchAction='none';
-  c.addEventListener('pointerdown',function(e){ P[e.pointerId]=[e.clientX,e.clientY]; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=Object.keys(P).length; if(sc.main===1) bouge=0; ecart=0; sc.actif=Math.max(sc.actif,sc.temps+3); });
-  c.addEventListener('pointermove',function(e){ var a=P[e.pointerId]; if(!a) return; var dx=e.clientX-a[0], dy=e.clientY-a[1]; bouge+=Math.abs(dx)+Math.abs(dy); P[e.pointerId]=[e.clientX,e.clientY]; var k=Object.keys(P);
+  c.addEventListener('pointerdown',function(e){ if(sc.fini||e.button>0) return; P[e.pointerId]=[e.clientX,e.clientY]; d0=[e.clientX,e.clientY]; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=Object.keys(P).length; if(sc.main===1) bouge=0; ecart=0; sc.actif=Math.max(sc.actif,sc.temps+3); });
+  c.addEventListener('pointermove',function(e){ var a=P[e.pointerId]; if(!a) return; var dx=e.clientX-a[0], dy=e.clientY-a[1]; bouge=k0(P)>1?99:Math.max(bouge,Math.hypot(e.clientX-d0[0],e.clientY-d0[1])); P[e.pointerId]=[e.clientX,e.clientY]; var k=Object.keys(P);
     if(k.length===2){ var d=Math.hypot(P[k[0]][0]-P[k[1]][0],P[k[0]][1]-P[k[1]][1]); if(ecart) sc.zoom=Math.max(.45,Math.min(1.5,sc.zoom*ecart/d)); ecart=d; }
-    else if(bouge>6){ sc.yaw=Math.max(-.95,Math.min(.95,sc.yaw-dx*.005)); sc.pit=Math.max(-.13,Math.min(.75,sc.pit+dy*.004)); } });
-  function fin(e){ if(!P[e.pointerId]) return; delete P[e.pointerId]; sc.main=Object.keys(P).length; sc.lache=sc.temps+5; sc.actif=Math.max(sc.actif,sc.temps+9); if(e.type==='pointerup'&&bouge<=6&&!sc.main) toucher(e); }
+    else if(bouge>9){ sc.yaw=Math.max(-.95,Math.min(.95,sc.yaw-dx*.005)); sc.pit=Math.max(-.13,Math.min(.75,sc.pit+dy*.004)); } });
+  function fin(e){ if(!P[e.pointerId]) return; delete P[e.pointerId]; sc.main=Object.keys(P).length; sc.lache=sc.temps+5; sc.actif=Math.max(sc.actif,sc.temps+9); if(e.type==='pointerup'&&bouge<=9&&!sc.main) toucher(e); }
+  function k0(o){ return Object.keys(o).length; }
   c.addEventListener('pointerup',fin); c.addEventListener('pointercancel',fin);
   c.addEventListener('wheel',function(e){ e.preventDefault(); sc.zoom=Math.max(.45,Math.min(1.5,sc.zoom*(1+e.deltaY*.0011))); sc.lache=sc.temps+6; sc.actif=Math.max(sc.actif,sc.temps+9); },{passive:false});
-  function toucher(e){ if(sc.lum&&!sc.lum.fini){ n3LumiereFin(sc); return; }   /* un toucher passe le tirage en lumière */ var r=c.getBoundingClientRect(); sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); var l=[]; Object.keys(sc.cols).forEach(function(k){ l=l.concat(sc.cols[k].cibles); });
+  function toucher(e){ if(sc.lum&&!sc.lum.fini){ n3LumiereFin(sc); return; }   /* un toucher passe le tirage en lumière */ var r=sc.canvas.getBoundingClientRect(); /* la boîte de la nouvelle 3D n'a pas de hauteur : c'est l'image qui compte */ if(!r.width||!r.height) return; sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); var l=[]; Object.keys(sc.cols).forEach(function(k){ l=l.concat(sc.cols[k].cibles); });
     var x=sc.ray.intersectObjects(l,false)[0], id=x&&x.object.userData.col.id; sc.focus=id&&sc.focus!==id?id:null; sc.actif=sc.temps+3; tb3FicheMaj(sc); }
 }
 /* la petite fiche du joueur touché */
