@@ -111,7 +111,6 @@ function texBois(){
   return T3.tex.bois;
 }
 var T3_CW=256, T3_CH=372;
-function arrondi(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
 function texDos(){
   var th=themeApp(), k='dos-'+th;
   if(T3.tex[k]) return T3.tex[k];

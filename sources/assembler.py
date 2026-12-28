@@ -108,6 +108,10 @@ with io.open('/home/claude/championnat.html', 'w', encoding='utf-8') as f:
     f.write(page)
 
 # controles d'integrite
+# deux fonctions du meme nom : la derniere ecrase l'autre sans rien dire (les gerbes du jeu en ligne, 28 decembre)
+import re as _r, collections as _c
+_dbl = [k for k, n in _c.Counter(_r.findall(r'(?m)^(?:async )?function ([A-Za-z0-9_$]+)\(', page)).items() if n > 1]
+assert not _dbl, 'fonctions en double : %s' % _dbl
 assert page.count('<script>') == 1 and page.count('</script>') == 1
 assert page.count('<style>') == 1 and page.count('</style>') == 1
 assert page.rstrip().endswith('</html>')
