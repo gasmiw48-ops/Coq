@@ -1,5 +1,5 @@
 /* ============================================================
-   L'ÉCRAN D'ACCUEIL : le dessin de la bande (fourni par Wass)
+   L'ÉCRAN D'ACCUEIL : le dessin de la bande (fourni par Wass ; nouvelle image le 28 décembre)
    Deux versions au choix dans Réglages > Ambiance : la grande affiche
    (par défaut) ou la case de BD. Le choix reste sur l'appareil.
    Les images sont dans accueil/ ; le dessin lui-même n'est jamais retouché.
@@ -13,7 +13,7 @@ function reglagesAccueilHTML(){
   return '<div style="margin:16px 0 8px"><b>Écran d’accueil</b><br>'
     +'<span style="font-size:12.5px;color:var(--dim2)">Le même dessin, deux versions. Le choix reste sur cet appareil.</span></div>'
     +'<div class="ac-l">'+ACCUEILS.map(function(x){
-      return '<button class="ac'+(x.cle===t?' on':'')+'" data-accueil-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>';
+      return '<button class="ac'+(x.cle===t?' on':'')+'" data-accueil-choix="'+x.cle+'" aria-pressed="'+(x.cle===t)+'"><img src="accueil/choix-'+x.cle+'2.webp" alt="" loading="lazy"><b>'+x.nom+'</b></button>';
     }).join('')+'</div>'
     +'<button class="btn" data-accueil-voir="1" style="width:100%;margin-top:10px">Voir l’accueil</button>';
 }

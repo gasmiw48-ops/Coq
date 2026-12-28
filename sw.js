@@ -2,7 +2,7 @@
    dernière version), et la copie gardée sert quand il n'y a pas de réseau. */
 const CACHE = 'coq-v2';
 const FICHIERS = ['/', '/index.html', '/vendor/three.min.js', '/manifest.webmanifest', '/icones/icone-192.png', '/icones/icone-512.png',
-  '/accueil/bande.webp', '/accueil/haut.webp', '/accueil/sol.webp', '/accueil/choix-affiche.webp', '/accueil/choix-bd.webp', '/accueil/choix-mer.webp', '/accueil/choix-stade.webp'];
+  '/accueil/bande2.webp', '/accueil/haut2.webp', '/accueil/sol2.webp', '/accueil/choix-affiche2.webp', '/accueil/choix-bd2.webp', '/accueil/choix-mer.webp', '/accueil/choix-stade.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });
