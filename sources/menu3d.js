@@ -474,7 +474,7 @@ function mn3Fermer(o){
 }
 function mn3Liberer(){ if(!MN3) return; if(MN3.montre) mn3Fermer({sec:true}); mn3Detruire(MN3); }
 function mn3Detruire(sc){
-  if(!sc||sc.fini) return; sc.fini=true; clearTimeout(sc.gc); if(MN3===sc) MN3=null; try{ if(sc.obs) sc.obs.disconnect(); }catch(e){}
+  if(!sc||sc.fini) return; sc.fini=true; clearTimeout(sc.gc); if(MN3===sc) MN3=null; try{ if(sc.oterGestes) sc.oterGestes(); }catch(e){} try{ if(sc.obs) sc.obs.disconnect(); }catch(e){}
   if(sc.neuf){ n3Vider(sc); return; }
   try{ ['im','ref','a','b'].forEach(function(k){ sc.post[k].dispose(); }); sc.r.dispose(); sc.r.forceContextLoss(); }catch(e){}
   if(sc.canvas.parentNode) sc.canvas.parentNode.removeChild(sc.canvas);
@@ -499,18 +499,24 @@ function mn3Boucle(sc){
 
 /* ---------- les gestes ---------- */
 function mn3Viseur(sc,e,doigt){ if(sc.neuf) return n3Viser(sc,e,doigt); var r=sc.canvas.getBoundingClientRect(), l=[]; sc.ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},sc.cam); Object.keys(sc.cols).forEach(function(k){ l.push(sc.cols[k].zone); }); var x=sc.ray.intersectObjects(l,false)[0]; return x?x.object.userData.col.id:null; }
+/* La boîte du menu reste la même quand la scène est refaite (décor changé, longue pause) : les gestes partent avec leur scène.
+   Sinon l'ancienne, invisible, répondait la première et ouvrait un autre pilier que celui qu'on touchait. */
 function mn3Gestes(sc){
-  var c=sc.neuf?sc.boite:sc.canvas, P=null, roue=0; c.style.touchAction='none';   /* la nouvelle 3D partage sa toile : les gestes s'accrochent à la boîte */
-  c.addEventListener('pointerdown',function(e){ if(sc.choix||P) return; P={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,b:0,v:0,t:performance.now()}; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=1; sc.actif=sc.temps+8; });
-  c.addEventListener('pointermove',function(e){
-    var r=c.getBoundingClientRect(); if(e.pointerType==='mouse'){ sc.mx=(e.clientX-r.left)/r.width*2-1; sc.my=(e.clientY-r.top)/r.height*2-1; sc.actif=sc.temps+4; if(!P&&!sc.choix){ sc.survol=mn3Viseur(sc,e); c.style.cursor=sc.survol?'pointer':'grab'; } }
-    if(!P||P.id!==e.pointerId) return; var dx=e.clientX-P.x, dy=e.clientY-P.y, t=performance.now(); P.b+=Math.abs(dx)+Math.abs(dy); if(P.b<=7) return; c.style.cursor='grabbing';
+  var c=sc.neuf?sc.boite:sc.canvas, P=null, R={t:0,pas:0,haut:0}; c.style.touchAction='none';   /* la nouvelle 3D partage sa toile : les gestes s'accrochent à la boîte */
+  if(c.mn3Oter) c.mn3Oter(); var mis=[]; function sur(t,f,o){ var g=function(e){ if(sc.fini||MN3!==sc||!sc.montre) return; f(e); }; c.addEventListener(t,g,o); mis.push([t,g,o]); }
+  sc.oterGestes=c.mn3Oter=function(){ mis.forEach(function(m){ c.removeEventListener(m[0],m[1],m[2]); }); mis=[]; P=null; c.style.cursor=''; if(c.mn3Oter===sc.oterGestes) c.mn3Oter=null; };
+  /* le pilier choisi est celui qu'on voit sous le doigt au moment où on appuie, même si la ronde tourne encore */
+  sur('pointerdown',function(e){ if(sc.choix||e.button>0||P&&P.id===e.pointerId&&(P=null)) return; if(P){ if(performance.now()-P.t<1500) return; P=null; } P={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,b:0,v:0,t:performance.now(),quoi:mn3Viseur(sc,e,true),ang:sc.ang}; try{ c.setPointerCapture(e.pointerId); }catch(x){} sc.main=1; sc.actif=sc.temps+8; });
+  sur('pointermove',function(e){
+    var r=c.getBoundingClientRect(); if(e.pointerType==='mouse'){ if(P&&P.id===e.pointerId&&!e.buttons){ lacher(e,true); } sc.mx=(e.clientX-r.left)/r.width*2-1; sc.my=(e.clientY-r.top)/r.height*2-1; sc.actif=sc.temps+4; if(!P&&!sc.choix){ sc.survol=mn3Viseur(sc,e); c.style.cursor=sc.survol?'pointer':'grab'; } }
+    if(!P||P.id!==e.pointerId) return; var dx=e.clientX-P.x, dy=e.clientY-P.y, t=performance.now(); P.b=Math.max(P.b,Math.hypot(e.clientX-P.x0,e.clientY-P.y0)); if(P.b<=(e.pointerType==='mouse'?9:11)) return; c.style.cursor='grabbing';
     var k=MN3_PAS/Math.max(120,Math.min(320,r.width*.36)); sc.ang+=dx*k; P.v=P.v*.7+dx*k/Math.max(.004,(t-P.t)/1000)*.3; sc.pit=Math.max(-.1,Math.min(.3,sc.pit+dy*.0016)); P.x=e.clientX; P.y=e.clientY; P.t=t; });
-  function fin(e){ if(!P||P.id!==e.pointerId) return; var q=P; P=null; sc.main=0; c.style.cursor=''; sc.actif=sc.temps+8;
-    if(e.type==='pointerup'&&q.b<=7){ sc.angB=sc.ang; mn3Tourner(sc,sc.av); var id=mn3Viseur(sc,{clientX:q.x0,clientY:q.y0},true); if(id) mn3Choisir(id); return; }
-    var v=performance.now()-q.t>90?0:Math.max(-7,Math.min(7,q.v)); sc.angB=Math.round((sc.ang+v*.16)/MN3_PAS)*MN3_PAS; }
-  c.addEventListener('pointerup',fin); c.addEventListener('pointercancel',fin); c.addEventListener('pointerleave',function(){ sc.survol=null; sc.mx=sc.my=0; });
-  c.addEventListener('wheel',function(e){ e.preventDefault(); var t=performance.now(); if(t-roue<230||Math.abs(e.deltaY)+Math.abs(e.deltaX)<6) return; roue=t; mn3Pousser((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)>0?1:-1); },{passive:false});
+  function lacher(e,perdu){ if(!P||P.id!==e.pointerId) return; var q=P; P=null; sc.main=0; c.style.cursor=''; sc.actif=sc.temps+8;
+    if(!perdu&&e.type==='pointerup'&&q.b<=(e.pointerType==='mouse'?9:11)){ sc.angB=sc.ang; mn3Tourner(sc,sc.av); if(q.quoi) mn3Choisir(q.quoi); return; }
+    var v=perdu||performance.now()-q.t>90?0:Math.max(-7,Math.min(7,q.v)); sc.angB=Math.round((sc.ang+v*.16)/MN3_PAS)*MN3_PAS; }
+  sur('pointerup',lacher); sur('pointercancel',lacher); sur('pointerleave',function(){ sc.survol=null; sc.mx=sc.my=0; });
+  /* la molette : un cran, un pilier. Le pavé tactile envoie encore des crans tout seul après le geste : on ne compte que ceux qui repartent */
+  sur('wheel',function(e){ e.preventDefault(); if(P) return; var t=performance.now(), d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY, a=Math.abs(d)*(e.deltaMode===1?33:e.deltaMode===2?300:1), neuf=t-R.t>170, n=neuf||a>R.haut*1.35&&a>12||Math.abs(a-R.haut)<.5&&a>=60; R.t=t; R.haut=neuf?a:Math.max(a,R.haut*.90); if(a<6||!n||t-R.pas<230) return; R.pas=t; mn3Pousser(d>0?1:-1); },{passive:false});
 }
 /* au clavier : flèches pour tourner, Entrée pour ouvrir, 1 à 6, Échap pour l'accueil */
 function mn3Touche(e){
@@ -530,6 +536,7 @@ document.addEventListener('click',function(e){
   if(q('[data-mn3-ok]')){ mn3Choisir(MN3_MODES[MN3.av].k); return; }
   if(b=q('[data-mn3-tour]')){ mn3Pousser(Number(b.getAttribute('data-mn3-tour'))); return; }
   if(q('[data-mn3-accueil]')){ mn3VersAccueil(); return; }
+  if(q('#menu3d [data-tiroir]')){ var ti=document.getElementById('tiroir'); if(!ti||ti.className!=='ouvert') ouvrirTiroir(); return; }   /* ce bouton naît après l'affichage de la page : personne ne l'avait branché */
   /* une page choisie dans le menu latéral : on y va */
   if(q('[data-ti-vue],[data-ti-act]')) mn3Fermer();
 });
