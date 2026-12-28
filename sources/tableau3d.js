@@ -732,7 +732,7 @@ function tb3Dos(){ if(T3.tex.tbdos) return T3.tex.tbdos; return T3.tex.tbdos=tb3
 function tb3Ranger(sc,tout){ sc.cartes=sc.cartes.filter(function(g){ if(!tout&&!g.userData.fin) return true; sc.cam.remove(g); g.children[0].material.map.dispose(); g.children.forEach(function(m){ m.material.dispose(); }); return false; }); }
 function tb3Victoire(sc){
   var g=sc.data&&sc.data.js.filter(function(j){ return j.g; })[0]; if(!g||sc.gagnant===g.id) return;
-  sc.gagnant=g.id; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
+  sc.gagnant=g.id; sc.gagneT=sc.temps; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
   /* l'XP gagnée s'envole de chaque colonne */
   sc.data.js.forEach(function(j,i){ if(j.x) tb3A(sc,2.2+i*1.3,function(){ var c=sc.cols[j.id]; if(c&&sc.gagnant===g.id) tb3Envol(sc,c,'+'+j.x+' XP',j.g?'#FFD36B':'#7FE3C6',1.15); }); });
 }
