@@ -8598,7 +8598,7 @@ function ecranAccueil(){
       +'<button class="enligne-btn" id="benligne">\u{1F310} Jouer en ligne</button>'
       +'<div class="sp-sec"><button id="bparam">\u2699\uFE0F Paramètres</button>'
       +'<button id="bprofil">\u{1F464} Profils</button></div>'
-      +etat
+      +etat+(typeof elEssaiHTML==='function'?elEssaiHTML():'')
     +'</div>';
 }
 /* toc toc toc : trois coups à la porte avant d'entrer dans l'arène */

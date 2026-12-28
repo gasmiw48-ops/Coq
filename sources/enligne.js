@@ -11,6 +11,9 @@ var SITE_PUBLIC='https://le-coq-by-wass.vercel.app';
 /* la version de test a son propre serveur : essayer une nouvelle règle ne touche jamais aux parties du vrai site */
 var SB_TABLE='coq-table'+(/-git-(?!main-)|-[a-z0-9]{9}-wassim-ed3f\.|^127\.|^localhost$/.test(location.hostname)?'-essai':'');
 
+/* sur le lien d'essai, on le dit en grand : les potes, eux, sont sur le vrai site et ne peuvent pas entrer ici */
+function elEssaiHTML(){ var h=location.hostname, e=window.__coqEssai===true||/\.vercel\.app$/.test(h)&&/-git-(?!main-)|-[a-z0-9]{9}-wassim-ed3f\./.test(h); return e?'<a class="el-essai" href="https://le-coq-by-wass.vercel.app/"><b>Lien d’essai</b><span>Tes potes ne peuvent pas venir ici. Touche pour ouvrir le vrai site.</span></a>':''; }
+
 function elParam(n){ try{ return new URLSearchParams(location.search).get(n); }catch(e){ return null; } }
 function elLS(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
@@ -296,7 +299,7 @@ function vueAccueilEL(){
   var invite=!!code, mode=emDernier();
   var rob=!invite&&elAvec()==='robots', chrono='<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>';
   return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button>'+cpCoinHTML()+'<img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?(CP.moi?'On t’attend, '+esc(CP.moi.nom)+'.':'On t’attend. Écris ton prénom et entre.'):rob?'Seul contre les robots, quand tu veux.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
-    +'<div class="ea-corps'+(invite?' seul':'')+'">'
+    +'<div class="ea-corps'+(invite?' seul':'')+'">'+elEssaiHTML()
     +(invite?'':'<div class="ea-g">'+(SA_ESSAI?'<div class="ea-avec" role="tablist" aria-label="Avec qui tu joues"><button role="tab" aria-selected="'+!rob+'" class="'+(rob?'':'on')+'" data-ea-avec="amis">Avec mes amis</button><button role="tab" aria-selected="'+rob+'" class="'+(rob?'on':'')+'" data-ea-avec="robots">Contre des robots</button></div>':'')
       +emChoixHTML(rob?roMode():mode,true,'data-em-mode',rob)+'</div>')
     +(rob?'<div class="ea-d ea-robots"><span class="el-lab">Contre combien de robots ?</span>'+boutonsRobots()+(CP.moi?cpCarteHTML():elChampNom(noms,'Ton prénom (si tu veux)'))+chrono+'</div>'
@@ -314,7 +317,7 @@ function limiteEL(R,hote){ return '<div class="el-lab" style="margin-top:14px">�
 function vueSalonEL(){
   var et=EL.etat, hote=et.hote===EL.moi, R=et.regles, folk=R.mode==='folklore';
   if(et.solo) return '<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Contre les robots</span></div><div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+esc(saPhoto(j))+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':'robot')+'</small></div>'; }).join('')+'</div><div class="el-bloc es-mode">'+efSalonHTML(et,true)+limiteEL(R,true)+'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,true)+'</div>'+suiteEL(et,true)+'<div class="es-lancer"><button class="el-btn prim gros" data-el-demarrer>Lancer la partie</button></div>';
-  var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
+  var h=elEssaiHTML()+'<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>'
     +'<div class="el-codebox"><span>Code de la table</span><b>'+EL.code+'</b>'
     +'<button class="el-btn prim" data-el-partager>Inviter</button></div>'
