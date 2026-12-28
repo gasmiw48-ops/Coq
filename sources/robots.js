@@ -11,7 +11,7 @@ var TR_ROBOTS={
   ecrire:function(code,v,etat){ setTimeout(function(){ roGarder(); roReflechir(); },0); return Promise.resolve(v+1); }, ecouter:function(){ return function(){}; }, chatLire:function(){ return Promise.resolve([]); }, chatEcrire:function(){ return Promise.resolve([]); }, signal:function(){ return {envoyer:function(){},fermer:function(){}}; } };
 /* en folklore, on passe d'abord par la roue ; sinon la partie part tout de suite */
 function jouerRobots(n,folk){
-  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
+  var nom=elNom()||'Joueur'; roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
   for(var k=0;k<n;k++){ var id='robot'+k, r=agirCoq(et,id,{type:'rejoindre',nom:noms[k]}); if(r.ok){ et=r.etat; RO.l[id]={sur:.80+.06*(k%3),vu:{},tours:0}; } }
   var d; if(folk){ d=agirCoq(et,EL.moi,{type:'regles',regles:{mode:'folklore',limite:Number(elLS('coq:el:limite'))||100,voix:false}}); if(d.ok) et=d.etat; } else { d=agirCoq(et,EL.moi,{type:'demarrer'}); if(d.ok) et=d.etat; } if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=et; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; renderEL(); roReflechir();
 }

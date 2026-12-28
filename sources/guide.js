@@ -201,7 +201,7 @@ function guideEnLigne(){
       ['\u{1F353}','Ton fruit','Avant la partie, tu choisis une carte sur quatre. Toi seul vois ce qu’elle cache, jusqu’à ce que tu t’en serves.','fruit defendu secret'],
       ['\u{1F3AD}','Ton rôle secret','Un handicap et son remède. L’app vérifie toute seule si tu as trouvé le remède. À la fin de la manche, tout se dévoile.','role secret remede handicap'],
       ['\u{1F4E3}','Pouvoirs à voix haute','Silence, sultan, chanson… L’hôte les autorise dans le salon : lancez l’appel vocal. Quelqu’un oublie ? Touche « Signaler », la table vote.','voix signaler voter sultan silence zorna'],
-      ['\u{1F91A}','Seul absent','« Une main sous la table » : elle ne se joue qu’avec de vraies cartes.','main absent']]);
+      ['\u{1F91A}','Seul absent','« Les mains sous la table » : ça ne se joue qu’avec de vraies cartes.','main absent']]);
 }
 function guideRelier(){
   return '<div class="gd-ets">'+gEtape(1,'Crée un code','Sur l’appareil qui a les bonnes données : <b>Réglages → Téléphone ↔ PC</b>.')

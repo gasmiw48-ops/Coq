@@ -3913,7 +3913,6 @@ canvas.roue-svg,body[data-theme] canvas.roue-svg{position:absolute;inset:9%;widt
 @media (max-height:480px){ #enligne.salle .el-tete{position:relative;z-index:1} .sa-der{margin-top:-40px;max-width:46%} #enligne.salle .el-in{padding-bottom:6px} .sa-bas{max-width:310px;align-self:flex-end} .sa-pied{padding:7px 10px 7px 8px;gap:9px} .sa-dit{font-size:13px} }
 @media (prefers-reduced-motion:reduce){ .sa-dresse i{animation-duration:3s} .sa-main{display:none} }
 /* les robots, à l'accueil du jeu en ligne */
-.el-seg [data-el-robots]{min-height:46px}
 
 /* ============================================================
    AUTOUR DE LA TABLE : accueil, salon, bilan (mêmes couleurs que la 3D)
@@ -3950,17 +3949,40 @@ canvas.roue-svg,body[data-theme] canvas.roue-svg{position:absolute;inset:9%;widt
 #enligne .ea-t h1{font-size:clamp(34px,10vw,54px);line-height:1;margin:0 0 5px;text-shadow:0 2px 14px rgba(12,10,40,.55)}
 .ea-t p{margin:0;font-size:15.5px;color:#EFE6D6;text-shadow:0 1px 6px rgba(12,10,40,.7)}
 .ea-corps{display:grid;gap:12px;padding:14px 4px 28px;max-width:560px;margin:0 auto}
-.ea-corps>.el-lab{margin:0 0 -6px!important}
+.ea-corps .el-lab{margin:0 0 -6px!important}
+.ea-g,.ea-d,.ea-nom{display:grid;gap:12px;align-content:start;min-width:0}
 .ea-corps .el-champ,.ea-corps .el-btn{width:100%;margin:0}
 .ea-corps .el-rej{display:grid;grid-template-columns:minmax(0,120px) 1fr;gap:10px;margin:2px 0 0}
 #enligne .ea-corps .el-champ.code{text-align:center;letter-spacing:.14em;padding:0 6px}
 #enligne .ea-corps .el-rej .el-btn{width:100%;min-height:54px}
-.ea-robots{margin-top:8px;padding:16px;border-radius:20px;background:var(--el-carte);border:1px solid var(--el-bord);display:grid;gap:10px}
-#enligne .ea-robots h2{font-size:20px;margin:0;text-align:left}
-.ea-robots p{margin:-6px 0 2px;font-size:14.5px;color:var(--el-gris);line-height:1.4}
+/* avec qui : deux grands onglets, tout de suite sous l'image */
+.ea-avec{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:#0B1028;border:1px solid var(--el-bord)}
+#enligne .ea-avec button{min-height:50px;padding:6px 8px;border:0;border-radius:14px;background:none;color:var(--el-gris);font-family:var(--ui,system-ui);font-size:clamp(15px,4.1vw,17px);font-weight:700;line-height:1.15;box-shadow:none}
+#enligne .ea-avec button.on{background:var(--el-or);color:#241703}
+#enligne .ea-avec button:focus-visible,#enligne .ea-nb button:focus-visible{outline:3px solid var(--el-creme);outline-offset:2px}
+/* un, deux ou trois robots : leurs coqs sur le bouton */
+.ea-nb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#enligne .ea-nb button{display:grid;justify-items:center;align-content:end;gap:6px;min-height:112px;padding:10px 4px 12px;border:0;border-radius:18px;background:var(--el-corail);color:#fff;font-family:var(--ui,system-ui);box-shadow:0 4px 0 #A82D22}
+#enligne .ea-nb button:active{transform:translateY(3px);box-shadow:0 1px 0 #A82D22}
+.ea-nb span{display:flex;justify-content:center}
+.ea-nb img{width:52px;height:52px;border-radius:50%;background:#141A36;box-shadow:0 0 0 2px var(--el-corail)}
+.ea-nb img+img{margin-left:-20px}
+.ea-nb button:nth-child(3) img{width:46px;height:46px}
+.ea-nb b{font-size:clamp(14.5px,4vw,17px);line-height:1.1}
+#enligne .el-btn.or{background:rgba(245,184,65,.17);border-color:var(--el-or);color:#FFD98A}
+/* le prénom manque : la case le dit */
+.ea-faute{display:none;margin:-4px 0 0;font-size:14.5px;font-weight:700;color:#FFB3A6}
+.ea-nom.faute .ea-faute{display:block}
+#enligne .ea-nom.faute .el-champ{border-color:var(--el-corail);box-shadow:0 0 0 3px rgba(232,72,58,.35)}
+/* les messages passent devant le jeu en ligne ; pendant la partie, entre les adversaires et la pioche */
+#toasts{z-index:9500}
+body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
+
 /* les trois modes : l'objet de chacun, dans son bocal */
 .ea-hero.petit img{height:clamp(150px,26vh,280px)}
-.ea-hero img{height:clamp(200px,31vh,400px)}
+.ea-hero img{height:clamp(176px,27vh,400px)}
+.em-modes.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.em-modes.deux .em-m img{aspect-ratio:16/8}
 #enligne .ea-hero.petit h1{letter-spacing:.06em}
 .em-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 0}
 #enligne .em-m{position:relative;display:block;padding:0;overflow:hidden;border-radius:16px;border:2px solid var(--el-bord);background:#0F1530;color:var(--el-creme);font-family:var(--ui,system-ui);font-size:15px;font-weight:700;text-align:center;box-shadow:none;opacity:1;animation:em-monte .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i)*70ms)}
@@ -4049,15 +4071,16 @@ canvas.roue-svg,body[data-theme] canvas.roue-svg{position:absolute;inset:9%;widt
 #enligne.salle .el-fig{display:grid;justify-items:center;align-content:start;gap:4px;min-height:0;padding:5px 2px 7px;border-radius:12px;font-family:var(--ui,system-ui);font-size:12.5px;font-weight:700;line-height:1.1;color:var(--el-creme);border:1px solid var(--el-bord)}
 #enligne.salle .el-fig::before{content:"";width:100%;max-width:52px;aspect-ratio:96/139;border-radius:5px;background-image:var(--sa-cartes);background-size:700% 800%;background-position:var(--fig)}
 @media (prefers-reduced-motion:reduce){ .es-j{animation:none} }
-@media (min-width:900px){ .ea-corps{grid-template-columns:1fr 1fr;max-width:860px;gap:14px 26px;align-items:start} .ea-corps>*{grid-column:1} .ea-robots{grid-column:2;grid-row:1/7;margin-top:22px} .ea-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:0} .ea-hero img{height:clamp(300px,50vh,560px);object-position:50% 42%} .ea-t{left:max(24px,calc(50vw - 430px))} #enligne:not(.salle) .el-in>.es-coqs,#enligne:not(.salle) .el-in>.el-aide{grid-column:1/-1} .es-coqs{grid-template-columns:repeat(auto-fill,minmax(96px,110px));gap:14px} .es-j img,.es-j>span{width:88px;height:88px} .es-lancer{position:static;margin-top:14px} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs~*{grid-column:2} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs+.el-bloc{grid-column:1;grid-row:span 5} #enligne.salle .el-figs{max-width:520px} }
+@media (min-width:900px){ .ea-corps{grid-template-columns:1fr 1fr;max-width:920px;gap:14px 34px;align-items:start;padding-top:22px} .ea-corps.seul{grid-template-columns:1fr;max-width:520px} .ea-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:0} .ea-hero img{height:clamp(230px,38vh,480px);object-position:50% 42%} .ea-t{left:max(24px,calc(50vw - 430px))} #enligne:not(.salle) .el-in>.es-coqs,#enligne:not(.salle) .el-in>.el-aide{grid-column:1/-1} .es-coqs{grid-template-columns:repeat(auto-fill,minmax(96px,110px));gap:14px} .es-j img,.es-j>span{width:88px;height:88px} .es-lancer{position:static;margin-top:14px} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs~*{grid-column:2} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs+.el-bloc{grid-column:1;grid-row:span 5} #enligne.salle .el-figs{max-width:520px} }
 /* ---------- le chrono du tour : un anneau qui se vide ---------- */
 .el-temps{--tps:1;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(closest-side,#141A40 74%,transparent 76%),conic-gradient(#F5B841 calc(var(--tps)*360deg),rgba(255,232,190,.20) 0)}
 .el-temps b{font-family:var(--disp,system-ui);font-size:19px;line-height:1;color:#FFE9BE;font-variant-numeric:tabular-nums}
 .el-temps.urg{background:radial-gradient(closest-side,#3A1020 74%,transparent 76%),conic-gradient(#FF5A45 calc(var(--tps)*360deg),rgba(255,120,100,.24) 0)}
 .el-temps.urg b{color:#FFC4B8}
 .el-statut .el-temps{float:right;margin:0 0 4px 10px}
-.ea-temps{display:grid;gap:2px;margin-top:4px}
-.ea-temps p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--el-gris)}
+.ea-temps{display:grid;gap:8px;margin-top:4px}
+.ea-corps .ea-temps .el-lab{margin:0!important}
+.ea-temps p{margin:0;font-size:14px;line-height:1.4;color:var(--el-gris)}
 #enligne .el-seg-temps{gap:6px;flex-wrap:wrap}
 #enligne .el-seg-temps button{flex:1 1 46px;min-height:46px;padding:0 4px;font-size:14.5px;white-space:nowrap}
 /* ---------- vue d'en haut (neuf-haut.js) ---------- */
@@ -10752,7 +10775,7 @@ function guideRoue(){
       +'Exemple : avec <b>3 cartes chacun</b>, impossible de tirer <b>5 cartes chacun</b>, '
       +'et inversement.')
     +gNote('\u{1F9EE} Certains pouvoirs se comptent tout seuls à la validation de la manche '
-      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq à quitte ou double) : saisis les scores '
+      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq à quitte ou double) : saisis les scores '
       +'normalement, l’app ajoute ou enlève les points.')
     +filtres
     +(cartesPartie?'<div class="gd-sst">Pouvoirs de partie · sur la roue</div><div class="grs">'+cartesPartie+'</div>':'')
@@ -11011,10 +11034,6 @@ var REGLES=[
    court:'Un vengeur, une cible',
    regle:'Avant chaque manche, la machine désigne le vengeur. Il choisit sa cible devant tout le monde. S’il finit la manche avec moins de points qu’elle, elle en prend 5. Sinon, c’est lui. L’app compte toute seule.',
    effet:'La vengeance est un plat qui se mange en une manche.'},
-  {cle:'miroir', cat:'manche', emo:'\u{1FA9E}', nom:'Le miroir', c:'#8AF0FF', ton:'chaos',
-   court:'Son reflet frappe',
-   regle:'Avant chaque manche, la machine désigne le miroir. S’il gagne la manche, son reflet frappe : tous les autres prennent 3 points. L’app compte toute seule.',
-   effet:'Gagner devient une arme.'},
   {cle:'fievre', emo:'\u{1F5A4}', nom:'Fièvre noire', c:'#B44DFF', ton:'chaos',
    court:'Tous les valets sont noirs',
    regle:'Tous les valets deviennent des valets noirs : les valets rouges prennent '
@@ -11022,10 +11041,10 @@ var REGLES=[
    effet:'Quatre valets noirs en circulation. Les échanges pleuvent.'}
   ,
   /* --- 12 décembre : nouveaux pouvoirs de partie (roue) --- */
-  {cle:'unemain', emo:'\u{1F44B}', nom:'Une main sous la table', c:'#FF8A3B', ton:'interdit',
-   court:'On joue d’une seule main',
-   regle:'Toute la partie, chacun joue avec une seule main : l’autre reste sous la table. Une main qui remonte sur la table coûte une carte de pénalité.',
-   effet:'Piocher, coller, toquer : tout devient acrobatique.'},
+  {cle:'unemain', emo:'\u{1F44B}', nom:'Les mains sous la table', c:'#FF8A3B', ton:'interdit',
+   court:'Les deux mains sous la table',
+   regle:'Toute la partie, chacun garde les deux mains sous la table. On les sort seulement pour jouer, coller ou coquer, puis on les range. Une main qui traîne sur la table coûte une carte de pénalité.',
+   effet:'Pour coller, il faut dégainer.'},
   {cle:'collerisque', emo:'\u{1F4A5}', nom:'Collage risqué', c:'#FF3B3B', ton:'interdit',
    court:'Collage raté = 2 cartes', fache:['colleplus'],
    regle:'Un collage raté coûte deux cartes de pénalité au lieu d’une.',
@@ -11044,7 +11063,7 @@ var REGLES=[
    effet:'Deux 9 qui ne coûtent plus rien : ça change tout.'},
   {cle:'sept', cat:'manche', emo:'7️⃣', nom:'Le 7 maudit', c:'#B44DFF', ton:'chaos',
    court:'Le 7 vaut 17',
-   regle:'La machine maudit le 7 : pour cette manche, chaque 7 vaut 17 points au décompte au lieu de 7.',
+   regle:'La machine maudit le 7 : pour cette manche, chaque 7 vaut 17 points au décompte au lieu de 7. La carte de pénalité d’un coq raté compte aussi : si c’est un 7, elle vaut 17.',
    effet:'Une carte banale devient une bombe.'},
   {cle:'figx2', emo:'⚡', nom:'Figures survoltées', c:'#FFD23F', ton:'chaos',
    court:'Pouvoirs des figures × 2', fache:['damesko','damesplus','roi2','roisgreve'],
@@ -11072,8 +11091,8 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le puni : au départ, il ne regarde qu’une seule de ses cartes.',
    effet:'Au coin, avec une seule carte en tête.'},
   {cle:'muet', cat:'manche', emo:'\u{1F910}', nom:'Le muet', c:'#8AF0FF', ton:'interdit',
-   court:'Ni parler ni coquer', fache:['silence'],
-   regle:'Avant chaque manche, la machine désigne le muet : il n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.',
+   court:'Pas un mot de la manche', fache:['silence'],
+   regle:'Avant chaque manche, la machine désigne le muet : il n’a pas le droit de parler de toute la manche. Il peut coquer, en toquant sans un mot. S’il parle, il pioche une carte de pénalité.',
    effet:'Il subit en silence.'},
   {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
    court:'Il pioche 2, garde la pire', fache:['echange'],
@@ -11122,7 +11141,7 @@ var REGLES=[
    effet:'Ce que tu crois voir n’est peut-être pas ce que tu as.'},
   {cle:'derby', emo:'\u{1F3DF}\uFE0F', nom:'Le derby', c:'#4D7CFF', ton:'chaos',
    court:'Les 2 premiers prennent double',
-   regle:'Dès la manche 2, les deux premiers (ceux qui ont le moins de points) prennent double s’ils ne gagnent pas la manche. À la manche 1, tout le monde commence à zéro : le derby ne compte pas. L’app compte toute seule.',
+   regle:'Les deux premiers du classement (ceux qui ont le moins de points) prennent double s’ils ne gagnent pas la manche. Il ne tombe jamais au début de la partie, quand tout le monde est à zéro. L’app compte toute seule.',
    effet:'En haut du classement, le vertige.'},
   {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
    court:'Chaque collage s’annonce', fache:['silence','zorna','muet'],
@@ -11166,6 +11185,11 @@ var REGLES_RETIREES=[
    court:'Coq réussi −5, raté +10', fache:['coqdouble','coqtard'],
    regle:'Coq réussi : tu enlèves 5 points à ta manche. Coq raté : tu prends 10 points de plus, en plus de la carte de pénalité. Note juste le score de la manche : l’app compte toute seule.',
    effet:'Retiré de la roue : il faisait la même chose que « Coq à quitte ou double ».'},
+  /* 28 décembre : supprimé par Wass */
+  {cle:'miroir', cat:'manche', emo:'\u{1FA9E}', nom:'Le miroir', c:'#8AF0FF', ton:'chaos',
+   court:'Son reflet frappe',
+   regle:'Avant chaque manche, la machine désigne le miroir. S’il gagne la manche, son reflet frappe : tous les autres prennent 3 points. L’app compte toute seule.',
+   effet:'Retiré de la machine le 28 décembre.'},
   /* 26 décembre : retirés par Wass (« nuls »). Les anciennes parties restent lisibles. */
   {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
    court:'La pièce décide',
@@ -11689,7 +11713,7 @@ var TIRS={
   fantome:{emo:'\u{1F47B}',titre:'Le fantôme',qui:'le fantôme',phrase:'est le fantôme : aucun pouvoir ne le touche'},
   chouchou:{emo:'\u{1F970}',titre:'Le chouchou',qui:'le chouchou',phrase:'est le chouchou : il regarde 3 cartes'},
   puni:{emo:'\u{1F623}',titre:'Le puni',qui:'le puni',phrase:'est puni : il ne regarde qu’une carte'},
-  muet:{emo:'\u{1F910}',titre:'Le muet',qui:'le muet',phrase:'est muet : ni parler ni coquer'},
+  muet:{emo:'\u{1F910}',titre:'Le muet',qui:'le muet',phrase:'est muet : pas un mot, mais il peut coquer'},
   gourmand:{emo:'\u{1F369}',titre:'Le gourmand',qui:'le gourmand',phrase:'est gourmand : il pioche 2 et garde la pire'},
   pacte:{emo:'\u{1F91D}',titre:'Le premier allié',qui:'le premier allié',phrase:'a signé le pacte',paire:'pacte2'},
   pacte2:{emo:'\u{1F91D}',titre:'Le second allié',qui:'le second allié',phrase:'a signé le pacte',suite:'pacte'},
@@ -11825,6 +11849,8 @@ function sacDe(g){
       l.forEach(function(c){ if(s[c]!==undefined) s[c]=1; }); }); }
   s=F.sac[g]; L.forEach(function(c){ if(typeof s[c]==='number') bas=Math.min(bas,s[c]); }); if(bas===Infinity) bas=0;
   L.forEach(function(c){ if(typeof s[c]!=='number') s[c]=bas; });   /* un pouvoir maison tout neuf entre au niveau des autres */
+  /* le derby ne sort pas au départ : son compteur suit les autres, sinon il tomberait à coup sûr dès la manche 2 */
+  if(g==='roue'&&s.derby!==undefined){ bas=Infinity; L.forEach(function(c){ if(c!=='derby') bas=Math.min(bas,s[c]); }); if(bas<Infinity) s.derby=Math.max(s.derby,bas); }
   return s;
 }
 function tirerDuSac(g,liste){
@@ -11838,6 +11864,7 @@ function sortirDuSac(g,c){
 }
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
+  if(c==='derby'&&!(p&&p.manches.length)) return false; /* jamais au départ : tout le monde est à zéro (Wass, 28 décembre) */
   if(!p) return true; if(c==='valse') return !p.manches.length; /* elle ne marche qu'à la manche 1 */
   if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
   if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
@@ -14845,17 +14872,17 @@ var COQ_PENALITE=1;             /* cartes à piocher quand ce n'est pas la bonne
 /* ---------------- LE FOLKLORE EN LIGNE ----------------
    Les pouvoirs de partie viennent de la roue, ceux de manche de la machine. Le moteur
    arbitre tout ce qu'une machine peut voir. Pour ce qui se passe à voix haute (parler,
-   chanter, célébrer), un joueur signale l'infraction et la table vote. Seule « Une main
-   sous la table » reste réservée aux vraies cartes : chacun est chez soi. */
+   chanter, célébrer), un joueur signale l'infraction et la table vote. Seul « Les mains
+   sous la table » reste réservé aux vraies cartes : chacun est chez soi. */
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
   'roirouge','colleplus','petitemain','echange','chaos','noces','fievre','collerisque','damesplus','valetsfous','paires',
   'figx2','vieuxport','roisgreve','etoilefilante','mirage','derby','cousin','silence','zorna','tchatche'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
-  'vendetta','miroir','sept','quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','pacte','chantage',
+  'vendetta','sept','quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','pacte','chantage',
   'toutourien','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson'];
 /* à voix haute : points par infraction ; 0 : une carte de pénalité */
 var COQ_VOIX={silence:5,zorna:2,tchatche:5,ambianceur:3,sultan:3,chanson:0,muet:0};
-var COQ_VOIX_SEULE=['silence','zorna','tchatche','ambianceur','sultan','chanson'];
+var COQ_VOIX_SEULE=['silence','zorna','tchatche','ambianceur','sultan','chanson','muet'];
 /* ceux où un joueur est désigné, sans rien choisir au départ */
 var COQ_DESIGNES=['quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson','vieuxport','chantage'];
 var COQ_MODES=['championnat','folklore','libre'];   /* demandés par Wass le 27 décembre */
@@ -14867,7 +14894,7 @@ var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','
   ['tchatche','silence'],['tchatche','muet'],['mainsac','aveugle'],['puni','aveugle1'],['chouchou','aveugle1'],['mainsac','aveugle1']];
 function coqBrouille(l,c){ return l.indexOf(c)>=0||COQ_FOLK_INCOMP.some(function(p){ return (p[0]===c&&l.indexOf(p[1])>=0)||(p[1]===c&&l.indexOf(p[0])>=0); }); }
 /* ce pouvoir a-t-il un sens à cette table ? */
-function coqUtile(c,n,voix,manche){ if(COQ_VOIX_SEULE.indexOf(c)>=0&&!voix) return false; if((c==='pacte'||c==='derby')&&n<3) return false; if(c==='cousin'&&n>5) return false; if(c==='valse'&&manche>1) return false; return true; }
+function coqUtile(c,n,voix,manche){ if(COQ_VOIX_SEULE.indexOf(c)>=0&&!voix) return false; if((c==='pacte'||c==='derby')&&n<3) return false; if(c==='derby'&&!(manche>1)) return false; /* jamais au départ, tout le monde est à zéro */ if(c==='cousin'&&n>5) return false; if(c==='valse'&&manche>1) return false; return true; }
 
 function coqClone(o){ return JSON.parse(JSON.stringify(o)); }
 /* le hasard du système : personne ne peut deviner la suite du paquet */
@@ -15964,8 +15991,8 @@ function coqFruitQuand(et,moi,k){
   if(k==='kaze'&&!(et.folk&&et.folk.manche.length)) return 'Pas de pouvoir de manche en jeu.'; if(k==='kenbun'&&!et.pioche.length) return 'La pioche est vide.';
   if(k==='pika'&&!et.mains[moi].some(Boolean)) return 'Tu n’as plus de carte.'; return '';
 }
-/* le muet, le DJ et le figé ne coquent pas. S'il ne restait plus personne pour coquer (à deux joueurs), la manche ne finirait jamais : l'interdit tombe */
-function coqSansCoq(et,id){ return coqQui(et,'muet')===id?'Le muet n’a pas le droit de coquer.':coqQui(et,'dj')===id?'Le DJ n’a pas le droit de coquer.':coqRole(et,id)==='fige'?'Figé : tu ne peux pas coquer cette manche.':''; }
+/* le DJ et le figé ne coquent pas (le muet, si : il ne parle pas, c'est tout). S'il ne restait plus personne pour coquer, la manche ne finirait jamais : l'interdit tombe */
+function coqSansCoq(et,id){ return coqQui(et,'dj')===id?'Le DJ n’a pas le droit de coquer.':coqRole(et,id)==='fige'?'Figé : tu ne peux pas coquer cette manche.':''; }
 /* pourquoi ce joueur ne peut pas coquer ('' : il peut) */
 function coqPasDeCoq(et,id){
   if(coqBride(et)) return 'Coq bridé : pas de coq avant le 4e tour de table. On en est au '+(et.tdt===1?'1er':et.tdt+'e')+'.';
@@ -16241,7 +16268,7 @@ function erreurReseau(e){
   renderEL();
 }
 function creerTable(){
-  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } EL.version=0;
+  var nom=elNom(); if(!nom){ elFauteNom(); return; } EL.version=0;
   TR().creer(nom,emReglesNeuves()).then(function(r){ if(!r.code){ toast(r.err||'Impossible de créer la table, réessaie.'); return; } connecter(r.code,r.etat,r.version); },erreurReseau);
 }
 function rejoindreTable(code){
@@ -16250,7 +16277,7 @@ function rejoindreTable(code){
   return TR().voir(code).then(function(l){
     if(!l.etat){ EL.code=null; EL.etat=null; toast(l.err||'Aucune table « '+code+' ».'); renderEL(); return false; }
     if(l.membre&&elPresent(l.etat)){ connecter(code,l.etat,l.version); return true; }
-    if(!elNom()){ EL.attenteCode=code; renderEL(); toast('Écris ton prénom puis rejoins.'); return false; }
+    if(!elNom()){ EL.attenteCode=code; elFauteNom(); return false; }
     return TR().jouer(code,{type:'rejoindre',nom:elNom()}).then(function(r){ if(r.err||!r.etat){ toast(r.err||'Réessaie.'); renderEL(); return false; } connecter(code,r.etat,r.version); return true; });
   }).catch(function(e){ erreurReseau(e); return false; });
 }
@@ -16307,7 +16334,7 @@ function elSelValide(){ var s=EL.sel, e=EL.etat, c; if(s&&s.mode==='folk'&&(!e||
 /* un signe double ne passe jamais seul à la ligne */
 function elTypo(h){ return h.replace(/>[^<]+</g,function(s){ return s.replace(/ ([:;!?\u00BB])/g,'\u00A0$1').replace(/\u00AB /g,'\u00AB\u00A0'); }); }
 function renderEL(){
-  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide();
+  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide(); elMicro();
   var h;
   if(EL.erreur==='reseau') h=vueErreurEL();
   else if(!EL.code||!EL.etat||!elPresent(EL.etat)) h=vueAccueilEL();
@@ -16325,12 +16352,29 @@ function renderEL(){
   var fil=box.querySelector('.ch-fil'); if(fil) fil.scrollTop=fil.scrollHeight;
   if(sal) saPageFaite(); else if(typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
-  if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
+  if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); if(elNom()){ EL.fauteNom=false; var fn=champ.closest('.faute'); if(fn) fn.classList.remove('faute'); } };
 }
 function majPastilleReseau(){
   var p=document.querySelector('.el-reseau'); if(p) p.className='el-reseau'+(EL.direct?' ok':'');
 }
-function boutonsRobots(){ return !SA_ESSAI?'':'<div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>'+(roGardee()?'<button class="el-btn" data-el-robots="suite">Reprendre ma partie</button>':''); }
+/* avec qui on joue : ses amis ou des robots. Le dernier choix reste sur le téléphone */
+function elAvec(){ return SA_ESSAI&&elLS('coq:el:avec')==='robots'?'robots':'amis'; }
+/* contre des robots : libre ou folklore (un championnat ne se joue pas contre eux) */
+function roMode(){ return emDernier()==='folklore'?'folklore':'libre'; }
+/* un, deux ou trois robots, avec leur coq : on touche, ça part */
+function boutonsRobots(){
+  if(!SA_ESSAI) return ''; var g=roGardee();
+  return (g?'<button class="el-btn or" data-el-robots="suite">Reprendre ma partie (manche '+g.etat.manche+')</button>':'')
+    +'<div class="ea-nb">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'"><span>'+[1,2,3].slice(0,n).map(function(i){ return '<img src="'+saImage('pq-'+i)+'" alt="" width="120" height="120">'; }).join('')+'</span><b>'+n+' robot'+(n>1?'s':'')+'</b></button>'; }).join('')+'</div>';
+}
+/* il manque le prénom : on le dit sous la case, et on y va */
+function elFauteNom(){ EL.fauteNom=true; renderEL(); var c=document.querySelector('#enligne [data-el-nom]'); if(c){ c.focus(); try{ c.scrollIntoView({block:'center'}); }catch(e){} } }
+function elChampNom(noms,titre){
+  return '<div class="ea-nom'+(EL.fauteNom&&!elNom()?' faute':'')+'"><label class="el-lab" for="ea-nom">'+titre+'</label>'
+    +'<input class="el-champ" id="ea-nom" data-el-nom maxlength="16" autocomplete="off" placeholder="Ex. Wass" aria-describedby="ea-faute" value="'+esc(elNom())+'">'
+    +'<p class="ea-faute" id="ea-faute" role="alert">Écris ton prénom pour continuer.</p>'
+    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce'+(n===elNom()?' on':'')+'" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')+'</div>';
+}
 function vueErreurEL(){
   var site=/vercel\.app$/.test(location.hostname), rob=SA_ESSAI?'<section class="ea-robots"><h2>En attendant, contre des robots</h2><p>Ça marche sans connexion.</p>'+boutonsRobots()+'</section>':'';
   return '<div class="el-tete"><button class="el-x" data-el-fermer>‹ Retour</button></div><div class="el-carte-info">'
@@ -16343,17 +16387,18 @@ function vueAccueilEL(){
   var noms=[]; try{ noms=(D&&D.joueurs||[]).map(function(j){ return j.nom; }).slice(0,8); }catch(e){}
   var code=EL.attenteCode||elParam('table')||'', der=elLS('coq:el:derniere');
   var invite=!!code, mode=emDernier();
-  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?'On t’attend. Écris ton prénom et entre.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
-    +'<div class="ea-corps">'+(invite?'':emChoixHTML(mode,true,'data-em-mode'))
-    +'<label class="el-lab" for="ea-nom">Ton prénom</label>'
-    +'<input class="el-champ" id="ea-nom" data-el-nom maxlength="16" autocomplete="off" placeholder="Ex. Wass" value="'+esc(elNom())+'">'
-    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce'+(n===elNom()?' on':'')+'" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
+  var rob=!invite&&elAvec()==='robots', chrono='<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>';
+  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?'On t’attend. Écris ton prénom et entre.':rob?'Seul contre les robots, quand tu veux.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
+    +'<div class="ea-corps'+(invite?' seul':'')+'">'
+    +(invite?'':'<div class="ea-g">'+(SA_ESSAI?'<div class="ea-avec" role="tablist" aria-label="Avec qui tu joues"><button role="tab" aria-selected="'+!rob+'" class="'+(rob?'':'on')+'" data-ea-avec="amis">Avec mes amis</button><button role="tab" aria-selected="'+rob+'" class="'+(rob?'on':'')+'" data-ea-avec="robots">Contre des robots</button></div>':'')
+      +emChoixHTML(rob?roMode():mode,true,'data-em-mode',rob)+'</div>')
+    +(rob?'<div class="ea-d ea-robots"><span class="el-lab">Contre combien de robots ?</span>'+boutonsRobots()+elChampNom(noms,'Ton prénom (si tu veux)')+chrono+'</div>'
+      :'<div class="ea-d">'+elChampNom(noms,'Ton prénom')
     +(invite?'<div class="el-rej invite"><input class="el-champ code" data-el-code maxlength="4" aria-label="Code de la table" value="'+esc(code)+'" autocapitalize="characters" autocomplete="off"><button class="el-btn prim gros" data-el-rejoindre>Rejoindre la table</button></div><button class="el-lienbtn" data-el-sanscode>Créer ma propre table</button>'
       :'<button class="el-btn prim gros" data-el-creer>Créer une table '+(mode==='libre'?'libre':'de '+emMode(mode).n.toLowerCase())+'</button>'
       +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" aria-label="Code de la table" value="" autocapitalize="characters" autocomplete="off"><button class="el-btn" data-el-rejoindre>Rejoindre avec un code</button></div>')
     +(der&&der!=='ROBO'&&!code?'<button class="el-lienbtn" data-el-retour="'+esc(der)+'">Revenir à ma dernière table ('+esc(der)+')</button>':'')
-    +(invite?'':'<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>')
-    +(!SA_ESSAI?'':'<section class="ea-robots"><h2>Contre des robots</h2><p>'+(mode==='folklore'?'Tu tournes la roue, puis tu joues contre eux.':'Pour t’entraîner quand tu es seul.')+' Ça ne compte pas dans les stats.</p>'+boutonsRobots()+'</section>')
+    +(invite?'':chrono)+'</div>')
     +'</div>';
 }
 /* depuis une version de test, l'invitation mène à cette même version : le vrai site ne connaît pas ses tables */
@@ -16408,7 +16453,7 @@ function vueTableEL(){
     +'<span class="el-titre">Manche '+et.manche+' · <b>'+EL.code+'</b></span>'
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk>\u{1F3A1}</button>':'')
     +'<button class="el-folkbtn" data-el-chat>\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button>'
-    +'<button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+'>'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}️'):'\u{1F4DE}')+'</button>'
+    +'<button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+'>'+(APPEL.actif?(APPEL.muet||elMuet()?'\u{1F507}':'\u{1F399}️'):'\u{1F4DE}')+'</button>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>';
   if(APPEL.actif||enAppel().length) h+=blocAppel(true);
   h+=bandeauFolk(et)+efDockHTML(et);
@@ -16462,7 +16507,7 @@ function vueSalleEL(){
   var et=EL.etat, moi=EL.moi, mj=coqJ(et,moi), der=et.journal.length?et.journal[et.journal.length-1]:null, folk=bandeauFolk(et), monTour=et.phase==='jeu'&&et.tour===moi, compte=(et.phase==='bilan'||et.phase==='finpartie')&&et.bilan;
   return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'<i>Table </i><b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'+saBoutonVue()
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk aria-label="Les pouvoirs">\u{1F3A1}</button>':'')
-    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
+    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet||elMuet()?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
     +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
     +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
     +absentsEL(et)+(compte?(saBilanPret(et)?'':'<div class="sa-passer"><button class="el-btn petit" data-sa-passer>Passer</button></div>'):(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')+(et.vus&&et.vus[moi]?'':'<div class="sa-bas">'+efDockHTML(et)
@@ -16657,9 +16702,10 @@ function brancherEnLigne(box){
     if(d.saPasser!==undefined){ saPasser(); return; }
     if(d.elReessayer!==undefined){ EL.erreur=null; renderEL(); return; }
     if(d.elPrenom){ elLS('coq:el:nom',d.elPrenom); renderEL(); return; }
+    if(d.eaAvec){ elLS('coq:el:avec',d.eaAvec); EL.fauteNom=false; renderEL(); return; }
     if(d.elCreer!==undefined){ creerTable(); return; }
     if(d.elRobots==='suite'){ roReprendre(); return; }
-    if(d.elRobots){ jouerRobots(Number(d.elRobots),emDernier()==='folklore'); return; }
+    if(d.elRobots){ jouerRobots(Number(d.elRobots),roMode()==='folklore'); return; }
     if(d.elRejoindre!==undefined){ var ch=box.querySelector('[data-el-code]'); rejoindreTable(ch&&ch.value); return; }
     if(d.elRetour){ rejoindreTable(d.elRetour); return; }
     if(d.elPartager!==undefined){ partagerTable(); return; }
@@ -16862,7 +16908,11 @@ function bulleChat(t){
   var box=document.getElementById('enligne'); if(!box) return;
   box.appendChild(b); setTimeout(function(){ b.classList.add('part'); },2600); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },3200);
 }
+/* le muet n'a pas le droit de parler : en ligne, ses messages et son micro sont coupés pendant la manche */
+function elMuet(){ var et=EL.etat; return !!et&&et.phase==='jeu'&&!EL.robots&&coqQui(et,'muet')===EL.moi; }
+function elMicro(){ if(!APPEL.micro) return; var ouvert=!APPEL.muet&&!elMuet(); APPEL.micro.getAudioTracks().forEach(function(t){ if(t.enabled!==ouvert) t.enabled=ouvert; }); }
 function envoyerChat(txt){
+  if(elMuet()){ toast('Tu es le muet : pas un mot cette manche.'); return; }
   txt=String(txt||'').trim().slice(0,300); if(!txt||!EL.code) return;
   var j=coqJ(EL.etat,EL.moi)||{nom:elNom()||'?',coul:'#fff'};
   TR().chatEcrire(EL.code,{auteur:EL.moi,nom:j.nom.slice(0,24),coul:j.coul,txt:txt}).then(function(l){ chatRecu(l||[]); },function(){ toast('Message non envoyé.'); });
@@ -16960,8 +17010,8 @@ function quitterAppel(silence){
   if(!silence) renderEL();
 }
 function basculerMuet(){
-  if(!APPEL.micro) return; APPEL.muet=!APPEL.muet;
-  APPEL.micro.getAudioTracks().forEach(function(t){ t.enabled=!APPEL.muet; });
+  if(!APPEL.micro) return; if(elMuet()){ toast('Tu es le muet : ton micro reste coupé jusqu’à la fin de la manche.'); return; } APPEL.muet=!APPEL.muet;
+  elMicro();
   renderEL();
 }
 function enAppel(){
@@ -16975,7 +17025,7 @@ function blocAppel(compact){
     var ok=id===EL.moi||(p&&p.etat==='connected');
     return '<span class="ap-p'+(ok?' ok':'')+'">'+esc(id===EL.moi?'Toi':coqNom(et,id))+'</span>'; }).join('');
   var b=APPEL.actif
-    ?'<button class="el-btn petit'+(APPEL.muet?' on':'')+'" data-el-muet>'+(APPEL.muet?'\u{1F507} Micro coupé':'\u{1F399}️ Micro ouvert')+'</button>'
+    ?'<button class="el-btn petit'+(APPEL.muet?' on':'')+'" data-el-muet>'+(APPEL.muet||elMuet()?'\u{1F507} Micro coupé':'\u{1F399}️ Micro ouvert')+'</button>'
      +'<button class="el-btn petit rouge" data-el-raccrocher>Raccrocher</button>'
     :'<button class="el-btn petit vert" data-el-appel>\u{1F4DE} '+(l.length?'Rejoindre l’appel ('+l.length+')':'Lancer un appel')+'</button>';
   if(compact) return '<div class="ap-mini">'+b+(l.length?'<div class="ap-l">'+noms+'</div>':'')+'</div>';
@@ -16993,17 +17043,17 @@ function blocAppel(compact){
    Contre des robots, rien n'est gardé.
    ============================================================ */
 var EM_MODES=[
-  {k:'libre',n:'Libre',c:'#39B89F',t:'Pour le plaisir. Si vous enchaînez, le gagnant repart à \u221210.'},
+  {k:'libre',n:'Libre',c:'#39B89F',t:'Une partie classique, pour le plaisir.'},
   {k:'folklore',n:'Folklore',c:'#EE5C93',t:'La roue donne des pouvoirs à toute la partie et à chaque manche.'},
   {k:'championnat',n:'Championnat',c:'#F5B841',t:'Deux parties par journée. La victoire vaut 3 points, la finale 1 point.'}];
 function emMode(k){ for(var i=0;i<3;i++) if(EM_MODES[i].k===k) return EM_MODES[i]; return EM_MODES[0]; }
 function emDernier(){ return emMode(elLS('coq:el:mode')).k; }
 /* les trois modes, en images : l'objet que chacun a dans le menu */
-function emChoixHTML(k,actif,attr){
+function emChoixHTML(k,actif,attr,robots){
   if(!EL.modesVus) setTimeout(function(){ EL.modesVus=true; },800);   /* ils montent une fois, à l'arrivée */
-  return '<div class="em-modes" role="radiogroup" aria-label="Mode de jeu">'+EM_MODES.map(function(m,i){
+  return '<div class="em-modes'+(robots?' deux':'')+'" role="radiogroup" aria-label="Mode de jeu">'+EM_MODES.slice(0,robots?2:3).map(function(m,i){
     return '<button class="em-m'+(m.k===k?' on':'')+(EL.modesVus?' vu':'')+'" role="radio" aria-checked="'+(m.k===k)+'" style="--mc:'+m.c+';--i:'+i+'" '+(actif?attr+'="'+m.k+'"':'disabled')+'><img src="'+saImage('el-mode-'+m.k)+'" alt="" width="480" height="336"><b>'+m.n+'</b></button>'; }).join('')+'</div>'
-    +'<p class="em-t">'+emMode(k).t+'</p>';
+    +'<p class="em-t">'+(!robots?emMode(k).t:(k==='folklore'?'Tu tournes la roue, puis tu joues contre eux.':'Une partie classique, pour t’entraîner.')+' Ça ne compte pas dans les stats.')+'</p>';
 }
 
 /* ---------- qui est qui sur ce téléphone ---------- */
@@ -17138,7 +17188,7 @@ function efAge(et){ if(EL.tirageVu===undefined) EL.tirageVu=et.tirage||0; if((et
 function efSalonHTML(et,hote){
   var R=et.regles, age=efAge(et), l=R.partie.concat(R.manche), n=et.joueurs.length, tourne=age<EF_ROUE_MS+400, k=0;
   function liste(q,titre){ return !R[q].length?'':'<div class="el-lab ef-t">'+titre+'</div>'+R[q].map(function(c){ var r=elRegle(c), d=EF_ROUE_MS+(k++)*260-age; return '<div class="el-pv ef-pv" style="'+(tourne?'animation-delay:'+Math.round(d)+'ms':'animation:none')+'"><span class="el-pv-e">'+r.emo+'</span><div><b>'+esc(r.nom)+'</b><p>'+esc(efTexte(c))+'</p></div>'+(hote&&!tourne?'<button class="el-pv-x" data-el-retirer="'+q+':'+c+'" aria-label="Retirer '+esc(r.nom)+'">\u2715</button>':'')+'</div>'; }).join(''); }
-  var em=(l.length?l:['feu','noces','harissa','vendetta','roi2','baraka','derby','sept']).concat(['pacte','miroir','loup','inverse','duel','oeil','mirage','paires']).slice(0,8);
+  var em=(l.length?l:['feu','noces','harissa','vendetta','roi2','baraka','derby','sept']).concat(['pacte','quartier','loup','inverse','duel','oeil','mirage','paires']).slice(0,8);
   return '<div class="ef-salon">'
     +'<div class="ef-roue'+(tourne?' tourne':'')+'" style="--d:'+Math.round(-age)+'ms" aria-hidden="true"><div class="ef-disque">'+em.map(function(c,i){ return '<span style="--a:'+(i*45+22.5)+'deg">'+elRegle(c).emo+'</span>'; }).join('')+'</div><img src="'+rnFichier('cadre')+'" alt=""><img class="ef-ai" src="'+rnFichier('aiguille')+'" alt=""></div>'
     +(hote?'<button class="el-btn roue" data-el-roue'+(tourne?' disabled':'')+'>'+(l.length?'Relancer la roue':'Tourner la roue')+'</button>':l.length?'':'<p class="el-aide" style="text-align:center">'+esc(coqNom(et,et.hote))+' va tourner la roue.</p>')
@@ -17158,7 +17208,7 @@ var EF_TEXTES={
   ambianceur:'L’ambianceur commente la manche à voix haute. S’il se tait trop longtemps, la table le signale : 3 points.',
   sultan:'Le sultan écrit une loi pour la manche. Chaque infraction signalée coûte 3 points.',
   chanson:'Le chanteur doit chanter chaque fois qu’il colle. Sinon, la table le signale : une carte de pénalité.',
-  muet:'Le muet ne parle pas et ne coque pas. S’il parle, la table le signale : une carte de pénalité.',
+  muet:'Le muet n’a pas le droit de parler : son micro et ses messages sont coupés. Il peut coquer. S’il parle quand même, la table le signale : une carte de pénalité.',
   pickpocket:'Une fois dans la manche, à son tour, le pickpocket prend une carte au hasard chez un voisin et lui en donne une.',
   gourmand:'À chaque tour, le gourmand pioche deux cartes. Il garde la plus haute ; l’autre retourne dans la pioche, jamais au-dessus.',
   chantage:'Un maître chanteur, que personne ne connaît, oblige une fois un joueur à lui montrer une carte.',
@@ -19361,7 +19411,7 @@ var DITS={
   chaos:'La roue est relancée à chaque manche : les pouvoirs changent tout le temps.',
   noces:'On peut coller une dame sur un valet de la même couleur, avant que le joueur suivant pioche.',
   fievre:'Tous les valets ont le pouvoir du valet noir, même les rouges.',
-  unemain:'On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité.',
+  unemain:'Les deux mains sous la table. On les sort seulement pour jouer, coller ou coquer. Une main qui traîne : une carte de pénalité.',
   collerisque:'Un collage raté coûte 2 cartes au lieu d’une.',
   damesplus:'Une dame jouée fait regarder 2 cartes au lieu d’une : la noire chez n’importe qui, la rouge chez soi.',
   valetsfous:'Le valet oblige à échanger une de ses cartes avec un adversaire, sans regarder.',
@@ -19396,13 +19446,13 @@ var DITS={
   vendetta:function(q){ return q.id&&q.idv?q.j()+' doit faire moins de points que '+q.v()+'. Réussi : 5 points pour '+q.v()+'. Raté : 5 points pour '+q.j()+'.'
     :q.j('Le vengeur')+' vise un joueur et doit faire moins de points que lui. Réussi : 5 points pour sa cible. Raté : 5 points pour lui.'; },
   miroir:'Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points.',
-  sept:'Chaque 7 vaut 17 points au décompte.',
+  sept:'Chaque 7 vaut 17 points au décompte, même la carte de pénalité d’un coq raté.',
   quartier:function(q){ return 'Si '+q.j('le roi du quartier')+' gagne la manche, tous les autres prennent 5 points. Sinon, c’est lui qui en prend 5.'; },
   pickpocket:function(q){ return 'Une fois dans la manche, '+q.j('le pickpocket')+' prend une carte au hasard chez un voisin et lui donne une des siennes.'; },
   fantome:function(q){ return 'Aucun pouvoir ne peut viser les cartes '+q.de('du fantôme')+'. On peut quand même lui coller une carte.'; },
   chouchou:function(q){ return q.j('Le chouchou')+' regarde 3 de ses cartes au départ, au lieu de 2.'; },
   puni:function(q){ return q.j('Le puni')+' ne regarde qu’une seule de ses cartes au départ.'; },
-  muet:function(q){ return q.j('Le muet')+' n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.'; },
+  muet:function(q){ return q.j('Le muet')+' n’a pas le droit de parler. Il peut coquer, sans un mot. S’il parle, il pioche une carte de pénalité.'; },
   gourmand:function(q){ return q.j('Le gourmand')+' pioche 2 cartes à chaque tour, garde la plus haute et remet l’autre dans la pioche, pas au-dessus.'; },
   pacte:function(q){ return (q.id&&q.id2?q.j()+' et '+q.j2()+' sont alliés':'Deux joueurs sont alliés')+' : si l’un gagne la manche, l’autre enlève 5 points.'; },
   chantage:'Un maître chanteur caché peut, une fois, obliger un joueur à lui montrer la carte qu’il désigne.',
@@ -19718,7 +19768,7 @@ function guideEnLigne(){
       ['\u{1F353}','Ton fruit','Avant la partie, tu choisis une carte sur quatre. Toi seul vois ce qu’elle cache, jusqu’à ce que tu t’en serves.','fruit defendu secret'],
       ['\u{1F3AD}','Ton rôle secret','Un handicap et son remède. L’app vérifie toute seule si tu as trouvé le remède. À la fin de la manche, tout se dévoile.','role secret remede handicap'],
       ['\u{1F4E3}','Pouvoirs à voix haute','Silence, sultan, chanson… L’hôte les autorise dans le salon : lancez l’appel vocal. Quelqu’un oublie ? Touche « Signaler », la table vote.','voix signaler voter sultan silence zorna'],
-      ['\u{1F91A}','Seul absent','« Une main sous la table » : elle ne se joue qu’avec de vraies cartes.','main absent']]);
+      ['\u{1F91A}','Seul absent','« Les mains sous la table » : ça ne se joue qu’avec de vraies cartes.','main absent']]);
 }
 function guideRelier(){
   return '<div class="gd-ets">'+gEtape(1,'Crée un code','Sur l’appareil qui a les bonnes données : <b>Réglages → Téléphone ↔ PC</b>.')
@@ -22821,7 +22871,7 @@ var TR_ROBOTS={
   ecrire:function(code,v,etat){ setTimeout(function(){ roGarder(); roReflechir(); },0); return Promise.resolve(v+1); }, ecouter:function(){ return function(){}; }, chatLire:function(){ return Promise.resolve([]); }, chatEcrire:function(){ return Promise.resolve([]); }, signal:function(){ return {envoyer:function(){},fermer:function(){}}; } };
 /* en folklore, on passe d'abord par la roue ; sinon la partie part tout de suite */
 function jouerRobots(n,folk){
-  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
+  var nom=elNom()||'Joueur'; roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
   for(var k=0;k<n;k++){ var id='robot'+k, r=agirCoq(et,id,{type:'rejoindre',nom:noms[k]}); if(r.ok){ et=r.etat; RO.l[id]={sur:.80+.06*(k%3),vu:{},tours:0}; } }
   var d; if(folk){ d=agirCoq(et,EL.moi,{type:'regles',regles:{mode:'folklore',limite:Number(elLS('coq:el:limite'))||100,voix:false}}); if(d.ok) et=d.etat; } else { d=agirCoq(et,EL.moi,{type:'demarrer'}); if(d.ok) et=d.etat; } if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=et; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; renderEL(); roReflechir();
 }
@@ -24074,7 +24124,7 @@ function mn3Infos(){
     else { var h=(L.historique||[]).length; o.libre={info:h?h+' partie'+s(h)+' libre'+s(h)+' au compteur':'Pour le plaisir, hors championnat',court:'Hors championnat',act:'Jouer une partie libre'}; }
   }catch(e){}
   /* en ligne */
-  try{ var ec=elLS('coq:el:partie'), em=emDernier(); o.enligne=ec?{live:1,m:1,info:'Table '+ec+' : ta partie continue',court:'Table '+ec,act:'Revenir à la table'}:{info:'Libre, folklore ou championnat, chacun chez soi',court:'De 2 à '+COQ_MAX+' joueurs',act:'Jouer en ligne'}; }catch(e){}
+  try{ var ec=elLS('coq:el:partie'), em=emDernier(); o.enligne=ec?{live:1,m:1,info:'Table '+ec+' : ta partie continue',court:'Table '+ec,act:'Revenir à la table'}:{info:'Avec tes amis, ou contre des robots',court:'De 2 à '+COQ_MAX+' joueurs',act:'Jouer en ligne'}; }catch(e){}
   /* profils */
   try{
     var mx=null; D.joueurs.forEach(function(j){ var x=xpDe(j.id).xp; if(!mx||x>mx.x) mx={x:x,j:j}; });

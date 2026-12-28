@@ -4979,7 +4979,7 @@ function guideRoue(){
       +'Exemple : avec <b>3 cartes chacun</b>, impossible de tirer <b>5 cartes chacun</b>, '
       +'et inversement.')
     +gNote('\u{1F9EE} Certains pouvoirs se comptent tout seuls à la validation de la manche '
-      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le miroir, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq à quitte ou double) : saisis les scores '
+      +'(le traître, le joueur en feu, le duel, le mauvais œil, la vendetta, le roi du quartier, le pacte, le loup solitaire, le pigeon, le derby, le coq à quitte ou double) : saisis les scores '
       +'normalement, l’app ajoute ou enlève les points.')
     +filtres
     +(cartesPartie?'<div class="gd-sst">Pouvoirs de partie · sur la roue</div><div class="grs">'+cartesPartie+'</div>':'')
@@ -5238,10 +5238,6 @@ var REGLES=[
    court:'Un vengeur, une cible',
    regle:'Avant chaque manche, la machine désigne le vengeur. Il choisit sa cible devant tout le monde. S’il finit la manche avec moins de points qu’elle, elle en prend 5. Sinon, c’est lui. L’app compte toute seule.',
    effet:'La vengeance est un plat qui se mange en une manche.'},
-  {cle:'miroir', cat:'manche', emo:'\u{1FA9E}', nom:'Le miroir', c:'#8AF0FF', ton:'chaos',
-   court:'Son reflet frappe',
-   regle:'Avant chaque manche, la machine désigne le miroir. S’il gagne la manche, son reflet frappe : tous les autres prennent 3 points. L’app compte toute seule.',
-   effet:'Gagner devient une arme.'},
   {cle:'fievre', emo:'\u{1F5A4}', nom:'Fièvre noire', c:'#B44DFF', ton:'chaos',
    court:'Tous les valets sont noirs',
    regle:'Tous les valets deviennent des valets noirs : les valets rouges prennent '
@@ -5249,10 +5245,10 @@ var REGLES=[
    effet:'Quatre valets noirs en circulation. Les échanges pleuvent.'}
   ,
   /* --- 12 décembre : nouveaux pouvoirs de partie (roue) --- */
-  {cle:'unemain', emo:'\u{1F44B}', nom:'Une main sous la table', c:'#FF8A3B', ton:'interdit',
-   court:'On joue d’une seule main',
-   regle:'Toute la partie, chacun joue avec une seule main : l’autre reste sous la table. Une main qui remonte sur la table coûte une carte de pénalité.',
-   effet:'Piocher, coller, toquer : tout devient acrobatique.'},
+  {cle:'unemain', emo:'\u{1F44B}', nom:'Les mains sous la table', c:'#FF8A3B', ton:'interdit',
+   court:'Les deux mains sous la table',
+   regle:'Toute la partie, chacun garde les deux mains sous la table. On les sort seulement pour jouer, coller ou coquer, puis on les range. Une main qui traîne sur la table coûte une carte de pénalité.',
+   effet:'Pour coller, il faut dégainer.'},
   {cle:'collerisque', emo:'\u{1F4A5}', nom:'Collage risqué', c:'#FF3B3B', ton:'interdit',
    court:'Collage raté = 2 cartes', fache:['colleplus'],
    regle:'Un collage raté coûte deux cartes de pénalité au lieu d’une.',
@@ -5271,7 +5267,7 @@ var REGLES=[
    effet:'Deux 9 qui ne coûtent plus rien : ça change tout.'},
   {cle:'sept', cat:'manche', emo:'7️⃣', nom:'Le 7 maudit', c:'#B44DFF', ton:'chaos',
    court:'Le 7 vaut 17',
-   regle:'La machine maudit le 7 : pour cette manche, chaque 7 vaut 17 points au décompte au lieu de 7.',
+   regle:'La machine maudit le 7 : pour cette manche, chaque 7 vaut 17 points au décompte au lieu de 7. La carte de pénalité d’un coq raté compte aussi : si c’est un 7, elle vaut 17.',
    effet:'Une carte banale devient une bombe.'},
   {cle:'figx2', emo:'⚡', nom:'Figures survoltées', c:'#FFD23F', ton:'chaos',
    court:'Pouvoirs des figures × 2', fache:['damesko','damesplus','roi2','roisgreve'],
@@ -5299,8 +5295,8 @@ var REGLES=[
    regle:'Avant chaque manche, la machine désigne le puni : au départ, il ne regarde qu’une seule de ses cartes.',
    effet:'Au coin, avec une seule carte en tête.'},
   {cle:'muet', cat:'manche', emo:'\u{1F910}', nom:'Le muet', c:'#8AF0FF', ton:'interdit',
-   court:'Ni parler ni coquer', fache:['silence'],
-   regle:'Avant chaque manche, la machine désigne le muet : il n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité.',
+   court:'Pas un mot de la manche', fache:['silence'],
+   regle:'Avant chaque manche, la machine désigne le muet : il n’a pas le droit de parler de toute la manche. Il peut coquer, en toquant sans un mot. S’il parle, il pioche une carte de pénalité.',
    effet:'Il subit en silence.'},
   {cle:'gourmand', cat:'manche', emo:'\u{1F369}', nom:'Le gourmand', c:'#FF8A3B', ton:'interdit',
    court:'Il pioche 2, garde la pire', fache:['echange'],
@@ -5349,7 +5345,7 @@ var REGLES=[
    effet:'Ce que tu crois voir n’est peut-être pas ce que tu as.'},
   {cle:'derby', emo:'\u{1F3DF}\uFE0F', nom:'Le derby', c:'#4D7CFF', ton:'chaos',
    court:'Les 2 premiers prennent double',
-   regle:'Dès la manche 2, les deux premiers (ceux qui ont le moins de points) prennent double s’ils ne gagnent pas la manche. À la manche 1, tout le monde commence à zéro : le derby ne compte pas. L’app compte toute seule.',
+   regle:'Les deux premiers du classement (ceux qui ont le moins de points) prennent double s’ils ne gagnent pas la manche. Il ne tombe jamais au début de la partie, quand tout le monde est à zéro. L’app compte toute seule.',
    effet:'En haut du classement, le vertige.'},
   {cle:'tchatche', emo:'\u{1F5E3}\uFE0F', nom:'La tchatche', c:'#FF8A3B', ton:'interdit',
    court:'Chaque collage s’annonce', fache:['silence','zorna','muet'],
@@ -5393,6 +5389,11 @@ var REGLES_RETIREES=[
    court:'Coq réussi −5, raté +10', fache:['coqdouble','coqtard'],
    regle:'Coq réussi : tu enlèves 5 points à ta manche. Coq raté : tu prends 10 points de plus, en plus de la carte de pénalité. Note juste le score de la manche : l’app compte toute seule.',
    effet:'Retiré de la roue : il faisait la même chose que « Coq à quitte ou double ».'},
+  /* 28 décembre : supprimé par Wass */
+  {cle:'miroir', cat:'manche', emo:'\u{1FA9E}', nom:'Le miroir', c:'#8AF0FF', ton:'chaos',
+   court:'Son reflet frappe',
+   regle:'Avant chaque manche, la machine désigne le miroir. S’il gagne la manche, son reflet frappe : tous les autres prennent 3 points. L’app compte toute seule.',
+   effet:'Retiré de la machine le 28 décembre.'},
   /* 26 décembre : retirés par Wass (« nuls »). Les anciennes parties restent lisibles. */
   {cle:'pileface', cat:'manche', emo:'\u{1FA99}', nom:'Pile ou face', c:'#FFD23F', ton:'chaos',
    court:'La pièce décide',
@@ -5916,7 +5917,7 @@ var TIRS={
   fantome:{emo:'\u{1F47B}',titre:'Le fantôme',qui:'le fantôme',phrase:'est le fantôme : aucun pouvoir ne le touche'},
   chouchou:{emo:'\u{1F970}',titre:'Le chouchou',qui:'le chouchou',phrase:'est le chouchou : il regarde 3 cartes'},
   puni:{emo:'\u{1F623}',titre:'Le puni',qui:'le puni',phrase:'est puni : il ne regarde qu’une carte'},
-  muet:{emo:'\u{1F910}',titre:'Le muet',qui:'le muet',phrase:'est muet : ni parler ni coquer'},
+  muet:{emo:'\u{1F910}',titre:'Le muet',qui:'le muet',phrase:'est muet : pas un mot, mais il peut coquer'},
   gourmand:{emo:'\u{1F369}',titre:'Le gourmand',qui:'le gourmand',phrase:'est gourmand : il pioche 2 et garde la pire'},
   pacte:{emo:'\u{1F91D}',titre:'Le premier allié',qui:'le premier allié',phrase:'a signé le pacte',paire:'pacte2'},
   pacte2:{emo:'\u{1F91D}',titre:'Le second allié',qui:'le second allié',phrase:'a signé le pacte',suite:'pacte'},
@@ -6052,6 +6053,8 @@ function sacDe(g){
       l.forEach(function(c){ if(s[c]!==undefined) s[c]=1; }); }); }
   s=F.sac[g]; L.forEach(function(c){ if(typeof s[c]==='number') bas=Math.min(bas,s[c]); }); if(bas===Infinity) bas=0;
   L.forEach(function(c){ if(typeof s[c]!=='number') s[c]=bas; });   /* un pouvoir maison tout neuf entre au niveau des autres */
+  /* le derby ne sort pas au départ : son compteur suit les autres, sinon il tomberait à coup sûr dès la manche 2 */
+  if(g==='roue'&&s.derby!==undefined){ bas=Infinity; L.forEach(function(c){ if(c!=='derby') bas=Math.min(bas,s[c]); }); if(bas<Infinity) s.derby=Math.max(s.derby,bas); }
   return s;
 }
 function tirerDuSac(g,liste){
@@ -6065,6 +6068,7 @@ function sortirDuSac(g,c){
 }
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
+  if(c==='derby'&&!(p&&p.manches.length)) return false; /* jamais au départ : tout le monde est à zéro (Wass, 28 décembre) */
   if(!p) return true; if(c==='valse') return !p.manches.length; /* elle ne marche qu'à la manche 1 */
   if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
   if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;

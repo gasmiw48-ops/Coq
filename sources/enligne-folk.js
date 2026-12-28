@@ -16,7 +16,7 @@ function efAge(et){ if(EL.tirageVu===undefined) EL.tirageVu=et.tirage||0; if((et
 function efSalonHTML(et,hote){
   var R=et.regles, age=efAge(et), l=R.partie.concat(R.manche), n=et.joueurs.length, tourne=age<EF_ROUE_MS+400, k=0;
   function liste(q,titre){ return !R[q].length?'':'<div class="el-lab ef-t">'+titre+'</div>'+R[q].map(function(c){ var r=elRegle(c), d=EF_ROUE_MS+(k++)*260-age; return '<div class="el-pv ef-pv" style="'+(tourne?'animation-delay:'+Math.round(d)+'ms':'animation:none')+'"><span class="el-pv-e">'+r.emo+'</span><div><b>'+esc(r.nom)+'</b><p>'+esc(efTexte(c))+'</p></div>'+(hote&&!tourne?'<button class="el-pv-x" data-el-retirer="'+q+':'+c+'" aria-label="Retirer '+esc(r.nom)+'">\u2715</button>':'')+'</div>'; }).join(''); }
-  var em=(l.length?l:['feu','noces','harissa','vendetta','roi2','baraka','derby','sept']).concat(['pacte','miroir','loup','inverse','duel','oeil','mirage','paires']).slice(0,8);
+  var em=(l.length?l:['feu','noces','harissa','vendetta','roi2','baraka','derby','sept']).concat(['pacte','quartier','loup','inverse','duel','oeil','mirage','paires']).slice(0,8);
   return '<div class="ef-salon">'
     +'<div class="ef-roue'+(tourne?' tourne':'')+'" style="--d:'+Math.round(-age)+'ms" aria-hidden="true"><div class="ef-disque">'+em.map(function(c,i){ return '<span style="--a:'+(i*45+22.5)+'deg">'+elRegle(c).emo+'</span>'; }).join('')+'</div><img src="'+rnFichier('cadre')+'" alt=""><img class="ef-ai" src="'+rnFichier('aiguille')+'" alt=""></div>'
     +(hote?'<button class="el-btn roue" data-el-roue'+(tourne?' disabled':'')+'>'+(l.length?'Relancer la roue':'Tourner la roue')+'</button>':l.length?'':'<p class="el-aide" style="text-align:center">'+esc(coqNom(et,et.hote))+' va tourner la roue.</p>')
@@ -36,7 +36,7 @@ var EF_TEXTES={
   ambianceur:'L’ambianceur commente la manche à voix haute. S’il se tait trop longtemps, la table le signale : 3 points.',
   sultan:'Le sultan écrit une loi pour la manche. Chaque infraction signalée coûte 3 points.',
   chanson:'Le chanteur doit chanter chaque fois qu’il colle. Sinon, la table le signale : une carte de pénalité.',
-  muet:'Le muet ne parle pas et ne coque pas. S’il parle, la table le signale : une carte de pénalité.',
+  muet:'Le muet n’a pas le droit de parler : son micro et ses messages sont coupés. Il peut coquer. S’il parle quand même, la table le signale : une carte de pénalité.',
   pickpocket:'Une fois dans la manche, à son tour, le pickpocket prend une carte au hasard chez un voisin et lui en donne une.',
   gourmand:'À chaque tour, le gourmand pioche deux cartes. Il garde la plus haute ; l’autre retourne dans la pioche, jamais au-dessus.',
   chantage:'Un maître chanteur, que personne ne connaît, oblige une fois un joueur à lui montrer une carte.',

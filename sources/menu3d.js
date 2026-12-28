@@ -52,7 +52,7 @@ function mn3Infos(){
     else { var h=(L.historique||[]).length; o.libre={info:h?h+' partie'+s(h)+' libre'+s(h)+' au compteur':'Pour le plaisir, hors championnat',court:'Hors championnat',act:'Jouer une partie libre'}; }
   }catch(e){}
   /* en ligne */
-  try{ var ec=elLS('coq:el:partie'), em=emDernier(); o.enligne=ec?{live:1,m:1,info:'Table '+ec+' : ta partie continue',court:'Table '+ec,act:'Revenir à la table'}:{info:'Libre, folklore ou championnat, chacun chez soi',court:'De 2 à '+COQ_MAX+' joueurs',act:'Jouer en ligne'}; }catch(e){}
+  try{ var ec=elLS('coq:el:partie'), em=emDernier(); o.enligne=ec?{live:1,m:1,info:'Table '+ec+' : ta partie continue',court:'Table '+ec,act:'Revenir à la table'}:{info:'Avec tes amis, ou contre des robots',court:'De 2 à '+COQ_MAX+' joueurs',act:'Jouer en ligne'}; }catch(e){}
   /* profils */
   try{
     var mx=null; D.joueurs.forEach(function(j){ var x=xpDe(j.id).xp; if(!mx||x>mx.x) mx={x:x,j:j}; });

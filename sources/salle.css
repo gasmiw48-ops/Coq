@@ -40,7 +40,6 @@
 @media (max-height:480px){ #enligne.salle .el-tete{position:relative;z-index:1} .sa-der{margin-top:-40px;max-width:46%} #enligne.salle .el-in{padding-bottom:6px} .sa-bas{max-width:310px;align-self:flex-end} .sa-pied{padding:7px 10px 7px 8px;gap:9px} .sa-dit{font-size:13px} }
 @media (prefers-reduced-motion:reduce){ .sa-dresse i{animation-duration:3s} .sa-main{display:none} }
 /* les robots, à l'accueil du jeu en ligne */
-.el-seg [data-el-robots]{min-height:46px}
 
 /* ============================================================
    AUTOUR DE LA TABLE : accueil, salon, bilan (mêmes couleurs que la 3D)
@@ -77,17 +76,40 @@
 #enligne .ea-t h1{font-size:clamp(34px,10vw,54px);line-height:1;margin:0 0 5px;text-shadow:0 2px 14px rgba(12,10,40,.55)}
 .ea-t p{margin:0;font-size:15.5px;color:#EFE6D6;text-shadow:0 1px 6px rgba(12,10,40,.7)}
 .ea-corps{display:grid;gap:12px;padding:14px 4px 28px;max-width:560px;margin:0 auto}
-.ea-corps>.el-lab{margin:0 0 -6px!important}
+.ea-corps .el-lab{margin:0 0 -6px!important}
+.ea-g,.ea-d,.ea-nom{display:grid;gap:12px;align-content:start;min-width:0}
 .ea-corps .el-champ,.ea-corps .el-btn{width:100%;margin:0}
 .ea-corps .el-rej{display:grid;grid-template-columns:minmax(0,120px) 1fr;gap:10px;margin:2px 0 0}
 #enligne .ea-corps .el-champ.code{text-align:center;letter-spacing:.14em;padding:0 6px}
 #enligne .ea-corps .el-rej .el-btn{width:100%;min-height:54px}
-.ea-robots{margin-top:8px;padding:16px;border-radius:20px;background:var(--el-carte);border:1px solid var(--el-bord);display:grid;gap:10px}
-#enligne .ea-robots h2{font-size:20px;margin:0;text-align:left}
-.ea-robots p{margin:-6px 0 2px;font-size:14.5px;color:var(--el-gris);line-height:1.4}
+/* avec qui : deux grands onglets, tout de suite sous l'image */
+.ea-avec{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:#0B1028;border:1px solid var(--el-bord)}
+#enligne .ea-avec button{min-height:50px;padding:6px 8px;border:0;border-radius:14px;background:none;color:var(--el-gris);font-family:var(--ui,system-ui);font-size:clamp(15px,4.1vw,17px);font-weight:700;line-height:1.15;box-shadow:none}
+#enligne .ea-avec button.on{background:var(--el-or);color:#241703}
+#enligne .ea-avec button:focus-visible,#enligne .ea-nb button:focus-visible{outline:3px solid var(--el-creme);outline-offset:2px}
+/* un, deux ou trois robots : leurs coqs sur le bouton */
+.ea-nb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#enligne .ea-nb button{display:grid;justify-items:center;align-content:end;gap:6px;min-height:112px;padding:10px 4px 12px;border:0;border-radius:18px;background:var(--el-corail);color:#fff;font-family:var(--ui,system-ui);box-shadow:0 4px 0 #A82D22}
+#enligne .ea-nb button:active{transform:translateY(3px);box-shadow:0 1px 0 #A82D22}
+.ea-nb span{display:flex;justify-content:center}
+.ea-nb img{width:52px;height:52px;border-radius:50%;background:#141A36;box-shadow:0 0 0 2px var(--el-corail)}
+.ea-nb img+img{margin-left:-20px}
+.ea-nb button:nth-child(3) img{width:46px;height:46px}
+.ea-nb b{font-size:clamp(14.5px,4vw,17px);line-height:1.1}
+#enligne .el-btn.or{background:rgba(245,184,65,.17);border-color:var(--el-or);color:#FFD98A}
+/* le prénom manque : la case le dit */
+.ea-faute{display:none;margin:-4px 0 0;font-size:14.5px;font-weight:700;color:#FFB3A6}
+.ea-nom.faute .ea-faute{display:block}
+#enligne .ea-nom.faute .el-champ{border-color:var(--el-corail);box-shadow:0 0 0 3px rgba(232,72,58,.35)}
+/* les messages passent devant le jeu en ligne ; pendant la partie, entre les adversaires et la pioche */
+#toasts{z-index:9500}
+body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
+
 /* les trois modes : l'objet de chacun, dans son bocal */
 .ea-hero.petit img{height:clamp(150px,26vh,280px)}
-.ea-hero img{height:clamp(200px,31vh,400px)}
+.ea-hero img{height:clamp(176px,27vh,400px)}
+.em-modes.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+.em-modes.deux .em-m img{aspect-ratio:16/8}
 #enligne .ea-hero.petit h1{letter-spacing:.06em}
 .em-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 0}
 #enligne .em-m{position:relative;display:block;padding:0;overflow:hidden;border-radius:16px;border:2px solid var(--el-bord);background:#0F1530;color:var(--el-creme);font-family:var(--ui,system-ui);font-size:15px;font-weight:700;text-align:center;box-shadow:none;opacity:1;animation:em-monte .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i)*70ms)}
@@ -176,15 +198,16 @@
 #enligne.salle .el-fig{display:grid;justify-items:center;align-content:start;gap:4px;min-height:0;padding:5px 2px 7px;border-radius:12px;font-family:var(--ui,system-ui);font-size:12.5px;font-weight:700;line-height:1.1;color:var(--el-creme);border:1px solid var(--el-bord)}
 #enligne.salle .el-fig::before{content:"";width:100%;max-width:52px;aspect-ratio:96/139;border-radius:5px;background-image:var(--sa-cartes);background-size:700% 800%;background-position:var(--fig)}
 @media (prefers-reduced-motion:reduce){ .es-j{animation:none} }
-@media (min-width:900px){ .ea-corps{grid-template-columns:1fr 1fr;max-width:860px;gap:14px 26px;align-items:start} .ea-corps>*{grid-column:1} .ea-robots{grid-column:2;grid-row:1/7;margin-top:22px} .ea-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:0} .ea-hero img{height:clamp(300px,50vh,560px);object-position:50% 42%} .ea-t{left:max(24px,calc(50vw - 430px))} #enligne:not(.salle) .el-in>.es-coqs,#enligne:not(.salle) .el-in>.el-aide{grid-column:1/-1} .es-coqs{grid-template-columns:repeat(auto-fill,minmax(96px,110px));gap:14px} .es-j img,.es-j>span{width:88px;height:88px} .es-lancer{position:static;margin-top:14px} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs~*{grid-column:2} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs+.el-bloc{grid-column:1;grid-row:span 5} #enligne.salle .el-figs{max-width:520px} }
+@media (min-width:900px){ .ea-corps{grid-template-columns:1fr 1fr;max-width:920px;gap:14px 34px;align-items:start;padding-top:22px} .ea-corps.seul{grid-template-columns:1fr;max-width:520px} .ea-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:0} .ea-hero img{height:clamp(230px,38vh,480px);object-position:50% 42%} .ea-t{left:max(24px,calc(50vw - 430px))} #enligne:not(.salle) .el-in>.es-coqs,#enligne:not(.salle) .el-in>.el-aide{grid-column:1/-1} .es-coqs{grid-template-columns:repeat(auto-fill,minmax(96px,110px));gap:14px} .es-j img,.es-j>span{width:88px;height:88px} .es-lancer{position:static;margin-top:14px} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs~*{grid-column:2} #enligne:not(.salle) .el-in:has(.el-codebox)>.es-coqs+.el-bloc{grid-column:1;grid-row:span 5} #enligne.salle .el-figs{max-width:520px} }
 /* ---------- le chrono du tour : un anneau qui se vide ---------- */
 .el-temps{--tps:1;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(closest-side,#141A40 74%,transparent 76%),conic-gradient(#F5B841 calc(var(--tps)*360deg),rgba(255,232,190,.20) 0)}
 .el-temps b{font-family:var(--disp,system-ui);font-size:19px;line-height:1;color:#FFE9BE;font-variant-numeric:tabular-nums}
 .el-temps.urg{background:radial-gradient(closest-side,#3A1020 74%,transparent 76%),conic-gradient(#FF5A45 calc(var(--tps)*360deg),rgba(255,120,100,.24) 0)}
 .el-temps.urg b{color:#FFC4B8}
 .el-statut .el-temps{float:right;margin:0 0 4px 10px}
-.ea-temps{display:grid;gap:2px;margin-top:4px}
-.ea-temps p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--el-gris)}
+.ea-temps{display:grid;gap:8px;margin-top:4px}
+.ea-corps .ea-temps .el-lab{margin:0!important}
+.ea-temps p{margin:0;font-size:14px;line-height:1.4;color:var(--el-gris)}
 #enligne .el-seg-temps{gap:6px;flex-wrap:wrap}
 #enligne .el-seg-temps button{flex:1 1 46px;min-height:46px;padding:0 4px;font-size:14.5px;white-space:nowrap}
 /* ---------- vue d'en haut (neuf-haut.js) ---------- */

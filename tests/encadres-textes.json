@@ -616,20 +616,6 @@
   "Momo doit faire moins de points que Wassim. Réussi : 5 points pour Wassim. Raté : 5 points pour Momo."
  ],
  [
-  "miroir",
-  "Le miroir",
-  "manche",
-  "sans",
-  "Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points."
- ],
- [
-  "miroir",
-  "Le miroir",
-  "manche",
-  "avec",
-  "Un joueur caché est le miroir : s’il gagne la manche, tous les autres prennent 3 points."
- ],
- [
   "fievre",
   "Fièvre noire",
   "partie",
@@ -645,17 +631,17 @@
  ],
  [
   "unemain",
-  "Une main sous la table",
+  "Les mains sous la table",
   "partie",
   "sans",
-  "On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité."
+  "Les deux mains sous la table. On les sort seulement pour jouer, coller ou coquer. Une main qui traîne : une carte de pénalité."
  ],
  [
   "unemain",
-  "Une main sous la table",
+  "Les mains sous la table",
   "partie",
   "avec",
-  "On joue d’une seule main, l’autre reste sous la table. Si elle remonte : une carte de pénalité."
+  "Les deux mains sous la table. On les sort seulement pour jouer, coller ou coquer. Une main qui traîne : une carte de pénalité."
  ],
  [
   "collerisque",
@@ -718,14 +704,14 @@
   "Le 7 maudit",
   "manche",
   "sans",
-  "Chaque 7 vaut 17 points au décompte."
+  "Chaque 7 vaut 17 points au décompte, même la carte de pénalité d’un coq raté."
  ],
  [
   "sept",
   "Le 7 maudit",
   "manche",
   "avec",
-  "Chaque 7 vaut 17 points au décompte."
+  "Chaque 7 vaut 17 points au décompte, même la carte de pénalité d’un coq raté."
  ],
  [
   "figx2",
@@ -816,14 +802,14 @@
   "Le muet",
   "manche",
   "sans",
-  "Le muet n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité."
+  "Le muet n’a pas le droit de parler. Il peut coquer, sans un mot. S’il parle, il pioche une carte de pénalité."
  ],
  [
   "muet",
   "Le muet",
   "manche",
   "avec",
-  "Momo n’a le droit ni de parler ni de coquer. S’il parle, il pioche une carte de pénalité."
+  "Momo n’a pas le droit de parler. Il peut coquer, sans un mot. S’il parle, il pioche une carte de pénalité."
  ],
  [
   "gourmand",

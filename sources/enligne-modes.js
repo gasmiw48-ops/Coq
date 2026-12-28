@@ -7,17 +7,17 @@
    Contre des robots, rien n'est gardé.
    ============================================================ */
 var EM_MODES=[
-  {k:'libre',n:'Libre',c:'#39B89F',t:'Pour le plaisir. Si vous enchaînez, le gagnant repart à \u221210.'},
+  {k:'libre',n:'Libre',c:'#39B89F',t:'Une partie classique, pour le plaisir.'},
   {k:'folklore',n:'Folklore',c:'#EE5C93',t:'La roue donne des pouvoirs à toute la partie et à chaque manche.'},
   {k:'championnat',n:'Championnat',c:'#F5B841',t:'Deux parties par journée. La victoire vaut 3 points, la finale 1 point.'}];
 function emMode(k){ for(var i=0;i<3;i++) if(EM_MODES[i].k===k) return EM_MODES[i]; return EM_MODES[0]; }
 function emDernier(){ return emMode(elLS('coq:el:mode')).k; }
 /* les trois modes, en images : l'objet que chacun a dans le menu */
-function emChoixHTML(k,actif,attr){
+function emChoixHTML(k,actif,attr,robots){
   if(!EL.modesVus) setTimeout(function(){ EL.modesVus=true; },800);   /* ils montent une fois, à l'arrivée */
-  return '<div class="em-modes" role="radiogroup" aria-label="Mode de jeu">'+EM_MODES.map(function(m,i){
+  return '<div class="em-modes'+(robots?' deux':'')+'" role="radiogroup" aria-label="Mode de jeu">'+EM_MODES.slice(0,robots?2:3).map(function(m,i){
     return '<button class="em-m'+(m.k===k?' on':'')+(EL.modesVus?' vu':'')+'" role="radio" aria-checked="'+(m.k===k)+'" style="--mc:'+m.c+';--i:'+i+'" '+(actif?attr+'="'+m.k+'"':'disabled')+'><img src="'+saImage('el-mode-'+m.k)+'" alt="" width="480" height="336"><b>'+m.n+'</b></button>'; }).join('')+'</div>'
-    +'<p class="em-t">'+emMode(k).t+'</p>';
+    +'<p class="em-t">'+(!robots?emMode(k).t:(k==='folklore'?'Tu tournes la roue, puis tu joues contre eux.':'Une partie classique, pour t’entraîner.')+' Ça ne compte pas dans les stats.')+'</p>';
 }
 
 /* ---------- qui est qui sur ce téléphone ---------- */

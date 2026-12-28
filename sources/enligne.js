@@ -165,7 +165,7 @@ function erreurReseau(e){
   renderEL();
 }
 function creerTable(){
-  var nom=elNom(); if(!nom){ toast('Écris ton prénom d’abord.'); return; } EL.version=0;
+  var nom=elNom(); if(!nom){ elFauteNom(); return; } EL.version=0;
   TR().creer(nom,emReglesNeuves()).then(function(r){ if(!r.code){ toast(r.err||'Impossible de créer la table, réessaie.'); return; } connecter(r.code,r.etat,r.version); },erreurReseau);
 }
 function rejoindreTable(code){
@@ -174,7 +174,7 @@ function rejoindreTable(code){
   return TR().voir(code).then(function(l){
     if(!l.etat){ EL.code=null; EL.etat=null; toast(l.err||'Aucune table « '+code+' ».'); renderEL(); return false; }
     if(l.membre&&elPresent(l.etat)){ connecter(code,l.etat,l.version); return true; }
-    if(!elNom()){ EL.attenteCode=code; renderEL(); toast('Écris ton prénom puis rejoins.'); return false; }
+    if(!elNom()){ EL.attenteCode=code; elFauteNom(); return false; }
     return TR().jouer(code,{type:'rejoindre',nom:elNom()}).then(function(r){ if(r.err||!r.etat){ toast(r.err||'Réessaie.'); renderEL(); return false; } connecter(code,r.etat,r.version); return true; });
   }).catch(function(e){ erreurReseau(e); return false; });
 }
@@ -231,7 +231,7 @@ function elSelValide(){ var s=EL.sel, e=EL.etat, c; if(s&&s.mode==='folk'&&(!e||
 /* un signe double ne passe jamais seul à la ligne */
 function elTypo(h){ return h.replace(/>[^<]+</g,function(s){ return s.replace(/ ([:;!?\u00BB])/g,'\u00A0$1').replace(/\u00AB /g,'\u00AB\u00A0'); }); }
 function renderEL(){
-  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide();
+  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide(); elMicro();
   var h;
   if(EL.erreur==='reseau') h=vueErreurEL();
   else if(!EL.code||!EL.etat||!elPresent(EL.etat)) h=vueAccueilEL();
@@ -249,12 +249,29 @@ function renderEL(){
   var fil=box.querySelector('.ch-fil'); if(fil) fil.scrollTop=fil.scrollHeight;
   if(sal) saPageFaite(); else if(typeof placerTable3D==='function') placerTable3D();
   var champ=box.querySelector('[data-el-nom]');
-  if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); };
+  if(champ) champ.oninput=function(){ elLS('coq:el:nom',champ.value.trim().slice(0,16)); if(elNom()){ EL.fauteNom=false; var fn=champ.closest('.faute'); if(fn) fn.classList.remove('faute'); } };
 }
 function majPastilleReseau(){
   var p=document.querySelector('.el-reseau'); if(p) p.className='el-reseau'+(EL.direct?' ok':'');
 }
-function boutonsRobots(){ return !SA_ESSAI?'':'<div class="el-seg">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'">'+n+' robot'+(n>1?'s':'')+'</button>'; }).join('')+'</div>'+(roGardee()?'<button class="el-btn" data-el-robots="suite">Reprendre ma partie</button>':''); }
+/* avec qui on joue : ses amis ou des robots. Le dernier choix reste sur le téléphone */
+function elAvec(){ return SA_ESSAI&&elLS('coq:el:avec')==='robots'?'robots':'amis'; }
+/* contre des robots : libre ou folklore (un championnat ne se joue pas contre eux) */
+function roMode(){ return emDernier()==='folklore'?'folklore':'libre'; }
+/* un, deux ou trois robots, avec leur coq : on touche, ça part */
+function boutonsRobots(){
+  if(!SA_ESSAI) return ''; var g=roGardee();
+  return (g?'<button class="el-btn or" data-el-robots="suite">Reprendre ma partie (manche '+g.etat.manche+')</button>':'')
+    +'<div class="ea-nb">'+[1,2,3].map(function(n){ return '<button data-el-robots="'+n+'"><span>'+[1,2,3].slice(0,n).map(function(i){ return '<img src="'+saImage('pq-'+i)+'" alt="" width="120" height="120">'; }).join('')+'</span><b>'+n+' robot'+(n>1?'s':'')+'</b></button>'; }).join('')+'</div>';
+}
+/* il manque le prénom : on le dit sous la case, et on y va */
+function elFauteNom(){ EL.fauteNom=true; renderEL(); var c=document.querySelector('#enligne [data-el-nom]'); if(c){ c.focus(); try{ c.scrollIntoView({block:'center'}); }catch(e){} } }
+function elChampNom(noms,titre){
+  return '<div class="ea-nom'+(EL.fauteNom&&!elNom()?' faute':'')+'"><label class="el-lab" for="ea-nom">'+titre+'</label>'
+    +'<input class="el-champ" id="ea-nom" data-el-nom maxlength="16" autocomplete="off" placeholder="Ex. Wass" aria-describedby="ea-faute" value="'+esc(elNom())+'">'
+    +'<p class="ea-faute" id="ea-faute" role="alert">Écris ton prénom pour continuer.</p>'
+    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce'+(n===elNom()?' on':'')+'" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')+'</div>';
+}
 function vueErreurEL(){
   var site=/vercel\.app$/.test(location.hostname), rob=SA_ESSAI?'<section class="ea-robots"><h2>En attendant, contre des robots</h2><p>Ça marche sans connexion.</p>'+boutonsRobots()+'</section>':'';
   return '<div class="el-tete"><button class="el-x" data-el-fermer>‹ Retour</button></div><div class="el-carte-info">'
@@ -267,17 +284,18 @@ function vueAccueilEL(){
   var noms=[]; try{ noms=(D&&D.joueurs||[]).map(function(j){ return j.nom; }).slice(0,8); }catch(e){}
   var code=EL.attenteCode||elParam('table')||'', der=elLS('coq:el:derniere');
   var invite=!!code, mode=emDernier();
-  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?'On t’attend. Écris ton prénom et entre.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
-    +'<div class="ea-corps">'+(invite?'':emChoixHTML(mode,true,'data-em-mode'))
-    +'<label class="el-lab" for="ea-nom">Ton prénom</label>'
-    +'<input class="el-champ" id="ea-nom" data-el-nom maxlength="16" autocomplete="off" placeholder="Ex. Wass" value="'+esc(elNom())+'">'
-    +(noms.length?'<div class="el-puces">'+noms.map(function(n){ return '<button class="el-puce'+(n===elNom()?' on':'')+'" data-el-prenom="'+esc(n)+'">'+esc(n)+'</button>'; }).join('')+'</div>':'')
+  var rob=!invite&&elAvec()==='robots', chrono='<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>';
+  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?'On t’attend. Écris ton prénom et entre.':rob?'Seul contre les robots, quand tu veux.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
+    +'<div class="ea-corps'+(invite?' seul':'')+'">'
+    +(invite?'':'<div class="ea-g">'+(SA_ESSAI?'<div class="ea-avec" role="tablist" aria-label="Avec qui tu joues"><button role="tab" aria-selected="'+!rob+'" class="'+(rob?'':'on')+'" data-ea-avec="amis">Avec mes amis</button><button role="tab" aria-selected="'+rob+'" class="'+(rob?'on':'')+'" data-ea-avec="robots">Contre des robots</button></div>':'')
+      +emChoixHTML(rob?roMode():mode,true,'data-em-mode',rob)+'</div>')
+    +(rob?'<div class="ea-d ea-robots"><span class="el-lab">Contre combien de robots ?</span>'+boutonsRobots()+elChampNom(noms,'Ton prénom (si tu veux)')+chrono+'</div>'
+      :'<div class="ea-d">'+elChampNom(noms,'Ton prénom')
     +(invite?'<div class="el-rej invite"><input class="el-champ code" data-el-code maxlength="4" aria-label="Code de la table" value="'+esc(code)+'" autocapitalize="characters" autocomplete="off"><button class="el-btn prim gros" data-el-rejoindre>Rejoindre la table</button></div><button class="el-lienbtn" data-el-sanscode>Créer ma propre table</button>'
       :'<button class="el-btn prim gros" data-el-creer>Créer une table '+(mode==='libre'?'libre':'de '+emMode(mode).n.toLowerCase())+'</button>'
       +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" aria-label="Code de la table" value="" autocapitalize="characters" autocomplete="off"><button class="el-btn" data-el-rejoindre>Rejoindre avec un code</button></div>')
     +(der&&der!=='ROBO'&&!code?'<button class="el-lienbtn" data-el-retour="'+esc(der)+'">Revenir à ma dernière table ('+esc(der)+')</button>':'')
-    +(invite?'':'<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>')
-    +(!SA_ESSAI?'':'<section class="ea-robots"><h2>Contre des robots</h2><p>'+(mode==='folklore'?'Tu tournes la roue, puis tu joues contre eux.':'Pour t’entraîner quand tu es seul.')+' Ça ne compte pas dans les stats.</p>'+boutonsRobots()+'</section>')
+    +(invite?'':chrono)+'</div>')
     +'</div>';
 }
 /* depuis une version de test, l'invitation mène à cette même version : le vrai site ne connaît pas ses tables */
@@ -332,7 +350,7 @@ function vueTableEL(){
     +'<span class="el-titre">Manche '+et.manche+' · <b>'+EL.code+'</b></span>'
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk>\u{1F3A1}</button>':'')
     +'<button class="el-folkbtn" data-el-chat>\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button>'
-    +'<button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+'>'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}️'):'\u{1F4DE}')+'</button>'
+    +'<button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+'>'+(APPEL.actif?(APPEL.muet||elMuet()?'\u{1F507}':'\u{1F399}️'):'\u{1F4DE}')+'</button>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>';
   if(APPEL.actif||enAppel().length) h+=blocAppel(true);
   h+=bandeauFolk(et)+efDockHTML(et);
@@ -386,7 +404,7 @@ function vueSalleEL(){
   var et=EL.etat, moi=EL.moi, mj=coqJ(et,moi), der=et.journal.length?et.journal[et.journal.length-1]:null, folk=bandeauFolk(et), monTour=et.phase==='jeu'&&et.tour===moi, compte=(et.phase==='bilan'||et.phase==='finpartie')&&et.bilan;
   return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'<i>Table </i><b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'+saBoutonVue()
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk aria-label="Les pouvoirs">\u{1F3A1}</button>':'')
-    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
+    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet||elMuet()?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
     +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
     +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
     +absentsEL(et)+(compte?(saBilanPret(et)?'':'<div class="sa-passer"><button class="el-btn petit" data-sa-passer>Passer</button></div>'):(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')+(et.vus&&et.vus[moi]?'':'<div class="sa-bas">'+efDockHTML(et)
@@ -581,9 +599,10 @@ function brancherEnLigne(box){
     if(d.saPasser!==undefined){ saPasser(); return; }
     if(d.elReessayer!==undefined){ EL.erreur=null; renderEL(); return; }
     if(d.elPrenom){ elLS('coq:el:nom',d.elPrenom); renderEL(); return; }
+    if(d.eaAvec){ elLS('coq:el:avec',d.eaAvec); EL.fauteNom=false; renderEL(); return; }
     if(d.elCreer!==undefined){ creerTable(); return; }
     if(d.elRobots==='suite'){ roReprendre(); return; }
-    if(d.elRobots){ jouerRobots(Number(d.elRobots),emDernier()==='folklore'); return; }
+    if(d.elRobots){ jouerRobots(Number(d.elRobots),roMode()==='folklore'); return; }
     if(d.elRejoindre!==undefined){ var ch=box.querySelector('[data-el-code]'); rejoindreTable(ch&&ch.value); return; }
     if(d.elRetour){ rejoindreTable(d.elRetour); return; }
     if(d.elPartager!==undefined){ partagerTable(); return; }
@@ -786,7 +805,11 @@ function bulleChat(t){
   var box=document.getElementById('enligne'); if(!box) return;
   box.appendChild(b); setTimeout(function(){ b.classList.add('part'); },2600); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },3200);
 }
+/* le muet n'a pas le droit de parler : en ligne, ses messages et son micro sont coupés pendant la manche */
+function elMuet(){ var et=EL.etat; return !!et&&et.phase==='jeu'&&!EL.robots&&coqQui(et,'muet')===EL.moi; }
+function elMicro(){ if(!APPEL.micro) return; var ouvert=!APPEL.muet&&!elMuet(); APPEL.micro.getAudioTracks().forEach(function(t){ if(t.enabled!==ouvert) t.enabled=ouvert; }); }
 function envoyerChat(txt){
+  if(elMuet()){ toast('Tu es le muet : pas un mot cette manche.'); return; }
   txt=String(txt||'').trim().slice(0,300); if(!txt||!EL.code) return;
   var j=coqJ(EL.etat,EL.moi)||{nom:elNom()||'?',coul:'#fff'};
   TR().chatEcrire(EL.code,{auteur:EL.moi,nom:j.nom.slice(0,24),coul:j.coul,txt:txt}).then(function(l){ chatRecu(l||[]); },function(){ toast('Message non envoyé.'); });
@@ -884,8 +907,8 @@ function quitterAppel(silence){
   if(!silence) renderEL();
 }
 function basculerMuet(){
-  if(!APPEL.micro) return; APPEL.muet=!APPEL.muet;
-  APPEL.micro.getAudioTracks().forEach(function(t){ t.enabled=!APPEL.muet; });
+  if(!APPEL.micro) return; if(elMuet()){ toast('Tu es le muet : ton micro reste coupé jusqu’à la fin de la manche.'); return; } APPEL.muet=!APPEL.muet;
+  elMicro();
   renderEL();
 }
 function enAppel(){
@@ -899,7 +922,7 @@ function blocAppel(compact){
     var ok=id===EL.moi||(p&&p.etat==='connected');
     return '<span class="ap-p'+(ok?' ok':'')+'">'+esc(id===EL.moi?'Toi':coqNom(et,id))+'</span>'; }).join('');
   var b=APPEL.actif
-    ?'<button class="el-btn petit'+(APPEL.muet?' on':'')+'" data-el-muet>'+(APPEL.muet?'\u{1F507} Micro coupé':'\u{1F399}️ Micro ouvert')+'</button>'
+    ?'<button class="el-btn petit'+(APPEL.muet?' on':'')+'" data-el-muet>'+(APPEL.muet||elMuet()?'\u{1F507} Micro coupé':'\u{1F399}️ Micro ouvert')+'</button>'
      +'<button class="el-btn petit rouge" data-el-raccrocher>Raccrocher</button>'
     :'<button class="el-btn petit vert" data-el-appel>\u{1F4DE} '+(l.length?'Rejoindre l’appel ('+l.length+')':'Lancer un appel')+'</button>';
   if(compact) return '<div class="ap-mini">'+b+(l.length?'<div class="ap-l">'+noms+'</div>':'')+'</div>';

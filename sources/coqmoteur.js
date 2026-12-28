@@ -18,17 +18,17 @@ var COQ_PENALITE=1;             /* cartes à piocher quand ce n'est pas la bonne
 /* ---------------- LE FOLKLORE EN LIGNE ----------------
    Les pouvoirs de partie viennent de la roue, ceux de manche de la machine. Le moteur
    arbitre tout ce qu'une machine peut voir. Pour ce qui se passe à voix haute (parler,
-   chanter, célébrer), un joueur signale l'infraction et la table vote. Seule « Une main
-   sous la table » reste réservée aux vraies cartes : chacun est chez soi. */
+   chanter, célébrer), un joueur signale l'infraction et la table vote. Seul « Les mains
+   sous la table » reste réservé aux vraies cartes : chacun est chez soi. */
 var COQ_FOLK_PARTIE=['main5','roi2','troisvues','aveugle','coqtard','coqdouble','inverse','damesko','valse',
   'roirouge','colleplus','petitemain','echange','chaos','noces','fievre','collerisque','damesplus','valetsfous','paires',
   'figx2','vieuxport','roisgreve','etoilefilante','mirage','derby','cousin','silence','zorna','tchatche'];
 var COQ_FOLK_MANCHE=['traitre','russe','temoin','aveugle1','feu','duel','harissa','melange','oeil','baraka',
-  'vendetta','miroir','sept','quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','pacte','chantage',
+  'vendetta','sept','quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','pacte','chantage',
   'toutourien','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson'];
 /* à voix haute : points par infraction ; 0 : une carte de pénalité */
 var COQ_VOIX={silence:5,zorna:2,tchatche:5,ambianceur:3,sultan:3,chanson:0,muet:0};
-var COQ_VOIX_SEULE=['silence','zorna','tchatche','ambianceur','sultan','chanson'];
+var COQ_VOIX_SEULE=['silence','zorna','tchatche','ambianceur','sultan','chanson','muet'];
 /* ceux où un joueur est désigné, sans rien choisir au départ */
 var COQ_DESIGNES=['quartier','pickpocket','fantome','chouchou','puni','muet','gourmand','loup','dj','avocat','sequestre','mainsac','pigeon','ambianceur','sultan','chanson','vieuxport','chantage'];
 var COQ_MODES=['championnat','folklore','libre'];   /* demandés par Wass le 27 décembre */
@@ -40,7 +40,7 @@ var COQ_FOLK_INCOMP=[['main5','petitemain'],['troisvues','aveugle'],['aveugle','
   ['tchatche','silence'],['tchatche','muet'],['mainsac','aveugle'],['puni','aveugle1'],['chouchou','aveugle1'],['mainsac','aveugle1']];
 function coqBrouille(l,c){ return l.indexOf(c)>=0||COQ_FOLK_INCOMP.some(function(p){ return (p[0]===c&&l.indexOf(p[1])>=0)||(p[1]===c&&l.indexOf(p[0])>=0); }); }
 /* ce pouvoir a-t-il un sens à cette table ? */
-function coqUtile(c,n,voix,manche){ if(COQ_VOIX_SEULE.indexOf(c)>=0&&!voix) return false; if((c==='pacte'||c==='derby')&&n<3) return false; if(c==='cousin'&&n>5) return false; if(c==='valse'&&manche>1) return false; return true; }
+function coqUtile(c,n,voix,manche){ if(COQ_VOIX_SEULE.indexOf(c)>=0&&!voix) return false; if((c==='pacte'||c==='derby')&&n<3) return false; if(c==='derby'&&!(manche>1)) return false; /* jamais au départ, tout le monde est à zéro */ if(c==='cousin'&&n>5) return false; if(c==='valse'&&manche>1) return false; return true; }
 
 function coqClone(o){ return JSON.parse(JSON.stringify(o)); }
 /* le hasard du système : personne ne peut deviner la suite du paquet */
@@ -1137,8 +1137,8 @@ function coqFruitQuand(et,moi,k){
   if(k==='kaze'&&!(et.folk&&et.folk.manche.length)) return 'Pas de pouvoir de manche en jeu.'; if(k==='kenbun'&&!et.pioche.length) return 'La pioche est vide.';
   if(k==='pika'&&!et.mains[moi].some(Boolean)) return 'Tu n’as plus de carte.'; return '';
 }
-/* le muet, le DJ et le figé ne coquent pas. S'il ne restait plus personne pour coquer (à deux joueurs), la manche ne finirait jamais : l'interdit tombe */
-function coqSansCoq(et,id){ return coqQui(et,'muet')===id?'Le muet n’a pas le droit de coquer.':coqQui(et,'dj')===id?'Le DJ n’a pas le droit de coquer.':coqRole(et,id)==='fige'?'Figé : tu ne peux pas coquer cette manche.':''; }
+/* le DJ et le figé ne coquent pas (le muet, si : il ne parle pas, c'est tout). S'il ne restait plus personne pour coquer, la manche ne finirait jamais : l'interdit tombe */
+function coqSansCoq(et,id){ return coqQui(et,'dj')===id?'Le DJ n’a pas le droit de coquer.':coqRole(et,id)==='fige'?'Figé : tu ne peux pas coquer cette manche.':''; }
 /* pourquoi ce joueur ne peut pas coquer ('' : il peut) */
 function coqPasDeCoq(et,id){
   if(coqBride(et)) return 'Coq bridé : pas de coq avant le 4e tour de table. On en est au '+(et.tdt===1?'1er':et.tdt+'e')+'.';
