@@ -206,7 +206,7 @@ function chronoHTML(){ var h=EL.etat&&EL.etat.chrono; if(!h||EL.etat.phase!=='je
 function chronoMaj(){
   var et=EL.etat, h=et&&et.chrono; if(EL.ouvert&&et&&!h&&et.phase==='jeu'&&!EL.robots&&et.hote===EL.moi&&et.tour!==EL.moi&&elMaintenant()-et.maj>90000&&EL.vuAbs!==et.maj){ EL.vuAbs=et.maj; renderEL(); } if(!EL.ouvert||!h||document.hidden) return; var r=elReste(), s=Math.ceil(r/1000), qui=elAQui(et);
   document.querySelectorAll('#enligne .el-temps').forEach(function(n){ n.style.setProperty('--tps',Math.min(1,r/h.duree).toFixed(3)); var b=n.firstChild; if(b.textContent!==String(s)) b.textContent=s; n.classList.toggle('urg',s<=5); });
-  if(qui===EL.moi&&s<=5&&s>0&&EL.tic!==h.k+s){ EL.tic=h.k+s; jouerSon('arbTic'); }
+  if(qui===EL.moi&&s<=5&&s>0&&EL.tic!==h.k+s){ EL.tic=h.k+s; saSon('tic'); }
   if(r>0||EL.fini===h.k) return; EL.fini=h.k;
   var a=et.joueurs.map(function(j){ return j.id; }), n=a.length, rang=qui===EL.moi?0:qui?((a.indexOf(EL.moi)-a.indexOf(qui)+n)%n):a.indexOf(EL.moi)+1;
   setTimeout(function(){ if(!EL.etat||!EL.etat.chrono||EL.etat.chrono.k!==h.k||elReste()>0){ if(EL.fini===h.k) EL.fini=null; return; } EL.sel=null; jouer({type:'temps'},true).then(function(ok){ if(!ok) setTimeout(function(){ if(EL.fini===h.k) EL.fini=null; },1500); }); },150+rang*900);
@@ -406,13 +406,12 @@ function vueTableEL(){
 /* la table en 3D prend tout l'écran : par-dessus, seulement l'utile */
 function vueSalleEL(){
   var et=EL.etat, moi=EL.moi, mj=coqJ(et,moi), der=et.journal.length?et.journal[et.journal.length-1]:null, folk=bandeauFolk(et), monTour=et.phase==='jeu'&&et.tour===moi, compte=(et.phase==='bilan'||et.phase==='finpartie')&&et.bilan;
-  return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'<i>Table </i><b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'+saBoutonVue()
+  return '<div class="el-tete"><button class="el-x" data-el-quitter aria-label="Quitter la table">\u2039</button><span class="el-titre">'+(EL.robots?'Contre les robots':'<i>Table </i><b>'+EL.code+'</b>')+'<small>Manche '+et.manche+'</small></span>'+soBouton()
     +(et.regles.mode==='folklore'?'<button class="el-folkbtn" data-el-voirfolk aria-label="Les pouvoirs">\u{1F3A1}</button>':'')
-    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button><button class="el-folkbtn'+(APPEL.actif?' appel-on':'')+'" data-el-'+(APPEL.actif?'muet':'appel')+' aria-label="Appel vocal">'+(APPEL.actif?(APPEL.muet||elMuet()?'\u{1F507}':'\u{1F399}\uFE0F'):'\u{1F4DE}')+'</button><span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'
-    +(APPEL.actif||enAppel().length?blocAppel(true):'')+folk
+    +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button>'+boutonsAppel()+'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'+soPanneau()+folk
     +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
     +absentsEL(et)+(compte?(saBilanPret(et)?'':'<div class="sa-passer"><button class="el-btn petit" data-sa-passer>Passer</button></div>'):(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')+(et.vus&&et.vus[moi]?'':'<div class="sa-bas">'+efDockHTML(et)
-    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><b>'+esc(mj.nom)+'</b><span>'+mj.score+' pt'+(Math.abs(mj.score)>1?'s':'')+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]==='tortue'?' \u{1F422}':et.bloques[moi]?' ★':'')+'</span></div><div class="sa-dit">'+statutEL(et)+'</div>'+chronoHTML()+'</div>'+actionsEL(et)+'</div>')+saAide());
+    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><span class="sa-moi-p"><img src="'+saPhoto(mj)+'" alt=""><i>'+mj.score+'</i></span><b>'+esc(mj.nom)+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]==='tortue'?' \u{1F422}':et.bloques[moi]?' ★':'')+'</b></div><div class="sa-dit">'+statutEL(et)+'</div>'+chronoHTML()+'</div>'+actionsEL(et)+'</div>')+saAide());
 }
 /* quelqu'un ne joue plus : l'hôte peut l'enlever pour ne plus l'attendre */
 function absentsEL(et){
@@ -635,12 +634,12 @@ function brancherEnLigne(box){
     if(d.elCible){ jouer({type:'pouvoir',cible:d.elCible}); return; }
     if(d.elVu!==undefined){ jouer({type:'vu'}); return; }
     if(d.elPoser!==undefined){ collerChoisie(); return; }
-    if(d.saVue!==undefined){ saVueChanger(); return; }
     if(d.elAnnuler!==undefined){ EL.sel=null; renderEL(); return; }
     if(d.elEmo){ envoyerChat(d.elEmo); return; }
     if(d.elEnvoyer!==undefined){ var ch2=box.querySelector('[data-el-msg]'); if(ch2){ envoyerChat(ch2.value); ch2.value=''; } return; }
     if(d.elChat!==undefined){ EL.chatOuvert=true; EL.nonLus=0; renderEL(); return; }
     if(d.elChatfermer!==undefined){ EL.chatOuvert=false; renderEL(); return; }
+    if(soClic(d)) return;
     if(d.elAppel!==undefined){ rejoindreAppel(); return; }
     if(d.elMuet!==undefined){ basculerMuet(); return; }
     if(d.elRaccrocher!==undefined){ quitterAppel(); return; }
@@ -715,7 +714,7 @@ function toquerTable(){
   var et=EL.etat; if(!et||et.phase!=='jeu') return;
   if(EL.sel){ EL.sel=null; renderEL(); return; }
   if(et.tour!==EL.moi||et.coq||et.etape!=='debut'&&!(et.etape==='decider'&&coqA(et,'hamo'))) return;
-  try{ reveillerAudio(); jouerSon('toc'); vibrer([28,160,28,160,28]); }catch(e){}
+  try{ SO.tocT=0; saSon('toc'); SO.tocT=Date.now(); vibrer([28,160,28,160,28]); }catch(e){}
   jouer({type:'coquer'});
 }
 function partagerTable(){
@@ -789,6 +788,7 @@ function statutDepart(et){
 
 /* ---------- le chat ---------- */
 var CHAT_EMOJIS=['\u{1F413}','\u{1F602}','\u{1F525}','\u{1F621}','\u{1F44F}','\u{1F480}','\u{1F64F}','\u{1F440}'];
+var CHAT_PHRASES=['Allez, joue !','Bien joué','Menteur !','Je vais coquer…','Même pas peur','Deux minutes'];
 function demarrerChat(code){
   if(EL.chatStop) EL.chatStop();
   var arret=false, t=null;
@@ -808,15 +808,17 @@ function chatRecu(l){
   var dAutres=nouveaux.filter(function(m){ return m.auteur!==EL.moi; });
   if(dAutres.length&&!(EL.chatOuvert||(EL.etat&&EL.etat.phase==='salon'))){
     EL.nonLus+=dAutres.length;
-    var m=dAutres[dAutres.length-1]; bulleChat(m.nom+' : '+m.txt);
+    var vus={}; dAutres.slice(-6).forEach(function(m){ vus[m.auteur]=m; }); Object.keys(vus).forEach(function(k){ bulleChat(vus[k]); }); saSon('message');
     try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){}
   }
   renderEL();
 }
-function bulleChat(t){
-  var b=document.createElement('div'); b.className='ch-bulle'; b.textContent=t;
-  var box=document.getElementById('enligne'); if(!box) return;
-  box.appendChild(b); setTimeout(function(){ b.classList.add('part'); },2600); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },3200);
+/* un message arrive : à la table 3D, il sort du coq de celui qui parle ; sinon, en haut de l'écran */
+function bulleChat(m){
+  var box=document.getElementById('enligne'), sc=N3.sSalle, A=sc&&!sc.fini&&sc.w&&sc.adv[m.auteur], b, p, v; if(!box) return; v=box.querySelector('.ch-bulle[data-de="'+m.auteur+'"]'); if(v) v.parentNode.removeChild(v);
+  b=document.createElement('div'); b.className='ch-bulle'+(A?' table':''); b.setAttribute('data-de',m.auteur); b.style.setProperty('--jc',m.coul||'#fff'); if(A) b.textContent=m.txt; else { p=document.createElement('b'); p.textContent=m.nom+' : '; b.appendChild(p); b.appendChild(document.createTextNode(m.txt)); } box.appendChild(b);
+  if(A){ p=saEcran(sc,new THREE.Vector3(A.x,SA.Y+.12,A.z+.5*A.S)); var n9=Object.keys(sc.adv).filter(function(k){ return !sc.adv[k].cote; }).length||1; b.style.maxWidth=Math.min(260,A.cote?sc.w*.46:sc.w/Math.max(1,n9)-14)+'px'; var L=b.offsetWidth/2+10, x=A.cote<0?L:A.cote>0?sc.w-L:Math.max(L,Math.min(sc.w-L,saEcran(sc,new THREE.Vector3(A.ch.x,SA.Y,A.z)).x)); b.style.left=x+'px'; b.style.top=p.y+'px'; b.style.setProperty('--bec',Math.max(16,Math.min(b.offsetWidth-16,p.x-x+b.offsetWidth/2))+'px'); }
+  var d=Math.min(7000,2600+m.txt.length*70); setTimeout(function(){ b.classList.add('part'); },d); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },d+500);
 }
 /* le muet n'a pas le droit de parler : en ligne, ses messages et son micro sont coupés pendant la manche */
 function elMuet(){ var et=EL.etat; return !!et&&et.phase==='jeu'&&!EL.robots&&coqQui(et,'muet')===EL.moi; }
@@ -836,7 +838,7 @@ function filChatHTML(max){
   }).join('');
 }
 function saisieChatHTML(){
-  return '<div class="ch-emo">'+CHAT_EMOJIS.map(function(e){ return '<button data-el-emo="'+e+'">'+e+'</button>'; }).join('')+'</div>'
+  return '<div class="ch-emo phrases">'+CHAT_PHRASES.map(function(e){ return '<button data-el-emo="'+esc(e)+'">'+esc(e)+'</button>'; }).join('')+'</div><div class="ch-emo">'+CHAT_EMOJIS.map(function(e){ return '<button data-el-emo="'+e+'">'+e+'</button>'; }).join('')+'</div>'
     +'<div class="ch-saisie"><input data-el-msg maxlength="300" placeholder="Écris à la table…" enterkeyhint="send"><button class="el-btn prim" data-el-envoyer>Envoyer</button></div>';
 }
 function blocChatSalon(){
@@ -863,7 +865,7 @@ function envoyerSig(x){ x.de=EL.moi; try{ x=JSON.parse(JSON.stringify(x)); }catc
 function recuSignal(m){
   if(!m||m.de===EL.moi) return;
   if(m.a&&m.a!==EL.moi) return;
-  if(m.t==='present'||m.t==='hello'){ var avant=!!EL.presents[m.de]; EL.presents[m.de]=Date.now(); if(!avant) renderEL(); }
+  if(m.t==='present'||m.t==='hello'){ var avant=!!EL.presents[m.de]; EL.presents[m.de]=Date.now(); if(!avant){ if(m.t==='hello'&&!APPEL.actif&&N3.sSalle&&EL.etat&&EL.etat.phase!=='salon'){ toast('\u{1F4DE} '+coqNom(EL.etat,m.de)+' t’attend dans l’appel.'); saSon('message'); } renderEL(); } }
   if(m.t==='qui'&&APPEL.actif) envoyerSig({t:'present'});
   if(m.t==='bye'){ delete EL.presents[m.de]; fermerPair(m.de); renderEL(); return; }
   if(!APPEL.actif) return;
@@ -928,6 +930,11 @@ function enAppel(){
   var l=Object.keys(EL.presents);
   if(APPEL.actif&&l.indexOf(EL.moi)<0) l.push(EL.moi);
   return l;
+}
+/* à la table : le téléphone (vert et compté quand d'autres se parlent déjà), puis le micro et le bouton pour raccrocher */
+function boutonsAppel(){
+  var n=enAppel().filter(function(id){ return id!==EL.moi; }).length, coupe=APPEL.muet||elMuet(); if(!APPEL.actif) return '<button class="el-folkbtn'+(n?' appel-on appel-sonne':'')+'" data-el-appel aria-label="'+(n?'Rejoindre l’appel':'Lancer un appel vocal')+'">\u{1F4DE}'+(n?'<i class="ch-badge vert">'+n+'</i>':'')+'</button>';
+  return '<button class="el-folkbtn appel-on'+(coupe?' coupe':'')+'" data-el-muet aria-label="'+(coupe?'Micro coupé : l’ouvrir':'Micro ouvert : le couper')+'">'+(coupe?'\u{1F507}':'\u{1F399}\uFE0F')+(n?'<i class="ch-badge vert">'+n+'</i>':'')+'</button><button class="el-folkbtn raccroche" data-el-raccrocher aria-label="Raccrocher">\u{1F4DE}</button>';
 }
 function blocAppel(compact){
   var et=EL.etat, l=enAppel();

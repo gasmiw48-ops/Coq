@@ -934,6 +934,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
     t=t&&coqPouvoirDe(et,{r:fig.r,c:fig.c,s:''},moi);
     et.defausse.forEach(function(c){ if(p.carte&&c.u===p.carte.u) c.f={r:fig.r,c:fig.c}; });
     coqLog(et,'Le joker '+coqDe(et,moi)+' devient '+coqNomCarte({r:fig.r,c:fig.c,s:''})+'.','jeu');
+    if(p.carte) coqJokerSuit(et,p.carte.u,fig);
     if(!t){ coqFinPouvoir(et); return oui(); }
     p.type=t; p.joker=true; return oui();
   }
@@ -992,7 +993,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
     for(var q=0;q<vise.length;q++) if(coqProtege(et,vise[q],moi)){ coqServi(et); return oui(); }
     var c1=et.mains[s1.j][s1.i]; et.mains[s1.j][s1.i]=et.mains[s3.j][s3.i]; et.mains[s3.j][s3.i]=c1;
     vise.forEach(function(x){ coqSoin(et,x,'echange'); coqDedommage(et,x,moi); }); coqNoterPv(et,{t:'valet',contre:vise,par:moi,a:{j:s1.j,i:s1.i,u:et.mains[s1.j][s1.i].u},b:{j:s3.j,i:s3.i,u:et.mains[s3.j][s3.i].u}});
-    et.echange={a:{j:s1.j,i:s1.i},b:{j:s3.j,i:s3.i},h:Date.now(),u:[et.mains[s1.j][s1.i].u,et.mains[s3.j][s3.i].u],reste:2};
+    et.echange={a:{j:s1.j,i:s1.i},b:{j:s3.j,i:s3.i},h:Date.now(),u:[et.mains[s1.j][s1.i].u,et.mains[s3.j][s3.i].u],reste:2,par:moi};
     coqLog(et,(type==='valetnoir'?'🗡️ Valet noir':'🗡️ Valet rouge (à l’aveugle)')+' : '+coqNom(et,moi)+' échange une carte de '
       +coqNom(et,s1.j)+' avec une '+coqDe(et,s3.j)+'.','pouvoir');
     vise.forEach(function(x){ coqEpines(et,x,moi); });
@@ -1012,6 +1013,16 @@ function coqRate(et,moi,s,carte,tard,oui){
   et.geste={n:((et.geste&&et.geste.n)||0)+1,par:moi,j:s.j,i:s.i,u:carte.u,tard:!!tard};
   coqLog(et,(tard?'⏳ '+coqNom(et,moi)+' a voulu coller, trop tard.':'❌ '+coqNom(et,moi)+' a voulu coller, ce n’était pas la bonne carte.')+(grat?' Son raisin bonbon l’excuse.':pen),tard?'tard':'rate');
   return oui();
+}
+/* ce joker attend encore que son joueur choisisse sa figure */
+function coqJokerEnCours(et,u){ return [et.pouvoir].concat(et.file||[]).some(function(p){ return p&&p.type==='joker'&&p.carte&&p.carte.u===u; }); }
+/* la figure est choisie : les jokers collés dessus entre-temps deviennent la même */
+function coqJokerSuit(et,u,fig){
+  var l=[u]; et.file=(et.file||[]).filter(function(P){
+    if(P.type!=='joker'||P.copie==null||l.indexOf(P.copie)<0) return true;
+    l.push(P.carte.u); et.defausse.forEach(function(c){ if(c.u===P.carte.u) c.f={r:fig.r,c:fig.c}; });
+    coqLog(et,'Le joker '+coqDe(et,P.par)+' devient aussi '+coqNomCarte({r:fig.r,c:fig.c,s:''})+'.','jeu');
+    var t=coqPouvoirDe(et,{r:fig.r,c:fig.c,s:''},P.par); if(!t) return false; P.type=t; P.joker=true; delete P.copie; return true; });
 }
 function coqColler(et,moi,a,maintenant,oui,non){
   if(et.phase!=='jeu') return non('On ne colle que pendant la manche.');
@@ -1049,11 +1060,15 @@ function coqColler(et,moi,a,maintenant,oui,non){
   coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+(s.j!==moi?' '+coqDe(et,s.j)+' et lui donne une carte':'')+' !','colle');
   if(et.folk&&et.folk.bombe&&et.folk.bombe.id===moi) et.folk.bombe.libre=true;   /* il a collé : il peut passer la bombe */
   coqSoin(et,moi,'colle'); if(s.j!==moi) coqSoin(et,s.j,'collemoi'); if(avc&&avc.r===carte.r) coqSoin(et,moi,'doublon');
-  et.dc={par:moi,j:s.j,i:s.i,c:carte,g:don,k:a.donner,h:maintenant,fen:fenetreAvant,pv:!!coqPouvoirDe(et,carte,moi)};
+  /* le joker collé devient tout seul la figure qu'il couvre ; sur un joker dont la figure n'est pas encore choisie, il attend et prendra la même */
+  var fig=carte.r!=='J'?null:avc.f?avc.f:COQ_FIG[avc.r]?{r:avc.r,c:avc.c,s:avc.s}:null, attend=carte.r==='J'&&!fig&&coqJokerEnCours(et,avc.u);
+  if(fig){ carte.f={r:fig.r,c:fig.c}; if(fig.s) carte.f.s=fig.s; coqLog(et,'Le joker '+coqDe(et,moi)+' devient '+coqNomCarte({r:fig.r,c:fig.c,s:''})+'.','jeu'); }
+  var pv=coqPouvoirDe(et,fig?{r:fig.r,c:fig.c,s:''}:carte,moi);
+  et.dc={par:moi,j:s.j,i:s.i,c:carte,g:don,k:a.donner,h:maintenant,fen:fenetreAvant,pv:!!pv};
   if(carte.r==='E'&&!coqInconnue(et,moi,carte)){ et.interdit=true; et.dc.pv=false; coqLog(et,'★ Étoile collée : plus de collage jusqu’à la prochaine carte jetée.','pouvoir'); return oui(); }
-  var pv=coqPouvoirDe(et,carte,moi); if(!pv) return oui();
+  if(!pv) return oui();
   /* pendant le pouvoir d'un autre, on a le droit de coller : le mien attend que le sien soit fini */
-  var P={type:pv,par:moi,carte:carte,colle:true,etapeAvant:et.pouvoir?null:et.etape}; if(pv==='etoile'){ P.surprise=true; coqLog(et,'★ '+coqNom(et,moi)+' a posé une étoile sans le savoir : il choisit qui ne jouera pas.','pouvoir'); }
+  var P={type:pv,par:moi,carte:carte,colle:true,etapeAvant:et.pouvoir?null:et.etape}; if(fig) P.joker=true; if(attend) P.copie=avc.u; if(pv==='etoile'){ P.surprise=true; coqLog(et,'★ '+coqNom(et,moi)+' a posé une étoile sans le savoir : il choisit qui ne jouera pas.','pouvoir'); }
   if(et.pouvoir) (et.file=et.file||[]).push(P); else et.pouvoir=P;
   return oui();
 }
@@ -1207,7 +1222,7 @@ function coqRoleAction(et,moi,a,maintenant,oui,non){
   if(k==='cousin'){   /* à mon tour, au lieu de piocher : une de mes cartes contre une des siennes, sans regarder */
     var q=et.mains[COQ_COUSIN]; if(!q) return non(''); if(!coqAMoi(et,moi)) return non('À ton tour, au lieu de piocher.'); if(!m[a.mien]||!q[a.i]) return non('Choisis une carte à toi et une à lui.');
     if(coqFigee(et,m[a.mien])||coqFigee(et,q[a.i])) return non(coqDitFigee(et,coqFigee(et,m[a.mien])?m[a.mien]:q[a.i]));
-    c=m[a.mien]; m[a.mien]=q[a.i]; q[a.i]=c; et.echange={a:{j:moi,i:a.mien},b:{j:COQ_COUSIN,i:a.i},h:maintenant,u:[m[a.mien].u,q[a.i].u],reste:2}; coqLog(et,'\u{1F9D4} '+coqNom(et,moi)+' échange une carte avec le cousin du bled.','folk'); coqFinTour(et); return oui();
+    c=m[a.mien]; m[a.mien]=q[a.i]; q[a.i]=c; et.echange={a:{j:moi,i:a.mien},b:{j:COQ_COUSIN,i:a.i},h:maintenant,u:[m[a.mien].u,q[a.i].u],reste:2,par:moi}; coqLog(et,'\u{1F9D4} '+coqNom(et,moi)+' échange une carte avec le cousin du bled.','folk'); coqFinTour(et); return oui();
   }
   if(k==='voir'){   /* piqûre de rappel, dédommagement, porte-bonheur, mirabelle : une de mes cartes, celle que je veux */
     if(!et.voirs||!(et.voirs[moi]>0)) return non('Tu n’as rien à regarder.'); if(et.vus[moi]) return non('Retiens d’abord la carte que tu regardes.'); if(et.pouvoir&&et.pouvoir.par===moi) return non('Finis d’abord ton pouvoir.');
@@ -1232,7 +1247,7 @@ function coqRoleAction(et,moi,a,maintenant,oui,non){
   if(k==='pickpocket'){
     if(!coqAMoi(et,moi)) return non('À ton tour, avant de piocher.'); if([coqSuivant(et,moi,1),coqSuivant(et,moi,-1)].indexOf(a.cible)<0||a.cible===moi) return non('Seulement chez un voisin.'); if(et.coq&&et.coq.par===a.cible) return non('Le coqueur est intouchable.');
     if(!m[a.mien]) return non('Choisis la carte que tu lui donnes.'); if(coqFigee(et,m[a.mien])) return non(coqDitFigee(et,m[a.mien])); var v=et.mains[a.cible], l=v.map(function(x,n){ return x&&!coqFigee(et,x)?n:-1; }).filter(function(n){ return n>=0; }); if(!l.length) return non('Il n’a plus de carte.');
-    i=l[coqHasard(l.length)]; c=v[i]; v[i]=m[a.mien]; m[a.mien]=c; f.fait[k]=true; et.echange={a:{j:moi,i:a.mien},b:{j:a.cible,i:i},h:maintenant,u:[c.u,v[i].u],reste:2}; coqSoin(et,a.cible,'echange'); coqLog(et,'\u{1F9E4} Le pickpocket '+coqNom(et,moi)+' vole une carte à '+coqNom(et,a.cible)+' et lui en laisse une.','folk'); return oui();
+    i=l[coqHasard(l.length)]; c=v[i]; v[i]=m[a.mien]; m[a.mien]=c; f.fait[k]=true; et.echange={a:{j:moi,i:a.mien},b:{j:a.cible,i:i},h:maintenant,u:[c.u,v[i].u],reste:2,par:moi}; coqSoin(et,a.cible,'echange'); coqLog(et,'\u{1F9E4} Le pickpocket '+coqNom(et,moi)+' vole une carte à '+coqNom(et,a.cible)+' et lui en laisse une.','folk'); return oui();
   }
   if(k==='chantage'){
     if(!coqAMoi(et,moi)) return non('À ton tour, avant de piocher.'); var s=a.slot; if(!s||s.j===moi||!coqJ(et,s.j)||!et.mains[s.j]||!et.mains[s.j][s.i]) return non('Touche la carte d’un adversaire.'); if(et.coq&&et.coq.par===s.j) return non('Le coqueur est intouchable.'); if(coqAuCoffre(et,et.mains[s.j][s.i])) return non(coqDitFigee(et,et.mains[s.j][s.i]));
@@ -1246,7 +1261,7 @@ function coqRoleAction(et,moi,a,maintenant,oui,non){
     var d=et.dc, top=coqDessus(et); if(!d||!top||top.u!==d.c.u||maintenant-d.h>COQ_AVOCAT*1000) return non('Trop tard pour plaider.'); if(d.par===moi) return non('Tu ne plaides pas contre toi.');
     var mp=et.mains[d.par], mj=et.mains[d.j]; if(!mp||!mj||(d.g&&(!mj[d.i]||mj[d.i].u!==d.g.u))||(!d.g&&mj[d.i])) return non('Trop tard : les cartes ont déjà bougé.');
     var P=et.pouvoir&&et.pouvoir.carte&&et.pouvoir.carte.u===d.c.u, F=(et.file||[]).some(function(p){ return p.carte&&p.carte.u===d.c.u; }); if(d.pv&&!P&&!F) return non('Trop tard : son pouvoir est déjà parti.'); if(P&&et.pouvoir.fait) return non('Trop tard : son pouvoir est déjà parti.');
-    et.defausse.pop(); f.fait[k]=true; et.interdit=false; et.fenetre=d.fen||null; et.couverte=null; if(d.g){ while(mp.length<=d.k) mp.push(null); if(mp[d.k]){ var libre=mp.findIndex(function(x){ return !x; }); d.k=libre<0?mp.length:libre; } mp[d.k]=mj[d.i]; }   /* sa place a pu être reprise par une carte de pénalité */ while(mj.length<=d.i) mj.push(null); mj[d.i]=d.c; et.dc=null; et.file=(et.file||[]).filter(function(p){ return !(p.carte&&p.carte.u===d.c.u); });
+    et.defausse.pop(); f.fait[k]=true; et.interdit=false; et.fenetre=d.fen||null; et.couverte=null; if(d.g){ while(mp.length<=d.k) mp.push(null); if(mp[d.k]){ var libre=mp.findIndex(function(x){ return !x; }); d.k=libre<0?mp.length:libre; } mp[d.k]=mj[d.i]; }   /* sa place a pu être reprise par une carte de pénalité */ while(mj.length<=d.i) mj.push(null); mj[d.i]=d.c; delete d.c.f; et.dc=null; et.file=(et.file||[]).filter(function(p){ return !(p.carte&&p.carte.u===d.c.u); });
     coqLog(et,'\u2696\uFE0F Objection ! L’avocat '+coqNom(et,moi)+' annule le collage '+coqDe(et,d.par)+'.','folk'); if(P) coqFinPouvoir(et); return oui();
   }
   return non('');
@@ -1345,14 +1360,14 @@ function coqFruitAction(et,moi,a,maintenant,oui,non){
   case 'pika': et.vus[moi]=m.map(function(x,n){ if(x) coqVoir(et,moi,x); return x?{j:moi,i:n,c:x}:null; }).filter(Boolean); sert(); dit(nom(moi)+' regarde toutes ses cartes pendant 3 secondes.'); break;
   case 'mane': sert(); dit(nom(moi)+' copie la dernière figure.'); et.pouvoir={type:et.derFig,par:moi,carte:null,colle:true,etapeAvant:et.etape,n:maintenant}; break;
   case 'kage': if(['valetnoir','valetrouge','damenoire','damerouge','roinoir'].indexOf(a.valeur)<0) return non('Choisis une figure.'); sert(); dit(nom(moi)+' prend le pouvoir d’une figure sans la jouer.'); et.pouvoir={type:a.valeur,par:moi,carte:null,colle:true,etapeAvant:et.etape,n:maintenant}; break;
-  case 'jiki': l=pleines(a.cible).filter(function(n){ return !coqFigee(et,et.mains[a.cible][n]); }); if(!l.length) return non('Il n’a pas de carte à prendre.'); i=l[coqHasard(l.length)]; c=et.mains[a.cible][i]; et.mains[a.cible][i]=m[a.mien]; m[a.mien]=c; sert(); et.echange={a:{j:moi,i:a.mien},b:{j:a.cible,i:i},h:maintenant,u:[c.u,et.mains[a.cible][i].u],reste:2}; coqSoin(et,a.cible,'echange'); dit(nom(moi)+' attire une carte '+coqDe(et,a.cible)+' et lui en donne une.'); break;
+  case 'jiki': l=pleines(a.cible).filter(function(n){ return !coqFigee(et,et.mains[a.cible][n]); }); if(!l.length) return non('Il n’a pas de carte à prendre.'); i=l[coqHasard(l.length)]; c=et.mains[a.cible][i]; et.mains[a.cible][i]=m[a.mien]; m[a.mien]=c; sert(); et.echange={a:{j:moi,i:a.mien},b:{j:a.cible,i:i},h:maintenant,u:[c.u,et.mains[a.cible][i].u],reste:2,par:moi}; coqSoin(et,a.cible,'echange'); dit(nom(moi)+' attire une carte '+coqDe(et,a.cible)+' et lui en donne une.'); break;
   case 'suke': (fx.suke=fx.suke||{})[moi]=true; sert(); dit(nom(moi)+' devient invisible jusqu’à son prochain tour.'); break;
   case 'ope': var s1=a.slot1, s2=a.slot2; if(!s1||!s2||!et.mains[s1.j]||!et.mains[s2.j]||!et.mains[s1.j][s1.i]||!et.mains[s2.j][s2.i]||(s1.j===s2.j&&s1.i===s2.i)) return non('Touche deux cartes.');
     for(i=0;i<2;i++){ s=i?s2:s1; if(s.j!==moi&&coqIntouchable(et,s.j)) return non(coqPourquoi(et,s.j)); if(coqFigee(et,et.mains[s.j][s.i])) return non(coqDitFigee(et,et.mains[s.j][s.i])); }
     sert(); if([s1.j,s2.j].some(function(id,n,t){ return id!==moi&&t.indexOf(id)===n&&coqParade(et,id,moi); })) break;
-    c=et.mains[s1.j][s1.i]; et.mains[s1.j][s1.i]=et.mains[s2.j][s2.i]; et.mains[s2.j][s2.i]=c; et.echange={a:s1,b:s2,h:maintenant,u:[et.mains[s1.j][s1.i].u,c.u],reste:2}; et.vus[moi]=[s1,s2].map(function(q){ var x=et.mains[q.j][q.i]; coqVoir(et,moi,x); return {j:q.j,i:q.i,c:x}; }); [s1.j,s2.j].forEach(function(id){ if(id!==moi) coqSoin(et,id,'echange'); }); dit(nom(moi)+' opère : deux cartes changent de place sous ses yeux.'); break;
+    c=et.mains[s1.j][s1.i]; et.mains[s1.j][s1.i]=et.mains[s2.j][s2.i]; et.mains[s2.j][s2.i]=c; et.echange={a:s1,b:s2,h:maintenant,u:[et.mains[s1.j][s1.i].u,c.u],reste:2,par:moi}; et.vus[moi]=[s1,s2].map(function(q){ var x=et.mains[q.j][q.i]; coqVoir(et,moi,x); return {j:q.j,i:q.i,c:x}; }); [s1.j,s2.j].forEach(function(id){ if(id!==moi) coqSoin(et,id,'echange'); }); dit(nom(moi)+' opère : deux cartes changent de place sous ses yeux.'); break;
   case 'gura': l=coqActifs(et).filter(function(id){ return pleines(id).length&&!(et.coq&&et.coq.par===id); }); if(l.length<2) return non('Il faut deux joueurs avec des cartes.'); v=l.map(function(id){ var p=pleines(id).filter(function(n){ return !coqFigee(et,et.mains[id][n]); }); i=p.length?p[coqHasard(p.length)]:-1; return {id:id,i:i,c:i<0?null:et.mains[id][i]}; }).filter(function(x){ return x.c; }); if(v.length<2) return non('Les cartes sont pétrifiées.');
-    v.forEach(function(x,n){ var y=v[(n+1)%v.length]; et.mains[y.id][y.i]=x.c; }); sert(); et.echange={valse:true,u:v.map(function(x){ return x.c.u; }),reste:2}; dit(nom(moi)+' fait trembler la table : chacun passe une carte au hasard à son voisin.'); break;
+    v.forEach(function(x,n){ var y=v[(n+1)%v.length]; et.mains[y.id][y.i]=x.c; }); sert(); et.echange={valse:true,u:v.map(function(x){ return x.c.u; }),reste:2,par:moi}; dit(nom(moi)+' fait trembler la table : chacun passe une carte au hasard à son voisin.'); break;
   case 'kenbun': c=et.pioche[et.pioche.length-1]; et.vus[moi]=[{j:'pioche',i:0,c:c}]; fx.kenbun={id:moi,u:c.u}; sert(); dit(nom(moi)+' regarde la carte du dessus de la pioche.'); break;
   case 'toki': if(!coqRemonter(et,moi)) return non('Les cartes ont trop bougé pour revenir en arrière.'); sert(); dit(nom(moi)+' annule le dernier pouvoir joué contre lui.'); break;
   case 'hebi': c=et.mains[s.j][s.i]; (fx.venin=fx.venin||{})[c.u]=true; sert(); dit('une carte '+coqDe(et,s.j)+' vaudra 10 points de plus.'); break;
@@ -1378,7 +1393,7 @@ function coqFruitAction(et,moi,a,maintenant,oui,non){
   case 'yoru': fx.yoru=moi; sert(); dit('personne ne peut coquer avant le prochain tour '+coqDe(et,moi)+'.'); break;
   case 'kawa': fx.kawa={id:moi,cible:a.cible}; sert(); dit('à la fin de la manche, '+nom(moi)+' échangera son score avec '+nom(a.cible)+'.'); break;
   /* les fruits du 28 décembre */
-  case 'mira': v=et.mains[a.cible]; if(!v.some(Boolean)) return non('Il n’a plus de carte.'); et.mains[a.cible]=m; et.mains[moi]=v; sert(); et.echange={valse:true,h:maintenant,u:m.concat(v).filter(Boolean).map(function(x){ return x.u; }),reste:2}; et.dc=null; coqSoin(et,a.cible,'echange'); coqGagneVue(et,moi,Math.min(2,v.filter(Boolean).length)); dit(nom(moi)+' échange toute sa main avec '+nom(a.cible)+(et.coq&&et.coq.par===a.cible?', même après son coq':'')+'. Il peut regarder deux de ses nouvelles cartes.'); break;
+  case 'mira': v=et.mains[a.cible]; if(!v.some(Boolean)) return non('Il n’a plus de carte.'); et.mains[a.cible]=m; et.mains[moi]=v; sert(); et.echange={valse:true,h:maintenant,u:m.concat(v).filter(Boolean).map(function(x){ return x.u; }),reste:2,par:moi}; et.dc=null; coqSoin(et,a.cible,'echange'); coqGagneVue(et,moi,Math.min(2,v.filter(Boolean).length)); dit(nom(moi)+' échange toute sa main avec '+nom(a.cible)+(et.coq&&et.coq.par===a.cible?', même après son coq':'')+'. Il peut regarder deux de ses nouvelles cartes.'); break;
   case 'duri': v=et.mains[a.cible]; l=v.filter(function(x){ return x&&!coqAuCoffre(et,x); }); if(!l.length) return non('Il n’a pas de carte à jeter.'); v.forEach(function(x,n){ if(!x||coqAuCoffre(et,x)) return; v[n]=null; if(et.defausse.length) et.defausse.unshift(x); else et.pioche.unshift(x); }); v.forEach(function(x,n){ if(!x&&l.length){ l.pop(); v[n]=coqTirerCarte(et); } }); while(v.length&&!v[v.length-1]) v.pop(); et.dc=null; sert(); coqSoin(et,a.cible,'piocher'); dit(nom(a.cible)+' jette toute sa main et en repioche une autre, sans la voir.'); break;
   case 'kumq': (fx.kumq=fx.kumq||{})[moi]=true; sert(); dit('la plus grosse carte '+coqDe(et,moi)+' vaudra 0.'); break;
   case 'nois': c=m[a.mien]; m[a.mien]=null; while(m.length&&m[m.length-1]===null) m.pop(); et.pioche.unshift(c); sert(); dit(nom(moi)+' cache une de ses cartes sous la pioche.'); break;

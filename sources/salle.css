@@ -20,9 +20,11 @@
 .sa-der.jl-coq{color:#FFD87A}.sa-der.jl-colle{color:#8FF0D2}.sa-der.jl-rate{color:#FFA79B}
 .sa-pied{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:20px;background:rgba(14,18,46,.86);border:1px solid rgba(255,226,170,.22);box-shadow:0 8px 24px rgba(4,6,24,.45)}
 .sa-pied.mien{border-color:#F0B33A;box-shadow:0 0 0 1px #F0B33A,0 8px 24px rgba(4,6,24,.45)}
-.sa-moi{flex:none;display:grid;gap:1px;padding:5px 11px;border-radius:13px;background:color-mix(in srgb,var(--jc) 30%,#141A40);border:1px solid color-mix(in srgb,var(--jc) 70%,transparent);text-align:center;line-height:1.15}
-.sa-moi b{font-size:14px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sa-moi span{font-size:12.5px;font-weight:700;color:#FFE7B4;font-variant-numeric:tabular-nums}
+.sa-moi{flex:none;display:grid;justify-items:center;gap:4px;width:64px;line-height:1.1;text-align:center}
+.sa-moi-p{position:relative;display:block;width:46px;height:46px}
+.sa-moi-p img{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;background:#141A40;border:2.5px solid var(--jc);box-shadow:0 0 0 1.5px rgba(255,211,107,.6),0 3px 8px rgba(0,0,0,.4)}
+.sa-moi-p i{position:absolute;right:-11px;bottom:-4px;min-width:26px;height:23px;padding:0 6px;border-radius:12px;display:grid;place-items:center;background:#FFD36B;color:#1A1436;box-shadow:0 0 0 2px #141A40;font:800 14.5px/1 var(--ui,system-ui);font-variant-numeric:tabular-nums}
+.sa-moi b{font-size:13px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sa-dit{flex:1;min-width:0;font-size:14.5px;line-height:1.32;color:#F1E9DB}
 .sa-dit b{color:#FFD27A}
 .sa-dit small{opacity:.82}
@@ -213,7 +215,7 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 /* ---------- vue d'en haut (neuf-haut.js) ---------- */
 .sa-fondu{animation:sa-fondu .5s ease-out both}
 @keyframes sa-fondu{from{opacity:.05}to{opacity:1}}
-#enligne.salle .sa-vuebtn{display:grid;place-items:center;padding:0}
+
 #enligne.salle.haut{background:linear-gradient(180deg,#0F5A6B,#0A3A4C)}
 #enligne.salle .el-btn.petit.prim{background:var(--el-or);color:#241A05;box-shadow:0 3px 0 #A9781A}
 #enligne.salle.haut .sa-der{margin-top:4px;padding:3px 12px;background:rgba(12,14,38,.74)}
@@ -231,8 +233,6 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 
 /* ---------- les comptes : les totaux qui montent dans le noir ---------- */
 .sa-comptes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;font-family:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;font-stretch:condensed}
-.sa-vaut{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-.sa-vaut b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:5px 12px 6px;border-radius:999px;background:rgba(8,10,30,.78);box-shadow:0 0 0 1px rgba(255,211,107,.5);font-weight:700;font-size:13.5px;line-height:1.15;white-space:nowrap;color:#FFE3A0}
 .sa-tot{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .sa-tot b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);min-width:1.1em;padding:.02em .26em .06em;border-radius:.34em;background:rgba(8,10,30,.62);font-weight:800;font-size:clamp(34px,10.5vw,50px);line-height:1;letter-spacing:-.02em;text-align:center;color:#FFF3DC;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(255,196,96,.55);transition:color .25s,background .25s}
 .sa-tot.net b{color:#FFD36B}
@@ -374,3 +374,26 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 @media (min-width:900px) and (min-height:481px){ #enligne.salle.haut .ef-dock{position:absolute;left:calc(100% + 14px);bottom:0;width:max-content;max-width:min(440px,calc(50vw - 316px));flex-wrap:wrap;overflow:visible} #enligne.salle.haut .ef-dock>:first-child{margin-left:0} #enligne.salle.haut .sa-bas:has(.el-actions) .ef-dock{bottom:78px} #enligne.salle:not(.haut) .ef-dock{flex-wrap:wrap;justify-content:center} #enligne.salle:not(.haut) .ef-dock>:first-child{margin-left:0} }
 @media (max-height:480px){ .ef-fruit img{width:112px;margin-top:0} #enligne .ef-fruit h2{margin:0 0 4px} }
 @media (max-height:480px) and (orientation:landscape){ #enligne.salle.haut .el-folkbar{align-self:flex-end;max-width:262px;margin-left:0} #enligne.salle .ef-dock{flex-wrap:wrap;justify-content:flex-end;gap:5px} #enligne.salle .ef-dock>:first-child{margin-left:0} #enligne .ef-b{min-height:40px;font-size:13.5px} }
+
+/* les sons de la table */
+#enligne .el-sons{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 60px);z-index:30;width:min(340px,calc(100% - 24px));padding:14px;border-radius:18px;background:rgba(16,21,46,.97);border:1px solid var(--el-bord);box-shadow:0 14px 34px rgba(0,0,0,.4);pointer-events:auto}
+#enligne .el-sons-l+.el-sons-l{margin-top:12px}
+#enligne .el-sons-l b{display:block;margin-bottom:7px;font-size:14px;color:var(--el-creme)}
+#enligne .el-sons .el-seg button{min-height:44px;font-size:14px;padding:0 6px}
+#enligne .el-sons .el-seg button:disabled{opacity:.45}
+#enligne .el-sons small{display:block;margin-top:10px;font-size:13px;color:#C9CDE2}
+#enligne.salle .el-folkbtn[data-el-sons]{display:grid;place-items:center;padding:0}
+/* un message sort du coq de celui qui parle */
+#enligne .ch-bulle.table{position:absolute;transform:translate(-50%,0);max-width:min(230px,62vw);padding:9px 13px;border-radius:15px;background:#FFF6E4;color:#1A1F3C;border:0;border-left:4px solid var(--jc);font:700 15px/1.3 var(--ui,system-ui);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:40;white-space:normal;text-align:left;pointer-events:none;animation:chBulle .28s cubic-bezier(.2,1.5,.4,1)}
+#enligne .ch-bulle.table::before{content:"";position:absolute;top:-7px;left:var(--bec,50%);width:14px;height:14px;margin-left:-7px;background:#FFF6E4;transform:rotate(45deg);border-radius:3px}
+@keyframes chBulle{from{opacity:0;transform:translate(-50%,8px) scale(.8)}}
+@media (prefers-reduced-motion:reduce){#enligne .ch-bulle.table{animation:none}}
+#enligne .ch-emo button{min-height:44px;min-width:44px}
+#enligne .ch-emo.phrases button{font:700 14px var(--ui,system-ui);color:var(--el-creme);padding:0 13px;white-space:nowrap}
+#enligne.salle .ch-badge.vert{background:#2FA35B}
+#enligne.salle .el-folkbtn.appel-on{background:rgba(24,92,54,.85);border-color:#5BE37A}
+#enligne.salle .el-folkbtn.coupe{background:rgba(120,30,40,.85);border-color:#FF8A8A}
+#enligne.salle .el-folkbtn.raccroche{background:#C22F3A;border-color:#FF9A9A;transform:rotate(135deg)}
+#enligne.salle .appel-sonne{animation:elSonne 1.6s ease-in-out infinite}
+@keyframes elSonne{0%,100%{box-shadow:0 0 0 0 rgba(91,227,122,.6)}50%{box-shadow:0 0 0 9px rgba(91,227,122,0)}}
+@media (prefers-reduced-motion:reduce){#enligne.salle .appel-sonne{animation:none}}

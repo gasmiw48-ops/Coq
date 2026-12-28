@@ -2,7 +2,7 @@
    LES CARTES SPÉCIALES : UNE ANIMATION CHACUNE (28 décembre)
    Roi noir : une couronne tombe du ciel sur le joueur. Dame : une loupe glisse jusqu'à la carte
    regardée. Valet : les deux cartes se croisent en laissant une traînée. Étoile : elle file sur le
-   joueur, qui gèle jusqu'à ce qu'il ait passé son tour. Joker : la carte fait défiler les figures.
+   joueur, qui gèle jusqu'à ce qu'il ait passé son tour. Joker : la carte se retourne et devient la figure.
    Coq : un coq atterrit au milieu de la table et chante. Victoire : la couronne et un feu d'artifice.
    Les formes sont dans 3d/effets.bin (refonte3d/effets.py). Sans elles, ou en mouvements réduits,
    on garde les étincelles d'avant : rien ne casse.
@@ -112,22 +112,21 @@ function fxDegel(sc,id){
   var g=sc.fx.gel[id]; if(!g) return; var v=new THREE.Vector3(); g.l.forEach(function(m){ m.getWorldPosition(v); v.y+=.25; fxPoudre(sc,v,11,3.2,FX_GLACE,8,1.1); }); fxGelOter(sc,id); saSon('bris');
 }
 
-/* ---------- LE JOKER : toutes les figures défilent ---------- */
-function fxJoker(sc,u,txt){
-  var e=sc.c[u||sc.dessus], f=/dame/.test(txt)?2:/roi/.test(txt)?3:1, r=/rouge/.test(txt)?1:0, c=function(k,s){ return COQ_RANGS.indexOf(['V','D','R'][k-1])*4+s; }; if(!e||e.lieu!=='defausse') return; saSon('defile');
-  e.fx={k:'joker',t:0,d:1.55,l:[c(1,0),c(2,1),c(3,2),c(1,3),c(2,0),c(3,1),c(1,2),c(f,r)],n:-1};
+/* ---------- LE JOKER : il se soulève un peu, se retourne, et c'est la figure ---------- */
+function fxMue(sc,e,F,la){
+  if(!e||e.mue===F) return; var av=e.mue; e.mue=F; if(!la||F===52&&av===undefined) return; /* déjà posé quand on arrive : rien à montrer */
+  e.fx={k:'mue',de:av===undefined?52:av,vers:F,t:e.a?-Math.max(0,e.a.d-e.a.t)-.06:-.04,d:.78};
 }
 
 /* ---------- le tour d'une carte : appelé pour chaque carte qui a un effet ---------- */
 function fxCarte(sc,e,dt,vp){
-  var X=e.fx, u, o=sc.fxo||(sc.fxo={q:new THREE.Quaternion(),s:1,f:0}), q2=sc.fxq2||(sc.fxq2=new THREE.Quaternion()), k, z; X.t+=dt; if(X.t>=X.d||X.k!=='joker'&&e.lieu==='defausse'){ e.fx=null; return null; } if(X.t<0) return null; u=X.t/X.d; o.q.copy(e.q); o.s=e.s; o.f=e.fc; sc.vol=true;
+  var X=e.fx, u, o=sc.fxo||(sc.fxo={q:new THREE.Quaternion(),s:1,f:0}), q2=sc.fxq2||(sc.fxq2=new THREE.Quaternion()), k, z; X.t+=dt; if(X.t>=X.d||X.k!=='mue'&&e.lieu==='defausse'){ e.fx=null; return null; } if(X.t<0){ if(X.k!=='mue') return null; o.q.copy(e.q); o.s=e.s; o.f=e.cache?e.fc:X.de; return o; } u=X.t/X.d; o.q.copy(e.q); o.s=e.s; o.f=e.fc; sc.vol=true;
   if(X.k==='saut'){ z=Math.sin(Math.PI*u); vp.y+=X.h*z; o.q.multiply(q2.setFromAxisAngle(SA_ZZ,z*.10*(e.u%2?1:-1))); return o; }
   if(X.k==='valet'){ if(!e.a||!e.but) return o; z=Math.sin(Math.PI*Math.max(0,Math.min(1,e.a.t/e.a.d))); var dx=e.but.p.x-e.a.p.x, dz=e.but.p.z-e.a.p.z, l=Math.hypot(dx,dz)||1, w=Math.min(1.1,l*.24)*X.sens*z; vp.x+=-dz/l*w; vp.z+=dx/l*w; o.s=e.s*(1+.16*z); o.q.multiply(q2.setFromAxisAngle(SA_ZZ,X.sens*z*.5));
     X.o-=dt; if(X.o<=0&&z>.05){ X.o=.016; for(k=0;k<3;k++) n3Goutte(sc,vp.x+tb3Alea(-.22,.22)*o.s,vp.y,vp.z+tb3Alea(-.3,.3)*o.s,tb3Alea(-.3,.3),tb3Alea(.0,.5),tb3Alea(-.3,.3),tb3Alea(.018,.046),new THREE.Color(X.cs[k]).multiplyScalar(1.7),1.2,tb3Alea(.35,.85)); fxLueur(sc,vp,X.cs[0],.42*o.s,.50); } return o; }
-  /* joker : elle monte, tourne sur elle-même, et change de figure à chaque demi-tour */
-  var h=saDoux(Math.min(1,X.t/.22))*(1-saDoux(Math.max(0,(X.t-1.28)/.27))), N=X.l.length, p=Math.min(1,X.t/1.10), i=Math.min(N-1,Math.floor(N*(1-Math.pow(1-p,1.9)))); vp.y+=(sc.aer?.95:.60)*h; o.s=e.s*(1+(sc.aer?.95:.60)*h);
-  if(i!==X.n){ X.n=i; X.ti=X.t; if(i<N-1) saSon('tic'); else { saSon('pouvoir'); fxPoudre(sc,vp.clone(),44,4.2,['#FF5A6E','#FFD25A','#5BE3A0','#4FC3FF','#C58BFF'],4,1.3); } }
-  z=Math.min(1,(X.t-X.ti)/(i<N-1?.09:.22)); o.q.multiply(q2.setFromAxisAngle(SA_YY,(1-z)*Math.PI*.5*(i%2?1:-1))); if(X.t<1.46) o.f=X.l[i]; return o;
+  /* joker : elle monte à peine, fait un demi-tour, et montre sa nouvelle figure */
+  z=Math.sin(Math.PI*u); k=saDoux(Math.min(1,u*1.12)); vp.y+=(sc.aer?.34:.26)*z; o.s=e.s*(1+.13*z); o.q.multiply(q2.setFromAxisAngle(SA_YY,(k<.5?k:k-1)*Math.PI)); o.f=k<.5?X.de:X.vers;
+  if(!X.dit){ X.dit=1; saSon('mue'); } if(k>=.5&&!X.vu){ X.vu=1; fxPoudre(sc,vp.clone(),26,2.6,FX_OR,4,.9); } return o;
 }
 
 /* ---------- LE COQ : il atterrit au milieu et chante ---------- */
@@ -166,7 +165,7 @@ function fxJournal(sc,et,x){
   var F=sc.fx, id; if(!F||!F.ok) return false;
   if(/Roi noir : /.test(x.t)&&/pioche/.test(x.t)&&(id=fxQui(et,x.t.split('Roi noir : ')[1]))){ fxRoi(sc,id); return true; }
   if(/^★ Étoile : /.test(x.t)&&(id=fxQui(et,x.t.slice(10)))){ F.attend[id]=sc.temps; fxEtoile(sc,id,function(){ delete F.attend[id]; if(EL.etat&&EL.etat.bloques&&EL.etat.bloques[id]) fxGel(sc,id); }); return true; }
-  if(/^Le joker /.test(x.t)&&/ devient /.test(x.t)){ fxJoker(sc,null,x.t.split(' devient ')[1]); return true; }
+  if(/^Le joker /.test(x.t)&&/ devient /.test(x.t)) return true;   /* la carte elle-même le montre : fxMue */
   return false;
 }
 /* après chaque mise à jour de la table */
@@ -178,11 +177,3 @@ function fxSync(sc,et){
   for(k in F.gel) if(!b[k]) fxDegel(sc,k); else if(F.gel[k].plan!==sc.planN+'|'+sc.aer+(sc.moi.z||0)){ F.gel[k].plan=sc.planN+'|'+sc.aer+(sc.moi.z||0); if(F.gel[k].vu){ fxGelOter(sc,k); fxGel(sc,k,true); F.gel[k].plan=sc.planN+'|'+sc.aer+(sc.moi.z||0); } F.gel[k].vu=1; }
   for(k in b) if(b[k]&&b[k]!=='tortue'&&!F.gel[k]&&!(F.attend&&F.attend[k])) fxGel(sc,k);   /* la tortue passe son tour, elle n'est pas gelée */
 }
-Object.assign(SA_SONS,{
-  couronne:function(){ glisse(170,46,.42,'sine',.42); souffle(.12,.14); [[1568,.055],[2093,.040],[3136,.022]].forEach(function(n,i){ note(n[0],.55,'triangle',n[1],.02+i*.03); }); },
-  loupe:function(){ glisse(380,940,.30,'sine',.055); souffle(.22,.03); }, ting:function(){ note(2349,.30,'triangle',.05); note(3520,.22,'sine',.03,.05); },
-  vent:function(){ for(var i=0;i<8;i++) souffle(.12,.03+.05*Math.sin(i/7*Math.PI),i*.11); glisse(300,760,.5,'sine',.03); glisse(760,280,.5,'sine',.03,.5); },
-  file:function(){ glisse(500,1900,.38,'sine',.05); glisse(2400,620,.52,'sine',.05,.42); }, glace:function(){ [2637,3136,3951,4699].forEach(function(f,i){ note(f,.24,'triangle',.040,i*.045); }); souffle(.09,.12); glisse(210,80,.2,'sine',.20); },
-  bris:function(){ souffle(.10,.16); for(var i=0;i<7;i++) note(2200+((i*977)%2400),.10,'triangle',.035,i*.028); }, defile:function(){ glisse(260,880,.9,'triangle',.035); },
-  fusee:function(){ glisse(150,48,.34,'sine',.26); souffle(.28,.12); for(var i=0;i<5;i++) souffle(.03,.05,.16+i*.05); }
-});

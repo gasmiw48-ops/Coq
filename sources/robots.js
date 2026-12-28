@@ -44,7 +44,9 @@ function roReflechir(){
   if(voit) roPlus(function(){ var l=EL.etat.vus&&EL.etat.vus[voit]; if(!l) return; l.forEach(function(v){ if(v.j===voit) RO.l[voit].vu[v.c.u]=1; }); if(l[0].j==='pioche') roJouer(voit,{type:'fruit',dessous:l[0].c.r!=='A'&&coqPoints(l[0].c,EL.etat,voit)>6}); else roJouer(voit,{type:'vu'}); },1300);
   if(!RO.l[q]||voit===q) return;
   if(et.pouvoir){ roPlus(function(){ roPouvoir(q); },1100+Math.random()*700); return; }
-  if(et.etape==='debut') roPlus(function(){ roDebut(q); },1500+Math.random()*1000); else if(et.etape==='decider') roPlus(function(){ roDecider(q); },1500+Math.random()*1000);
+  /* sur une figure ou un joker, on ne peut coller que tant qu'il n'a pas pioché : il laisse le temps de le faire */
+  var dg=coqDessus(et), lent=dg&&(COQ_FIG[dg.r]||dg.r==='J')&&!et.interdit&&(et.mains[EL.moi]||[]).some(Boolean);
+  if(et.etape==='debut') roPlus(function(){ roDebut(q); },(lent?3000:1500)+Math.random()*1000); else if(et.etape==='decider') roPlus(function(){ roDecider(q); },1500+Math.random()*1000);
 }
 /* il croit le menteur, sauf si l'annonce est trop belle pour être jetée */
 function roCroit(et,me){ var v=me.dit, belle=v==='J'||v==='A'||v==='2'||v==='3'||v==='R'; return Math.random()<(belle?.42:.76); }

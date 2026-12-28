@@ -14,7 +14,7 @@ function n3ChargerPerdu(){ return N3.perdu||(N3.perdu=n3Paquet('perdu.bin').then
 function n3PerduVenir(sc){
   if(sc.perduOk||sc.lent) return; if(!n3PerduPret()){ n3ChargerPerdu().then(function(ok){ if(ok&&!sc.fini) setTimeout(function(){ n3PerduVenir(sc); },400); }); return; }
   sc.perduOk=true; try{ n3PerduAtelier(sc); if(sc.toile.hote===sc&&sc.post){ n3Compile(sc); } }catch(e){ sc.perduOk=false; if(window.console) console.info('fins de partie 3D',e&&e.message||e); return; }
-  Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.mort&&!c.trace&&!c.vif) n3PerduTrace(sc,c); });
+  Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.mort&&!c.trace&&!c.vif) n3PerduTrace(sc,c); }); n3FinsVenir(sc);
 }
 function n3PerduAtelier(sc){
   var A=sc.atelier={}; if(sc.stade){ A.arbitre=n3Arbitre(sc); A.ballons=[]; for(var i=0;i<3;i++){ var b=new THREE.Mesh(n3Geo('ballon'),A.matB||(A.matB=n3Matiere({}))); b.visible=false; b.castShadow=true; b.frustumCulled=false; b.scale.setScalar(.54); sc.monde.add(b); A.ballons.push(b); } }
@@ -24,7 +24,7 @@ function n3PerduAtelier(sc){
 /* laquelle ? les deux du décor, à tour de rôle ; plusieurs perdants d'un coup : la vague les prend tous, ou une volée de ballons */
 function n3PerduChoix(sc,data,n){
   if(!sc.neuf||!sc.perduOk||sc.lent||!n) return null; var h=0, id=String(data.id||''), i, deja=data.js.filter(function(j){ return j.h; }).length-n; for(i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))%9973;
-  if(sc.perduVeut) return sc.perduVeut; if(n>1) return sc.stade?'ballon':'tsunami'; return (sc.stade?['arbitre','ballon']:['requin','tsunami'])[(h+deja)%2];
+  if(sc.perduVeut) return sc.perduVeut; if(sc.finsOk){ if(n>1) return (sc.stade?['ballon','projo','enrage']:['tsunami','foudre'])[(h+deja)%(sc.stade?3:2)]; var l=n3FinsOrdre(sc,h), haut=sc.rangs>1&&data.js.some(function(j){ var c=sc.cols[j.id]; return j.h&&c&&!c.mort&&c.G.position.y>2; }); if(haut) l=l.filter(function(k){ return !N3_BAS[k]; }); return l[deja%l.length]; } if(n>1) return sc.stade?'ballon':'tsunami'; return (sc.stade?['arbitre','ballon']:['requin','tsunami'])[(h+deja)%2];
 }
 /* un joueur vient de tomber : il attend son tour */
 function n3PerduFile(sc,c){ c.vif=true; c.crise=.0001; (sc.perduF=sc.perduF||[]).push(c); sc.perduT0=sc.temps; tb3Face(c); tb3Son('crise2'); sc.actif=Math.max(sc.actif,sc.temps+14); }
@@ -34,7 +34,7 @@ function n3PerduFinir(sc,o){ sc.perdus=sc.perdus.filter(function(x){ return x!==
 function n3PasPerdu(sc,dt,T){
   var F=sc.perduF, K=sc.perduK; if(!sc.perdus) sc.perdus=[];
   if(F&&F.length&&T>=(sc.perduT||0)){
-    if(!K) K=sc.stade?'ballon':'requin'; var P=N3_PERDRE[K], tous=K==='tsunami';
+    if(!K) K=sc.stade?'ballon':'requin'; var P=N3_PERDRE[K], tous=K==='tsunami'||K==='foudre';
     if(!tous||F.length>=(sc.perduN||1)||T>sc.perduT0+3.2){ var l=tous?F.splice(0):[F.shift()], o={k:K,l:l,t:0,c:l[0]}; sc.perduT=T+P.e; sc.drame=l[0].id; sc.perdus.push(o); n3PerduActes[K](sc,o); }
   }
   sc.perdus.slice().forEach(function(o){ var a=o.t; o.t+=dt; try{ o.pas(o.t,dt,a); }catch(e){ if(window.console) console.warn('fin de partie 3D',e); o.l.forEach(function(c){ if(!c.mort) tb3Boum(sc,c); c.vif=false; }); o.t=99; } if(o.t>=(o.d||N3_PERDRE[o.k].d+(o.k==='ballon'?1.2:0))){ o.l.forEach(function(c){ c.vif=false; }); n3PerduFinir(sc,o); } });
@@ -59,7 +59,7 @@ function n3Griser(c,k){ [c.matP,c.matE,c.matS,c.matC].forEach(function(m){ m.use
 
 /* où regarde la caméra pendant l'histoire : décalage vers le joueur, hauteur, recul */
 var N3_VUE={arbitre:[.10,-.45,.97],ballon:[.24,-.30,.90],requin:[.16,-.20,1.0],tsunami:[0,.35,1.12]};
-function n3PerduVue(sc,o,B){ var r=N3_VUE[o.k], q=o.c.G.position, m=sc.rangs>1?.45:1; return {x:B.x+(q.x-B.x)*r[0]*m,y:B.y+r[1]*m,z:B.z,d:B.d*(1+(r[2]-1)*m),pit:B.pit+(o.k==='arbitre'?.035:0),yaw:0,ox:B.ox,oy:B.oy}; }
+function n3PerduVue(sc,o,B){ var r=N3_VUE[o.k], q=o.c.G.position, m=sc.rangs>1?.45:1; return {x:B.x+(q.x-B.x)*r[0]*m,y:B.y+r[1]*m,z:B.z,d:B.d*(1+(r[2]-1)*m),pit:B.pit+(N3_PIT[o.k]||0),yaw:0,ox:B.ox,oy:B.oy}; }
 
 /* ---------- l'eau et l'herbe qui giclent ---------- */
 function n3Goutte(sc,x,y,z,vx,vy,vz,s,c,g,vie){ if(sc.gouttes.length>=sc.nGouttes) sc.gouttes.shift(); sc.gouttes.push({p:new THREE.Vector3(x,y,z),v:new THREE.Vector3(vx,vy,vz),s:s,c:c,vie:vie||9,t:0,g:g||9.8}); }
@@ -123,12 +123,13 @@ function n3Vague(sc){
   m.frustumCulled=false; m.renderOrder=55; m.visible=false; m.u=u; sc.scene.add(m); return m;
 }
 /* ============================================================ L'ARBITRE : le coq du jeu, tout blanc, en jaune et noir, avec de vraies pattes qui courent */
-function n3Arbitre(sc){
+function n3Arbitre(sc,o){
+  o=o||{robe:1,tenue:'arb_tenue',sifflet:true};
   var g0=n3Geo('coq_corps'), cl=['arb_corps','arb_pd','arb_pg'], i; if(!N3.geo.arb_corps){ var ix=g0.index.array, si=g0.attributes.skinIndex.array, sw=g0.attributes.skinWeight.array, po=g0.attributes.position.array, L=[[],[],[]]; for(i=0;i<ix.length;i+=3){ var a=ix[i], w=si[a*4]===0&&sw[a*4]>200?(po[a*3+2]>0?1:2):0; L[w].push(ix[i],ix[i+1],ix[i+2]); }
     cl.forEach(function(n,k){ var g=N3.geo[n]=new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(new Uint32Array(L[k]),1)); Object.keys(g0.attributes).forEach(function(q){ g.setAttribute(q,g0.attributes[q]); }); g.boundingSphere=g0.boundingSphere; }); }
-  var q=n3Coq(sc), G=new THREE.Group(), d=N3.f.coq_corps, pt=d.piv[d.noms.indexOf('tete')], M=n3Matiere({}); q.peau.geometry=N3.geo.arb_corps; n3Robe(q,1); G.add(q); q.G=G;
+  var q=n3Coq(sc), G=new THREE.Group(), d=N3.f.coq_corps, pt=d.piv[d.noms.indexOf('tete')], M=n3Matiere({}); q.peau.geometry=N3.geo.arb_corps; n3Robe(q,o.robe===undefined?1:o.robe); G.add(q); q.G=G;
   q.pattes=[['arb_pd',.10],['arb_pg',-.10]].map(function(p){ var h=new THREE.Group(), m=new THREE.Mesh(N3.geo[p[0]],q.matiere); h.position.set(.028,.31,p[1]); m.position.set(-.028,-.31,-p[1]); m.frustumCulled=false; m.castShadow=true; h.add(m); q.add(h); return h; });
-  var te=new THREE.Mesh(n3Geo('arb_tenue'),M); te.castShadow=true; te.frustumCulled=false; q.corps.add(te); var si2=new THREE.Mesh(n3Geo('arb_sifflet'),M); si2.position.set(-pt[0],-pt[1],-pt[2]); si2.frustumCulled=false; q.tete.add(si2);
+  if(o.tenue){ var te=new THREE.Mesh(n3Geo(o.tenue),M); te.castShadow=true; te.frustumCulled=false; q.corps.add(te); } if(o.sifflet){ var si2=new THREE.Mesh(n3Geo('arb_sifflet'),M); si2.position.set(-pt[0],-pt[1],-pt[2]); si2.frustumCulled=false; q.tete.add(si2); }
   q.ailes.forEach(function(a,k){ a.position.z+=k?-.036:.036; a.rotation.order='ZXY'; }); var ca=q.carton=new THREE.Mesh(n3Geo('carton'),M); ca.scale.setScalar(.40); ca.castShadow=true; ca.frustumCulled=false; ca.visible=false; q.add(ca);
   G.visible=false; G.scale.setScalar(2.05); sc.monde.add(G); return q;
 }

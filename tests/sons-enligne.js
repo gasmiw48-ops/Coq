@@ -1,0 +1,9 @@
+// on enregistre chaque son de la table (sans haut-parleur) et on mesure : niveau, aigus, durée ; puis une minute de fond
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'), fs=require('fs'), {execFileSync}=require('child_process');
+(async()=>{ const nav=await chromium.launch(); const page=await (await nav.newContext({viewport:{width:393,height:700},serviceWorkers:'block'})).newPage(); const err=[]; page.on('pageerror',e=>err.push(e.message)); await page.route(/fonts\.|supabase/,r=>r.abort()); await page.goto('http://127.0.0.1:'+(process.env.PORT||8123)+'/?local=1&moi=moi'); await page.waitForTimeout(800);
+const faire=async(nom,l,d,f)=>{ const b=await page.evaluate(([l,d,f])=>__salle.enregistrer(l,d,f),[l,d,f||null]); fs.mkdirSync('/home/claude/sh/sons',{recursive:true}); const raw='/tmp/s.raw'; fs.writeFileSync(raw,Buffer.from(b,'base64')); execFileSync('ffmpeg',['-y','-v','error','-f','s16le','-ar','44100','-ac','2','-i',raw,'/home/claude/sh/sons/'+nom+'.wav']); };
+const N=['carte','pose','retourne','melange','defile','vent','tic','colle','rate','pouvoir','annonce','toc','chant','coeur','boum','gagne','couronne','loupe','ting','file','glace','bris','fusee'];
+for(const n of N) await faire(n,[[n,.1]],3.6); await faire('fond-guitare',[],46,'guitare'); await faire('fond-mer',[],30,'mer');
+/* une petite partie : pour l'écouter d'une traite */
+await faire('partie',[['melange',.6],['carte',3.4],['carte',3.75],['carte',4.1],['carte',4.45],['carte',6.4],['pose',7.3],['carte',9.2],['pose',10.0],['colle',11.4],['carte',13.6],['pose',14.4],['pouvoir',14.8],['vent',16.6],['carte',19.6],['pose',20.4],['rate',21.9],['tic',23.6],['tic',24.6],['tic',25.6],['toc',27.0],['chant',27.9],['annonce',30.4],['retourne',32.4],['retourne',33.4],['retourne',34.2],['coeur',35.2],['coeur',36.1],['gagne',37.2]],41,'guitare');
+console.log('erreurs',err); await nav.close(); })().catch(e=>{ console.log('ECHEC',e.message); process.exit(1); });

@@ -4706,7 +4706,7 @@ function pctFr(x){ return (Math.round(x*1000)/10).toString().replace('.',',')+' 
 
 var CARTES_JEU=[
   {cle:'joker',nom:'Joker',dessin:'joker',ex:4,val:14,fam:'speciale',
-   pouvoir:'Posé sur la défausse, tu choisis la figure qu’il devient (valet, dame ou roi, rouge ou noir) et tu joues son pouvoir. Il se colle sur toutes les figures, en suivant leur règle de collage.'},
+   pouvoir:'Joué à ton tour : tu choisis la figure qu’il devient (valet, dame ou roi, rouge ou noir) et tu joues son pouvoir, même s’il y avait déjà une figure en dessous. Collé sur une figure : il devient automatiquement la même figure, avec le même pouvoir. Ensuite on peut coller cette figure par-dessus.'},
   {cle:'etoile',nom:'Étoile',dessin:'etoile',ex:3,val:15,fam:'speciale',
    pouvoir:'Deux pouvoirs. Jouée, ou partie de ta main par un échange (que tu la connaisses ou non) : tu empêches un joueur de jouer son prochain tour. Collée en la connaissant : elle interdit le collage, plus personne ne peut coller par-dessus. Collée à l’aveugle : elle fait sauter un tour. Elle se colle sur toutes les cartes, sauf sur une autre étoile.'},
   {cle:'roinoir',nom:'Roi noir',dessin:['R','♠'],ex:2,val:13,fam:'figure',noir:true,
@@ -4793,7 +4793,7 @@ function guideRegles(){
       +'<p>Le joueur suivant pioche et quelqu’un colle au même moment : le collage est '
       +'<b>validé</b>. Comme ça, pas de dispute.</p></div>'
     +'<div class="gr-regle"><div class="grr-t">★ Joker et étoile</div>'
-      +'<p>Le joker se colle sur toutes les figures. L’étoile se colle sur toutes les cartes, '
+      +'<p>Le joker se colle sur toutes les figures et devient alors <b>la même figure</b>. Joué à ton tour, il devient <b>la figure de ton choix</b>.</p><p>L’étoile se colle sur toutes les cartes, '
       +'même sur un joker dont la figure n’est pas encore choisie, mais jamais sur une autre étoile. Une étoile collée <b>interdit le collage</b> : '
       +'plus personne ne peut coller par-dessus.</p>'
       +'<p>Une étoile <b>échangée</b>, ou collée sans la connaître, change de rôle : '

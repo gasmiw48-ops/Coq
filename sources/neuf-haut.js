@@ -2,14 +2,10 @@
    LA TABLE VUE D'EN HAUT
    La même partie et la même 3D, mais la caméra passe au-dessus : tout le monde
    est autour de la table, mes cartes en bas, la pioche et la défausse au milieu.
-   C'est la vue de départ ; un bouton remet la vue assise (neuf-salle.js).
+   C'est la seule vue (Wass, 28 décembre) : la vue assise n'a plus de bouton.
    Formes : 3d/salle.bin (refonte3d/salle.py, « haut »).
    ============================================================ */
-function saVue(){ if(!SA.vue) SA.vue=elLS('coq:sa:vue')==='assis'?'assis':'haut'; return SA.vue==='haut'&&N3.f&&!N3.f.sa_haut_tel?'assis':SA.vue; }
-function saVueChanger(){
-  SA.vue=saVue()==='haut'?'assis':'haut'; elLS('coq:sa:vue',SA.vue); var sc=N3.sSalle;
-  if(sc&&!sc.fini&&sc.w){ var C=sc.cam, f=document.querySelector('#enligne .sa-fond'); sc.tr={t0:null,p:C.position.clone(),q:C.quaternion.clone(),f:C.fov}; SA.loupe=null; if(f){ f.classList.remove('sa-fondu'); void f.offsetWidth; f.classList.add('sa-fondu'); } saCadre(sc); sc.actif=sc.temps+3; } renderEL();
-}
+function saVue(){ return N3.f&&!N3.f.sa_haut_tel?'assis':'haut'; }
 /* ce qui se voit dans chaque vue */
 function saMontrer(sc){
   var h=!!sc.aer; sc.moi.G.visible=!h; sc.sabot.visible=!h; sc.lant.visible=!h||!sc.tel; if(h) sc.tables.tel.visible=sc.tables.pc.visible=false; if(sc.H) sc.H.g.visible=h; if(!h&&sc.moi.tapis) sc.moi.tapis.visible=false;
@@ -20,33 +16,60 @@ function saMontrer(sc){
 function saRetirer(sc,A){ sc.g.remove(A.G); sc.g.remove(A.ch.G); if(A.plq){ sc.g.remove(A.plq); sc.g.remove(A.tapis); } }
 /* la place prise en haut par la barre, l'appel et les pouvoirs du folklore ; en bas par mes boutons */
 function saMarges(sc){
-  var b=document.querySelector('#enligne .el-in'), t=52, y, k; if(!b||!b.querySelector(':scope > .sa-bas,:scope > .sa-der')) return sc.mg||{h:t+(sc.tel?34:10),b:sc.tel?142:104}; y=b.getBoundingClientRect().top; for(k=b.firstElementChild;k&&!/sa-(der|bas|dresse|main)/.test(k.className);k=k.nextElementSibling) t=Math.max(t,k.getBoundingClientRect().bottom-y);
+  var b=document.querySelector('#enligne .el-in'), t=52, y, k; if(!b||!b.querySelector(':scope > .sa-bas,:scope > .sa-der')) return sc.mg||{h:t+(sc.tel?34:10),b:sc.tel?142:104}; y=b.getBoundingClientRect().top; for(k=b.firstElementChild;k&&!/sa-(der|bas|dresse|main)/.test(k.className);k=k.nextElementSibling) if(!/el-sons/.test(k.className)) t=Math.max(t,k.getBoundingClientRect().bottom-y);
   if(!sc.tel&&sc.h<480) return {h:4,b:4}; /* téléphone couché : tout le reste est rangé à droite */
-  var q=getComputedStyle(b), bas=parseFloat(q.paddingBottom)||8; return {h:t+(sc.tel?40:10),b:bas+(sc.tel?(sc.h<700?122:134):96)};
+  var q=getComputedStyle(b), bas=parseFloat(q.paddingBottom)||8; return {h:t+(sc.tel?40:10),b:bas+(sc.tel?(sc.h<700?90:110):96)};
 }
 /* la page vient d'être redessinée : la barre du haut a pu grandir */
-function saPageFaite(){ var sc=N3.sSalle; if(sc&&!sc.fini&&sc.aer&&sc.w&&saMargesBougent(sc)) saCadre(sc); }
-function saMargesBougent(sc){ return !!sc.w&&Math.abs(saMarges(sc).h-(sc.mg?sc.mg.h:-99))>5; }
-/* le bouton de la barre : il montre la vue où il mène */
-function saBoutonVue(){
-  var h=saVue()==='haut'; if(N3.f&&!N3.f.sa_haut_tel) return '';
-  return '<button class="el-folkbtn sa-vuebtn" data-sa-vue aria-label="'+(h?'Voir la table assis à ma place':'Voir la table d’en haut')+'" title="'+(h?'Vue assise':'Vue d’en haut')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(h?'<path d="M7 8h10l4 8H3z"/><path d="M5 16v3M19 16v3M10 12h4"/>':'<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M12 1.800v.4M12 21.800v.4M1.800 12h.4M21.800 12h.4M10 10.500h1.500v3H10zM13 10.500h1.500v3H13z"/>')+'</svg></button>';
+function saPageFaite(){
+  var sc=N3.sSalle, b, q; soFondMaj(); if(!sc||sc.fini||!sc.aer||!sc.w) return; if(saMargesBougent(sc)) saCadre(sc);
+  /* des boutons sont venus s'ajouter en bas : la table glisse un peu vers le haut, mes cartes restent visibles */
+  b=sc.tel&&document.querySelector('#enligne .sa-bas'); q=b?b.getBoundingClientRect().height+Math.max(8,(sc.mg?sc.mg.b:0)-(sc.h<700?90:110))-(sc.mg?sc.mg.b:0)-6:0; q=Math.max(0,Math.min(sc.h*.075,q)); if(q!==sc.dyV){ sc.dyV=q; sc.actif=sc.temps+2; }
 }
+function saMargesBougent(sc){ return !!sc.w&&Math.abs(saMarges(sc).h-(sc.mg?sc.mg.h:-99))>5; }
 /* ---------- le décor : table aux coins ronds, plateau, ponton, barques ---------- */
 function saHautScene(sc){
   if(sc.H) return sc.H; var g=new THREE.Group(), H=sc.H={g:g,sieges:[]}; sc.g.add(g);
   function pose(nom,om,ou,ro){ var o=new THREE.Mesh(n3Geo(nom),sc.matB); o.receiveShadow=true; o.castShadow=!!om; o.renderOrder=ro||2; (ou||g).add(o); return o; }
-  H.tables={tel:pose('sa_haut_tel',true),pc:pose('sa_haut_pc',true)}; H.plateau=pose('sa_plateau',true,g,1); 
+  H.tables={tel:pose('sa_haut_tel',true),pc:pose('sa_haut_pc',true)};
   var D=H.decor=new THREE.Group(); g.add(D); H.ponton=pose('sa_ponton',false,D,5); H.ponton.position.y=-.98; [[-6.10,-1.70,.3],[5.95,-3.95,2.6],[-6.0,4.0,-1.2],[6.0,4.0,1.9]].forEach(function(p){ var b=pose('sa_bitte',false,D,5); b.position.set(p[0],-.97,p[1]); b.rotation.y=p[2]; b.scale.setScalar(.95); });
   H.barques=[[-7.75,-.9,.06,1],[7.80,.7,Math.PI-.05,1.04]].map(function(p){ var b=pose('sa_pointu',false,D,6); b.rotation.order='YXZ'; b.userData={x:p[0],z:p[1],a:Math.PI/2+p[2]}; b.scale.setScalar(p[3]); return b; });
   var bo=pose('sa_boules',true,D,3); bo.position.set(-6.02,-.97,1.75); bo.scale.setScalar(.95);
-  sc.moi.tapis=saTapis(sc); return H;
+  sc.moi.tapis=saTapis(sc); saFeutre(sc); return H;
 }
+/* ---------- le tapis : « LE COQ, By Wass » imprimé ton sur ton, comme sur un tapis de casino, et la place des deux tas ---------- */
+function saFeutre(sc){
+  var H=sc.H, P='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif';
+  function plan(w,h,dessin,fort){
+    var c=document.createElement('canvas'), x=c.getContext('2d'), t, m, d, i, a, X, Y; c.width=w; c.height=h; x.fillStyle=x.strokeStyle='#fff'; dessin(x,w,h);
+    /* la trame du drap : l'encre prend mieux sur les fils du dessus */
+    d=x.getImageData(0,0,w,h); a=d.data; for(i=0;i<a.length;i+=4) if(a[i+3]){ X=(i>>2)%w; Y=(i>>2)/w|0; a[i]=a[i+1]=a[i+2]=255; a[i+3]*=.80+.13*Math.sin((X+Y)*1.15)+.09*Math.sin((X-Y)*1.31)+.10*(t3hasard((X>>1)*7+(Y>>1)*131)-.5); } x.putImageData(d,0,0);
+    t=new THREE.CanvasTexture(c); t.anisotropy=8; m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({color:'#9CFFE6',map:t,transparent:true,opacity:fort,depthWrite:false})); m.rotation.x=-Math.PI/2; m.receiveShadow=true; m.renderOrder=3; m.userData.r=w/h; H.g.add(m); return m;
+  }
+  H.mot=plan(1536,768,function(x,w,h){
+    x.textAlign='center'; x.textBaseline='alphabetic'; x.font='800 condensed 560px '+P; var k=Math.min(1,(w-60)/x.measureText('LE COQ').width); x.font='800 condensed '+Math.round(560*k)+'px '+P; x.fillText('LE COQ',w/2,h*.655);
+    x.font='700 128px '+P; var l=x.measureText('By Wass').width/2+46; x.fillText('By Wass',w/2,h*.925); x.fillRect(w*.10,h*.872,w*.40-l,7); x.fillRect(w*.50+l,h*.872,w*.40-l,7);
+  },.26);
+  H.cases=plan(768,512,function(x,w,h){ [-1,1].forEach(function(s){ var X=w/2+s*w*.2545, L=w*.352, T=h*.757; x.lineWidth=9; saRond(x,X-L/2,h/2-T/2,L,T,30); x.stroke(); x.lineWidth=3; saRond(x,X-L/2+17,h/2-T/2+17,L-34,T-34,18); x.stroke(); }); },.30);
+}
+/* sous les deux tas, leurs cases ; dans le plus grand vide, le nom du jeu */
+function saFeutrePlacer(sc,zones){
+  var H=sc.H, e=sc.sabotE, m=H.cases, b=null; if(!H.mot) return; m.scale.set(1.355*e,1.355*e/m.userData.r,1); m.position.set(0,.0015,sc.sabotZ); m=H.mot;
+  zones.forEach(function(q){ var h=q[1]-q[0], l=Math.min(q[2],h*.86*m.userData.r); if(!b||l>b.l*1.12) b={l:l,h:h,z:(q[0]+q[1])/2}; }); m.visible=b.h>.42; m.scale.set(b.l,b.l/m.userData.r,1); m.position.set(0,.0015,b.z);
+}
+/* ma carte n° i parmi celles qui restent, et combien il en reste */
+function saRangDe(et,id,i){ return (et.mains[id]||[]).slice(0,i).filter(Boolean).length; }
+function saNbCartes(et,id){ return Math.max(1,(et.mains[id]||[]).filter(Boolean).length); }
 /* une lueur au sol, arrondie : la place de celui qui joue */
 function saTapis(sc){
   var m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:new THREE.Vector2(2,1)},c:{value:new THREE.Color('#FFC45A')},o:{value:0}},vertexShader:'uniform vec2 t;varying vec2 v;void main(){v=position.xy*(t+.8);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,0.,1.);}',
     fragmentShader:'precision highp float;uniform vec2 t;uniform vec3 c;uniform float o;varying vec2 v;void main(){vec2 q=abs(v)-t*.5+.14;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.14;float l=smoothstep(.020,.008,abs(d)),e=exp(-max(d,0.)*9.)*step(0.,d)*.42+smoothstep(-.35,.0,d)*step(d,0.)*.16;gl_FragColor=vec4(c*(l*1.1+e)*o,1.);}'}));
   m.rotation.x=-Math.PI/2; m.position.y=.006; m.renderOrder=7; m.visible=false; sc.g.add(m); return m;
+}
+/* une carte qui vient de changer : posée un rien au-dessus des autres, et un rien vers le milieu de la table */
+function saHausser(sc,e,p,dt){
+  var v=e.lieu==='main'&&!e.cam&&e.haute?1:0, id, A, k; e.haute=0; e.lv=(e.lv||0)+(v-(e.lv||0))*Math.min(1,dt*(v?9:5)); if(e.lv<.004){ e.lv=0; return false; } if(!e.slot) return false;
+  id=e.slot.split(':')[0]; A=sc.adv[id]; k=e.lv*e.s; p.y+=.10*k; if(!A) p.z-=.07*k; else if(A.cote) p.x-=A.cote*.07*k; else p.z+=.07*k; return Math.abs(v-e.lv)>.004; /* elle monte ou redescend : son ombre suit */
 }
 /* un anneau qui se vide : le chrono de celui qui joue, autour de son coq */
 function saAnneauTemps(){
@@ -54,13 +77,16 @@ function saAnneauTemps(){
     fragmentShader:'precision highp float;uniform float p,u;varying vec2 v;void main(){float r=length(v),a=atan(v.x,v.y)/6.28318;a=a<0.?a+1.:a;float b=smoothstep(.440,.452,r)*smoothstep(.560,.548,r);vec3 k=mix(vec3(.95,.44,.05),vec3(1.5,.09,.04),u);float on=step(a,p);gl_FragColor=vec4(mix(vec3(.03,.04,.10),k,on),b*mix(.62,1.,on));}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=8; m.visible=false; return m;
 }
-/* le contour lumineux des cartes : doré, on peut la toucher ; turquoise qui clignote, elle vient d'être échangée */
+/* le contour lumineux des cartes. Doré qui scintille : elle vient d'être piochée. À la couleur d'un joueur : il vient de l'échanger. Ivoire : on peut la toucher.
+   Le trait couvre le drap, pour garder sa vraie couleur ; le halo s'y ajoute. */
 function saContours(sc){
-  if(sc.contours3) return sc.contours3; var N=72, g=new THREE.PlaneGeometry(SA.W+.40,SA.H+.40), M=sc.contours3=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute vec4 aK;varying vec4 k;varying vec2 v;void main(){k=aK;v=position.xy;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',
-    fragmentShader:'precision highp float;varying vec4 k;varying vec2 v;void main(){vec2 q=abs(v)-vec2('+(SA.W/2).toFixed(4)+','+(SA.H/2).toFixed(4)+')+.036;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.036;if(d<-.02)discard;float l=smoothstep(.028,.016,abs(d-.018)),e=exp(-max(d-.02,0.)*17.)*.45;gl_FragColor=vec4(k.rgb*(l*1.5+e)*k.a,1.);}'}),N);
+  if(sc.contours3) return sc.contours3; var N=72, g=new THREE.PlaneGeometry(SA.W+.40,SA.H+.40), M=sc.contours3=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:'attribute vec4 aK;varying vec4 k;varying vec2 v;void main(){k=aK;v=position.xy;gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}',
+    fragmentShader:'precision highp float;varying vec4 k;varying vec2 v;void main(){vec2 q=abs(v)-vec2('+(SA.W/2).toFixed(4)+','+(SA.H/2).toFixed(4)+')+.036;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.036;if(d<-.02)discard;float l=smoothstep(.028,.016,abs(d-.018)),e=exp(-max(d-.02,0.)*17.)*.45;gl_FragColor=vec4(k.rgb*(l*1.5+e)*k.a,min(1.,l*k.a));}'}),N);
   g.setAttribute('aK',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.count=0; M.renderOrder=9; sc.monde.add(M); return M;
 }
-var SA_OR=[.66,.27,.004], SA_TURQ=[.01,.72,.62], SA_BLANC=[1.05,.78,.32], SA_ROUGE=[1.0,.16,.07];
+var SA_OR=[.66,.27,.004], SA_DORE=[1.0,.47,.03], SA_IVOIRE=[.62,.50,.30], SA_BLANC=[1.05,.78,.32], SA_ROUGE=[1.0,.16,.07], SA_TURQ=[.01,.72,.62];
+/* la couleur d'un joueur, en lumière */
+function saTeinte(id){ var c=(coqJ(EL.etat,id)||{}).coul, t=SA.teintes||(SA.teintes={}), k; if(!c) return SA_TURQ; if(!t[c]){ k=new THREE.Color(c); t[c]=[k.r*.92+.012,k.g*.92+.012,k.b*.92+.012]; } return t[c]; }
 
 /* ---------- la caméra et la place de chacun ---------- */
 /* d : distance ; z0 : le point de la table au milieu de l'image */
@@ -78,28 +104,41 @@ function saCadreHaut(sc){
   sc.moi.x=0; sc.moi.z=zb; sc.moi.a=0; sc.moi.e=E; sc.moi.inc=.20; sc.moi.pas=tel?1.075:1.06; sc.moi.long=tel?2*saHautX(v,zb)-.30-.45*E:5.4;
   sc.planN=-1; sc.cam.near=.5; sc.cam.updateProjectionMatrix();
 }
-var SA_COTES={tel:{1:'h',2:'hh',3:'ghd',4:'ghhd',5:'gghdd',6:'gghhdd',7:'gghhhdd'},pc:{1:'h',2:'hh',3:'ghd',4:'ghhd',5:'ghhhd',6:'ghhhhd',7:'ghhhhhd'}};
-/* une place : cartes x, z, tournées de a, taille e, écart pas ; plaque px, pz, taille ps ; coq cx, cz, taille cs */
-function saPlacesHaut(sc,n){
-  var v=sc.vueH, tel=sc.tel, L=SA_COTES[tel?'tel':'pc'][Math.max(1,Math.min(7,n))].split(''), nh=L.filter(function(c){ return c==='h'; }).length, ng=L.filter(function(c){ return c==='g'; }).length, kh=0, kg=0, kd=0, W=.45, HC=.65, l=[];
-  var PW=N3.info.salle.haut.plaque[0], PH=N3.info.salle.haut.plaque[1];
-  var FE=tel?2.30:4.92, eh=tel?[0,1.25,.95,.65][nh]:[0,1.36,1.28,1.10,.94,.78][nh], ph=tel?[0,1.06,.80,.60][nh]:[0,1.08,1.02,.92,.82,.70][nh]; if(n===1) eh=tel?1.52:1.6, ph=tel?1.26:1.25; if(tel&&ng===2&&nh===1) eh=1.05, ph=.9; sc.sabotE=n===1?(tel?1.62:1.66):ng===2&&tel?1.24:tel?1.42:1.54;
-  var zp=v.zh+PH*ph/2+.05, zc=zp+PH*ph/2+.12+HC*eh/2, X=Math.min(saHautX(v,zc),tel?2.36:9), bas=zc+HC*eh/2+(ng?(tel?.30:.44):.16);
-  var cx=nh===1?[0]:nh===2?(tel?[-X*.5,X*.5]:[-2.25,2.25]):tel?[-X*.665,0,X*.665]:nh===3?[-3.25,0,3.25]:nh===4?[-3.48,-1.16,1.16,3.48]:[-3.84,-1.92,0,1.92,3.84];
-  /* les côtés : de sous la rangée du haut jusqu'à mes cartes, partagés en deux s'il le faut */
-  var part=ng?((tel?v.zm:2.66)-bas)/ng:0;
-  function cote(s,rang){ /* rang 0 : en haut */
-    var ps=tel?(ng===2?.70:.86):(ng===2?.84:.98), ph2=PH*ps, em=tel?(ng===2?.74:1.14):1.26, col=part-ph2-.30, pas=Math.min(W*em*1.34,col/4), e=Math.min(em,pas/(W*1.20)), bloc=ph2+.16+4*pas, z0=bas+rang*part+Math.max(0,part-bloc)*(ng===2?.2:.42), zz=z0+ph2+.16+2*pas, cs=tel?ps*.70:.84;
-    var x=Math.min(saHautX(v,zz-1.5*pas),FE)-HC*e/2-.11, px=Math.min(saHautX(v,z0),FE)-PW*ps/2-(tel?.05:.10);
-    return {x:s*x,z:zz,a:s*Math.PI/2,e:e,pas:pas,px:s*px,pz:z0+ph2/2,ps:ps,cx:s*(px-PW*ps/2-.08-.40*cs),cz:z0+ph2/2+.02,cs:cs,cote:s};
+/* La place de chacun. On essaie toutes les répartitions (combien en face, combien de chaque côté) sur cet écran-là,
+   et on garde celle où les cartes sont les plus grandes, avec toujours le même espace entre elles (Wass, 28 décembre).
+   Une place : cartes x, z, tournées de a, taille e, écart pas ; plaque px, pz, taille ps ; coq cx, cz, taille cs. */
+/* d'une carte à la suivante, et la longueur de quatre cartes (pour une taille de 1) */
+function saEcart(k){ return k>1?1.25:1.31; }
+function saLarg(k){ return .45*(1+3*saEcart(k)); }
+function saRepartir(sc,nh,k,cap,entre){ /* entre : celui d'en face se met entre ses deux voisins, pas au-dessus d'eux */
+  var v=sc.vueH, tel=sc.tel, W=.45, HC=.65, EC=saEcart(k), LA=saLarg(k), P=N3.info.salle.haut.plaque, PW=P[0], PH=P[1], FE=tel?2.30:4.92, seul=nh+2*k===1, sab=seul?(tel?1.62:1.66):tel?(k>1?1.28:1.42):1.54, haut0=v.zh+(tel?.06:.05), bas=haut0+.05, haut=[], g=[], d=[], es=0, eh=0, i, m, ph=0;
+  function cotes(ps){
+    var part=((tel?v.zm:2.66)-bas)/k, hp=PH*ps, cs=tel?ps*.70:Math.min(.84,ps*.86), lib; es=Math.min(tel?1.36:1.30,(part-hp-.16-(k>1?.24:.14))/LA,tel?(FE-.33-.6775*sab)/HC:9); lib=Math.max(0,part-hp-.16-LA*es);
+    for(i=0;i<k;i++){ var z0=bas+i*part+(entre&&!i?0:lib*(k>1?.25:.42)), z=z0+hp+.16+LA*es/2, x=Math.min(saHautX(v,z-LA*es*.4),FE)-HC*es/2-.11, px=Math.min(saHautX(v,z0),FE)-PW*ps/2-(tel?.05:.10);
+      [-1,1].forEach(function(q){ var o={x:q*x,z:z,a:q*Math.PI/2,e:es,pas:W*es*EC,px:q*px,pz:z0+hp/2,ps:ps,cx:q*(px-PW*ps/2-.08-.40*cs),cz:z0+hp/2+.02,cs:cs,cote:q}; if(q<0) g.unshift(o); else d.push(o); }); }
   }
-  L.forEach(function(c){
-    if(c==='h'){ var x=cx[kh++], cs=ph*(tel?.68:.80), dx=(.80*cs+.10)/2; l.push({x:x,z:zc,a:0,e:eh,pas:W*eh*1.30,px:x+dx,pz:zp,ps:ph,cx:x-PW*ph/2-.05,cz:zp+.02,cs:cs,cote:0}); }
-    else if(c==='g'){ l.push(cote(-1,ng-1-kg)); kg++; } else { l.push(cote(1,kd)); kd++; }
-  });
-  /* la pioche et la défausse : au milieu de ce qui reste */
-  sc.sabotZ=(bas+v.zm)/2+(ng&&tel?.12:0); if(ng===2&&tel) sc.sabotZ=Math.max.apply(null,l.map(function(q){ return q.cote?q.z:-9; }))+.06; sc.H.plateau.position.set(0,.0,sc.sabotZ); sc.H.plateau.scale.setScalar(sc.sabotE); sc.tasM={}; sc.hal.position.set(.345*sc.sabotE,.20,sc.sabotZ);
-  var bt=sc.sabotZ+.50*sc.sabotE; sc.tenueH=tel?{x:0,z:Math.min((bt+v.zm)/2+.10,v.zm-.18),e:sc.moi.e*1.08}:{x:2.02,z:sc.sabotZ+.10,e:sc.moi.e*1.10}; return l;
+  function face(la,pm){
+    eh=Math.min(cap,(la-.06)/(LA+.30),entre?es*1.22+.04:9);   /* entre deux joueurs, toujours plus d'air qu'entre deux cartes */ ph=Math.min(seul?1.26:1.06,eh*.87,(la-.10)/2.10,pm); var zp=haut0+PH*ph/2, zc=zp+PH*ph/2+.12+HC*eh/2, c=ph*(tel?.68:.80);
+    for(i=0;i<nh;i++){ m=(i-(nh-1)/2)*la; haut.push({x:m,z:zc,a:0,e:eh,pas:W*eh*EC,px:m+.40*c+.05,pz:zp,ps:ph,cx:m-PW*ph/2-.05,cz:zp+.02,cs:c,cote:0}); } return zc+HC*eh/2;
+  }
+  var pc=function(){ var p=((tel?v.zm:2.66)-bas)/k; return tel?Math.max(.60,Math.min(.92,.36+.135*p)):Math.max(.66,Math.min(.98,.40+.20*p)); };
+  if(entre){ cotes(Math.min(pc(),.68)); bas=face(2*(Math.abs(g[g.length-1].x)-HC*es/2)-.16,.68)+.16; }
+  else { if(nh) bas=face(2*Math.min(saHautX(v,v.zh+1),tel?2.34:4.62)/nh,9)+(k?(tel?.24:.40):.16); if(k) cotes(pc()); }
+  var l=g.concat(haut,d), pire=l.reduce(function(a,q){ return Math.min(a,q.e); },9), moy=l.reduce(function(a,q){ return a+q.e; },0)/l.length;
+  return {l:l,k:k,nh:nh,bas:bas,sab:sab,LA:LA,note:pire+.2*moy+(tel?.01:.07)*Math.min(4.2,v.zm-bas)};
+}
+function saPlacesHaut(sc,n){
+  var v=sc.vueH, tel=sc.tel, b=null, l, k; n=Math.max(1,Math.min(7,n));
+  function essai(c,entre){ var p=saRepartir(sc,n-2*k,k,c,entre); if(!b||p.note>b.note+1e-4) b=p; }
+  for(k=0;k<=Math.min(3,n>>1);k++) (n===1?[tel?1.56:1.62]:n===2*k?[1]:[1.36,1.2,1.05,.9,.78,.66]).forEach(function(c){ essai(c); if(tel&&k&&n-2*k===1) essai(c,true); });
+  l=b.l; k=b.k; var E=sc.sabotE=b.sab, H=.42*E, cote=l.filter(function(q){ return q.cote; }), der=cote.length?cote[0]:null, fond=der?der.z+b.LA*der.e/2:-9, large=der?2*(Math.abs(der.x)-.325*der.e)-.34:9, z;
+  /* la pioche et la défausse : entre les mains des voisins, jamais contre un nom, avec la place de poser ma pioche devant moi */
+  if(tel){ z=der?der.z:(b.bas+v.zm)/2; z=Math.min(z,v.zm-H-(k>1?.60:.95)); if(der) z=Math.max(z,der.cz+.42*der.cs+.10+H); }
+  else { var h0=b.nh?b.bas-(k?.12:0):v.zh+.15, lib=v.zm-h0, bloc=2*H+.10+Math.min(1.35,Math.max(0,lib-2*H-.18)); z=h0+Math.max(.04,(lib-bloc)/2)+H; }
+  sc.sabotZ=z; sc.tasM={}; sc.hal.position.set(.345*E,.20,z);
+  /* le nom du jeu : dans le plus grand vide */
+  var bt=z+H, zones=[[bt,v.zm,tel?(fond>bt+.15?large:4.0):3.7],[Math.max(bt,fond+.04),v.zm,tel?4.0:3.7]]; if(k>1||!tel) zones.push([b.bas-(tel?(b.nh?.10:-.42*l[0].cs):.30),tel?Math.min(z-H,der.cz-.62*der.cs):z-H,tel?cote.reduce(function(m,q){ return q.cz>b.bas&&q.cz<der.cz-.2?Math.min(m,2*(Math.abs(q.cx)-.46*q.cs)-.1):m; },large):3.7]); saFeutrePlacer(sc,zones);
+  sc.tenueH=tel?{x:0,z:Math.min((bt+v.zm)/2+.10,v.zm-.18),e:sc.moi.e*1.08}:{x:2.02,z:z+.10,e:sc.moi.e*1.10}; return l;
 }
 /* une carte posée sur la table, un peu relevée vers moi */
 function saPoseHaut(ch,i,n,face,haut){
@@ -109,7 +148,7 @@ function saPoseHaut(ch,i,n,face,haut){
 }
 function saPoseTasHaut(sc,cote,k,ep,dx,dy,r,face){
   var S=N3.info.salle.haut.plateau, e=sc.sabotE, q=saQ().setFromAxisAngle(SA_X,-Math.PI/2); q.multiply(saQ().setFromAxisAngle(SA_ZZ,r||0)); if(!face) q.multiply(SA.demi);
-  return {p:new THREE.Vector3((cote*S.ux+(dx||0))*e,SA.Y+(.046+SA.E/2+k*ep)*e,sc.sabotZ-(S.uy+(dy||0))*e),q:q,s:e};
+  return {p:new THREE.Vector3((cote*S.ux+(dx||0))*e,SA.Y+(.004+SA.E/2+k*ep)*e,sc.sabotZ-(S.uy+(dy||0))*e),q:q,s:e};
 }
 /* la carte que je viens de piocher : entre le plateau et mes cartes, bien en face */
 function saPoseTenue(sc){ var t=sc.tenueH, q=saQ().setFromAxisAngle(SA_X,-sc.vueH.ph*.90); return {p:new THREE.Vector3(t.x,SA.Y+.62,t.z),q:q,s:t.e}; }
@@ -122,7 +161,7 @@ function saPoseDoigt(sc,D){
 }
 function saCameraHaut(sc,T){
   var C=sc.cam, v=sc.vueH, l=sc.lent?0:1, k=sc.sec, x=Math.sin(T*.21)*.05*l+(sc.px||0)*.30, z=Math.sin(T*.17+1)*.04*l+(sc.py||0)*.18; sc.sec*=.86;
-  C.position.set(x+(k>.002?Math.sin(T*71)*k*.07:0),SA.Y+v.d*Math.sin(v.ph),v.z0+v.d*Math.cos(v.ph)+z+(k>.002?Math.sin(T*57)*k*.06:0)); C.lookAt(x*.25,SA.Y,v.z0+z*.2); C.fov=v.f*(1-.012*(sc.zoomR||0)); if(v.dec) C.setViewOffset(sc.w,sc.h,v.dec,0,sc.w,sc.h); else { C.clearViewOffset(); C.updateProjectionMatrix(); } C.updateMatrixWorld(true);
+  C.position.set(x+(k>.002?Math.sin(T*71)*k*.07:0),SA.Y+v.d*Math.sin(v.ph),v.z0+v.d*Math.cos(v.ph)+z+(k>.002?Math.sin(T*57)*k*.06:0)); C.lookAt(x*.25,SA.Y,v.z0+z*.2); C.fov=v.f*(1-.012*(sc.zoomR||0)); sc.dy=(sc.dy||0)+((sc.dyV||0)-(sc.dy||0))*.16; if(sc.dy<.4&&!sc.dyV) sc.dy=0; if(v.dec||sc.dy) C.setViewOffset(sc.w,sc.h,v.dec||0,sc.dy,sc.w,sc.h); else { C.clearViewOffset(); C.updateProjectionMatrix(); } C.updateMatrixWorld(true);
 }
 /* on passe d'une vue à l'autre sans coupure */
 function saTransition(sc){
@@ -143,10 +182,10 @@ function saAdvPlacerHaut(sc,A,p){
 function saTapisPlacer(sc,ch,t){ var n=Math.max(1,ch.n||4), e=ch.e, pas=ch.pas, lg=ch.long||3*ch.pas; if(n>4||ch.long) pas=Math.min(pas,n>1?lg/(n-1):pas); var l=(n-1)*pas+.45*e+.22, h=.65*e+.22; t.material.uniforms.t.value.set(l,h); t.scale.set(1,1,1); t.position.x=ch.x; t.position.z=ch.z; t.rotation.z=ch.a; }
 /* la plaque : le nom à gauche, les points à droite */
 function saEcrireHaut(A,j,o){
-  var cle=[j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
+  o.appel=!!(EL.presents&&EL.presents[j.id]); var cle=[j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent,o.appel].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
   var x=t.getContext('2d'), p='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif', d=o.cousin?'':o.parti?'parti':o.mort?'éliminé':String(o.pts), tl=o.mort?88:150, w; x.clearRect(0,0,680,210); x.textBaseline='middle'; x.textAlign='right'; x.fillStyle=o.mort?'#E9A79C':'#FFC95C'; x.font='800 condensed '+tl+'px '+p; w=x.measureText(d).width; x.fillText(d,654,112);
   var place=680-26-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
-  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,26,sous?80:112); if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,28,164); } A.texH.needsUpdate=true;
+  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,26,sous?80:112); if(o.appel){ x.beginPath(); x.arc(26+x.measureText(j.nom).width+24,sous?46:70,15,0,7); x.fillStyle='#5BE37A'; x.fill(); } if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,28,164); } A.texH.needsUpdate=true;
 }
 
 function saDetailsHaut(sc){ var v=sc.vueH; if(!v||!sc.w) return; var p=v.pxu*Math.min(sc.d||1,1.5); Object.keys(sc.adv).forEach(function(k){ var A=sc.adv[k]; if(!A.S) return; n3Assortir(A.coq.peau,'coq_corps',p*A.S*.62); n3Assortir(A.echarpe,'sa_echarpe',p*A.S*.62); }); }
@@ -161,14 +200,14 @@ function saTour(sc){
 function saEchangee(sc,e,o){
   var et=EL.etat; if(o.lieu!=='main'||o.cam||!et||et.phase!=='jeu'){ if(et&&et.phase!=='jeu') e.echT=undefined; return; }
   var av=e.slot, autre=e.lieu==='main'&&av&&av!==o.slot&&av.split(':')[0]!==o.slot.split(':')[0], pr=!e.lieu&&sc.occ&&sc.occM===et.manche&&sc.occ[o.slot];
-  if(autre){ o.duree=1.05; o.arc=.50+(e.u%2)*.45; } if(autre||e.lieu==='tenue'||e.lieu==='bec'||(pr&&pr!==e.u)){ e.echT=sc.temps+(autre?.9:.3); if(pr) (sc.neuves=sc.neuves||[]).push(e); }
+  if(autre){ o.duree=1.05; o.arc=.50+(e.u%2)*.45; } if(autre||e.lieu==='tenue'||e.lieu==='bec'||(pr&&pr!==e.u)){ e.echT=sc.temps+(autre?.9:.3); e.echC=!autre&&(e.lieu==='tenue'||e.lieu==='bec')?SA_DORE:saTeinte(et.echange&&et.echange.par||et.tour); if(pr) (sc.neuves=sc.neuves||[]).push(e); }
 }
 function saRetenir(sc,et){ var o={}, k, e; if(sc.neuves){ if(sc.neuves.length>3&&!(et.echange&&et.echange.valse)) sc.neuves.forEach(function(x){ x.echT=undefined; }); sc.neuves=null; } /* toute la table a changé : ce n'est pas un échange */ for(k in sc.c){ e=sc.c[k]; if(e.lieu==='main'&&e.slot) o[e.slot]=e.u; } sc.occ=o; sc.occM=et.manche; }
 function saTourCarte(sc,tour,e,p,T,pul,D){
   if(e.lieu!=='main') return; if(D&&D.actif&&D.cible===e.slot){ tour(p,e.q,e.s,SA_BLANC,1.5); return; }
-  if(e.echT!==undefined){ var d=T-e.echT; if(d>6.2) e.echT=undefined; else if(d>0){ var b=sc.lent?.8:Math.pow(.5-.5*Math.cos(d*2*Math.PI*1.8),.7); if(!(e.cible&&sc.aer&&b<.4)){ tour(p,e.q,e.s*(1+.02*b),SA_TURQ,(.10+1.25*b)*Math.min(1,(6.2-d)*2)); return; } } }
+  if(e.echT!==undefined){ var d=T-e.echT; if(d>6.2) e.echT=undefined; else if(d>0){ var b=sc.lent?.8:Math.pow(.5-.5*Math.cos(d*2*Math.PI*1.8),.7); e.haute=1; tour(p,e.q,e.s*(1+.02*b),e.echC||SA_DORE,(.34+1.0*b)*Math.min(1,(6.2-d)*2)); return; } }
   if(e.montreT!==undefined){ var dm=T-e.montreT; if(dm>4.2) e.montreT=undefined; else if(dm>0){ tour(p,e.q,e.s,SA_ROUGE,(.35+.75*(sc.lent?.6:Math.pow(.5-.5*Math.cos(dm*2*Math.PI*1.4),.8)))*Math.min(1,(4.2-dm)*2)); return; } }
-  if(e.sel){ tour(p,e.q,e.s,SA_BLANC,1.15); return; } if(sc.aer&&e.cible&&!e.cam){ tour(p,e.q,e.s,SA_OR,.50+.34*pul); return; } if(e.ech&&!e.cam&&EL.etat.phase==='jeu') tour(p,e.q,e.s,SA_TURQ,.42);
+  if(e.sel){ tour(p,e.q,e.s,SA_BLANC,1.15); return; } if(sc.aer&&e.cible&&!e.cam){ tour(p,e.q,e.s,SA_IVOIRE,.42+.26*pul); return; } if(e.ech&&!e.cam&&EL.etat.phase==='jeu'&&!EL.etat.echange.valse) tour(p,e.q,e.s,saTeinte(EL.etat.echange.par||EL.etat.tour),.55);
 }
 function saTourDefausse(sc,tour,et,D,pul){
   var sur=D&&D.actif&&D.cible==='defausse', col=et.phase==='jeu'&&((D&&D.actif&&D.quoi==='slot')||(EL.sel&&EL.sel.mode==='pret')); if(!sur&&!(sc.aer&&(sc.decide||col))) return;
@@ -186,7 +225,7 @@ function saTenir(sc,D){
   if(D.quoi==='tenue'||D.quoi==='pioche'){ if(b&&b[0]!==moi) return; }
   else if(D.quoi==='slot'){ s=D.ref.split(':'); if(b){ if(!(p&&p.par===moi&&p.type.indexOf('valet')===0&&b[0]!==s[0])&&!(!p&&s[0]===moi&&b[0]===moi&&b[1]!==s[1]&&!EL.sel)) return; } else if(s[0]!==moi||et.phase!=='jeu'||!et.defausse.length) return; }
   else return;
-  if(b){ var ch=b[0]===moi?sc.moi:sc.adv[b[0]]&&sc.adv[b[0]].ch; if(!ch) return; P=saPoseSlot(ch,Number(b[1]),et.mains[b[0]].length,!e.cache,.16); } else P=saPoseTas(sc,1,8,.0105,0,0,0,!e.cache); e.hold={P:P,t:sc.temps+2.6};
+  if(b){ var ch=b[0]===moi?sc.moi:sc.adv[b[0]]&&sc.adv[b[0]].ch; if(!ch) return; P=saPoseSlot(ch,saRangDe(et,b[0],Number(b[1])),saNbCartes(et,b[0]),!e.cache,.16); } else P=saPoseTas(sc,1,8,.0105,0,0,0,!e.cache); e.hold={P:P,t:sc.temps+2.6};
 }
 function saRefus(){ var sc=N3.sSalle, k; if(!sc||sc.fini) return; for(k in sc.c) sc.c[k].hold=null; sc.actif=sc.temps+2; }
 
@@ -202,13 +241,4 @@ var SA_POUVOIRS={joker:'JOKER',etoile:'ÉTOILE',roinoir:'ROI NOIR',damenoire:'DA
 function saPouvoirVu(sc,et){
   var p=et.pouvoir, k=p?p.type+p.par+(p.carte?p.carte.u:'')+(et.nt||0):null; if(sc.pvCle===k) return; var avant=sc.pvCle; sc.pvCle=k; if(!p||avant===undefined) return;
   var l=saLieu(sc,'defausse'); saTexte(sc,SA_POUVOIRS[p.type]||'POUVOIR','#FFD36B',l,sc.aer?(sc.tel?.62:.92):1.05,1.9); n3Gerbe(sc,l,30,.62,['#FFD25A','#FFF0C0','#7FE3C6']); sc.ondeT=0; sc.onde.position.set(l.x,l.y-SA.Y+.03,l.z); saSon('pouvoir');
-}
-/* le joker du dessus est devenu une figure : une étiquette le rappelle, on peut coller la même figure dessus */
-function saVaut(sc,et){
-  var t=et.phase==='jeu'?jokerEL(et):'', f=document.querySelector('#enligne .sa-fond'), e=f&&f.querySelector('.sa-vaut'); if(!t){ if(e) e.parentNode.removeChild(e); return; } if(!f) return;
-  if(!e){ e=document.createElement('div'); e.className='sa-vaut'; e.innerHTML='<b></b>'; f.appendChild(e); } t='Vaut '+t; if(e.firstChild.textContent!==t) e.firstChild.textContent=t; saVautPas(sc);
-}
-function saVautPas(sc){
-  var e=document.querySelector('#enligne .sa-vaut'), p, L; if(!e) return; p=saLieu(sc,'defausse').clone(); if(sc.aer) p.z+=.66*sc.sabotE; else p.y=SA.Y, p.z+=1.08*sc.sabotE; p=saEcran(sc,p); L=e.firstChild.offsetWidth/2+8;
-  e.style.transform='translate3d('+Math.max(L,Math.min(sc.w-L,p.x)).toFixed(1)+'px,'+p.y.toFixed(1)+'px,0)';
 }
