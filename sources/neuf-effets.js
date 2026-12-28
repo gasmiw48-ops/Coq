@@ -23,7 +23,7 @@ function fxAtelier(sc){
     F.loupe.add(F.verre=new THREE.Mesh(new THREE.CircleGeometry(.352,40),new THREE.MeshBasicMaterial({color:'#CFEFFF',transparent:true,opacity:.17,depthWrite:false})));
     F.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo('#FFFFFF'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); F.halo.visible=false; sc.monde.add(F.halo);
     F.heros=fxHeros(sc);
-    if(sc.toile.hote===sc&&sc.post){ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); } F.ok=true;
+    if(sc.toile.hote===sc&&sc.post){ n3Compile(sc); } F.ok=true;
   }catch(e){ F.ok=false; if(window.console) console.info('animations des cartes',e&&e.message||e); }
 }
 /* un coq de plus, prêt à sauter sur la table avec l'écharpe de celui qui coque */
@@ -176,7 +176,7 @@ function fxSync(sc,et){
   r=et.regard; if(F.rn===undefined) F.rn=r?r.h:0; else if(r&&r.h!==F.rn){ F.rn=r.h; fxDame(sc,r); }
   e=et.echange; if(F.en===undefined) F.en=e?e.h:0; else if(e&&e.h!==F.en&&!e.valse){ F.en=e.h; noir=(et.journal||[]).slice(-3).some(function(x){ return /Valet noir/.test(x.t); }); fxValet(sc,e,noir); }
   for(k in F.gel) if(!b[k]) fxDegel(sc,k); else if(F.gel[k].plan!==sc.planN+'|'+sc.aer+(sc.moi.z||0)){ F.gel[k].plan=sc.planN+'|'+sc.aer+(sc.moi.z||0); if(F.gel[k].vu){ fxGelOter(sc,k); fxGel(sc,k,true); F.gel[k].plan=sc.planN+'|'+sc.aer+(sc.moi.z||0); } F.gel[k].vu=1; }
-  for(k in b) if(b[k]&&!F.gel[k]&&!(F.attend&&F.attend[k])) fxGel(sc,k);
+  for(k in b) if(b[k]&&b[k]!=='tortue'&&!F.gel[k]&&!(F.attend&&F.attend[k])) fxGel(sc,k);   /* la tortue passe son tour, elle n'est pas gelée */
 }
 Object.assign(SA_SONS,{
   couronne:function(){ glisse(170,46,.42,'sine',.42); souffle(.12,.14); [[1568,.055],[2093,.040],[3136,.022]].forEach(function(n,i){ note(n[0],.55,'triangle',n[1],.02+i*.03); }); },

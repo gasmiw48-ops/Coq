@@ -168,6 +168,7 @@ body.el-actif{overflow:hidden}
 .el-fen-in h2{font:900 21px/1.2 var(--ui);margin:6px 0 8px}
 .el-fen-in p{color:#B9C6EA;font-size:14px;line-height:1.45}
 .el-fen-in .el-pv{text-align:left}
+.el-marche{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px} .el-marche button{padding:0;border:0;background:none} .el-vis{cursor:pointer}
 .el-vue{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
 .el-secret{color:#FF3BD1!important;font-weight:700;margin-top:6px}
 .el-bil{display:grid;gap:8px;margin:12px 0;text-align:left}

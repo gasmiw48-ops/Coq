@@ -47,7 +47,7 @@ function saComptesPas(sc,et,x,R,vite){
   else if(x.k==='rate'){ R.tot[x.id]=b.totaux[x.id]; saTotal(R,x.id,'net rouge'); saEclaire(R,R.duel&&R.duel[1]===x.id?1:0,L,1,SA_LUM.rouge); if(!vite){ saAnnonce(sc,'Coq raté !','rouge'); saSon('rate'); sc.sec=.7; } if(A) A.e.honte=1; }
   else if(x.k==='penal'){ R.penal=x.id; R.tot[x.id]=(R.tot[x.id]||0)+(b.penalPts!==undefined?b.penalPts:coqPoints(b.penal,et,x.id)); R.fait[x.id]=1; if(!vite){ saSon('retourne'); e=saTotal(R,x.id); setTimeout(function(){ saFrappe(e); },700); } saSync(et,EL.moi); }
   else if(x.k==='verdict'){
-    (b.ordre||[]).forEach(function(id){ R.fait[id]=R.fait[id]||!(b.coq===id&&!b.coqOk&&b.penal); });
+    (b.ordre||[]).forEach(function(id){ R.fait[id]=R.fait[id]||!(b.coq===id&&!b.coqOk&&(b.penal||b.penalPts>0)); });
     var ok=b.coq===x.id&&b.coqOk, k=R.duel&&R.duel[1]===x.id?1:0; saEclaire(R,k,Object.assign(L,{r:[L.r[0]*1.12,L.r[1]*1.18]}),1.08,SA_LUM.vert); if(R.duel&&R.duel[1-k]) R.sp[1-k].wv=.30;
     R.tot[x.id]=0; R.zero=x.id; saTotal(R,x.id,'net vert'); if(!vite){ saAnnonce(sc,ok?'Coq réussi !':x.id===EL.moi?'Tu gagnes !':(j?j.nom:'')+' gagne !','vert'); n3Gerbe(sc,L.t,70,1.05,['#FFD25A','#FFF0C0','#7FE3C6']); if(A){ A.e.joie=1; if(ok) A.e.chant=.01; } if(ok) jouerSon('cocorico'); else saSon('gagne'); if(et.phase==='finpartie'&&sc.fx&&sc.fx.ok) fxVictoire(sc,et.gagnant||x.id); } saSync(et,EL.moi);
   }

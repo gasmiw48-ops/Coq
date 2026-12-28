@@ -323,6 +323,13 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 .ef-peche{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px;max-height:44vh;overflow:auto;padding:4px;margin:0 0 12px}
 #enligne .ef-peche button{display:grid;place-items:center;padding:0;border:0;background:none;box-shadow:none}
 .ef-peche .sa-mini{width:54px;height:78px;border-radius:7px}
+.ef-valeurs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:4px 0 14px}
+#enligne.salle .ef-valeurs .el-fig{min-width:0;font-size:13px}
+#enligne.salle .ef-valeurs .el-fig:focus-visible,#enligne.salle .ef-valeurs .el-fig:hover{border-color:var(--el-or)}
+.ef-peche.ef-offre{display:flex;justify-content:center;gap:14px;max-height:none;overflow:visible;margin:12px 0 4px}
+#enligne .ef-offre button{gap:8px;font-size:14px;font-weight:700;color:var(--el-creme)}
+#enligne .ef-offre button:focus-visible .el-carte,#enligne .ef-offre button:hover .el-carte{box-shadow:0 0 0 4px var(--el-or)}
+.el-fen .el-lab{margin-top:12px}
 #enligne .ef-peche button:hover .sa-mini,#enligne .ef-peche button:focus-visible .sa-mini{box-shadow:0 0 0 3px var(--el-or)}
 .ef-sig{padding:11px 0;border-top:1px solid rgba(255,255,255,.08);text-align:left}
 .ef-sig>b{display:block;margin-bottom:8px;font-size:15.5px}

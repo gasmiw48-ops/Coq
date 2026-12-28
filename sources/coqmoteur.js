@@ -480,7 +480,7 @@ function coqRevelation(b){
   var l=[], t=1300, o=b&&(b.ordre||Object.keys(b.mains||{}).sort(function(x,y){ return b.totaux[y]-b.totaux[x]; }))||[]; if(!o.length) return {l:l,duree:0};
   function cartes(id){ return (b.mains[id]||[]).map(function(c,i){ return c?{i:i,p:b.pts&&b.pts[id]?b.pts[id][i]:coqPoints(c)}:null; }).filter(Boolean); }
   function pas(k,id,x){ l.push(Object.assign({t:Math.round(t),k:k,id:id},x||{})); }
-  function rate(id){ t+=250; pas('rate',id); t+=1500; if(b.penal){ pas('penal',id); t+=1900; } }
+  function rate(id){ t+=250; pas('rate',id); t+=1500; if(b.penal||b.penalPts>0){ pas('penal',id); t+=1900; } }
   o.slice(0,-2).forEach(function(id){ var m=cartes(id); pas('joueur',id); t+=450; m.forEach(function(c){ pas('carte',id,{i:c.i}); t+=120; }); t+=300; pas('total',id); t+=1000; if(b.coq===id&&!b.coqOk) rate(id); });
   var d=o.slice(-2); if(d.length===2&&(d[1]===b.coq||(d[0]!==b.coq&&String(d[0])>String(d[1])))) d=[d[1],d[0]]; /* qui montre en premier ne dit pas qui gagne */
   pas('duel',d[0],{autre:d[1]||null}); t+=1500;
@@ -678,7 +678,7 @@ function agirCoq(et0,moi,a,maintenant){
     et.tenue=cm9; et.noir=false; et.etape='decider'; coqActifs(et).forEach(function(id){ coqVoir(et,id,cm9); }); coqLog(et,'\u{1F9FA} '+coqNom(et,moi)+' prend '+coqNomCarte(cm9)+' au marché.','folk'); return oui();
 
   case 'garder':   /* pioche au choix, yuzu : il en garde une, les autres passent sous la pioche */
-    var of9=et.offre; if(et.phase!=='jeu'||et.etape!=='choisir'||!of9||of9.par!==moi) return non('');
+    var of9=et.offre; if(et.phase!=='jeu'||et.etape!=='choisir'||!of9||of9.par!==moi) return non(''); if(et.pouvoir) return non('Attends la fin du pouvoir en cours.');
     var g9=of9.l.filter(function(c){ return c.u===a.u; })[0]; if(!g9) return non('Choisis une des cartes.');
     of9.l.forEach(function(c){ if(c!==g9) et.pioche.unshift(c); }); et.offre=null; et.tenue=g9; et.etape='decider'; coqLog(et,coqNom(et,moi)+' en garde une et remet '+(of9.l.length>2?'les autres':'l’autre')+' sous la pioche.','jeu'); return oui();
 

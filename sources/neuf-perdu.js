@@ -13,7 +13,7 @@ function n3ChargerPerdu(){ return N3.perdu||(N3.perdu=n3Paquet('perdu.bin').then
 /* la table est ouverte : on va chercher les formes tranquillement, puis on prépare les programmes de la carte graphique */
 function n3PerduVenir(sc){
   if(sc.perduOk||sc.lent) return; if(!n3PerduPret()){ n3ChargerPerdu().then(function(ok){ if(ok&&!sc.fini) setTimeout(function(){ n3PerduVenir(sc); },400); }); return; }
-  sc.perduOk=true; try{ n3PerduAtelier(sc); if(sc.toile.hote===sc&&sc.post){ sc.r.setRenderTarget(sc.post.im); sc.r.compile(sc.scene,sc.cam); sc.r.setRenderTarget(null); } }catch(e){ sc.perduOk=false; if(window.console) console.info('fins de partie 3D',e&&e.message||e); return; }
+  sc.perduOk=true; try{ n3PerduAtelier(sc); if(sc.toile.hote===sc&&sc.post){ n3Compile(sc); } }catch(e){ sc.perduOk=false; if(window.console) console.info('fins de partie 3D',e&&e.message||e); return; }
   Object.keys(sc.cols).forEach(function(k){ var c=sc.cols[k]; if(c.mort&&!c.trace&&!c.vif) n3PerduTrace(sc,c); });
 }
 function n3PerduAtelier(sc){
