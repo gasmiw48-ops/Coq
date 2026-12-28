@@ -60,7 +60,12 @@ def faire_platane(P):
         d = None
         for x, y, z, r in B: e = np.linalg.norm((p - np.array([x, y, z])) * [1, 1, 1.12], axis=-1) - r; d = e if d is None else un(d, e, .10)
         return d - .16 * bruit(p, 2.3) - .11 * bruit(p, 5.2, 3.) - .05 * bruit(p, 11., 6.)
-    V, F, N = sculpte(feuilles, (-3.7, -2.7, 5.2), (3.6, 2.7, 11.), .105, 9500); h = bruit(V, 4.2, 2.); c = mel(hexa('#2E5A1C'), hexa('#6F9A2C'), lisse(-.25, .30, h + .06 * (V[:, 2] - 8))); c = mel(c, hexa('#C2A436'), lisse(.18, .42, bruit(V, 2.4, 11.)) * .75); l.append(piece(V, F, N, c, .78, 0, .06)); mettre(P, 'platane', l, 1.2, 64, .22)
+    V, F, N = sculpte(feuilles, (-3.7, -2.7, 5.2), (3.6, 2.7, 11.), .105, 9500); h = bruit(V, 4.2, 2.); c = mel(hexa('#2E5A1C'), hexa('#6F9A2C'), lisse(-.25, .30, h + .06 * (V[:, 2] - 8))); c = mel(c, hexa('#C2A436'), lisse(.18, .42, bruit(V, 2.4, 11.)) * .75); l.append(piece(V, F, N, c * .62, .85))
+    g = np.random.default_rng(8); k = g.choice(len(V), 1500, replace=False); et = [(0, .52), (.17, .20), (.46, .16), (.24, -.06), (.30, -.34), (0, -.20), (-.30, -.34), (-.24, -.06), (-.46, .16), (-.17, .20)]; E_ = np.array(et); LV, LF, LN, LC = [], [], [], []
+    pal = [hexa(x) for x in ('#5C8A26', '#7FAE34', '#94BE3C', '#4C7820', '#C9A83A', '#A8C24A')]
+    for i, q in enumerate(k):
+        n = norm(N[q] + g.normal(0, .38, 3)); u = norm(np.cross(n, g.normal(0, 1, 3))); w = np.cross(n, u); r = g.uniform(.30, .50); o = V[q] + N[q] * g.uniform(.0, .10); v = np.vstack([[o + n * .05 * r], o + (E_[:, :1] * u + E_[:, 1:] * w) * r - n * (np.abs(E_[:, :1]) * .22 * r)]); b = len(LV) * 11; LV.append(v); LF.append([[b, b + 1 + j, b + 1 + (j + 1) % 10] for j in range(10)]); LN.append(np.tile(norm(n * .55 + N[q] * .6), (11, 1))); LC.append(np.tile(pal[g.choice(6, p=[.24, .24, .20, .14, .08, .10])] * g.uniform(.8, 1.15), (11, 1)))
+    LV, LF, LN, LC = np.vstack(LV), np.vstack(LF), np.vstack(LN), np.vstack(LC); l.append(piece(LV, LF, LN, LC, .62, 0, .10)); mettre(P, 'platane', l, 1.2, 48, .30)
 
 # ============================================================ CE QUE LE MISTRAL EMPORTE
 def faire_parasol(P):

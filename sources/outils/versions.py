@@ -45,7 +45,7 @@ AVANT=[
 H_AVANT, ECH_AVANT = 30, 92     # heures estimées et nombre d'échanges (question, réponse) avant GitHub
 # ---------- depuis GitHub ----------
 # une ligne « Version: texte simple » dans l'enregistrement remplace le titre ; « Version: - » le cache
-TITRES={'cafcb67':"Le serveur reste éveillé tout seul, même quand personne ne joue",'8337b6e':"Trois idées d'accueil avec le dessin de la bande, au choix",'a83b04e':"Première maquette du jeu en ligne en 3D : la table au Vieux-Port, les cartes en main",
+TITRES={'0553fc1':"Deux nouveaux décors au choix pour le menu et le mode table : le Panier et Marseille la nuit ; le Dédommagement tire un joueur au sort à chaque manche",'cafcb67':"Le serveur reste éveillé tout seul, même quand personne ne joue",'8337b6e':"Trois idées d'accueil avec le dessin de la bande, au choix",'a83b04e':"Première maquette du jeu en ligne en 3D : la table au Vieux-Port, les cartes en main",
  'edc0c4e':"L'app ouverte dans Claude a elle aussi la nouvelle 3D",'939e2ae':"Règle officielle de l'étoile posée sans la connaître, Coq de feu retiré (il faisait double emploi), 3D bien plus légère, avec la même image",'cd71c2d':'-','01e66a9':'-',
  '47b8e24':"Nouveaux graphismes 3D du menu, sculptés un par un : noyer, laiton, verre, coq à vraies plumes, Marseille au soleil levant"}
 CACHE=re.compile(r'^(Tests |Atelier |Outils |Sources complètes|Mise en ligne (demandée|validée|:)|Fusion )')
@@ -54,7 +54,7 @@ def propre(s):
     s=re.sub(r'\s*\((à valider|validé|validée)[^)]*\)','',s); s=re.sub(r',? à valider par Wass','',s); s=re.sub(r'^Essai : ','',s); return s[0].upper()+s[1:]
 L=[l.strip('\n').split('\x1f') for l in subprocess.check_output(['git','log','--reverse','--format=%ct%x1f%h%x1f%s%x1f%B%x1e',BR],text=True,cwd=DEPOT).split('\x1e') if l.strip('\n')]
 for l in L: l[3]='\n'.join(x.strip() for x in re.findall(r'^Version:[ \t]*(.+)$',l[3],re.M))   # plusieurs lignes « Version: » = plusieurs phrases
-C=sorted(((D.datetime.fromtimestamp(int(a),PARIS),h[:7],(v or TITRES.get(h[:7]) or s)) for a,h,s,v in L),key=lambda x:x[0])
+C=sorted(((D.datetime.fromtimestamp(int(a),PARIS),h[:7],(TITRES.get(h[:7]) or v or s)) for a,h,s,v in L),key=lambda x:x[0])
 SEUIL,TETE=120,60; par={}; seances=0; av=None
 for t,h,s in C:
     g=None if av is None else (t-av).total_seconds()/60

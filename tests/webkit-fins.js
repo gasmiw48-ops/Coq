@@ -1,10 +1,10 @@
-// les défaites et les fêtes du gagnant dans le moteur de Safari : node webkit-fins.js mer|stade [port] [écran]
+// les défaites et les fêtes du gagnant dans le moteur de Safari : node webkit-fins.js mer|stade|panier|nuit [port] [écran]
 const fs=require('fs'), M=require('/home/claude/moteur.js'), DEC=process.argv[2]||'mer', PORT=+process.argv[3]||4461, ECR=process.argv[4]||':98';
 (async()=>{ const w=await require('/home/claude/tests/webkit')({w:393,h:760,port:PORT,ecran:ECR}); let bad=0;
   const d=M.neuf(); ['Jazil','Momo','Samy','Hamza'].forEach((x,i)=>d.joueurs.push({id:'j'+i,nom:x,couleur:M.COULEURS[i]}));
   await w.va('http://127.0.0.1:8123/manifest.webmanifest').catch(()=>{});
-  const L=DEC==='mer'?['foudre','canon','pieuvre','tourbillon','enrage','coffre','dauphins']:['tacle','civiere','var','projo','enrage','coupe','tifo'];
-  for(const k of L){ const fete=/coffre|dauphins|coupe|tifo/.test(k); await w.va('http://127.0.0.1:8123/');
+  const L=DEC==='panier'?['boule','fanny','mistral','platane','enrage','carreau','quartier']:DEC==='nuit'?['fourriere','gabian','courant','scooter','enrage','tag','mere']:DEC==='mer'?['foudre','canon','pieuvre','tourbillon','enrage','coffre','dauphins']:['tacle','civiere','var','projo','enrage','coupe','tifo'];
+  for(const k of L){ const fete=/coffre|dauphins|coupe|tifo|carreau|quartier|tag|mere/.test(k); await w.va('http://127.0.0.1:8123/');
     await w.js("localStorage.clear(); localStorage.setItem('coq:championnat:v2',arguments[0]); localStorage.setItem('coq:remise-20261225','t'); localStorage.setItem('coq:menu3d','0'); localStorage.setItem('coq:theme','aube'); localStorage.setItem('coq:theme-v2','1'); localStorage.setItem('coq:decor',arguments[1]); return 1",JSON.stringify(d),DEC); await w.va('http://127.0.0.1:8123/?'+k);
     await w.js("window.__n3Verif=true; window.__er=[]; addEventListener('error',function(e){ __er.push(String(e.message)); }); ['error','warn','info'].forEach(function(k){ var o=console[k]; console[k]=function(){ __er.push(k+' '+[].map.call(arguments,String).join(' ').slice(0,400)); o.apply(console,arguments); }; }); return 1");
     if(!await w.attend("return !!(window.__N3__&&window.__N3__.n3.tableOk)",60000)){ console.log('✗ pas de table 3D'); bad++; continue; }

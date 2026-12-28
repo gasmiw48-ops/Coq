@@ -27,13 +27,13 @@ function n3FinsVenir(sc){
 }
 function n3FinsAtelier(sc){
   var A=sc.atelier=sc.atelier||{}; A.eclair=n3Eclair(sc); A.artifice=n3Artifice(sc); A.nuages=[0,1,2].map(function(){ var m=new THREE.Mesh(n3Geo('nuage'),n3Matiere({})); m.visible=false; m.frustumCulled=false; sc.monde.add(m); return m; });
-  if(sc.stade) A.cubes=n3Cubes(sc); else if(n3DecorDe(sc)==='mer'){ A.tour=n3Entonnoir(sc); A.chateau=n3Chateau(sc); A.pieces=n3Pieces(sc); }
+  if(sc.stade) A.cubes=n3Cubes(sc); else if(sc.terre) n3ThemeAtelier(sc); else if(n3DecorDe(sc)==='mer'){ A.tour=n3Entonnoir(sc); A.chateau=n3Chateau(sc); A.pieces=n3Pieces(sc); }
 }
 /* l'ordre des histoires ne dépend que de la partie : le téléphone et le PC montrent la même */
 function n3FinsOrdre(sc,h){ var l=(sc.stade?['arbitre','ballon']:n3DecorDe(sc)==='mer'?['requin','tsunami']:[]).concat(N3_FINS[n3DecorDe(sc)]||[]), i, j, x; for(i=l.length-1;i>0;i--){ h=(h*1103515245+12345)%2147483648; j=Math.floor(h/2147483648*(i+1)); x=l[i]; l[i]=l[j]; l[j]=x; } return l; }
 
 /* combien de temps durent les fins de ces perdants */
-function n3PerduDuree(k,n){ var P=N3_PERDRE[k]; return .7+P.d+(k==='tsunami'?0:k==='foudre'?(n-1)*P.n:(n-1)*P.e); }
+function n3PerduDuree(k,n){ var P=N3_PERDRE[k]; return .7+P.d+(k==='tsunami'?0:N3_TOUS[k]?(n-1)*P.n:(n-1)*P.e); }
 /* ---------- les sons ---------- */
 function n3FinSon(n){ var i; try{ if(typeof sonAilleurs==='function'&&sonAilleurs()) return; if(typeof sonOk!=='undefined'&&!sonOk) return; reveillerAudio(); if(!audio) return;
   if(n==='gronde'){ souffle(2.4,.10); for(i=0;i<5;i++) glisse(62-i*5,34,.55,'sine',.16,i*.24+Math.random()*.1); }
@@ -48,6 +48,29 @@ function n3FinSon(n){ var i; try{ if(typeof sonAilleurs==='function'&&sonAilleur
   else if(n==='cri'){ glisse(520,1250,.16,'sawtooth',.13); glisse(1250,760,.42,'sawtooth',.13,.16); glisse(1010,620,.4,'square',.05,.18); }
   else if(n==='pic'){ note(940,.035,'square',.10); note(310,.06,'triangle',.24); souffle(.04,.20); vibrer([0,30]); }
   else if(n==='vapeur'){ souffle(.42,.15); }
+  else if(n==='roule'){ souffle(1.1,.09); for(i=0;i<9;i++) note(150+Math.random()*50,.05,'triangle',.05,i*.10); }
+  else if(n==='fer'){ [1870,2790,4160,5230].forEach(function(f,i){ note(f,.5-.08*i,'triangle',.075-.012*i); }); note(320,.09,'square',.06); souffle(.04,.25); vibrer([0,50]); }
+  else if(n==='clochette'){ [1568,2093,1568,2093].forEach(function(f,i){ note(f,.16,'triangle',.05,i*.13); }); }
+  else if(n==='bisou'){ glisse(380,1500,.10,'sine',.16); glisse(1500,520,.09,'sine',.14,.11); souffle(.05,.20,.10); }
+  else if(n==='mistral'){ souffle(2.8,.20); souffle(1.8,.16,.5); souffle(1.6,.18,1.5); glisse(210,470,1.3,'sine',.045); glisse(470,240,1.4,'sine',.045,1.3); glisse(330,690,1.0,'sine',.026,.7); }
+  else if(n==='pousse'){ glisse(90,520,.42,'triangle',.16); for(i=0;i<8;i++) souffle(.05,.10,.10+i*.05); }
+  else if(n==='craque'){ for(i=0;i<9;i++) note(130+Math.random()*190,.04,'square',.07+.02*(i%3),i*.075+Math.random()*.03); souffle(.7,.12,.1); glisse(150,58,.8,'sawtooth',.05,.15); }
+  else if(n==='moteur'){ glisse(70,108,.5,'sawtooth',.08); glisse(108,84,.9,'sawtooth',.07,.5); souffle(1.2,.07); }
+  else if(n==='klaxon'){ [0,.22].forEach(function(d){ note(392,.15,'square',.05,d); note(494,.15,'square',.05,d); }); }
+  else if(n==='frein'){ glisse(1650,980,.5,'sawtooth',.045); souffle(.45,.12); }
+  else if(n==='treuil'){ for(i=0;i<11;i++) note(300+(i%2)*70,.045,'square',.028,i*.075); glisse(130,190,.8,'sawtooth',.03); }
+  else if(n==='tampon'){ note(105,.12,'sine',.45); souffle(.06,.30); note(1200,.03,'square',.03,.02); vibrer([0,60]); }
+  else if(n==='gabian'){ [[0,980,1420],[.24,1050,1500],[.46,1020,1380],[.66,900,1240]].forEach(function(q){ glisse(q[1],q[2],.09,'sawtooth',.07,q[0]); glisse(q[2],q[1]*.8,.10,'sawtooth',.07,q[0]+.09); }); }
+  else if(n==='rot'){ glisse(150,74,.42,'sawtooth',.16); glisse(118,62,.40,'square',.05,.03); }
+  else if(n==='splat'){ souffle(.12,.34); glisse(420,110,.12,'sine',.24); }
+  else if(n==='eteint'){ glisse(240,28,1.1,'sawtooth',.10); glisse(480,40,.9,'sine',.10); }
+  else if(n==='rallume'){ glisse(40,190,.7,'sawtooth',.07); [330,440,660].forEach(function(f,i){ note(f,.16,'triangle',.05,.45+i*.09); }); }
+  else if(n==='scooter'){ glisse(120,330,.55,'sawtooth',.09); glisse(330,210,.5,'sawtooth',.07,.55); }
+  else if(n==='billes'){ for(i=0;i<10;i++) note(2600+(i%2)*700,.018,'square',.03,i*.085); }
+  else if(n==='spray'){ souffle(.52,.11); }
+  else if(n==='rideau'){ for(i=0;i<15;i++) note(210+(i%3)*46,.03,'square',.034,i*.052); souffle(.8,.12); }
+  else if(n==='cloches'){ [[0,392],[.5,523],[1.0,659],[1.5,523],[2.0,784]].forEach(function(q){ note(q[1],1.5,'sine',.13,q[0]); note(q[1]*2.4,.8,'sine',.04,q[0]); note(q[1]*.5,1.7,'sine',.09,q[0]); }); }
+  else if(n==='musette'){ var M=[[659,1],[784,1],[880,1],[988,2],[880,1],[784,3],[659,1],[587,1],[523,1],[587,2],[659,1],[494,3],[659,1],[784,1],[880,1],[988,2],[1047,1],[988,3],[880,1],[784,1],[740,1],[784,3]], x=0; M.forEach(function(q){ [0,3].forEach(function(e){ note(q[0]+e,q[1]*.17+.03,'sawtooth',.030,x); }); x+=q[1]*.185; }); for(i=0;i<12;i++){ note(i%2?98:131,.16,'triangle',.13,i*.555); [1,2].forEach(function(k){ [330,392].forEach(function(f){ note(f,.08,'sawtooth',.016,i*.555+k*.185); }); }); } }
   else if(n==='glisse'){ souffle(.85,.20); glisse(380,150,.6,'triangle',.05); }
   else if(n==='chute'){ souffle(.55,.36); glisse(120,34,.5,'sine',.42); [2100,3100,2600].forEach(function(f,i){ note(f,.14,'triangle',.035,.05+i*.05); }); vibrer([0,90]); }
   else if(n==='pinpon'){ for(i=0;i<8;i++) note(i%2?466:622,.24,'square',.034,i*.27); }
@@ -99,7 +122,7 @@ function n3Engloutir(sc,o,t,dt,a,tS,tD,tR){
   if(a<tS+tD&&t>=tS+tD){ G.position.y=o.y0-P; n3Eteindre(sc,c,false); n3PerduTrace(sc,c,true); }
   if(t>=tS+tD&&t<tR) G.position.y=o.y0-P; if(t>=tR){ var s=t-tR; u=Math.min(1,s/.42); G.position.y=o.y0-P*.72*(1-u)*(1-u)+(u<1?0:Math.exp(-(s-.42)*2.6)*.62*Math.sin((s-.42)*8.6)); G.rotation.x=Math.exp(-s*2.1)*.16*Math.sin(s*7.5); }
 }
-function n3Remettre(o){ o.L0.forEach(function(q){ q.c.G.position.y=q.y; q.c.G.rotation.x=0; q.c.G.rotation.y=q.r; q.c.J.position.set(0,TB3_S,0); q.c.J.rotation.set(0,0,0); }); }
+function n3Remettre(o){ o.L0.forEach(function(q){ q.c.G.position.y=q.y; q.c.G.rotation.x=0; q.c.G.rotation.y=q.r; q.c.J.position.set(0,TB3_S,0); q.c.J.rotation.set(0,0,0); q.c.grad.visible=true; }); }
 function n3Retenir0(o){ o.L0=o.l.map(function(c){ return {c:c,y:c.G.position.y,r:c.G.rotation.y}; }); o.y0=o.c.G.position.y; }
 
 /* ---------- le tourbillon : un vrai trou dans la mer ---------- */
@@ -348,7 +371,7 @@ Object.assign(n3PerduActes,{
 var N3_FETES={mer:['coffre','dauphins'],stade:['coupe','tifo']}, N3_FETE_S={coffre:7.2,dauphins:7.6,coupe:6.6,tifo:7.4};
 function n3Fete(sc,j){
   n3FeteStop(sc); if(!sc.finsOk||sc.lent) return; var l=N3_FETES[n3DecorDe(sc)]; if(!l) return; var h=0, id=String(sc.data.id||''), i; for(i=0;i<id.length;i++) h=(h*33+id.charCodeAt(i))%9973; var k=sc.feteVeut||l[h%l.length], c=sc.cols[j.id]; if(!c||!n3FeteActes[k]) return;
-  var o=sc.feteN={k:k,c:c,t:0,fin:function(){}}; sc.fete=N3_FETE_S[k]; var debout=sc.w/sc.h<1.15||sc.rangs>1; sc.feteHaut={coupe:1.35,dauphins:1.2,tifo:debout?3.1:1.1}[k]||0; sc.feteLarge=debout&&(k==='coffre'||k==='dauphins'); try{ n3FeteActes[k](sc,o); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); sc.fete=0; }
+  var o=sc.feteN={k:k,c:c,t:0,fin:function(){}}; sc.fete=N3_FETE_S[k]; var debout=sc.w/sc.h<1.15||sc.rangs>1; sc.feteHaut={coupe:1.35,dauphins:1.2,tifo:debout?3.1:1.1,tag:debout?3.3:2.2,mere:1.6,quartier:1.4}[k]||0; sc.feteLarge=debout&&(k==='coffre'||k==='dauphins'||k==='quartier'||k==='carreau'); try{ n3FeteActes[k](sc,o); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); sc.fete=0; }
 }
 function n3FeteStop(sc){ var o=sc.feteN; if(!o) return; sc.feteN=null; sc.feteHaut=0; sc.feteLarge=false; try{ o.fin(); }catch(e){} }
 function n3PasFete(sc,dt,T){ var o=sc.feteN, a; if(sc.atelier&&sc.atelier.artifice) sc.atelier.artifice.pas(dt); if(!o) return; a=o.t; o.t+=dt; try{ o.pas(o.t,dt,a); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); } }

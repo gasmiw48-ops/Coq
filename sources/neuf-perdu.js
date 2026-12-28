@@ -7,6 +7,7 @@
    là, la jauge explose comme avant : rien ne casse.
    Le choix ne dépend que de la partie : l'écran copié sur le PC montre la même chose.
    ============================================================ */
+var N3_TOUS={tsunami:1,foudre:1};   /* celles qui prennent tous les perdants d'un coup */
 var N3_PERDRE={arbitre:{d:4.7,e:4.5},ballon:{d:3.1,e:1.25},requin:{d:4.7,e:4.6},tsunami:{d:4.9,e:4.9}};
 function n3PerduPret(){ return !!(N3.f&&N3.f.requin&&N3.f.ballon&&N3.f.arb_tenue&&N3.f.carton&&N3.f.algues); }
 function n3ChargerPerdu(){ return N3.perdu||(N3.perdu=n3Paquet('perdu.bin').then(function(){ return true; },function(){ N3.perdu=null; return false; })); }
@@ -34,7 +35,7 @@ function n3PerduFinir(sc,o){ sc.perdus=sc.perdus.filter(function(x){ return x!==
 function n3PasPerdu(sc,dt,T){
   var F=sc.perduF, K=sc.perduK; if(!sc.perdus) sc.perdus=[];
   if(F&&F.length&&T>=(sc.perduT||0)){
-    if(!K) K=sc.stade?'ballon':'requin'; var P=N3_PERDRE[K], tous=K==='tsunami'||K==='foudre';
+    if(!K) K=sc.stade?'ballon':'requin'; var P=N3_PERDRE[K], tous=!!N3_TOUS[K];
     if(!tous||F.length>=(sc.perduN||1)||T>sc.perduT0+3.2){ var l=tous?F.splice(0):[F.shift()], o={k:K,l:l,t:0,c:l[0]}; sc.perduT=T+P.e; sc.drame=l[0].id; sc.perdus.push(o); n3PerduActes[K](sc,o); }
   }
   sc.perdus.slice().forEach(function(o){ var a=o.t; o.t+=dt; try{ o.pas(o.t,dt,a); }catch(e){ if(window.console) console.warn('fin de partie 3D',e); o.l.forEach(function(c){ if(!c.mort) tb3Boum(sc,c); c.vif=false; }); o.t=99; } if(o.t>=(o.d||N3_PERDRE[o.k].d+(o.k==='ballon'?1.2:0))){ o.l.forEach(function(c){ c.vif=false; }); n3PerduFinir(sc,o); } });
