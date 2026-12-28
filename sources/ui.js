@@ -3762,7 +3762,7 @@ function vueReglages(){
             :'<button class="btn xs danger" data-supj2="'+j.id+'">Retirer</button>')+'</div>';
   }).join('');
   var nbChamps=lireListe().ids.length||1;
-  return reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
+  return cpReglagesHTML()+reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
     +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
       +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
     +reglagesMenu3DHTML()+reglagesNeuf3DHTML()

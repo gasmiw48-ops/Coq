@@ -180,12 +180,19 @@ function saAdvPlacerHaut(sc,A,p){
 }
 /* le tapis de lumière suit le nombre de cartes */
 function saTapisPlacer(sc,ch,t){ var n=Math.max(1,ch.n||4), e=ch.e, pas=ch.pas, lg=ch.long||3*ch.pas; if(n>4||ch.long) pas=Math.min(pas,n>1?lg/(n-1):pas); var l=(n-1)*pas+.45*e+.22, h=.65*e+.22; t.material.uniforms.t.value.set(l,h); t.scale.set(1,1,1); t.position.x=ch.x; t.position.z=ch.z; t.rotation.z=ch.a; }
-/* la plaque : le nom à gauche, les points à droite */
+/* une photo de profil, prête à dessiner ; elle se charge une fois, puis la table se remet à jour */
+function saImagePhoto(u){
+  if(!u) return null; var P=SA.photos||(SA.photos={}), p=P[u]; if(p) return p.ok?p.im:null; p=P[u]={im:new Image(),ok:false}; p.im.crossOrigin='anonymous';
+  p.im.onload=function(){ p.ok=true; if(N3.sSalle&&EL.etat) saSync(EL.etat,EL.moi); }; p.im.src=u; return null;
+}
+/* la plaque : la photo, le nom à gauche, les points à droite */
 function saEcrireHaut(A,j,o){
-  o.appel=!!(EL.presents&&EL.presents[j.id]); var cle=[j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent,o.appel].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
+  o.appel=!!(EL.presents&&EL.presents[j.id]); var ph=saImagePhoto(j.photo), cle=[ph?j.photo:'',j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent,o.appel].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
   var x=t.getContext('2d'), p='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif', d=o.cousin?'':o.parti?'parti':o.mort?'éliminé':String(o.pts), tl=o.mort?88:150, w; x.clearRect(0,0,680,210); x.textBaseline='middle'; x.textAlign='right'; x.fillStyle=o.mort?'#E9A79C':'#FFC95C'; x.font='800 condensed '+tl+'px '+p; w=x.measureText(d).width; x.fillText(d,654,112);
-  var place=680-26-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
-  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,26,sous?80:112); if(o.appel){ x.beginPath(); x.arc(26+x.measureText(j.nom).width+24,sous?46:70,15,0,7); x.fillStyle='#5BE37A'; x.fill(); } if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,28,164); } A.texH.needsUpdate=true;
+  /* la photo du compte, dans un rond à la couleur du joueur */
+  var g=26; if(ph){ g=198; x.save(); x.beginPath(); x.arc(100,105,80,0,7); x.fillStyle=j.coul||'#FFC95C'; x.fill(); x.beginPath(); x.arc(100,105,72,0,7); x.clip(); x.globalAlpha=o.mort?.45:1; x.drawImage(ph,28,33,144,144); x.restore(); }
+  var place=680-g-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
+  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,g,sous?80:112); if(o.appel){ x.beginPath(); x.arc(g+x.measureText(j.nom).width+24,sous?46:70,15,0,7); x.fillStyle='#5BE37A'; x.fill(); } if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,g+2,164); } A.texH.needsUpdate=true;
 }
 
 function saDetailsHaut(sc){ var v=sc.vueH; if(!v||!sc.w) return; var p=v.pxu*Math.min(sc.d||1,1.5); Object.keys(sc.adv).forEach(function(k){ var A=sc.adv[k]; if(!A.S) return; n3Assortir(A.coq.peau,'coq_corps',p*A.S*.62); n3Assortir(A.echarpe,'sa_echarpe',p*A.S*.62); }); }

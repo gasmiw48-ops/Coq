@@ -4281,6 +4281,162 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 @media (prefers-reduced-motion:reduce){#enligne.salle .appel-sonne{animation:none}}
 .sa-moi-p.parle img{border-color:#5BE37A;box-shadow:0 0 0 3px rgba(91,227,122,.55),0 3px 8px rgba(0,0,0,.4)}
 
+/* ============================================================
+   LES COMPTES
+   ============================================================ */
+/* mon compte à la place de « ton prénom » */
+#enligne .cp-carte{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:11px 16px 11px 11px;border:1px solid var(--el-bord);border-radius:20px;background:var(--el-carte);color:var(--el-creme);text-align:left;font-family:var(--ui,system-ui)}
+.cp-carte img{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#26305A;box-shadow:0 0 0 2.5px var(--el-or)}
+.cp-carte span{display:grid;gap:3px;min-width:0}
+.cp-carte b{font-size:19px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-carte small{font-size:14px;color:var(--el-gris)}
+.cp-carte em{font-style:normal;font-weight:700;font-size:14.5px;color:#FFD98A}
+.cp-xp,.cp-barre{display:block;height:7px;border-radius:9px;background:#0B1022;overflow:hidden}
+.cp-xp u,.cp-barre u{display:block;height:100%;border-radius:9px;background:var(--el-or,#F5B841)}
+/* le coin en haut à droite */
+#enligne .cp-coin{position:absolute;z-index:2;right:max(14px,env(safe-area-inset-right,0px));top:calc(max(14px,env(safe-area-inset-top,0px)));min-height:44px;padding:0 17px;border-radius:999px;border:1px solid var(--el-bord);background:rgba(14,19,38,.72);color:var(--el-creme);font:700 15px var(--ui,system-ui)}
+#enligne .cp-coin.photo{width:50px;height:50px;padding:0;border:0;background:none}
+.ea-hero .cp-coin.photo img{width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px var(--el-or),0 4px 14px rgba(12,10,40,.5)}
+/* pas encore de compte */
+.cp-prop{display:grid;gap:12px;padding:16px;border-radius:20px;background:var(--el-carte);border:1px solid var(--el-bord)}
+.cp-prop p{margin:0;font-size:15.5px;line-height:1.42;color:var(--el-gris)}
+.cp-prop p b{color:var(--el-creme)}
+.cp-prop>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#enligne .cp-prop .el-btn{padding:0 8px;font-size:15.5px}
+/* mes potes */
+.cp-amis{min-width:0}
+.ea-corps .cp-amis .el-lab{margin:4px 0 9px!important}
+.cp-file{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:4px 14px 6px;scroll-snap-type:x proximity}
+.cp-file::-webkit-scrollbar{display:none}
+#enligne .cp-tete{flex:none;display:grid;justify-items:center;gap:2px;width:86px;padding:2px 2px 4px;border:0;background:none;color:var(--el-creme);font-family:var(--ui,system-ui);scroll-snap-align:start}
+.cp-tete span{position:relative;display:grid;place-items:center;width:58px;height:58px;margin-bottom:4px;border-radius:50%;background:#26305A;font-weight:700}
+.cp-tete img{width:58px;height:58px;border-radius:50%;object-fit:cover;opacity:.55;filter:saturate(.6)}
+.cp-tete.la img{opacity:1;filter:none;box-shadow:0 0 0 2.5px #5BE37A}
+.cp-tete.la span::after{content:"";position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;background:#5BE37A;box-shadow:0 0 0 3px #10162F}
+.cp-tete b{max-width:100%;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-tete small{font-size:12.5px;line-height:1.2;color:var(--el-gris);text-align:center}
+.cp-tete.la small{color:#9FE9B2}
+.cp-seul{margin:2px 0;font-size:14.5px;line-height:1.45;color:var(--el-gris)}
+#enligne .cp-seul button{display:inline;padding:0;border:0;background:none;color:#FFD98A;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* inviter, dans le salon */
+.cp-inviter ul,.cp-liste,.cp-contre,.cp-der{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.cp-inviter li,.cp-liste li,.cp-contre li{display:flex;align-items:center;gap:12px;min-width:0}
+.cp-inviter li img,.cp-liste li img,.cp-contre li img{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;background:#26305A}
+.cp-inviter li img,.cp-liste li img.la{box-shadow:0 0 0 2.5px #5BE37A}
+.cp-inviter li span,.cp-liste li span,.cp-contre li span{flex:1;display:grid;min-width:0}
+.cp-inviter li b,.cp-liste li b,.cp-contre li b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-inviter li small,.cp-liste li small,.cp-contre li small{font-size:13.5px;color:#C3C6D6}
+#enligne .cp-inviter .el-btn{width:auto;margin:0;min-width:96px}
+.cp-inviter .el-aide{margin:0}
+/* une invitation arrive : elle passe devant tout, où qu'on soit dans l'app */
+#cp-inv{position:fixed;z-index:9600;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(max(12px,env(safe-area-inset-top,0px)));max-width:440px;margin:0 auto;display:grid;grid-template-columns:54px 1fr;gap:10px 13px;align-items:center;padding:13px;border-radius:22px;background:#1A2240;border:1px solid rgba(255,232,190,.28);box-shadow:0 18px 50px rgba(0,0,0,.55);color:#F6EEDF;font-family:var(--ui,system-ui);animation:cp-inv .5s cubic-bezier(.2,1.2,.4,1) both}
+#cp-inv img{width:54px;height:54px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #F5B841}
+#cp-inv p{margin:0;font-size:17px;line-height:1.3}
+#cp-inv button{min-height:48px;border:0;border-radius:14px;font:700 16px var(--ui,system-ui);background:#26305A;color:#F6EEDF}
+#cp-inv button[data-inv=oui]{grid-column:1/-1;background:#E8483A;color:#fff}
+#cp-inv button[data-inv=non]{grid-column:1/-1;min-height:42px;background:none;color:#C3C6D6}
+@keyframes cp-inv{from{transform:translateY(-130%)}}
+
+/* ---------- la feuille ---------- */
+#compte{--el-nuit:#0E1326;--el-carte:#1A2240;--el-bord:rgba(255,232,190,.16);--el-creme:#F6EEDF;--el-gris:#C3C6D6;--el-or:#F5B841;--el-corail:#E8483A;position:fixed;inset:0;z-index:9400;display:grid;align-items:end;justify-items:center;background:rgba(6,8,22,.66);animation:cp-fond .2s both;color:var(--el-creme);font-family:var(--ui,system-ui)}
+.cp-feuille{display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(var(--vh,100dvh) - 34px - env(safe-area-inset-top,0px));border-radius:28px 28px 0 0;background:linear-gradient(180deg,#1B2346,#10152E 340px);box-shadow:0 -1px 0 rgba(255,232,190,.18),0 -20px 60px rgba(0,0,0,.5);outline:0;animation:cp-monte .34s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cp-fond{from{opacity:0}} @keyframes cp-monte{from{transform:translateY(60px);opacity:0}}
+.cp-feuille header{flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:10px;align-items:center;padding:14px 14px 6px}
+.cp-feuille header h2{margin:0;color:var(--el-creme);background:none;-webkit-text-fill-color:currentColor;letter-spacing:0;font-family:var(--disp,'Bricolage Grotesque',system-ui);font-weight:800;font-size:23px;line-height:1.1;text-align:center;text-wrap:balance}
+#compte .el-x{justify-self:start;white-space:nowrap;min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--el-bord);background:rgba(14,19,38,.72);color:var(--el-creme);font:700 15px var(--ui,system-ui)}
+#compte .el-x:last-child{justify-self:end}
+.cp-corps{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.cp-feuille form{display:grid;gap:14px}
+#compte .el-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:0;padding:0 16px;box-sizing:border-box;border:1px solid var(--el-bord);border-radius:15px;background:#26305A;color:var(--el-creme);font:700 16px var(--ui,system-ui);text-align:center}
+#compte .el-btn.prim{background:var(--el-corail);border-color:transparent;color:#fff;box-shadow:0 4px 0 #A82D22}
+#compte .el-btn.prim:active{transform:translateY(3px);box-shadow:0 1px 0 #A82D22}
+#compte .el-btn.gros{min-height:58px;font-size:18.5px}
+#compte .el-btn.or{background:rgba(245,184,65,.17);border-color:var(--el-or);color:#FFD98A}
+#compte .el-btn.petit{width:auto;min-height:42px;font-size:14.5px;padding:0 14px}
+#compte .el-btn:disabled{background:#262D4C;border-color:transparent;color:#9BA1B8;box-shadow:none}
+#compte button:focus-visible,#compte input:focus-visible,#compte [tabindex]:focus-visible,#compte label:focus-within{outline:3px solid var(--el-or);outline-offset:2px}
+.cp-feuille:focus{outline:0!important}
+.cp-champ{display:grid;gap:7px}
+.cp-champ label{font-size:15px;font-weight:700;color:var(--el-gris)}
+.cp-champ>div{position:relative}
+.cp-champ input{width:100%;height:54px;box-sizing:border-box;padding:0 16px;border-radius:15px;border:1px solid var(--el-bord);background:#0B1022;color:var(--el-creme);font:700 18px var(--ui,system-ui)}
+.cp-champ input[type=password],.cp-champ div:has(.cp-oeil) input{padding-right:84px}
+.cp-champ input::placeholder{color:#7D84A0;font-weight:400}
+.cp-oeil{position:absolute;right:6px;top:6px;height:42px;padding:0 13px;border:0;border-radius:11px;background:#1A2240;color:#FFD98A;font:700 14.5px var(--ui,system-ui)}
+.cp-champ p{margin:0;font-size:14px;line-height:1.35;color:var(--el-gris)}
+.cp-champ p:empty{display:none}
+.cp-champ.faute input{border-color:var(--el-corail);box-shadow:0 0 0 3px rgba(232,72,58,.35)}
+.cp-champ.faute p,.cp-err{color:#FFB3A6;font-weight:700}
+.cp-err{margin:0;font-size:15px;text-align:center}
+.cp-bas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin-top:12px}
+.cp-lien{min-height:44px;padding:0 4px;border:0;background:none;color:#FFD98A;font:700 15.5px var(--ui,system-ui);text-decoration:underline;text-decoration-color:rgba(255,217,138,.45);text-underline-offset:4px}
+.cp-info{margin:10px 0 0;font-size:13.5px;line-height:1.4;text-align:center;color:#A9AEC6}
+.cp-dit{margin:0 0 14px;font-size:15.5px;line-height:1.45;color:var(--el-gris)}
+.cp-dit.vide{text-align:center;padding:12px 10px;margin:14px 0 0;border-radius:16px;background:rgba(11,16,34,.55)}
+/* la photo, en grand : c'est elle qu'on reconnaît à la table */
+.cp-ph{justify-self:center;display:grid;justify-items:center;gap:10px;padding:0;border:0;background:none;color:#FFD98A;font:700 15px var(--ui,system-ui)}
+.cp-ph img{width:118px;height:118px;border-radius:50%;object-fit:cover;background:#26305A;box-shadow:0 0 0 4px #10152E,0 0 0 7px var(--el-or),0 14px 34px rgba(0,0,0,.45)}
+.cp-ph.la img{box-shadow:0 0 0 4px #10152E,0 0 0 7px #5BE37A,0 14px 34px rgba(0,0,0,.45)}
+.cp-haut{display:grid;justify-items:center;gap:6px;padding:10px 0 4px;text-align:center}
+.cp-haut h3{margin:12px 0 0;color:var(--el-creme);background:none;-webkit-text-fill-color:currentColor;font-family:var(--disp,'Bricolage Grotesque',system-ui);font-weight:800;font-size:34px;line-height:1}
+.cp-haut p{margin:0;font-size:16px;font-weight:700;color:#FFD98A}
+.cp-haut .cp-barre{width:min(260px,74%);height:10px;margin-top:5px}
+.cp-haut small{font-size:14px;color:var(--el-gris);font-variant-numeric:tabular-nums}
+.cp-haut em{font-style:normal;font-weight:700;font-size:14.5px;color:#9FE9B2}
+.cp-corps>.el-btn{margin-top:14px!important}
+.cp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:20px 0 0}
+.cp-stats div{display:flex;flex-direction:column;gap:2px;padding:12px 8px 11px;border-radius:17px;background:#1C2547;text-align:center}
+.cp-stats dt{order:2;font-size:13px;line-height:1.2;color:var(--el-creme)}
+.cp-stats dd{order:1;margin:0;font-family:var(--disp,'Bricolage Grotesque',system-ui);font-weight:800;font-size:24px;line-height:1.05;color:#FFD98A;font-variant-numeric:tabular-nums}
+.cp-stats small{order:3;font-size:12px;line-height:1.2;color:#A9AEC6}
+.cp-corps h4{margin:24px 0 10px;font-size:16.5px;font-weight:700}
+.cp-contre li,.cp-liste li{padding:9px 12px 9px 9px;border-radius:17px;background:#1C2547}
+.cp-contre [role=button],.cp-liste [role=button]{cursor:pointer}
+.cp-contre em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#FFD98A}
+.cp-der{gap:0!important}
+.cp-der li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid rgba(255,232,190,.1)}
+.cp-der li:first-child{border:0}
+.cp-der b{font-size:18px} .cp-der b small{font-weight:400;font-size:13.5px;color:#A9AEC6}
+.cp-der span{display:grid;font-size:15.5px} .cp-der span small{font-size:13.5px;color:#A9AEC6}
+.cp-der em{font-style:normal;font-weight:700;font-size:15px;color:#9FE9B2;font-variant-numeric:tabular-nums}
+.cp-regl{display:grid;margin-top:24px;border-radius:19px;background:#1C2547;overflow:hidden}
+.cp-regl button{min-height:52px;padding:0 17px;border:0;border-top:1px solid rgba(255,232,190,.09);background:none;color:var(--el-creme);font:600 16px var(--ui,system-ui);text-align:left}
+.cp-regl button:first-child{border:0}
+.cp-regl [data-cp=supprimer]{color:#FFA99B}
+.cp-attend{display:grid;place-items:center;min-height:150px}
+.cp-attend i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,232,190,.18);border-top-color:var(--el-or);animation:cp-tour .8s linear infinite}
+@keyframes cp-tour{to{transform:rotate(1turn)}}
+/* cadrer la photo dans le rond */
+.cp-cadre{display:grid;justify-items:center;gap:12px;padding:8px 0 14px}
+.cp-cadre canvas,.cp-cadre .cp-vide{width:min(280px,72vw);height:min(280px,72vw);border-radius:50%;object-fit:cover;background:#26305A;box-shadow:0 0 0 5px #10152E,0 0 0 9px var(--el-or)}
+.cp-cadre canvas{touch-action:none;cursor:grab}
+.cp-cadre .cp-dit{margin:10px 0 0}
+.cp-zoom{display:flex;align-items:center;gap:14px;width:min(320px,100%);font-weight:700;color:var(--el-gris)}
+.cp-zoom input{flex:1;height:34px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none}
+.cp-zoom input::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:#0B1022}
+.cp-zoom input::-moz-range-track{height:8px;border-radius:9px;background:#0B1022}
+.cp-zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#F5B841;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.cp-zoom input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#F5B841}
+.cp-deux{display:flex;gap:10px}
+#compte .cp-deux .el-btn{flex:1;position:relative;overflow:hidden}
+.cp-deux input[type=file]{position:absolute;inset:0;opacity:0;font-size:60px;cursor:pointer}
+/* le chef */
+.cp-code{display:grid;justify-items:center;gap:8px;margin:0 0 16px;padding:18px;border-radius:21px;background:#0B1022;border:1px solid var(--el-or)}
+.cp-code p{margin:0;font-size:16px}
+.cp-code strong{font-family:var(--disp,'Bricolage Grotesque',system-ui);font-weight:800;font-size:46px;line-height:1;letter-spacing:.03em;color:#FFD98A;font-variant-numeric:tabular-nums}
+.cp-liste li{flex-wrap:wrap}
+/* les photos à la table, dans le chat et à la fin */
+.ch-m.photo{position:relative;margin-left:38px}
+.ch-m.photo img{position:absolute;left:-38px;bottom:0;width:31px;height:31px;border-radius:50%;object-fit:cover}
+#enligne .eb-roi.photo{border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--el-or)}
+.cp-regl-app{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.cp-regl-app img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+.cp-regl-app p{margin:0;line-height:1.35}
+body.cp-ouvert{overflow:hidden}
+@media (min-width:700px),(max-height:480px){ #compte{align-items:center} .cp-feuille{border-radius:28px;max-height:min(860px,calc(var(--vh,100dvh) - 24px))} .cp-inviter ul{grid-template-columns:1fr 1fr} #cp-inv{left:auto;right:24px;top:24px;width:400px} }
+@media (max-width:350px){ .cp-stats{grid-template-columns:1fr 1fr} .cp-prop>div{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ #compte,.cp-feuille,#cp-inv{animation:none} }
+
 
 /* ============================================================
    PASSER AU SUIVANT SANS TOUCHER : l'écoute, le coq, le grand bouton
@@ -9598,7 +9754,7 @@ function vueReglages(){
             :'<button class="btn xs danger" data-supj2="'+j.id+'">Retirer</button>')+'</div>';
   }).join('');
   var nbChamps=lireListe().ids.length||1;
-  return reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
+  return cpReglagesHTML()+reglagesSyncHTML()+bandeHTML()+reglagesBackupHTML()+reglagesInstallHTML()
     +bloc('<div class="switch"><span>\u26A1 Animations rapides<br><span style="font-size:12.5px;color:var(--dim2)">roue et machines à sous 2 à 3 fois plus courtes</span></span>'
       +'<button class="tog '+(rapide()?'on':'')+'" data-rapide="1"><i></i></button></div>')
     +reglagesMenu3DHTML()+reglagesNeuf3DHTML()
@@ -15262,6 +15418,13 @@ function coqNouvelEtat(code,hote,nom){
     pouvoir:null,coq:null,bloques:{},prets:{},choix:[],vus:{},fenetre:null,interdit:false,
     historique:[],journal:[],folk:null,bilan:null,gagnant:null,maj:Date.now()};
 }
+/* son compte : l'identifiant et la photo, vérifiés par le serveur ; sa couleur, si personne ne l'a à cette table */
+function coqCompteDe(et,j,c){
+  if(!j||!c) return; j.cid=c.id; if(c.photo) j.photo=c.photo; else delete j.photo;
+  if(c.coul&&et.phase==='salon'&&COQ_COULEURS.indexOf(c.coul)>=0&&!et.joueurs.some(function(x){ return x!==j&&x.coul===c.coul; })) j.coul=c.coul;
+}
+/* collages réussis et ratés de chacun, pour les stats des comptes */
+function coqCompteur(et,id,k,n){ var c=et.cpt=et.cpt||{}, l=c[id]=c[id]||[0,0]; l[k]=Math.max(0,l[k]+(n||1)); }
 function coqJ(et,id){ for(var i=0;i<et.joueurs.length;i++) if(et.joueurs[i].id===id) return et.joueurs[i]; return null; }
 function coqNom(et,id){ var j=coqJ(et,id); return j?j.nom:id===COQ_COUSIN?'le cousin du bled':'?'; }
 /* « de Samy », « d’Ana », « du cousin » */
@@ -15570,7 +15733,7 @@ function coqOuvrir(et,maintenant){
   var c=et.regles.mode==='championnat'&&et.regles.champ, s=c?(c.partie===2&&c.ouvreur&&coqJ(et,c.ouvreur)?{id:c.ouvreur,v:-c.bonus,serie:1}:null):coqSuite(et,maintenant), l=et.joueurs.map(function(j){ return j.id; }); et.bonus=null; et.sort=null;
   /* une carte porte-bonheur chacun, pour toute la partie */
   var cb=coqMelanger(COQ_RANGS.slice()); et.chances={}; l.forEach(function(id,i){ et.chances[id]=cb[i%cb.length]; }); et.payer={};
-  et.debutLe=maintenant; et.pid='el'+et.code+Math.floor(maintenant/1000).toString(36);   /* le même nom de partie sur tous les téléphones : elle ne compte qu'une fois */
+  et.cpt={}; et.debutLe=maintenant; et.pid='el'+et.code+Math.floor(maintenant/1000).toString(36);   /* le même nom de partie sur tous les téléphones : elle ne compte qu'une fois */
   if(s){ et.premier=s.id; et.bonus={id:s.id,v:s.v,serie:s.serie,n:1+coqHasard(1e9)}; coqJ(et,s.id).score=s.v; return c?coqNom(et,s.id)+' a gagné la partie 1 : il ouvre la partie 2'+(s.v?', à −'+Math.abs(s.v):'')+'.':'On enchaîne : '+coqNom(et,s.id)+' commence, à −'+Math.abs(s.v)+'.'; }
   var a=l.filter(function(x){ return x!==et.ouvreur; }); if(!a.length) a=l; et.premier=et.ouvreur=a[coqHasard(a.length)]; et.sort={id:et.premier,n:1+coqHasard(1e9)};
   return '🎲 Tirage au sort : '+coqNom(et,et.premier)+' commence.';
@@ -15699,12 +15862,12 @@ function agirCoq(et0,moi,a,maintenant){
   case 'rejoindre':
     if(!et.vx) et.vx=coqSecret();
     a.nom=String(a.nom||'').trim().slice(0,16);
-    if(j){ if(j.parti) return non('Tu as quitté cette partie. Attends la prochaine.'); if(a.nom&&a.nom!==j.nom) j.nom=a.nom; return oui(); }
+    if(j){ if(j.parti) return non('Tu as quitté cette partie. Attends la prochaine.'); if(a.nom&&a.nom!==j.nom&&!et.joueurs.some(function(x){ return x!==j&&x.nom.toLowerCase()===a.nom.toLowerCase(); })) j.nom=a.nom; coqCompteDe(et,j,a.compte); return oui(); }
     if(et.phase!=='salon') return non('La partie a déjà commencé.');
     if(et.joueurs.length>=COQ_MAX) return non('La table est pleine ('+COQ_MAX+' joueurs).');
     var pris=et.joueurs.map(function(x){ return x.coul; }), nom0=a.nom||'Joueur', noms=et.joueurs.map(function(x){ return x.nom.toLowerCase(); }), nk=2; a.nom=nom0; while(noms.indexOf(a.nom.toLowerCase())>=0) a.nom=nom0.slice(0,13)+' '+nk++; /* le même prénom deux fois : Samy, puis Samy 2 */
     et.joueurs.push({id:moi,nom:a.nom,coul:COQ_COULEURS.filter(function(c){ return pris.indexOf(c)<0; })[0]||'#fff',score:0,elimine:false});
-    coqLog(et,a.nom+' rejoint la table.','info');
+    coqCompteDe(et,coqJ(et,moi),a.compte); coqLog(et,a.nom+' rejoint la table.','info');
     return oui();
 
   case 'nom':   /* je corrige mon prénom, avant la partie */
@@ -16141,6 +16304,7 @@ function coqPouvoirAction(et,moi,a,oui,non){
 function coqRate(et,moi,s,carte,tard,oui){
   var ar=et.arme&&et.arme[moi], grat=!tard&&ar&&ar.ame, nb=tard||grat?0:coqA(et,'colleplus')||coqA(et,'collerisque')?2:COQ_PENALITE, pen=nb?coqPenalite(et,moi,nb):''; if(grat) ar.ame--;
   et.geste={n:((et.geste&&et.geste.n)||0)+1,par:moi,j:s.j,i:s.i,u:carte.u,tard:!!tard};
+  if(!tard) coqCompteur(et,moi,1);
   coqLog(et,(tard?'⏳ '+coqNom(et,moi)+' a voulu coller, trop tard.':'❌ '+coqNom(et,moi)+' a voulu coller, ce n’était pas la bonne carte.')+(grat?' Son raisin bonbon l’excuse.':pen),tard?'tard':'rate');
   return oui();
 }
@@ -16170,7 +16334,7 @@ function coqColler(et,moi,a,maintenant,oui,non){
     var q=et.defausse.map(function(c){ return c.u; }).lastIndexOf(a.sur), vise=et.defausse[q], cv=et.couverte;
     if(vise&&cv&&cv.u===a.sur&&cv.ouvert&&maintenant-cv.h<COQ_FENETRE_EGALITE&&!COQ_FIG[carte.r]&&!COQ_FIG[vise.r]&&carte.r!=='J'&&carte.r!=='E'&&!coqCollable(et,carte,vise)){
       coqSortir(et,moi,s,a.donner); et.defausse.splice(q+1,0,carte); et.couverte=null;
-      coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+' juste à temps !','colle'); return oui();
+      coqCompteur(et,moi,0); coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+' juste à temps !','colle'); return oui();
     }
     return non('Trop tard : une autre carte est tombée.');
   }
@@ -16187,7 +16351,7 @@ function coqColler(et,moi,a,maintenant,oui,non){
   coqPoser(et,carte,moi,maintenant);
   /* la fenêtre des figures reste celle de la carte d'origine */
   if(fenetreAvant&&(COQ_FIG[carte.r]||carte.r==='J')) et.fenetre=fenetreAvant;
-  coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+(s.j!==moi?' '+coqDe(et,s.j)+' et lui donne une carte':'')+' !','colle');
+  coqCompteur(et,moi,0); coqLog(et,'✋ '+coqNom(et,moi)+' colle '+coqNomCarte(carte)+(s.j!==moi?' '+coqDe(et,s.j)+' et lui donne une carte':'')+' !','colle');
   if(et.folk&&et.folk.bombe&&et.folk.bombe.id===moi) et.folk.bombe.libre=true;   /* il a collé : il peut passer la bombe */
   coqSoin(et,moi,'colle'); if(s.j!==moi) coqSoin(et,s.j,'collemoi'); if(avc&&avc.r===carte.r) coqSoin(et,moi,'doublon');
   /* le joker collé devient tout seul la figure qu'il couvre ; sur un joker dont la figure n'est pas encore choisie, il attend et prendra la même */
@@ -16392,7 +16556,7 @@ function coqRoleAction(et,moi,a,maintenant,oui,non){
     var mp=et.mains[d.par], mj=et.mains[d.j]; if(!mp||!mj||(d.g&&(!mj[d.i]||mj[d.i].u!==d.g.u))||(!d.g&&mj[d.i])) return non('Trop tard : les cartes ont déjà bougé.');
     var P=et.pouvoir&&et.pouvoir.carte&&et.pouvoir.carte.u===d.c.u, F=(et.file||[]).some(function(p){ return p.carte&&p.carte.u===d.c.u; }); if(d.pv&&!P&&!F) return non('Trop tard : son pouvoir est déjà parti.'); if(P&&et.pouvoir.fait) return non('Trop tard : son pouvoir est déjà parti.');
     et.defausse.pop(); f.fait[k]=true; et.interdit=false; et.fenetre=d.fen||null; et.couverte=null; if(d.g){ while(mp.length<=d.k) mp.push(null); if(mp[d.k]){ var libre=mp.findIndex(function(x){ return !x; }); d.k=libre<0?mp.length:libre; } mp[d.k]=mj[d.i]; }   /* sa place a pu être reprise par une carte de pénalité */ while(mj.length<=d.i) mj.push(null); mj[d.i]=d.c; delete d.c.f; et.dc=null; et.file=(et.file||[]).filter(function(p){ return !(p.carte&&p.carte.u===d.c.u); });
-    coqLog(et,'\u2696\uFE0F Objection ! L’avocat '+coqNom(et,moi)+' annule le collage '+coqDe(et,d.par)+'.','folk'); if(P) coqFinPouvoir(et); return oui();
+    coqCompteur(et,d.par,0,-1); coqLog(et,'\u2696\uFE0F Objection ! L’avocat '+coqNom(et,moi)+' annule le collage '+coqDe(et,d.par)+'.','folk'); if(P) coqFinPouvoir(et); return oui();
   }
   return non('');
 }
@@ -16621,7 +16785,7 @@ function elCle(){ var c=EL.cle||elLS('coq:el:cle'); if(!c||c.length<20){ c=elHex
 /* mon canal privé : le serveur fait le même calcul, personne d'autre ne connaît ce nom */
 function elCanal(code){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode('coq:'+EL.moi+':'+elCle())).then(function(b){ return 'coq-'+code+'-'+elHexa(b).slice(0,32); }); }
 /* toujours à Paris, à côté de la base : les réponses reviennent vite */
-function sbTable(q){ q.moi=EL.moi; q.cle=elCle(); var t0=Date.now(); return sbFetch('/functions/v1/'+SB_TABLE+'?forceFunctionRegion=eu-west-3',q).then(function(r){ r=r||{}; elHeure(r.maintenant,t0); return r; }); }
+function sbTable(q){ q.moi=EL.moi; q.cle=elCle(); var t0=Date.now(); if(CP.moi&&(q.a==='creer'||q.action&&q.action.type==='rejoindre')) q.jeton=cpJeton(); /* je m'assois avec mon compte : le serveur vérifie */ return sbFetch('/functions/v1/'+SB_TABLE+'?forceFunctionRegion=eu-west-3',q).then(function(r){ r=r||{}; elHeure(r.maintenant,t0); return r; }); }
 /* l'heure du serveur : le même chrono pour tout le monde, même si un téléphone n'est pas à l'heure. L'échange le plus rapide est le plus juste. */
 function elHeure(m,t0){ if(!m||!t0) return; var t1=Date.now(), k=t1-t0; if(EL.decalK===undefined||k<=EL.decalK+25){ EL.decal=m-(t0+t1)/2; EL.decalK=k; } else EL.decalK+=5; }
 function elMaintenant(){ return Date.now()+(EL.robots?0:EL.decal||0); }
@@ -16699,12 +16863,12 @@ var EL={ouvert:false,code:null,etat:null,version:0,moi:null,stop:null,sel:null,e
   depart:null,erreur:null,direct:false,vueRegles:false,dernierLog:0,
   chat:[],chatMax:0,chatOuvert:false,nonLus:0,chatStop:null,sig:null,presents:{}};
 function elMoi(){
-  var p=elParam('moi'); if(p) return p;
+  var p=elParam('moi'); if(p) return p; if(CP.moi) return CP.moi.siege;   /* ma place est la même sur tous mes téléphones */
   var id=elLS('coq:el:id');
   if(!id){ id='j'+Math.random().toString(36).slice(2,10); elLS('coq:el:id',id); }
   return id;
 }
-function elNom(){ return elLS('coq:el:nom')||''; }
+function elNom(){ return CP.moi?CP.moi.nom:elLS('coq:el:nom')||''; }
 /* je suis encore à cette table (pas parti, pas enlevé par l'hôte) */
 function elPresent(et){ var j=et&&coqJ(et,EL.moi); return !!(j&&!j.parti); }
 function elCode(){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ', c=''; for(var i=0;i<4;i++) c+=a[Math.floor(Math.random()*a.length)]; return c; }
@@ -16759,9 +16923,11 @@ function erreurReseau(e){
   EL.erreur='reseau';
   renderEL();
 }
+/* refusé à l'entrée : mon compte n'est plus connecté, ou ce prénom est celui d'un compte */
+function elRefus(r,sinon){ if(r.sorti){ cpOublier(); toast('Reconnecte-toi à ton compte.'); renderEL(); cpOuvrir('entrer'); return; } toast(r.err||sinon); if(r.pris&&!CP.moi){ renderEL(); cpOuvrir('entrer'); } else renderEL(); }
 function creerTable(){
-  var nom=elNom(); if(!nom){ elFauteNom(); return; } EL.version=0;
-  TR().creer(nom,emReglesNeuves()).then(function(r){ if(!r.code){ toast(r.err||'Impossible de créer la table, réessaie.'); return; } connecter(r.code,r.etat,r.version); },erreurReseau);
+  var nom=elNom(); if(!nom){ elFauteNom(); return Promise.resolve(); } EL.version=0;
+  return TR().creer(nom,emReglesNeuves()).then(function(r){ if(!r.code){ elRefus(r,'Impossible de créer la table, réessaie.'); return; } connecter(r.code,r.etat,r.version); },erreurReseau);
 }
 function rejoindreTable(code){
   code=String(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
@@ -16770,7 +16936,7 @@ function rejoindreTable(code){
     if(!l.etat){ EL.code=null; EL.etat=null; toast(l.err||'Aucune table « '+code+' ».'); renderEL(); return false; }
     if(l.membre&&elPresent(l.etat)){ connecter(code,l.etat,l.version); return true; }
     if(!elNom()){ EL.attenteCode=code; elFauteNom(); return false; }
-    return TR().jouer(code,{type:'rejoindre',nom:elNom()}).then(function(r){ if(r.err||!r.etat){ toast(r.err||'Réessaie.'); renderEL(); return false; } connecter(code,r.etat,r.version); return true; });
+    return TR().jouer(code,{type:'rejoindre',nom:elNom()}).then(function(r){ if(r.err||!r.etat){ EL.attenteCode=code; elRefus(r,'Réessaie.'); return false; } EL.attenteCode=null; connecter(code,r.etat,r.version); return true; });
   }).catch(function(e){ erreurReseau(e); return false; });
 }
 /* jouer une action. En ligne, le serveur décide ; contre des robots, le moteur du téléphone. discret : pas de message si c'est refusé */
@@ -16883,17 +17049,17 @@ function vueAccueilEL(){
   var code=EL.attenteCode||elParam('table')||'', der=elLS('coq:el:derniere');
   var invite=!!code, mode=emDernier();
   var rob=!invite&&elAvec()==='robots', chrono='<div class="ea-temps"><span class="el-lab">Chrono par tour</span>'+choixTemps(elTemps(),true)+'<p>À zéro, le tour passe tout seul au suivant.</p></div>';
-  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button><img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?'On t’attend. Écris ton prénom et entre.':rob?'Seul contre les robots, quand tu veux.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
+  return '<div class="ea-hero'+(invite?' petit':'')+'"><button class="el-x" data-el-fermer>‹ Retour</button>'+cpCoinHTML()+'<img src="'+saImage('el-accueil')+'" alt="" width="1500" height="833"><div class="ea-t"><h1>'+(invite?'Table '+esc(code):'Jouer en ligne')+'</h1><p>'+(invite?(CP.moi?'On t’attend, '+esc(CP.moi.nom)+'.':'On t’attend. Écris ton prénom et entre.'):rob?'Seul contre les robots, quand tu veux.':'Chacun sur son téléphone, à la même table. De\u00A02\u00A0à\u00A0'+COQ_MAX+'\u00A0joueurs.')+'</p></div></div>'
     +'<div class="ea-corps'+(invite?' seul':'')+'">'
     +(invite?'':'<div class="ea-g">'+(SA_ESSAI?'<div class="ea-avec" role="tablist" aria-label="Avec qui tu joues"><button role="tab" aria-selected="'+!rob+'" class="'+(rob?'':'on')+'" data-ea-avec="amis">Avec mes amis</button><button role="tab" aria-selected="'+rob+'" class="'+(rob?'on':'')+'" data-ea-avec="robots">Contre des robots</button></div>':'')
       +emChoixHTML(rob?roMode():mode,true,'data-em-mode',rob)+'</div>')
-    +(rob?'<div class="ea-d ea-robots"><span class="el-lab">Contre combien de robots ?</span>'+boutonsRobots()+elChampNom(noms,'Ton prénom (si tu veux)')+chrono+'</div>'
-      :'<div class="ea-d">'+elChampNom(noms,'Ton prénom')
+    +(rob?'<div class="ea-d ea-robots"><span class="el-lab">Contre combien de robots ?</span>'+boutonsRobots()+(CP.moi?cpCarteHTML():elChampNom(noms,'Ton prénom (si tu veux)'))+chrono+'</div>'
+      :'<div class="ea-d">'+(CP.moi?cpCarteHTML()+(invite?'':cpAmisHTML()):elChampNom(noms,'Ton prénom'))
     +(invite?'<div class="el-rej invite"><input class="el-champ code" data-el-code maxlength="4" aria-label="Code de la table" value="'+esc(code)+'" autocapitalize="characters" autocomplete="off"><button class="el-btn prim gros" data-el-rejoindre>Rejoindre la table</button></div><button class="el-lienbtn" data-el-sanscode>Créer ma propre table</button>'
       :'<button class="el-btn prim gros" data-el-creer>Créer une table '+(mode==='libre'?'libre':'de '+emMode(mode).n.toLowerCase())+'</button>'
       +'<div class="el-rej"><input class="el-champ code" data-el-code maxlength="4" placeholder="ABCD" aria-label="Code de la table" value="" autocapitalize="characters" autocomplete="off"><button class="el-btn" data-el-rejoindre>Rejoindre avec un code</button></div>')
     +(der&&der!=='ROBO'&&!code?'<button class="el-lienbtn" data-el-retour="'+esc(der)+'">Revenir à ma dernière table ('+esc(der)+')</button>':'')
-    +(invite?'':chrono)+'</div>')
+    +(CP.moi?'':cpProposerHTML())+(invite?'':chrono)+'</div>')
     +'</div>';
 }
 /* depuis une version de test, l'invitation mène à cette même version : le vrai site ne connaît pas ses tables */
@@ -16901,15 +17067,15 @@ function lienTable(){ return (/^le-coq-by-wass-[a-z0-9-]+\.vercel\.app$/.test(lo
 function limiteEL(R,hote){ return '<div class="el-lab" style="margin-top:14px">Éliminé à</div><div class="el-seg">'+[50,100,150,200].map(function(n){ return '<button class="'+(R.limite===n?'on':'')+'" '+(hote?'data-el-limite="'+n+'"':'disabled')+'>'+n+'</button>'; }).join('')+'</div>'; }
 function vueSalonEL(){
   var et=EL.etat, hote=et.hote===EL.moi, R=et.regles, folk=R.mode==='folklore';
-  if(et.solo) return '<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Contre les robots</span></div><div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':'robot')+'</small></div>'; }).join('')+'</div><div class="el-bloc es-mode">'+efSalonHTML(et,true)+limiteEL(R,true)+'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,true)+'</div>'+suiteEL(et,true)+'<div class="es-lancer"><button class="el-btn prim gros" data-el-demarrer>Lancer la partie</button></div>';
+  if(et.solo) return '<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Contre les robots</span></div><div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+esc(saPhoto(j))+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':'robot')+'</small></div>'; }).join('')+'</div><div class="el-bloc es-mode">'+efSalonHTML(et,true)+limiteEL(R,true)+'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,true)+'</div>'+suiteEL(et,true)+'<div class="es-lancer"><button class="el-btn prim gros" data-el-demarrer>Lancer la partie</button></div>';
   var h='<div class="el-tete"><button class="el-x" data-el-quitter>‹ Quitter</button><span class="el-titre">Ta table</span>'
     +'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span></div>'
     +'<div class="el-codebox"><span>Code de la table</span><b>'+EL.code+'</b>'
     +'<button class="el-btn prim" data-el-partager>Inviter</button></div>'
     +(et.joueurs.length<2?'<p class="el-aide">Envoie le lien à tes potes. Ou dis-leur le code : ils le tapent dans « En ligne ».</p>':'')
-    +'<div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':j.id===et.hote?'l’hôte':'')+'</small>'+(hote&&j.id!==EL.moi?'<button class="es-x" data-el-enlever="'+esc(j.id)+'" aria-label="Enlever '+esc(j.nom)+'">✕</button>':'')+'</div>'; }).join('')
+    +'<div class="es-coqs">'+et.joueurs.map(function(j){ return '<div class="es-j" style="--jc:'+j.coul+'"><img src="'+esc(saPhoto(j))+'" alt="" width="208" height="208"><b>'+esc(j.nom)+'</b><small>'+(j.id===EL.moi?'toi':j.id===et.hote?'l’hôte':'')+'</small>'+(hote&&j.id!==EL.moi?'<button class="es-x" data-el-enlever="'+esc(j.id)+'" aria-label="Enlever '+esc(j.nom)+'">✕</button>':'')+'</div>'; }).join('')
     +(et.joueurs.length<COQ_MAX?'<div class="es-j libre"><span>+</span><b>Place libre</b><small></small></div>':'')+'</div>';
-  h+='<div class="el-bloc es-mode">'+(hote?emChoixHTML(R.mode,true,'data-el-mode'):'<div class="em-un" style="--mc:'+emMode(R.mode).c+'"><img src="'+saImage('el-mode-'+R.mode)+'" alt="" width="480" height="336"><div><b>'+emMode(R.mode).n+'</b><p>'+emMode(R.mode).t+'</p></div></div>')
+  h+=cpSalonHTML(et)+'<div class="el-bloc es-mode">'+(hote?emChoixHTML(R.mode,true,'data-el-mode'):'<div class="em-un" style="--mc:'+emMode(R.mode).c+'"><img src="'+saImage('el-mode-'+R.mode)+'" alt="" width="480" height="336"><div><b>'+emMode(R.mode).n+'</b><p>'+emMode(R.mode).t+'</p></div></div>')
     +(R.mode==='championnat'?emChampHTML(et):limiteEL(R,hote))
     +'<div class="el-lab" style="margin-top:14px">Chrono par tour</div>'+choixTemps(R.temps||0,hote);
   if(folk) h+=efSalonHTML(et,hote);
@@ -17006,7 +17172,7 @@ function vueSalleEL(){
     +(EL.robots?'':'<button class="el-folkbtn" data-el-chat aria-label="Messages">\u{1F4AC}'+(EL.nonLus?'<i class="ch-badge">'+EL.nonLus+'</i>':'')+'</button>'+boutonsAppel()+'<span class="el-reseau'+(EL.direct?' ok':'')+'"></span>')+'</div>'+soPanneau()+folk
     +(saEtat()!=='prete'?'<div class="sa-dresse"><i></i>On dresse la table…</div>':'')
     +absentsEL(et)+(compte?(saBilanPret(et)?'':'<div class="sa-passer"><button class="el-btn petit" data-sa-passer>Passer</button></div>'):(der?'<div class="sa-der jl-'+(der.ty||'x')+'" data-h="'+der.h+'">'+esc(der.t)+'</div>':'')+(et.vus&&et.vus[moi]?'':'<div class="sa-bas">'+efDockHTML(et)
-    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><span class="sa-moi-p"><img src="'+saPhoto(mj)+'" alt=""><i>'+mj.score+'</i></span><b>'+esc(mj.nom)+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]==='tortue'?' \u{1F422}':et.bloques[moi]?' ★':'')+'</b></div><div class="sa-dit">'+statutEL(et)+'</div>'+chronoHTML()+'</div>'+actionsEL(et)+'</div>')+saAide());
+    +'<div class="sa-pied'+(monTour?' mien':'')+'" style="--jc:'+mj.coul+'"><div class="sa-moi"><span class="sa-moi-p"><img src="'+esc(saPhoto(mj))+'" alt=""><i>'+mj.score+'</i></span><b>'+esc(mj.nom)+(et.coq&&et.coq.par===moi?' \u{1F413}':'')+(et.bloques[moi]==='tortue'?' \u{1F422}':et.bloques[moi]?' ★':'')+'</b></div><div class="sa-dit">'+statutEL(et)+'</div>'+chronoHTML()+'</div>'+actionsEL(et)+'</div>')+saAide());
 }
 /* quelqu'un ne joue plus : l'hôte peut l'enlever pour ne plus l'attendre */
 function absentsEL(et){
@@ -17163,11 +17329,11 @@ function bilanEL(et){
   var b=et.bilan||{}, fin=et.phase==='finpartie', attend=coqDevoile(et,elMaintenant());
   if(attend){ clearTimeout(EL.devoile); EL.devoile=setTimeout(renderEL,Math.max(200,b.h+coqRevelation(b).duree-elMaintenant())); }
   var ids=Object.keys(b.totaux||{}).sort(function(x,y){ return (b.scores[x]-b.scores[y]); });
-  var t=fin?'<img class="eb-roi" src="'+saPortrait(coqJ(et,et.gagnant)||et.joueurs[0])+'" alt=""><h2>'+esc(coqNom(et,et.gagnant))+' gagne la partie !</h2>'
+  var t=fin?'<img class="eb-roi'+((coqJ(et,et.gagnant)||{}).photo?' photo':'')+'" src="'+esc(saPhoto(coqJ(et,et.gagnant)||et.joueurs[0]))+'" alt=""><h2>'+esc(coqNom(et,et.gagnant))+' gagne la partie !</h2>'
     :'<h2>Fin de la manche '+et.manche+'</h2>';
   t+='<div class="el-bil">'+ids.map(function(id){
     var j=coqJ(et,id), g=b.gagnants&&b.gagnants.indexOf(id)>=0, v=b.scores[id];
-    return '<div class="eb-l'+(g?' gagne':'')+(j.elimine?' out':'')+'" style="--jc:'+j.coul+'"><img src="'+saPortrait(j)+'" alt="" width="208" height="208">'
+    return '<div class="eb-l'+(g?' gagne':'')+(j.elimine?' out':'')+'" style="--jc:'+j.coul+'"><img src="'+esc(saPhoto(j))+'" alt="" width="208" height="208">'
       +'<div class="eb-m"><b>'+esc(j.nom)+'</b>'+(b.coq===id?'<i class="'+(b.coqOk?'ok':'ko')+'">'+(b.coqOk?'coq réussi':'coq raté')+'</i>':'')+(j.elimine?'<i class="ko">éliminé</i>':'')
       +'<div class="eb-c">'+(b.mains[id]||[]).map(function(c){ return c?saMini(c):''; }).join('')+'<small>'+(b.totaux[id]===undefined?'':b.totaux[id])+'</small></div></div>'
       +'<div class="eb-p"><b>'+(v>0?'+':'')+v+'</b><small>'+j.score+' en tout</small></div></div>';
@@ -17187,7 +17353,7 @@ function brancherEnLigne(box){
   box.addEventListener('click',function(e){
     var t=e.target.closest('button,[data-el-slot],[data-el-piocher]'); if(!t||!box.contains(t)) return;
     var d=t.dataset, et=EL.etat;
-    if(d.elFermer!==undefined){ fermerEnLigne(); return; }
+    if(cpClic(d)) return; if(d.elFermer!==undefined){ fermerEnLigne(); return; }
     if(d.elQuitter!==undefined){
       if(et&&!EL.robots&&!EL.quitte&&et.phase!=='salon'&&et.phase!=='finpartie'&&!(coqJ(et,EL.moi)||{elimine:true}).elimine){ EL.quitte=true; renderEL(); return; }
       EL.quitte=false; if(et&&et.phase==='salon') jouer({type:'quitterSalon'});
@@ -17429,7 +17595,7 @@ function filChatHTML(max){
   if(!l.length) return '<div class="ch-vide">Pas encore de message. Lance le trash talk \u{1F413}</div>';
   return l.map(function(m){
     var moi=m.auteur===EL.moi;
-    return '<div class="ch-m'+(moi?' moi':'')+'"><b style="color:'+esc(m.coul||'#fff')+'">'+esc(moi?'Toi':m.nom)+'</b><span>'+esc(m.txt)+'</span></div>';
+    var j9=!moi&&EL.etat&&coqJ(EL.etat,m.auteur), ph=j9&&j9.photo; return '<div class="ch-m'+(moi?' moi':'')+(ph?' photo':'')+'">'+(ph?'<img src="'+esc(ph)+'" alt="">':'')+'<b style="color:'+esc(m.coul||'#fff')+'">'+esc(moi?'Toi':m.nom)+'</b><span>'+esc(m.txt)+'</span></div>';
   }).join('');
 }
 function saisieChatHTML(){
@@ -18014,6 +18180,242 @@ setInterval(function(){
   Object.keys(APPEL.pairs).forEach(function(id){ if(!vxDirect(id)) return; try{ APPEL.pairs[id].pc.getReceivers().forEach(function(r){ var s=r.getSynchronizationSources&&r.getSynchronizationSources()[0]; if(s&&s.audioLevel>.012) VX.qui[id]=Date.now(); }); }catch(e){} });
   var sc=N3.sSalle, un=Object.keys(VX.qui).some(vxParle), p=document.querySelector('#enligne .sa-moi-p'); if(sc&&!sc.fini&&un) sc.actif=Math.max(sc.actif,sc.temps+.8); if(p) p.classList.toggle('parle',vxParle(EL.moi));
 },220);
+
+/* ============================================================
+   LES COMPTES : L'ÉCRAN
+   Un pseudo, un mot de passe, une photo. Le téléphone garde un jeton : on reste
+   connecté. Sur un autre téléphone, on retrouve tout avec son mot de passe.
+   Sans compte, on joue toujours comme avant, avec son prénom.
+   Le serveur : fonction Supabase « coq-comptes » (serveur/comptes.js).
+   ============================================================ */
+var SB_COMPTES=SB_TABLE.replace('coq-table','coq-comptes');
+var CP={moi:null,liste:[],lu:0,vue:null,id:null,fiche:null,photo:null,donne:null,invites:{},ch:null,canal:null,file:0,err:null,occupe:false};
+(function(){ try{ var m=JSON.parse(elLS('coq:compte')||'null'); if(m&&m.id&&m.nom&&m.siege&&elLS('coq:compte:jeton')) CP.moi=m; }catch(e){} })();
+
+function cpJeton(){ return CP.moi&&elLS('coq:compte:jeton')||''; }
+function cpGarder(m,jeton){ CP.moi=m; if(jeton){ elLS('coq:compte:jeton',jeton); elLS('coq:compte:deja','1'); } elLS('coq:compte',JSON.stringify(m)); elLS('coq:el:nom',m.nom); if(EL.ouvert&&!EL.code) EL.moi=elMoi(); cpEcouter(); }
+/* ce téléphone n'est plus connecté : on garde seulement le prénom */
+function cpOublier(){ CP.moi=null; CP.liste=[]; CP.lu=0; CP.fiche=null; try{ localStorage.removeItem('coq:compte'); localStorage.removeItem('coq:compte:jeton'); }catch(e){} cpEcouter(); if(EL.ouvert&&!EL.code) EL.moi=elMoi(); }
+function cpDemander(q){
+  var j=cpJeton(); if(j) q.jeton=j;
+  return sbFetch('/functions/v1/'+SB_COMPTES+'?forceFunctionRegion=eu-west-3',q).then(function(r){ if(r&&r.sorti&&j&&j===cpJeton()){ cpOublier(); toast('Reconnecte-toi à ton compte.'); cpFermer(); cpRedessiner(); } else if(r&&r.moi) cpGarder(r.moi,r.jeton); return r||{}; });
+}
+function cpRedessiner(){ if(EL.ouvert&&(!EL.code||!EL.etat||EL.etat.phase==='salon')) renderEL(); }
+function cpPhotoDe(x){ if(x&&x.photo) return x.photo; var i=COQ_COULEURS.indexOf(x&&x.coul), h=0, t=String(x&&(x.id||x.nom)||''), k; if(i<0){ for(k=0;k<t.length;k++) h=(h*31+t.charCodeAt(k))%997; i=h%COQ_COULEURS.length; } return saImage('pq-'+i); }
+/* « samy » devient « Samy » ; « DJ Jaz » et « momo13 » restent comme on les a écrits */
+function cpMajuscule(n){ n=String(n||'').replace(/\s+/g,' ').trim(); return /^[a-zà-ÿ][a-zà-ÿ' -]*$/.test(n)?n.charAt(0).toUpperCase()+n.slice(1):n; }
+/* une photo qui ne se charge pas : le portrait du coq prend sa place */
+document.addEventListener('error',function(e){ var i=e.target; if(i&&i.tagName==='IMG'&&/\/coq-photos\//.test(i.src)) i.src=saImage('pq-0'); },true);
+
+/* ---------- qui est là : une petite visite au serveur toutes les minutes ---------- */
+function cpOu(){ return EL.ouvert&&EL.code&&EL.etat?EL.robots?'robots':EL.etat.phase==='salon'?'salon':'jeu':''; }
+function cpBattre(){
+  if(!CP.moi||document.hidden||navigator.onLine===false) return Promise.resolve();
+  CP.file=Date.now(); return cpDemander({a:'present',ou:cpOu()}).then(function(r){ if(!r.liste) return; var av=JSON.stringify(CP.liste.map(cpTrace)); CP.liste=r.liste; CP.lu=Date.now(); if(av!==JSON.stringify(CP.liste.map(cpTrace))){ cpRedessiner(); if(CP.vue==='comptes'||CP.vue==='amis') cpPeindre(); } },function(){});
+}
+function cpTrace(x){ return [x.id,x.nom,x.photo,x.la,x.ou,x.xp]; }
+setInterval(function(){ if(CP.moi&&Date.now()-CP.file>55000) cpBattre(); },15000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&CP.moi){ if(Date.now()-CP.file>20000) cpBattre(); cpEcouter(); } });
+setTimeout(function(){ if(CP.moi){ cpBattre(); cpEcouter(); } },4500);
+function cpAmis(){ return CP.liste.filter(function(x){ return CP.moi&&x.id!==CP.moi.id; }); }
+function cpEtatAmi(x){ return x.la?x.ou==='jeu'?'en pleine partie':x.ou==='salon'?'à une table':x.ou==='robots'?'contre des robots':'connecté':cpQuand(x.vu); }
+function cpQuand(v){ var t=new Date(v).getTime(), m=(Date.now()-t)/6e4; return !(m>=0)?'':m<60?'il y a '+Math.max(2,Math.round(m))+' min':m<1440?'il y a '+Math.round(m/60)+' h':m<2880?'hier':m<43200?'il y a '+Math.round(m/1440)+' jours':'il y a longtemps'; }
+
+/* ---------- les invitations : un canal que seul mon compte connaît ---------- */
+function cpEcouter(){
+  var nom=CP.moi&&CP.moi.canal||null; if(CP.canal===nom) return; if(CP.ch&&EL.cli) try{ EL.cli.removeChannel(CP.ch); }catch(e){} CP.ch=null; CP.canal=nom; if(!nom) return;
+  chargerSupabase().then(function(lib){ if(!lib||CP.canal!==nom||CP.ch){ if(!lib&&CP.canal===nom) CP.canal=null; return; } var cli=EL.cli||(EL.cli=lib.createClient(SB_URL,SB_CLE));
+    CP.ch=cli.channel(nom,{config:{broadcast:{self:false}}}).on('broadcast',{event:'invitation'},function(m){ if(m&&m.payload) cpInvitation(m.payload); }).subscribe(); });
+}
+function cpInvitation(x){
+  if(!CP.moi||!x.de||!/^[A-Z]{4}$/.test(x.code||'')||x.de.id===CP.moi.id||EL.code===x.code) return; var b=document.getElementById('cp-inv'); if(b) b.remove();
+  b=document.createElement('div'); b.id='cp-inv'; b.setAttribute('role','alertdialog'); b.setAttribute('aria-label','Invitation'); b.innerHTML='<img src="'+esc(cpPhotoDe(x.de))+'" alt=""><p><b>'+esc(x.de.nom)+'</b> t’invite à sa table.</p><button data-inv="oui">Rejoindre</button><button data-inv="non">Plus tard</button>'; document.body.appendChild(b);
+  b.addEventListener('click',function(e){ var t=e.target.closest('[data-inv]'); if(!t) return; b.remove(); if(t.dataset.inv==='oui'){ cpFermer(); if(EL.ouvert) fermerEnLigne(); ouvrirEnLigne(x.code); } });
+  try{ saSon('message'); }catch(e){} try{ navigator.vibrate&&navigator.vibrate([60,60,60]); }catch(e){} setTimeout(function(){ if(b.parentNode) b.remove(); },45000);
+}
+function cpInviter(id){
+  var et=EL.etat; if(!EL.code||!et||EL.robots) return; CP.invites[EL.code+id]=1; renderEL();
+  cpDemander({a:'inviter',id:id,code:EL.code}).then(function(r){ if(r.err){ toast(r.err); delete CP.invites[EL.code+id]; renderEL(); } },function(){ delete CP.invites[EL.code+id]; toast('Pas de connexion : réessaie.'); renderEL(); });
+}
+
+/* ---------- ce qu'on voit dans l'accueil et dans le salon ---------- */
+function cpNiveauHTML(xp){ var n=niveauDe(xp); return 'Niveau '+n.n+', '+n.titre; }
+/* à la place de « ton prénom » quand on a un compte */
+function cpCarteHTML(){
+  var m=CP.moi, n=niveauDe(m.xp); return '<button class="cp-carte" data-cp="moi"><img src="'+esc(cpPhotoDe(m))+'" alt=""><span><b>'+esc(m.nom)+'</b><small>'+n.emoji+' '+cpNiveauHTML(m.xp)+'</small><i class="cp-xp"><u style="width:'+n.pct+'%"></u></i></span><em>Mon compte</em></button>';
+}
+function cpCoinHTML(){ return CP.moi?'<button class="cp-coin photo" data-cp="moi" aria-label="Mon compte"><img src="'+esc(cpPhotoDe(CP.moi))+'" alt=""></button>':'<button class="cp-coin" data-cp="'+(elLS('coq:compte:deja')?'entrer':'creer')+'">Mon compte</button>'; }
+function cpProposerHTML(){
+  return '<div class="cp-prop"><p><b>Avec un compte</b>, tu as ta photo à la table, tes stats, et tu vois quels potes sont là.</p><div><button class="el-btn or" data-cp="creer">Créer mon compte</button><button class="el-btn" data-cp="entrer">Me connecter</button></div></div>';
+}
+function cpTeteHTML(x,sous,cls,attr){ return '<button class="cp-tete '+(cls||'')+(x.la?' la':'')+'" '+attr+'><span><img src="'+esc(cpPhotoDe(x))+'" alt=""></span><b>'+esc(x.nom)+'</b><small>'+sous+'</small></button>'; }
+function cpAmisHTML(){
+  if(!CP.moi) return ''; var l=cpAmis(); if(!l.length) return CP.lu?'<p class="cp-seul">Aucun pote n’a encore de compte. Envoie-leur le lien de l’app : ils créent le leur en dix secondes. <button data-cp="lien">Envoyer le lien</button></p>':'';
+  var la=l.filter(function(x){ return x.la; }).length;
+  return '<div class="cp-amis"><div class="el-lab">'+(la?la+' pote'+(la>1?'s connectés':' connecté'):'Tes potes')+'</div><div class="cp-file">'+l.slice(0,14).map(function(x){ return cpTeteHTML(x,cpEtatAmi(x),'','data-cp-joueur="'+esc(x.id)+'"'); }).join('')+(l.length>14?'<button class="cp-tete tout" data-cp="amis"><span>+'+(l.length-14)+'</span><b>Voir tout</b><small></small></button>':'')+'</div></div>';
+}
+/* dans le salon : on invite ceux qui sont là d'un seul geste */
+function cpSalonHTML(et){
+  if(!CP.moi||EL.robots) return ''; var pris={}; et.joueurs.forEach(function(j){ if(j.cid) pris[j.cid]=1; }); var l=cpAmis().filter(function(x){ return !pris[x.id]; }), la=l.filter(function(x){ return x.la; }); if(!l.length||et.joueurs.length>=COQ_MAX||!la.length&&et.joueurs.length>1) return '';
+  return '<div class="el-bloc cp-inviter"><div class="el-lab">'+(la.length?'Tes potes connectés':'Tes potes')+'</div>'+(la.length?'<ul>'+la.slice(0,8).map(function(x){ var f=CP.invites[EL.code+x.id]; return '<li><img src="'+esc(cpPhotoDe(x))+'" alt=""><span><b>'+esc(x.nom)+'</b><small>'+cpEtatAmi(x)+'</small></span><button class="el-btn petit'+(f?'':' or')+'" data-cp-inviter="'+esc(x.id)+'"'+(f?' disabled':'')+'>'+(f?'Invité':'Inviter')+'</button></li>'; }).join('')+'</ul>':'<p class="el-aide">Aucun pote n’est sur l’app en ce moment. Envoie-leur le lien avec le bouton du haut.</p>')+'</div>';
+}
+
+/* ============================================================
+   LA FEUILLE : créer, se connecter, mon compte, la fiche d'un pote
+   ============================================================ */
+function cpOuvrir(vue,id){
+  CP.vue=vue; CP.id=id||null; CP.err=null; CP.donne=null; CP.fiche=null; CP.photo=vue==='creer'?null:CP.photo; if(!CP.avant) CP.avant=document.activeElement;
+  if((vue==='moi'||vue==='joueur')&&CP.moi) cpDemander({a:'fiche',id:vue==='joueur'?id:CP.moi.id}).then(function(r){ if(CP.vue!==vue||(CP.id||null)!==(id||null)) return; if(r.fiche){ CP.fiche=r.fiche; if(vue==='moi'&&CP.moi&&r.fiche.stats.xp!==CP.moi.xp){ CP.moi.xp=r.fiche.stats.xp; cpGarder(CP.moi); cpRedessiner(); } } else CP.fiche={err:r.err||'Réessaie.'}; cpPeindre(); },function(){ CP.fiche={err:'Pas de connexion : réessaie.'}; cpPeindre(); });
+  if(vue==='comptes'||vue==='amis') cpBattre();
+  cpPeindre(true);
+}
+function cpFermer(){ var f=document.getElementById('compte'); CP.vue=null; CP.photo=null; CP.donne=null; if(f) f.remove(); document.body.classList.remove('cp-ouvert'); if(CP.avant){ try{ CP.avant.focus({preventScroll:true}); }catch(e){} CP.avant=null; } }
+function cpChamp(nom,titre,o){
+  var e=CP.err&&CP.err.champ===nom, id='cp-'+nom, mdp=o.type==='password';
+  return '<div class="cp-champ'+(e?' faute':'')+'"><label for="'+id+'">'+titre+'</label><div><input id="'+id+'" name="'+(o.name||nom)+'" type="'+(o.type||'text')+'" value="'+esc(o.v||'')+'" maxlength="'+(o.max||100)+'" autocomplete="'+o.auto+'" autocapitalize="'+(o.cap||'none')+'" autocorrect="off" spellcheck="false"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+' aria-describedby="'+id+'-d"'+(e?' aria-invalid="true"':'')+' required>'+(mdp?'<button type="button" class="cp-oeil" data-cp-oeil="'+id+'" aria-label="Montrer le mot de passe">Voir</button>':'')+'</div><p id="'+id+'-d"'+(e?' role="alert"':'')+'>'+esc(e?CP.err.err:o.aide||'')+'</p></div>';
+}
+function cpFormHTML(a,champs,bouton,apres,avant){
+  var g=CP.err&&!CP.err.champ?'<p class="cp-err" role="alert">'+esc(CP.err.err)+'</p>':'';
+  return '<form data-cp-form="'+a+'" novalidate>'+(avant||'')+champs+g+'<button class="el-btn prim gros" type="submit"'+(CP.occupe?' disabled':'')+'>'+(CP.occupe?'Un instant…':bouton)+'</button></form>'+(apres||'');
+}
+function cpLien(v,t){ return '<button class="cp-lien" data-cp="'+v+'">'+t+'</button>'; }
+function cpVue(){
+  var v=CP.vue, g=CP.saisie||{}, t='', h='', dos='';
+  if(v==='creer'){ t='Crée ton compte'; h=cpFormHTML('creer',cpChamp('nom','Ton pseudo',{auto:'username',cap:'words',max:16,v:g.nom||elNom(),aide:'C’est le nom que les autres verront.'})+cpChamp('mdp','Ton mot de passe',{type:'password',auto:'new-password',v:g.mdp,aide:'6 caractères au moins. Personne ne peut le lire.'}),'Créer mon compte','<div class="cp-bas">'+cpLien('entrer','J’ai déjà un compte')+'</div><p class="cp-info">Ton pseudo, ta photo et tes stats sont visibles par ceux qui ont un compte.</p>',
+    '<button type="button" class="cp-ph" data-cp="photo"><img src="'+esc(CP.photo||saImage('pq-0'))+'" alt=""><span>'+(CP.photo?'Changer la photo':'Mettre ma photo')+'</span></button>'); }
+  else if(v==='entrer'){ t='Connecte-toi'; h=cpFormHTML('entrer',cpChamp('nom','Ton pseudo',{auto:'username',cap:'words',max:16,v:g.nom||elNom()})+cpChamp('mdp','Ton mot de passe',{type:'password',auto:'current-password',v:g.mdp}),'Me connecter','<div class="cp-bas">'+cpLien('oubli','Mot de passe oublié')+cpLien('creer','Créer un compte')+'</div>'); }
+  else if(v==='oubli'){ t='Mot de passe oublié'; dos='entrer'; h='<p class="cp-dit">Demande un code au chef des comptes : c’est Wass. Il te l’envoie, tu le tapes ici, et tu choisis un nouveau mot de passe.</p>'+cpFormHTML('code',cpChamp('nom','Ton pseudo',{auto:'username',cap:'words',max:16,v:g.nom||elNom()})+cpChamp('code','Le code de Wass',{auto:'one-time-code',mode:'numeric',max:9,v:g.code,ph:'6 chiffres'})+cpChamp('mdp','Ton nouveau mot de passe',{type:'password',auto:'new-password',v:g.mdp,aide:'6 caractères au moins.'}),'Changer mon mot de passe'); }
+  else if(v==='moi'||v==='joueur') return cpFicheHTML(v==='moi');
+  else if(v==='pseudo'){ t='Changer mon pseudo'; dos='moi'; h=cpFormHTML('pseudo',cpChamp('nom','Ton pseudo',{auto:'username',cap:'words',max:16,v:g.nom||CP.moi.nom,aide:'Tu te connecteras avec celui-là.'}),'Garder ce pseudo'); }
+  else if(v==='mdp'){ t='Changer mon mot de passe'; dos='moi'; h=cpFormHTML('mdp',cpChamp('ancien','Ton mot de passe actuel',{type:'password',auto:'current-password',v:g.ancien})+cpChamp('nouveau','Le nouveau',{type:'password',auto:'new-password',v:g.nouveau,aide:'6 caractères au moins. Tes autres téléphones seront déconnectés.'}),'Changer'); }
+  else if(v==='supprimer'){ t='Supprimer mon compte'; dos='moi'; h='<p class="cp-dit">Ton pseudo, ta photo et tes stats en ligne seront effacés pour de bon. Le championnat de l’app ne change pas.</p>'+cpFormHTML('supprimer',cpChamp('mdp','Ton mot de passe',{type:'password',auto:'current-password'}),'Supprimer pour de bon'); }
+  else if(v==='chef'){ t='Code de chef'; dos='moi'; h='<p class="cp-dit">Le chef peut donner un nouveau code à ceux qui ont oublié leur mot de passe, et enlever un compte.</p>'+cpFormHTML('chef',cpChamp('code','Ton code',{auto:'off',cap:'characters',max:20,v:g.code}),'Devenir chef'); }
+  else if(v==='photo') return cpPhotoHTML();
+  else if(v==='comptes'||v==='amis'){ t=v==='comptes'?'Les comptes':'Tes potes'; dos=v==='comptes'?'moi':''; h=cpListeHTML(v==='comptes'); }
+  return cpCadre(t,h,dos);
+}
+function cpCadre(t,h,dos){ return '<header>'+(dos?'<button class="el-x" data-cp="'+dos+'">‹ Retour</button>':'<i></i>')+'<h2>'+t+'</h2><button class="el-x" data-cp="fermer">Fermer</button></header><div class="cp-corps">'+h+'</div>'; }
+function cpNb(n){ return String(n).replace(/(\d)(?=(\d{3})+$)/g,'$1\u202F'); }
+function cpFicheHTML(mien){
+  var F=CP.fiche, x=mien?CP.moi:cpAmis().filter(function(a){ return a.id===CP.id; })[0]||{nom:'',id:CP.id}, S=F&&F.stats, n=niveauDe(S?S.xp:x.xp), h; if(F&&F.nom) x=Object.assign({},x,{nom:F.nom,photo:F.photo,coul:F.coul,la:mien||F.la,vu:F.vu});
+  h='<div class="cp-haut">'+(mien?'<button class="cp-ph" data-cp="photo"><img src="'+esc(cpPhotoDe(x))+'" alt="Ta photo"><span>'+(x.photo?'Changer la photo':'Mettre ma photo')+'</span></button>':'<div class="cp-ph'+(x.la?' la':'')+'"><img src="'+esc(cpPhotoDe(x))+'" alt=""></div>')+'<h3>'+esc(x.nom)+'</h3>'
+    +'<p>'+n.emoji+' '+cpNiveauHTML(S?S.xp:x.xp)+'</p><div class="cp-barre" role="img" aria-label="'+n.reste+' XP sur '+n.besoin+'"><u style="width:'+n.pct+'%"></u></div><small>'+(n.max?'Niveau maximum':cpNb(n.reste)+' XP sur '+cpNb(n.besoin))+'</small>'+(mien?'':'<em>'+cpEtatAmi(x)+'</em>')+'</div>';
+  if(!mien&&CP.moi) h+=cpActionHTML(x);
+  if(F&&F.err) h+='<p class="cp-err">'+esc(F.err)+'</p>'; else if(!S) h+='<div class="cp-attend"><i></i></div>';
+  else if(!S.parties) h+='<p class="cp-dit vide">'+(mien?'Tes stats arrivent dès ta première partie en ligne finie, contre au moins un autre joueur.':'Pas encore de partie en ligne finie.')+'</p>';
+  else{
+    var pc=function(a,b){ return b?Math.round(a/b*100)+' %':'–'; }, co=S.coqOk+S.coqKo, cl=S.colles+S.rates;
+    h+='<dl class="cp-stats">'+[['Parties',cpNb(S.parties),S.manches+' manches'],['Victoires',cpNb(S.victoires),pc(S.victoires,S.parties)+' des parties'],['Coqs réussis',cpNb(S.coqOk),co?'sur '+co+', '+pc(S.coqOk,co):'pas encore coqué'],['Collages réussis',cpNb(S.colles),cl?'sur '+cl+', '+pc(S.colles,cl):'pas encore collé'],['Meilleure main',S.mini===null?'–':S.mini,'le plus petit total'],['Pire main',S.maxi===null?'–':S.maxi,'le plus gros total']].map(function(s){ return '<div><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd><small>'+s[2]+'</small></div>'; }).join('')+'</dl>';
+    if(F.contre.length) h+='<h4>'+(mien?'Contre qui tu joues':'Ses adversaires')+'</h4><ul class="cp-contre">'+F.contre.map(function(c){ var moiMeme=CP.moi&&c.id===CP.moi.id; return '<li'+(moiMeme?'':' role="button" tabindex="0" data-cp-joueur="'+esc(c.id)+'"')+'><img src="'+esc(cpPhotoDe(c))+'" alt=""><span><b>'+esc(moiMeme?'Toi':c.nom)+'</b><small>'+c.parties+' partie'+(c.parties>1?'s':'')+' ensemble</small></span><em>devant '+c.devant+' fois</em></li>'; }).join('')+'</ul>';
+    h+='<h4>Dernières parties</h4><ul class="cp-der">'+F.dernieres.map(function(p){ return '<li><b>'+(p.place===1?'1er':p.place+'e')+'<small> sur '+p.nj+'</small></b><span>'+({c:'Championnat',f:'Folklore',l:'Libre'})[p.mode]+'<small>'+dateCourte(new Date(p.fin).getTime())+', '+p.points+' point'+(p.points>1?'s':'')+'</small></span><em>+'+p.xp+' XP</em></li>'; }).join('')+'</ul>';
+  }
+  if(mien) h+='<div class="cp-regl">'+[['pseudo','Changer mon pseudo'],['mdp','Changer mon mot de passe']].concat(CP.moi.chef?[['comptes','Gérer les comptes']]:[]).concat([['sortir','Me déconnecter'],['supprimer','Supprimer mon compte']]).map(function(l){ return '<button data-cp="'+l[0]+'">'+l[1]+'</button>'; }).join('')+'</div>'+(CP.moi.chef?'':'<div class="cp-bas">'+cpLien('chef','J’ai un code de chef')+'</div>');
+  return cpCadre(mien?'Mon compte':'',h,'');
+}
+/* inviter ce pote : à ma table si j'en ai une, sinon j'en ouvre une */
+function cpActionHTML(x){
+  var et=EL.etat, table=EL.ouvert&&EL.code&&et&&!EL.robots&&et.phase==='salon', assis=table&&et.joueurs.some(function(j){ return j.cid===x.id; }), f=table&&CP.invites[EL.code+x.id];
+  if(assis) return '<p class="cp-dit vide">Déjà assis à ta table.</p>'; if(EL.ouvert&&EL.code&&et&&!table) return '';
+  return '<button class="el-btn prim gros" data-cp-appeler="'+esc(x.id)+'"'+(f||!x.la?' disabled':'')+'>'+(!x.la?'Pas là en ce moment':f?'Invité':table?'L’inviter à ma table':'Ouvrir une table et l’inviter')+'</button>';
+}
+function cpListeHTML(gere){
+  var l=gere?CP.liste:cpAmis(), D9=CP.donne; if(!l.length) return CP.lu?'<p class="cp-dit vide">Pas encore d’autre compte.</p>':'<div class="cp-attend"><i></i></div>';
+  return (gere?'<p class="cp-dit">Un pote a oublié son mot de passe ? Donne-lui un code : il marche une seule fois, pendant 24 heures.</p>':'')+(D9?'<div class="cp-code" role="status"><p>Le code de <b>'+esc(D9.nom)+'</b></p><strong>'+D9.code.slice(0,3)+' '+D9.code.slice(3)+'</strong><button class="el-btn or" data-cp="envoyercode">Envoyer</button></div>':'')
+    +'<ul class="cp-liste">'+l.map(function(x){ var m=CP.moi&&x.id===CP.moi.id, s=CP.sur===x.id; return '<li><img src="'+esc(cpPhotoDe(x))+'" alt="" class="'+(x.la?'la':'')+'"><span'+(gere||m?'':' role="button" tabindex="0" data-cp-joueur="'+esc(x.id)+'"')+'><b>'+esc(x.nom)+'</b><small>'+(m?'toi':cpEtatAmi(x))+'</small></span>'+(gere&&!m?s?'<button class="el-btn petit prim" data-cp-retirer="'+esc(x.id)+'">Supprimer pour de bon</button>':'<button class="el-btn petit or" data-cp-donner="'+esc(x.id)+'">Code</button><button class="el-btn petit" data-cp-sur="'+esc(x.id)+'">Enlever</button>':'')+'</li>'; }).join('')+'</ul>';
+}
+
+/* ---------- la photo : on choisit, on cadre dans le rond ---------- */
+var CPH=null;
+function cpPhotoHTML(){
+  var a=CPH&&CPH.im, retour=CP.moi?'moi':'creer';
+  return cpCadre('Ta photo','<div class="cp-cadre">'+(a?'<canvas id="cp-toile" width="560" height="560" aria-label="Glisse pour cadrer ta photo"></canvas><p class="cp-dit">Glisse la photo pour la cadrer.</p><label class="cp-zoom"><span>Zoom</span><input type="range" min="1" max="4" step=".01" value="'+CPH.z+'" data-cp-zoom aria-label="Zoom"></label>':'<img class="cp-vide" src="'+esc(CP.moi?cpPhotoDe(CP.moi):CP.photo||saImage('pq-0'))+'" alt="">')+'</div>'
+    +(CP.err?'<p class="cp-err" role="alert">'+esc(CP.err.err)+'</p>':'')+'<div class="cp-deux"><label class="el-btn'+(a?'':' prim gros')+'">'+(a?'Une autre':'Choisir une photo')+'<input type="file" accept="image/*" data-cp-fichier></label>'+(a?'<button class="el-btn prim" data-cp="garderphoto"'+(CP.occupe?' disabled':'')+'>'+(CP.occupe?'Un instant…':'Garder')+'</button>':'')+'</div>'+(!a&&CP.moi&&CP.moi.photo?'<div class="cp-bas">'+cpLien('sansphoto','Enlever ma photo')+'</div>':''),retour);
+}
+function cpFichier(f){
+  if(!f) return; CP.err=null; var u=URL.createObjectURL(f), im=new Image();
+  im.onload=function(){ if(!im.naturalWidth){ im.onerror(); return; } CPH={im:im,z:1,x:0,y:0,u:u}; cpPeindre(); }; im.onerror=function(){ URL.revokeObjectURL(u); CP.err={err:'Cette photo ne s’ouvre pas. Essaie avec une autre.'}; cpPeindre(); }; im.src=u;
+}
+/* le petit côté remplit le rond ; x et y : le décalage, en parts du rond */
+function cpDessiner(c,T){
+  var x=c.getContext('2d'), w=CPH.im.naturalWidth, h=CPH.im.naturalHeight, k=T/Math.min(w,h)*CPH.z, mx=Math.max(0,(w*k/T-1)/2), my=Math.max(0,(h*k/T-1)/2); CPH.x=Math.max(-mx,Math.min(mx,CPH.x)); CPH.y=Math.max(-my,Math.min(my,CPH.y));
+  x.fillStyle='#1A2240'; x.fillRect(0,0,T,T); x.imageSmoothingQuality='high'; x.drawImage(CPH.im,T/2-w*k/2+CPH.x*T,T/2-h*k/2+CPH.y*T,w*k,h*k);
+}
+function cpCadrer(){
+  var c=document.getElementById('cp-toile'), P={}, d0=0, z0=1; if(!c||!CPH) return; cpDessiner(c,560); var zoom=function(z){ CPH.z=Math.max(1,Math.min(4,z)); var r=document.querySelector('[data-cp-zoom]'); if(r) r.value=CPH.z; cpDessiner(c,560); };
+  function ecart(){ var k=Object.keys(P); return k.length<2?0:Math.hypot(P[k[0]].x-P[k[1]].x,P[k[0]].y-P[k[1]].y); }
+  c.onpointerdown=function(e){ P[e.pointerId]={x:e.clientX,y:e.clientY}; try{ c.setPointerCapture(e.pointerId); }catch(x){} d0=ecart(); z0=CPH.z; e.preventDefault(); };
+  c.onpointermove=function(e){ var p=P[e.pointerId], n=Object.keys(P).length, r=c.clientWidth; if(!p) return; if(n===1){ CPH.x+=(e.clientX-p.x)/r; CPH.y+=(e.clientY-p.y)/r; } p.x=e.clientX; p.y=e.clientY; if(n>1&&d0){ zoom(z0*ecart()/d0); } else cpDessiner(c,560); };
+  c.onpointerup=c.onpointercancel=function(e){ delete P[e.pointerId]; d0=ecart(); z0=CPH.z; }; c.onwheel=function(e){ e.preventDefault(); zoom(CPH.z*(e.deltaY<0?1.08:.93)); };
+  var r=document.querySelector('[data-cp-zoom]'); if(r) r.oninput=function(){ CPH.z=Number(r.value); cpDessiner(c,560); };
+}
+function cpExporter(){ var c=document.createElement('canvas'), q=.86, d; c.width=c.height=360; cpDessiner(c,360); do{ d=c.toDataURL('image/jpeg',q); q-=.12; }while(d.length>150000&&q>.3); return d; }
+function cpPhotoFinie(){ if(CPH&&CPH.u) URL.revokeObjectURL(CPH.u); CPH=null; }
+
+/* ---------- dessiner et brancher ---------- */
+function cpPeindre(neuve){
+  if(!CP.vue) return; if(!CP.moi&&!/^(creer|entrer|oubli|photo)$/.test(CP.vue)) CP.vue='entrer';
+  var f=document.getElementById('compte'), h, haut; if(!f){ f=document.createElement('div'); f.id='compte'; f.innerHTML='<div class="cp-feuille" role="dialog" aria-modal="true" tabindex="-1"></div>'; document.body.appendChild(f); cpBrancher(f); document.body.classList.add('cp-ouvert'); cpPlacer(); neuve=true; }
+  var F=f.firstChild, foc=!neuve&&document.activeElement&&F.contains(document.activeElement)?document.activeElement.id:null, c=F.querySelector('.cp-corps'); haut=neuve?0:c?c.scrollTop:0; h=elTypo(cpVue()); F.innerHTML=h; F.setAttribute('aria-label',(F.querySelector('h2')||{}).textContent||'Compte'); F.className='cp-feuille v-'+CP.vue; c=F.querySelector('.cp-corps'); if(c) c.scrollTop=haut;
+  if(CP.vue==='photo') cpCadrer(); var ch=CP.err&&CP.err.champ&&document.getElementById('cp-'+CP.err.champ)||foc&&document.getElementById(foc); if(ch) ch.focus(); else if(neuve) F.focus({preventScroll:true});
+}
+function cpPlacer(){ var v=window.visualViewport, f=document.getElementById('compte'); if(!f||!v) return; f.style.top=v.offsetTop+'px'; f.style.height=v.height+'px'; f.style.bottom='auto'; f.style.setProperty('--vh',v.height+'px'); }
+if(window.visualViewport){ visualViewport.addEventListener('resize',function(){ cpPlacer(); var a=document.activeElement, f=document.getElementById('compte'); if(f&&a&&a.tagName==='INPUT'&&a.type!=='range'&&f.contains(a)) setTimeout(function(){ try{ a.scrollIntoView({block:'center'}); }catch(e){} },60); }); visualViewport.addEventListener('scroll',cpPlacer); }
+function cpSaisie(form){ var g={}, l=form.querySelectorAll('input'); for(var i=0;i<l.length;i++) g[l[i].name]=l[i].value; return g; }
+function cpEnvoyer(a,g){
+  if(CP.occupe) return; CP.saisie=g; CP.err=null; CP.occupe=true; cpPeindre(); if(a==='creer'||a==='pseudo') g.nom=cpMajuscule(g.nom); var q={creer:{a:'creer',nom:g.nom,mdp:g.mdp,coul:COQ_COULEURS[Math.floor(Math.random()*COQ_COULEURS.length)]},entrer:{a:'entrer',nom:g.nom,mdp:g.mdp},code:{a:'code',nom:g.nom,code:g.code,mdp:g.mdp},pseudo:{a:'changer',nom:g.nom},mdp:{a:'mdp',ancien:g.ancien,nouveau:g.nouveau},supprimer:{a:'supprimer',mdp:g.mdp},chef:{a:'chef',code:g.code}}[a];
+  cpDemander(q).then(function(r){
+    CP.occupe=false; if(r.err){ CP.err=r; cpPeindre(); return; } CP.saisie=null; if(r.sorti) return;
+    if(a==='creer'||a==='entrer'||a==='code'){ EL.fauteNom=false; var ph=a==='creer'&&CP.photo; CP.photo=null; cpFermer(); toast(a==='creer'?'Bienvenue '+CP.moi.nom+' !':'Te revoilà, '+CP.moi.nom+' !'); renderEL(); cpBattre(); if(ph) cpDemander({a:'changer',photo:ph}).then(function(x){ if(x.err) toast(x.err); cpRedessiner(); },function(){ toast('Ta photo n’est pas partie. Remets-la depuis « Mon compte ».'); }); return; }
+    if(a==='supprimer'){ cpOublier(); cpFermer(); toast('Ton compte est supprimé.'); cpRedessiner(); return; }
+    toast(a==='pseudo'?'C’est noté, '+CP.moi.nom+'.':a==='mdp'?'Mot de passe changé.':'Tu es le chef des comptes.'); cpRedessiner(); cpOuvrir(a==='chef'?'comptes':'moi');
+  },function(){ CP.occupe=false; CP.err={err:'Pas de connexion : réessaie.'}; cpPeindre(); });
+}
+function cpFaire(v){
+  if(v==='fermer'){ CP.saisie=null; cpPhotoFinie(); cpFermer(); return; }
+  if(v==='lien'){ cpPartager('Viens jouer au Coq avec nous : '+SITE_PUBLIC); return; }
+  if(v==='envoyercode'){ var d=CP.donne; if(d) cpPartager('Ton code pour Le Coq : '+d.code+'. Ouvre l’app, « Jouer en ligne », « Me connecter », « Mot de passe oublié », et tape-le avec ton pseudo '+d.nom+'.'); return; }
+  if(v==='sortir'){ cpDemander({a:'sortir'}).catch(function(){}); cpOublier(); cpFermer(); toast('Tu es déconnecté.'); cpRedessiner(); return; }
+  if(v==='sansphoto'){ CP.occupe=true; cpDemander({a:'changer',photo:null}).then(function(){ CP.occupe=false; cpRedessiner(); cpOuvrir('moi'); },function(){ CP.occupe=false; toast('Pas de connexion : réessaie.'); }); return; }
+  if(v==='garderphoto'){
+    if(!CPH) return; var p=cpExporter(); if(!CP.moi){ CP.photo=p; cpPhotoFinie(); CP.vue='creer'; CP.err=null; cpPeindre(true); return; }
+    CP.occupe=true; CP.err=null; cpPeindre(); cpDemander({a:'changer',photo:p}).then(function(r){ CP.occupe=false; if(r.err){ CP.err=r; cpPeindre(); return; } cpPhotoFinie(); cpRedessiner(); cpALaTable(); cpOuvrir('moi'); },function(){ CP.occupe=false; CP.err={err:'Pas de connexion : réessaie.'}; cpPeindre(); }); return;
+  }
+  var fo=document.querySelector('#compte form'), g=fo&&cpSaisie(fo); if(g&&v==='photo'&&CP.vue==='creer') CP.saisie=g; else if(CP.vue!=='photo') CP.saisie=g&&/^(creer|entrer|oubli)$/.test(v)?{nom:g.nom}:null;   /* d'une page à l'autre, seul le pseudo suit */
+  if(CP.vue==='photo'&&v!=='photo') cpPhotoFinie(); var photo=CP.photo; cpOuvrir(v); if(v==='creer'&&photo){ CP.photo=photo; cpPeindre(); }
+}
+/* j'ai changé de photo pendant que je suis assis : la table le sait tout de suite */
+function cpALaTable(){ if(EL.code&&!EL.robots&&EL.etat&&elPresent(EL.etat)) jouer({type:'rejoindre',nom:elNom()},true); }
+function cpPartager(t){ if(navigator.share){ navigator.share({title:'Le Coq',text:t}).catch(function(){}); return; } try{ navigator.clipboard.writeText(t).then(function(){ toast('Copié : envoie-le.'); },function(){ toast(t); }); }catch(e){ toast(t); } }
+function cpBrancher(f){
+  f.addEventListener('click',function(e){
+    if(e.target===f){ cpFaire('fermer'); return; } var t=e.target.closest('button,[data-cp-joueur]'), d=t&&t.dataset; if(!t) return;
+    if(d.cpOeil){ var i=document.getElementById(d.cpOeil), m=i.type==='password'; i.type=m?'text':'password'; t.textContent=m?'Cacher':'Voir'; t.setAttribute('aria-label',m?'Cacher le mot de passe':'Montrer le mot de passe'); i.focus(); return; }
+    if(d.cp){ cpFaire(d.cp); return; } if(d.cpJoueur){ cpOuvrir('joueur',d.cpJoueur); return; } if(d.cpAppeler){ cpAppeler(d.cpAppeler); return; }
+    if(d.cpSur){ CP.sur=d.cpSur; cpPeindre(); return; }
+    if(d.cpDonner){ cpDemander({a:'donner',id:d.cpDonner}).then(function(r){ if(r.err){ toast(r.err); return; } CP.donne=r; cpPeindre(); var c=f.querySelector('.cp-code'); if(c) c.scrollIntoView({block:'center'}); },function(){ toast('Pas de connexion : réessaie.'); }); return; }
+    if(d.cpRetirer){ cpDemander({a:'retirer',id:d.cpRetirer}).then(function(r){ if(r.err) toast(r.err); CP.sur=null; CP.liste=CP.liste.filter(function(x){ return x.id!==d.cpRetirer; }); cpPeindre(); cpBattre(); },function(){ toast('Pas de connexion : réessaie.'); }); return; }
+  });
+  f.addEventListener('submit',function(e){ e.preventDefault(); cpEnvoyer(e.target.dataset.cpForm,cpSaisie(e.target)); });
+  f.addEventListener('change',function(e){ if(e.target.matches('[data-cp-fichier]')) cpFichier(e.target.files&&e.target.files[0]); });
+  f.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ e.stopPropagation(); cpFaire('fermer'); return; } if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.cpJoueur){ cpOuvrir('joueur',e.target.dataset.cpJoueur); return; }
+    if(e.key!=='Tab') return; var l=[].filter.call(f.querySelectorAll('button,input,[tabindex="0"]'),function(x){ return !x.disabled&&x.offsetParent; }); if(!l.length) return; var a=document.activeElement; if(e.shiftKey&&(a===l[0]||a===f.firstChild)){ e.preventDefault(); l[l.length-1].focus(); } else if(!e.shiftKey&&a===l[l.length-1]){ e.preventDefault(); l[0].focus(); }
+  });
+}
+/* « ouvrir une table et l'inviter » */
+function cpAppeler(id){
+  var et=EL.etat; if(EL.ouvert&&EL.code&&et&&!EL.robots&&et.phase==='salon'){ cpInviter(id); cpPeindre(); return; }
+  cpFermer(); if(!EL.ouvert) ouvrirEnLigne(); creerTable().then(function(){ if(EL.code) cpInviter(id); });
+}
+/* les boutons des comptes dans l'accueil et le salon */
+function cpClic(d){ if(d.cp){ cpFaire(d.cp); return true; } if(d.cpJoueur){ cpOuvrir('joueur',d.cpJoueur); return true; } if(d.cpInviter){ cpInviter(d.cpInviter); return true; } return false; }
+/* dans les réglages de l'app */
+function cpReglagesHTML(){
+  if(typeof dansClaude==='function'&&dansClaude()) return ''; var m=CP.moi;
+  return bloc('<h2 style="margin-bottom:10px">Mon compte en ligne</h2>'+(m?'<div class="cp-regl-app"><img src="'+esc(cpPhotoDe(m))+'" alt=""><p><b>'+esc(m.nom)+'</b><br>'+cpNiveauHTML(m.xp)+'</p></div><button class="btn p" data-cp-app="moi" style="width:100%">Ma photo, mes stats, mon mot de passe</button>'
+    :'<p class="aide" style="margin-bottom:12px">Ta photo à la table, tes stats en ligne, et tes potes à inviter.</p><div class="duo"><button class="btn p" data-cp-app="creer">Créer mon compte</button><button class="btn" data-cp-app="entrer">Me connecter</button></div>'));
+}
+document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-cp-app]'); if(t) cpFaire(t.dataset.cpApp); });
 
 /* ============================================================
    SYNCHRO ENTRE APPAREILS — on note sur le téléphone, ça s'affiche
@@ -23860,12 +24262,19 @@ function saAdvPlacerHaut(sc,A,p){
 }
 /* le tapis de lumière suit le nombre de cartes */
 function saTapisPlacer(sc,ch,t){ var n=Math.max(1,ch.n||4), e=ch.e, pas=ch.pas, lg=ch.long||3*ch.pas; if(n>4||ch.long) pas=Math.min(pas,n>1?lg/(n-1):pas); var l=(n-1)*pas+.45*e+.22, h=.65*e+.22; t.material.uniforms.t.value.set(l,h); t.scale.set(1,1,1); t.position.x=ch.x; t.position.z=ch.z; t.rotation.z=ch.a; }
-/* la plaque : le nom à gauche, les points à droite */
+/* une photo de profil, prête à dessiner ; elle se charge une fois, puis la table se remet à jour */
+function saImagePhoto(u){
+  if(!u) return null; var P=SA.photos||(SA.photos={}), p=P[u]; if(p) return p.ok?p.im:null; p=P[u]={im:new Image(),ok:false}; p.im.crossOrigin='anonymous';
+  p.im.onload=function(){ p.ok=true; if(N3.sSalle&&EL.etat) saSync(EL.etat,EL.moi); }; p.im.src=u; return null;
+}
+/* la plaque : la photo, le nom à gauche, les points à droite */
 function saEcrireHaut(A,j,o){
-  o.appel=!!(EL.presents&&EL.presents[j.id]); var cle=[j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent,o.appel].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
+  o.appel=!!(EL.presents&&EL.presents[j.id]); var ph=saImagePhoto(j.photo), cle=[ph?j.photo:'',j.nom,o.pts,o.vif,o.mort,o.coq,o.bloque,o.pret,o.parti,o.absent,o.appel].join('|'); if(A.txtH===cle) return; A.txtH=cle; var t=A.toileH; if(!t){ t=A.toileH=document.createElement('canvas'); t.width=680; t.height=210; A.texH=new THREE.CanvasTexture(t); A.texH.colorSpace=THREE.SRGBColorSpace; A.texH.anisotropy=8; A.plqT.material.map=A.texH; A.plqT.material.needsUpdate=true; }
   var x=t.getContext('2d'), p='"Bricolage Grotesque","Arial Narrow",Arial,sans-serif', d=o.cousin?'':o.parti?'parti':o.mort?'éliminé':String(o.pts), tl=o.mort?88:150, w; x.clearRect(0,0,680,210); x.textBaseline='middle'; x.textAlign='right'; x.fillStyle=o.mort?'#E9A79C':'#FFC95C'; x.font='800 condensed '+tl+'px '+p; w=x.measureText(d).width; x.fillText(d,654,112);
-  var place=680-26-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
-  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,26,sous?80:112); if(o.appel){ x.beginPath(); x.arc(26+x.measureText(j.nom).width+24,sous?46:70,15,0,7); x.fillStyle='#5BE37A'; x.fill(); } if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,28,164); } A.texH.needsUpdate=true;
+  /* la photo du compte, dans un rond à la couleur du joueur */
+  var g=26; if(ph){ g=198; x.save(); x.beginPath(); x.arc(100,105,80,0,7); x.fillStyle=j.coul||'#FFC95C'; x.fill(); x.beginPath(); x.arc(100,105,72,0,7); x.clip(); x.globalAlpha=o.mort?.45:1; x.drawImage(ph,28,33,144,144); x.restore(); }
+  var place=680-g-w-30-26, s=130; x.textAlign='left'; x.fillStyle=o.vif?'#FFFFFF':o.mort?'#A9AEC6':'#F3EAD8'; x.font='800 condensed '+s+'px '+p; while(x.measureText(j.nom).width>place&&s>54){ s-=4; x.font='800 condensed '+s+'px '+p; }
+  var sous=o.absent?'absent':o.coq?'a coqué':o.bloque?'bloqué':o.pret?'prêt':''; if(sous&&s>100){ s=100; x.font='800 condensed '+s+'px '+p; } x.fillText(j.nom,g,sous?80:112); if(o.appel){ x.beginPath(); x.arc(g+x.measureText(j.nom).width+24,sous?46:70,15,0,7); x.fillStyle='#5BE37A'; x.fill(); } if(sous){ x.font='700 58px "Atkinson Hyperlegible",sans-serif'; x.fillStyle=o.absent?'#C9CDE2':o.coq?'#FFC95C':o.bloque?'#FFB0A2':'#8FF0D2'; x.fillText(sous,g+2,164); } A.texH.needsUpdate=true;
 }
 
 function saDetailsHaut(sc){ var v=sc.vueH; if(!v||!sc.w) return; var p=v.pxu*Math.min(sc.d||1,1.5); Object.keys(sc.adv).forEach(function(k){ var A=sc.adv[k]; if(!A.S) return; n3Assortir(A.coq.peau,'coq_corps',p*A.S*.62); n3Assortir(A.echarpe,'sa_echarpe',p*A.S*.62); }); }
@@ -24362,7 +24771,7 @@ var TR_ROBOTS={
   ecrire:function(code,v,etat){ setTimeout(function(){ roGarder(); roReflechir(); },0); return Promise.resolve(v+1); }, ecouter:function(){ return function(){}; }, chatLire:function(){ return Promise.resolve([]); }, chatEcrire:function(){ return Promise.resolve([]); }, signal:function(){ return {envoyer:function(){},fermer:function(){}}; } };
 /* en folklore, on passe d'abord par la roue ; sinon la partie part tout de suite */
 function jouerRobots(n,folk){
-  var nom=elNom()||'Joueur'; roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
+  var nom=elNom()||'Joueur'; roArreter(); EL.robots=true; RO.l={}; var et=coqNouvelEtat('ROBO',EL.moi,nom); et.regles.temps=elTemps(); et.solo=true; if(CP.moi) coqCompteDe(et,et.joueurs[0],{id:null,photo:CP.moi.photo,coul:CP.moi.coul}); var noms=RO_NOMS.filter(function(x){ return x.toLowerCase()!==nom.toLowerCase(); });
   for(var k=0;k<n;k++){ var id='robot'+k, r=agirCoq(et,id,{type:'rejoindre',nom:noms[k]}); if(r.ok){ et=r.etat; RO.l[id]={sur:.80+.06*(k%3),vu:{},tours:0}; } }
   var d; if(folk){ d=agirCoq(et,EL.moi,{type:'regles',regles:{mode:'folklore',limite:Number(elLS('coq:el:limite'))||100,voix:false}}); if(d.ok) et=d.etat; } else { d=agirCoq(et,EL.moi,{type:'demarrer'}); if(d.ok) et=d.etat; } if(EL.stop) EL.stop(); EL.stop=null; EL.code='ROBO'; EL.etat=et; EL.version=1; EL.sel=null; EL.erreur=null; EL.depart=null; renderEL(); roReflechir();
 }
