@@ -154,7 +154,7 @@ function emNouvelles(et){ emSuivre(et); emRanger(et); emSalon(et); }
 function signaux(a,b){
   try{
     if(!a||!navigator.vibrate) return;
-    if(b.phase==='jeu'&&b.tour===EL.moi&&a.tour!==EL.moi) navigator.vibrate(60);
+    if(b.phase==='jeu'&&(b.tour===EL.moi&&a.tour!==EL.moi&&!elAvance(a)||a.tour!==EL.moi&&elAvance(b)&&!elAvance(a))) navigator.vibrate(60);
     if(b.coq&&!a.coq) navigator.vibrate([80,60,80]);
   }catch(e){}
 }
@@ -240,11 +240,21 @@ function elRegle(k){ for(var i=0;i<REGLES.length;i++) if(REGLES[i].cle===k) retu
 
 /* ---------- rendu ---------- */
 /* la carte que j'avais choisie n'est plus là (collée par un autre, échangée, manche finie) : on oublie le choix */
-function elSelValide(){ var s=EL.sel, e=EL.etat, c; if(s&&s.mode==='folk'&&(!e||e.phase!=='jeu'||e.pouvoir)){ EL.sel=null; return; } if(!s||(s.mode!=='pret'&&!(s.mode==='donner'&&s.uid))) return; c=e&&e.phase==='jeu'&&e.mains[s.slot.j]&&e.mains[s.slot.j][s.slot.i]; if(!c||c.u!==s.uid) EL.sel=null; }
+function elSelValide(){ var s=EL.sel, e=EL.etat, c; if(s&&s.mode==='folk'&&(!e||e.phase!=='jeu'||e.pouvoir)){ EL.sel=null; return; } if(!s||s.mode!=='pret'&&s.mode!=='valet') return; var q=s.slot||s.slot1; c=e&&e.phase==='jeu'&&e.mains[q.j]&&e.mains[q.j][q.i]; if(!c||c.u!==(s.mode==='valet'?q.u:s.uid)||s.mode==='valet'&&!(e.pouvoir&&e.pouvoir.par===EL.moi)) EL.sel=null; }
+/* je peux piocher : c'est mon tour, ou les pouvoirs d'un autre se terminent et je suis le suivant (le moteur le dit dans « avance ») */
+function elPeutPiocher(et){ return et.phase==='jeu'&&!!(et.tour===EL.moi&&et.etape==='debut'&&!et.pouvoir||elAvance(et)); }
+/* en ligne, le serveur le dit ; contre des robots, c'est ce téléphone qui a toutes les cartes */
+function elAvance(et){ return EL.robots?coqAvance(et,EL.moi):et.avance||''; }
+/* la carte touchée, avec son numéro : si elle part avant que le coup arrive, le serveur le voit */
+function elVise(slot){ var c=EL.etat.mains[slot.j]&&EL.etat.mains[slot.j][slot.i]; return c?{j:slot.j,i:slot.i,u:c.u}:slot; }
+/* on peut encore coller une carte sur le dessus de la défausse ? Une figure : tant que le suivant n'a pas pioché */
+function elCollable(et){ var d=coqDessus(et); return !!d&&!et.interdit&&!coqPasDeCollage(et,EL.moi,null)&&coqFenetreOuverte(et,d,elMaintenant())&&!(d.r==='J'&&!d.f&&coqJokerEnCours(et,d.u)); }
+/* la carte que je regarde va sur la défausse : je peux la coller sans la reposer */
+function elVuColle(et){ var v=et.vus&&et.vus[EL.moi], x=v&&v.length===1&&v[0]; return !!(x&&x.c&&x.c.r&&x.j!=='pioche'&&et.mains[x.j]&&(x.j===EL.moi||(et.mains[EL.moi]||[]).some(Boolean))&&coqQui(et,'zig')!==EL.moi&&elCollable(et)&&!coqPasDeCollage(et,EL.moi,{j:x.j,i:x.i})&&!coqCollable(et,x.c,coqDessus(et))); }
 /* un signe double ne passe jamais seul à la ligne */
 function elTypo(h){ return h.replace(/>[^<]+</g,function(s){ return s.replace(/ ([:;!?\u00BB])/g,'\u00A0$1').replace(/\u00AB /g,'\u00AB\u00A0'); }); }
 function renderEL(){
-  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide(); elMicro();
+  var box=document.getElementById('enligne'); if(!box||!EL.ouvert) return; elSelValide(); elMicro(); if(EL.code) efNoter(EL.etat);
   var h;
   if(EL.erreur==='reseau') h=vueErreurEL();
   else if(!EL.code||!EL.etat||!elPresent(EL.etat)) h=vueAccueilEL();
@@ -392,7 +402,7 @@ function vueTableEL(){
   var dessus=et.defausse.length?et.defausse[et.defausse.length-1]:null;
   h+='<div class="el-centre">'
     +'<div class="el-tas"><div class="el-tas-l">Pioche · '+et.pioche.length+'</div>'
-      +elDos('tas'+(monTour&&et.etape==='debut'&&!et.pouvoir?' jouable':''),monTour&&et.etape==='debut'?'data-el-piocher':'')+'</div>'
+      +elDos('tas'+(elPeutPiocher(et)?' jouable':''),elPeutPiocher(et)?'data-el-piocher':'')+'</div>'
     +'<div class="el-tas"><div class="el-tas-l">Défausse</div>'
       +(dessus?'<div class="el-def" data-k="'+dessus.u+'">'+elCarte(dessus,'tas')+'</div>':'<div class="elc vide tas"></div>')
       +(et.interdit?'<div class="el-interdit">★ collage interdit</div>':'')+'</div>'
@@ -438,8 +448,8 @@ function cibleSlot(j,i){
   if(s&&s.mode==='folk') return efVoulu(et,efEtape(),j,i);
   if(j===COQ_COUSIN) return !!(s&&s.mode==='coller');
   if(s&&s.mode==='coller') return true;
-  if(s&&s.mode==='donner') return j===moi;
   if(et.tour===moi&&et.etape==='decider'&&!p){ var ob=efOblige(et); return j===moi&&!coqFigee(et,(et.mains[moi]||[])[i])&&!(ob&&(ob.q==='jeter'||ob.i!==undefined&&ob.i!==i)); }
+  if(p&&p.par===moi&&p.type==='don') return j===moi&&!!(et.mains[moi]&&et.mains[moi][i]);
   if(p&&p.par===moi&&!p.attendVu){
     var intouch=j!==moi&&coqIntouchable(et,j), la=!!(et.mains[j]&&et.mains[j][i]), cc9=la&&et.mains[j][i], mi=coqMire(et,moi); if(mi&&!et.mains[mi].some(function(c){ return c&&!coqFigee(et,c); })) mi=null;
     if(p.type==='roinoir'||p.type==='etoile') return coqCibles(et,p).indexOf(j)>=0;
@@ -476,13 +486,17 @@ function statutEL(et){
   if(et.mensonge&&!p) return et.mensonge.juge===moi?'<b>'+esc(coqNom(et,et.mensonge.par))+' annonce '+esc(coqAnnonce(et.mensonge.dit))+'.</b> Tu le crois ?':et.mensonge.par===moi?'<b>'+esc(coqNom(et,et.mensonge.juge))+'</b> dit s’il te croit…':esc(coqNom(et,et.mensonge.par))+' annonce '+esc(coqAnnonce(et.mensonge.dit))+'. '+esc(coqNom(et,et.mensonge.juge))+' le croit ?';
   if(et.offre&&et.offre.par!==moi) return esc(coqNom(et,et.offre.par))+' choisit la carte qu’il garde…';
   if(s&&s.mode==='coller') return '✋ Touche la carte à coller (la tienne, ou celle d’un adversaire).';
-  if(s&&s.mode==='pret'&&!p) return s.slot.j===moi?'<b>Ta carte n°'+(s.slot.i+1)+'.</b> Colle-la, ou touche-la encore pour la reposer.':'<b>Une carte '+esc(coqDe(et,s.slot.j))+'.</b> Si tu la colles, tu lui donnes une des tiennes.';
-  if(s&&s.mode==='donner') return '✋ Tu colles la carte <b>'+esc(coqDe(et,s.slot.j))+'</b> : touche une de tes cartes à lui donner. <small>(touche la table pour annuler)</small>';
+  if(s&&s.mode==='pret'&&!(p&&p.par===moi)) return s.slot.j===moi?'<b>Ta carte n°'+(s.slot.i+1)+'.</b> Colle-la, ou touche-la encore pour la reposer.':'<b>Une carte '+esc(coqDe(et,s.slot.j))+'.</b> Colle-la, puis tu lui donneras une des tiennes.';
   if(p&&p.par===moi){
+    if(p.type==='don') return '<b>Donne une carte '+esc(coqAu(et,p.a))+'.</b> Touche celle que tu veux.';
     if(p.type.indexOf('valet')===0&&s&&s.slot1) return 'Touche la deuxième carte, chez un autre joueur.';
     return (p.tard?'<b>Temps écoulé, choisis vite !</b> ':'')+(p.fait?'<b>Encore une fois.</b> ':'')+(p.type==='damerouge'&&coqA(et,'mirage')?'<b>Dame rouge.</b> Le mirage : touche une carte, à toi ou à un autre.':p.type==='valetrouge'&&coqA(et,'valetsfous')?'<b>Valet fou.</b> Échange une de tes cartes avec celle d’un autre, à l’aveugle.':nomPouvoir(p.type,p.surprise));
   }
-  if(p) return esc(coqNom(et,p.par))+' utilise '+({joker:'un joker',etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…'+(N3.sSalle&&COQ_FIG[(coqDessus(et)||{}).r]?' <small>Tu peux déjà coller dessus.</small>':'');
+  if(p){
+    var av9=elAvance(et), ici=et.tour===moi&&(et.etape==='decider'||et.etape==='choisir'), colle=elCollable(et)&&!ici;
+    return (p.type==='don'?esc(coqNom(et,p.par))+' choisit la carte qu’il '+(p.a===moi?'te donne':'donne '+esc(coqAu(et,p.a)))+'…':p.type==='joker'?esc(coqNom(et,p.par))+' choisit la figure de son joker…':esc(coqNom(et,p.par))+' utilise '+({etoile:'une étoile',roinoir:'le roi noir',damenoire:'la dame noire',damerouge:'la dame rouge',valetnoir:'le valet noir',valetrouge:'le valet rouge'}[p.type]||'un pouvoir')+'…')
+      +(ici?' <b>Attends la fin pour jouer.</b>':av9?' <b>Tu peux déjà piocher.</b>':'')+(colle?' <small>Tu peux '+(av9?'aussi':'déjà')+' coller.</small>':'');
+  }
   var coqTxt=!et.coq?'':N3.sSalle?(et.coq.par===EL.moi?' Tu as coqué, dernier tour.':' '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour.'):' · \u{1F413} '+esc(coqNom(et,et.coq.par))+' a coqué, dernier tour';
   if(et.tour===moi){
     var non=et.coq||coqBride(et)?'':coqPasDeCoq(et,moi), ob=et.etape==='decider'&&efOblige(et); if(ob) return ob.t+coqTxt;
@@ -500,7 +514,9 @@ function statutEL(et){
 function actionsEL(et){
   var moi=EL.moi, p=et.pouvoir, b=[];
   if(et.phase!=='jeu') return '';
+  var peutColler='<button class="el-btn colle'+(EL.sel&&EL.sel.mode==='coller'?' on':'')+'" data-el-coller>'+(EL.sel&&EL.sel.mode==='coller'?'Annuler':'✋ Coller')+'</button>';
   if(p&&p.par===moi){
+    if(p.type==='don') return '';
     if(p.type==='joker'){
       b.push('<div class="el-figs">'+[['V','n','Valet noir'],['V','r','Valet rouge'],['D','n','Dame noire'],['D','r','Dame rouge'],['R','n','Roi noir'],['R','r','Roi rouge']]
         .map(function(f){ var i=saCase({r:f[0],s:f[1]==='r'?'\u2665':'\u2660'}); return '<button class="el-fig '+(f[1]==='r'?'rouge':'noir')+'" data-el-fig="'+f[0]+f[1]+'" style="--fig:'+(i%SA.NC)/(SA.NC-1)*100+'% '+Math.floor(i/SA.NC)/(SA.NL-1)*100+'%">'+f[2]+'</button>'; }).join('')+'</div>');
@@ -509,21 +525,15 @@ function actionsEL(et){
       b.push('<div class="el-figs">'+coqCibles(et,p)
         .map(function(id){ return '<button class="el-fig" data-el-cible="'+id+'">'+esc(coqNom(et,id))+'</button>'; }).join('')+'</div>');
     }
+    if(!t3pret()&&elCollable(et)) b.push(peutColler);
     if(!(/^valet/.test(p.type)&&coqA(et,'valetsfous'))) b.push('<button class="el-btn petit" data-el-passer>'+(p.fait?'Ça suffit':'Ne pas utiliser')+'</button>');
     return '<div class="el-actions">'+b.join('')+'</div>';
   }
   if(t3pret()) return EL.sel?'<div class="el-actions">'+(EL.sel.mode==='pret'?'<button class="el-btn prim petit" data-el-poser>Coller cette carte</button>':'')+'<button class="el-btn petit" data-el-annuler>Annuler</button></div>':'';
-  if(et.tour===moi&&!p){
-    if(et.etape==='debut'){
-      if(!et.coq&&!coqPasDeCoq(et,moi)) b.push('<button class="el-btn coq" data-el-coquer>\u{1F44A} Toc toc : coquer</button>');
-      b.push('<button class="el-btn prim" data-el-piocher>Piocher</button>');
-    }
-    if(et.etape==='decider') b.push('<button class="el-btn prim" data-el-jeter>Jeter ma pioche</button>');
-  }
-  if(!p&&et.defausse.length&&!et.interdit){
-    var on=EL.sel&&(EL.sel.mode==='coller'||EL.sel.mode==='donner');
-    b.push('<button class="el-btn colle'+(on?' on':'')+'" data-el-coller>'+(on?'Annuler':'✋ Coller')+'</button>');
-  }
+  if(et.tour===moi&&!p&&et.etape==='debut'&&!et.coq&&!coqPasDeCoq(et,moi)) b.push('<button class="el-btn coq" data-el-coquer>\u{1F44A} Toc toc : coquer</button>');
+  if(elPeutPiocher(et)) b.push('<button class="el-btn prim" data-el-piocher>Piocher</button>');
+  if(et.tour===moi&&!p&&et.etape==='decider') b.push('<button class="el-btn prim" data-el-jeter>Jeter ma pioche</button>');
+  if(et.defausse.length&&!et.interdit) b.push(peutColler);
   return b.length?'<div class="el-actions">'+b.join('')+'</div>':'';
 }
 function journalEL(et){
@@ -539,12 +549,11 @@ function overlaysEL(){
   if(EL.vueRegles) return fenetreEL('<h2>Les pouvoirs</h2>'+efPouvoirsHTML(et)+'<button class="el-btn prim" data-el-fermerfolk>Fermer</button>','folk');
   var ev=efVusHTML(et); if(ev) return ev;
   /* une carte regardée (dame, valet noir) */
-  if(et.vus&&et.vus[moi]&&N3.sSalle&&saEtat()==='prete') return '<div class="sa-vu"><b>'+(et.vus[moi][0].j===moi?'Ta carte n°'+(et.vus[moi][0].i+1):'Carte n°'+(et.vus[moi][0].i+1)+' '+esc(coqDe(et,et.vus[moi][0].j)))+'</b><span>Retiens-la bien.</span><button class="el-btn prim" data-el-vu>C’est retenu</button></div>';
+  if(et.vus&&et.vus[moi]&&N3.sSalle&&saEtat()==='prete') return '<div class="sa-vu"><b>'+(et.vus[moi][0].j===moi?'Ta carte n°'+(et.vus[moi][0].i+1):'Carte n°'+(et.vus[moi][0].i+1)+' '+esc(coqDe(et,et.vus[moi][0].j)))+'</b>'+elVuBoutons(et,'span')+'</div>';
   if(et.vus&&et.vus[moi]) return fenetreEL('<div class="el-lab">Tu regardes '
     +(et.vus[moi][0].j===moi?'ta carte n°'+(et.vus[moi][0].i+1):'la carte n°'+(et.vus[moi][0].i+1)+' '+esc(coqDe(et,et.vus[moi][0].j)))+'</div>'
     +'<div class="el-vue">'+et.vus[moi].map(function(v){ return elCarte(v.c,'xl'); }).join('')+'</div>'
-    +'<p class="el-aide">Retiens-la bien.</p>'
-    +'<button class="el-btn prim" data-el-vu>C’est retenu</button>','vue');
+    +elVuBoutons(et,'p class="el-aide"'),'vue');
   if(et.phase==='choix'){
     var c=et.choix.filter(function(x){ return x.par===moi&&!x.fait; })[0];
     if(c) return fenetreEL(choixEL(et,c),'folk');
@@ -553,6 +562,11 @@ function overlaysEL(){
   if(et.phase==='depart'&&!et.prets[moi]&&(!t3pret()||!coqNbVues(et,moi)&&!valseEL(et)&&!sacEL(et))) return fenetreEL(departEL(et),'depart');
   if((et.phase==='bilan'||et.phase==='finpartie')&&saBilanPret(et)) return fenetreEL(bilanEL(et),'bilan');
   return '';
+}
+/* sous la carte que je regarde : la retenir, ou la coller si elle va sur la défausse */
+function elVuBoutons(et,b){
+  var f=b.split(' ')[0], x=et.vus[EL.moi][0]; if(!elVuColle(et)) return '<'+b+'>Retiens-la bien.</'+f+'><button class="el-btn prim" data-el-vu>C’est retenu</button>';
+  return '<'+b+'>'+(x.j===EL.moi?'Elle va sur la défausse !':'Elle va sur la défausse ! Colle-la, puis tu lui donneras une des tiennes.')+'</'+f+'><button class="el-btn prim" data-el-vucolle>✋ La coller</button><button class="el-btn" data-el-vu>La laisser</button>';
 }
 function fenetreEL(contenu,cls){ return '<div class="el-fen '+(cls||'')+'"><div class="el-fen-in">'+contenu+'</div></div>'; }
 function choixEL(et,c){
@@ -626,9 +640,9 @@ function brancherEnLigne(box){
     if(d.elLimite){ elLS('coq:el:limite',d.elLimite); jouer({type:'regles',regles:{limite:Number(d.elLimite)}}); return; }
     if(d.elSanscode!==undefined){ EL.attenteCode=null; try{ history.replaceState(null,'',location.pathname+(elParam('local')?'?local=1':'')); }catch(x){} renderEL(); return; }
     if(d.elNb){ var R=et.regles, cle=d.elNb, v=(R[cle]==null?(cle==='nbPartie'?2:cle==='nbManche'?1:0):R[cle])+Number(d.d), o={}; o[cle]=v; jouer({type:'regles',regles:o}); return; }
-    if(d.elRoue!==undefined){ jouer({type:'roue'}); return; }
+    if(d.elRoue!==undefined){ jouer({type:'roue',attente:efAttente()}); return; }
     if(d.elRetirer){ var q=d.elRetirer.split(':'), l=et.regles[q[0]].filter(function(k){ return k!==q[1]; }), o2={}; o2[q[0]]=l; jouer({type:'regles',regles:o2}); return; }
-    if(d.elDemarrer!==undefined){ jouer({type:'demarrer'}); return; }
+    if(d.elDemarrer!==undefined){ jouer({type:'demarrer',chances:efAttente().chances}); return; }
     if(d.elVoirfolk!==undefined){ EL.vueRegles=true; renderEL(); return; }
     if(d.elFermerfolk!==undefined){ EL.vueRegles=false; renderEL(); return; }
     if(d.elVoir!==undefined){ EL.depart=et.manche; renderEL(); return; }
@@ -643,6 +657,7 @@ function brancherEnLigne(box){
     if(d.elFig){ jouer({type:'pouvoir',figure:{r:d.elFig[0],c:d.elFig[1]}}); return; }
     if(d.elCible){ jouer({type:'pouvoir',cible:d.elCible}); return; }
     if(d.elVu!==undefined){ jouer({type:'vu'}); return; }
+    if(d.elVucolle!==undefined){ var vc=et&&et.vus&&et.vus[EL.moi]&&et.vus[EL.moi][0]; if(vc) elColler({j:vc.j,i:vc.i},vc.c.u); return; }
     if(d.elPoser!==undefined){ collerChoisie(); return; }
     if(d.elAnnuler!==undefined){ EL.sel=null; renderEL(); return; }
     if(d.elEmo){ envoyerChat(d.elEmo); return; }
@@ -653,7 +668,7 @@ function brancherEnLigne(box){
     if(d.elAppel!==undefined){ rejoindreAppel(); return; }
     if(d.elMuet!==undefined){ basculerMuet(); return; }
     if(d.elRaccrocher!==undefined){ quitterAppel(); return; }
-    if(d.elColler!==undefined){ EL.sel=EL.sel&&(EL.sel.mode==='coller'||EL.sel.mode==='donner')?null:{mode:'coller'}; renderEL(); return; }
+    if(d.elColler!==undefined){ EL.sel=EL.sel&&EL.sel.mode==='coller'?null:{mode:'coller'}; renderEL(); return; }
     if(d.elSuivante!==undefined){ jouer({type:'suivante'}); return; }
     if(d.elRejouer!==undefined){ jouer({type:'rejouer'}).then(function(ok){ if(ok&&EL.robots&&EL.etat.regles.mode!=='folklore') jouer({type:'demarrer'}); }); return; } /* contre des robots, on repart tout de suite */
     if(d.elSuite!==undefined){ jouer({type:'regles',regles:{suite:!coqSuite(et,elMaintenant())}}); return; }
@@ -669,54 +684,49 @@ function toucherSlot(ref){
   if(et&&et.phase==='depart'){ choisirDepart(slot); return; }
   if(!et||et.phase!=='jeu') return;
   if(s&&s.mode==='folk'){ efToucher(slot); return; }
+  if(s&&s.mode==='coller'){ elColler(slot); return; }
   /* un pouvoir à moi : la carte touchée est sa cible */
   if(p&&p.par===moi){
-    if(p.type==='damerouge'||p.type==='damenoire'){ jouer({type:'pouvoir',slot:slot}); return; }
+    if(p.type==='don'){ if(slot.j===moi) jouer({type:'pouvoir',donne:slot.i}); else toast('Touche une de tes cartes : tu la donnes '+coqAu(et,p.a)+'.'); return; }
+    if(p.type==='damerouge'||p.type==='damenoire'){ jouer({type:'pouvoir',slot:elVise(slot)}); return; }
     if(p.type==='roinoir'||p.type==='etoile'){ EL.sel=null; jouer({type:'pouvoir',cible:slot.j}); return; }
     if(p.type==='valetnoir'||p.type==='valetrouge'){
-      if(!s||!s.slot1){ EL.sel={mode:'valet',slot1:slot}; renderEL(); return; }
+      if(!s||!s.slot1){ EL.sel={mode:'valet',slot1:elVise(slot)}; renderEL(); return; }
       if(s.slot1.j===slot.j&&s.slot1.i===slot.i){ EL.sel=null; renderEL(); return; }
-      var s1=s.slot1; EL.sel=null; jouer({type:'pouvoir',slot1:s1,slot2:slot}); return;
+      var s1=s.slot1; EL.sel=null; jouer({type:'pouvoir',slot1:s1,slot2:elVise(slot)}); return;
     }
     return;
   }
-  if(p&&et.tour===moi&&et.etape==='decider'&&slot.j===moi){ toast('Attends : '+coqNom(et,p.par)+' utilise un pouvoir.'); return; }
-  /* je colle la carte d'un adversaire : je choisis la mienne à lui donner */
-  if(s&&s.mode==='donner'){
-    if(slot.j!==moi){ var c2=et.mains[slot.j][slot.i]; EL.sel={mode:'donner',slot:slot,uid:c2&&c2.u}; renderEL(); return; }
-    var cible=s.slot; EL.sel=null; jouer({type:'coller',slot:cible,donner:slot.i,uid:s.uid,sur:elSur()}); return;
-  }
-  if(s&&s.mode==='coller'){
-    if(slot.j===moi){ EL.sel=null; jouer({type:'coller',slot:slot,sur:elSur()}); }
-    else { EL.sel={mode:'donner',slot:slot}; renderEL(); }
-    return;
-  }
+  if(p&&et.tour===moi&&et.etape==='decider'&&slot.j===moi){ elAttends(et); return; }
   /* mon tour, j'ai pioché : toucher ma carte = l'échanger */
   if(et.tour===moi&&et.etape==='decider'&&slot.j===moi){ jouer({type:'echanger',i:slot.i}); return; }
   /* sinon, toucher une carte = la coller */
   if(!et.defausse.length){ toast('Rien sur la défausse pour coller.'); return; }
   var cc=et.mains[slot.j]&&et.mains[slot.j][slot.i]; if(!cc) return;
   if(N3.sSalle){ if(et.interdit){ toast('Une étoile vient d’être collée : plus de collage jusqu’à la prochaine carte jetée.'); return; } EL.sel=s&&s.mode==='pret'&&s.uid===cc.u?null:{mode:'pret',slot:slot,uid:cc.u}; renderEL(); return; }
-  if(slot.j===moi){ jouer({type:'coller',slot:slot,uid:cc.u,sur:elSur()}); return; }
-  EL.sel={mode:'donner',slot:slot,uid:cc.u}; renderEL();
+  elColler(slot);
 }
+/* la carte part tout de suite sur la défausse. Celle d'un autre : la table me demande ensuite laquelle des miennes je lui donne (Wass, 28 décembre) */
+function elColler(slot,u){ var c=EL.etat.mains[slot.j]&&EL.etat.mains[slot.j][slot.i]; EL.sel=null; if(!c){ renderEL(); return; } jouer({type:'coller',slot:slot,uid:u||c.u,sur:elSur()}); }
+/* j'ai déjà pioché, mais un pouvoir n'est pas fini */
+function elAttends(et){ toast(et.pouvoir.par===EL.moi?'Finis d’abord ton pouvoir.':'Attends : '+coqNom(et,et.pouvoir.par)+(et.pouvoir.type==='don'?' choisit la carte qu’il donne.':' utilise un pouvoir.')); }
 /* la carte de la défausse que je vois au moment où je colle : si une autre tombe pendant le trajet, le serveur le sait */
 function elSur(){ var d=coqDessus(EL.etat); return d?d.u:undefined; }
-/* la carte choisie part sur la défausse ; celle d'un autre : je choisis d'abord laquelle des miennes je lui donne */
-function collerChoisie(){ var s=EL.sel; if(!s||s.mode!=='pret') return; if(s.slot.j===EL.moi){ EL.sel=null; jouer({type:'coller',slot:s.slot,uid:s.uid,sur:elSur()}); } else { EL.sel={mode:'donner',slot:s.slot,uid:s.uid}; renderEL(); } }
+/* la carte choisie part sur la défausse */
+function collerChoisie(){ var s=EL.sel; if(s&&s.mode==='pret') elColler(s.slot,s.uid); }
 function toucherPioche(){
   var et=EL.etat; if(!et||et.phase!=='jeu') return;
-  if(et.tour!==EL.moi){ toast('Ce n’est pas ton tour.'); return; }
-  if(et.etape==='debut') jouer({type:'piocher'});
+  if(elPeutPiocher(et)||et.tour===EL.moi&&et.etape==='debut'){ jouer({type:'piocher'}); return; }
+  if(et.tour===EL.moi) return; toast(et.pouvoir&&et.pouvoir.type==='joker'&&et.pouvoir.par!==EL.moi?'Attends : '+coqNom(et,et.pouvoir.par)+' choisit la figure de son joker.':'Ce n’est pas ton tour.');
 }
 /* une carte du marché, au lieu de piocher */
 function toucherMarche(i){
-  var et=EL.etat; if(!et||et.phase!=='jeu') return; if(et.tour!==EL.moi){ toast('Ce n’est pas ton tour.'); return; } if(et.etape==='debut') jouer({type:'marche',i:i}); else toast('Tu as déjà pioché.');
+  var et=EL.etat; if(!et||et.phase!=='jeu') return; var av9=elAvance(et); if(et.tour!==EL.moi&&!av9){ toast('Ce n’est pas ton tour.'); return; } if(av9||et.etape==='debut') jouer({type:'marche',i:i}); else toast('Tu as déjà pioché.');
 }
 function toucherDefausse(){
   var et=EL.etat; if(!et||et.phase!=='jeu') return;
   if(EL.sel&&EL.sel.mode==='pret'){ collerChoisie(); return; }
-  if(et.tour===EL.moi&&et.etape==='decider'){ if(et.pouvoir){ toast('Finis d’abord le pouvoir en cours.'); return; } jouer({type:'jeter'}); return; }
+  if(et.tour===EL.moi&&et.etape==='decider'){ if(et.pouvoir){ elAttends(et); return; } jouer({type:'jeter'}); return; }
   if(EL.sel){ EL.sel=null; renderEL(); }
 }
 /* taper deux fois sur la table : toc toc, je coque */

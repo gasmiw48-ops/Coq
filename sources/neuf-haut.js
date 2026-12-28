@@ -232,7 +232,7 @@ function saPriseHaut(sc,D){ var e=D.quoi==='slot'&&sc.c[D.u]; D.ech=e?Math.max(e
 function saTenir(sc,D){
   var et=EL.etat, moi=EL.moi, c=saDepot(sc,D), e=sc.c[D.u], p=et.pouvoir, s, b, P; if(!e||!c) return; b=c!=='defausse'?c.split(':'):null;
   if(D.quoi==='tenue'||D.quoi==='pioche'){ if(b&&b[0]!==moi) return; }
-  else if(D.quoi==='slot'){ s=D.ref.split(':'); if(b){ if(!(p&&p.par===moi&&p.type.indexOf('valet')===0&&b[0]!==s[0])&&!(!p&&s[0]===moi&&b[0]===moi&&b[1]!==s[1]&&!EL.sel)) return; } else if(s[0]!==moi||et.phase!=='jeu'||!et.defausse.length) return; }
+  else if(D.quoi==='slot'){ s=D.ref.split(':'); if(b){ if(!(p&&p.par===moi&&(p.type.indexOf('valet')===0&&b[0]!==s[0]||p.type==='don'&&s[0]===moi&&b[0]===p.a))&&!(!p&&s[0]===moi&&b[0]===moi&&b[1]!==s[1]&&!EL.sel)) return; } else if(et.phase!=='jeu'||!et.defausse.length) return; }
   else return;
   if(b){ var ch=b[0]===moi?sc.moi:sc.adv[b[0]]&&sc.adv[b[0]].ch; if(!ch) return; P=saPoseSlot(ch,saRangDe(et,b[0],Number(b[1])),saNbCartes(et,b[0]),!e.cache,.16); } else P=saPoseTas(sc,1,8,.0105,0,0,0,!e.cache); e.hold={P:P,t:sc.temps+2.6};
 }
@@ -248,6 +248,10 @@ function saPasHaut(sc,dt,T){
 /* une carte spéciale vient d'être posée : son nom s'envole de la défausse, une onde part */
 var SA_POUVOIRS={joker:'JOKER',etoile:'ÉTOILE',roinoir:'ROI NOIR',damenoire:'DAME NOIRE',damerouge:'DAME ROUGE',valetnoir:'VALET NOIR',valetrouge:'VALET ROUGE'};
 function saPouvoirVu(sc,et){
-  var p=et.pouvoir, k=p?p.type+p.par+(p.carte?p.carte.u:'')+(et.nt||0):null; if(sc.pvCle===k) return; var avant=sc.pvCle; sc.pvCle=k; if(!p||avant===undefined) return;
-  var l=saLieu(sc,'defausse'); saTexte(sc,SA_POUVOIRS[p.type]||'POUVOIR','#FFD36B',l,sc.aer?(sc.tel?.62:.92):1.05,1.9); n3Gerbe(sc,l,30,.62,['#FFD25A','#FFF0C0','#7FE3C6']); sc.ondeT=0; sc.onde.position.set(l.x,l.y-SA.Y+.03,l.z); saSon('pouvoir');
+  var p=et.pouvoir, k=p?p.type+p.par+(p.carte?p.carte.u:'')+coqNt(et):null; if(sc.pvCle===k) return; var avant=sc.pvCle; sc.pvCle=k; if(!p||avant===undefined) return;
+  if(p.type==='don'){ if(p.par===EL.moi) saSon('pouvoir'); return; }   /* il choisit la carte qu'il rend : rien à annoncer */
+  sc.pvDit=p.type; saNommer(sc,p.type);
+}
+function saNommer(sc,type){
+  var l=saLieu(sc,'defausse'); saTexte(sc,SA_POUVOIRS[type]||'POUVOIR','#FFD36B',l,sc.aer?(sc.tel?.62:.92):1.05,1.9); n3Gerbe(sc,l,30,.62,['#FFD25A','#FFF0C0','#7FE3C6']); sc.ondeT=0; sc.onde.position.set(l.x,l.y-SA.Y+.03,l.z); saSon('pouvoir');
 }

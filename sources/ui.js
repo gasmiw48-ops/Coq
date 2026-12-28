@@ -293,7 +293,8 @@ function ico(n,t){
 
 /* ============================================================
    LE TIRAGE AU SORT
-   Trois rôles à désigner avant chaque partie. Pour chacun, les noms
+   Deux rôles à désigner avant chaque partie : qui commence, qui distribue.
+   (« Qui note » est parti le 28 décembre, à la demande de Wass.) Pour chacun, les noms
    défilent comme dans une machine à sous, ralentissent, et l'un d'eux
    s'arrête dans la fenêtre. Un joueur déjà tiré dans la journée ne
    peut pas l'être de nouveau, pour que chacun y passe à son tour.
@@ -302,10 +303,10 @@ var ROLES=[
   {cle:'commence', emoji:'▶️', titre:'Qui commence',
    sous:'Il ouvre la partie.'},
   {cle:'distribue',emoji:'\u{1F0CF}', titre:'Qui distribue',
-   sous:'Il mélange et distribue pendant toute la partie.'},
-  {cle:'note',     emoji:'\u{1F4F1}', titre:'Qui note',
-   sous:'Il tient le téléphone et saisit les manches.'}
+   sous:'Il mélange et distribue pendant toute la partie.'}
 ];
+/* les parties d'avant le 28 décembre gardent celui qui notait sur leur fiche */
+var ROLES_FICHE=ROLES.concat({cle:'note',emoji:'\u{1F4F1}',titre:'Qui note',sous:''});
 var tirage=null;
 var RANGEE=64;          /* hauteur d'un nom dans la fenêtre, en px */
 var DUREE_TIRAGE=3400;  /* durée du défilement, en ms */
@@ -336,10 +337,9 @@ function auHasardPondere(liste,poids){
   return liste[liste.length-1];
 }
 
-/* Le premier rôle n'est tiré qu'à la partie 1 : à la partie 2, c'est le
-   vainqueur de la partie 1 qui ouvre. Les deux autres rôles sont toujours tirés. */
-/* En folklore, pas de journée : la rotation se fait d'une partie
-   folklorique à l'autre, et les trois rôles sont toujours tirés. */
+/* Qui commence n'est tiré qu'à la partie 1 : à la partie 2, c'est le
+   vainqueur de la partie 1 qui ouvre. Qui distribue est toujours tiré. */
+/* En folklore, pas de journée : les deux rôles sont toujours tirés. */
 function demarrerTiragesFolk(ids,suite){
   var F=folkloreEtat();
   var deja=(F.tires||[]).filter(function(id){ return ids.indexOf(id)>=0; });
@@ -466,7 +466,7 @@ function ecranTirage(){
     else if(seul) mach=fenetre(rangeeNom(el.liste[0],'elu'),0,'fini mini','bande-'+role.cle);
     else { var r=el.liste.slice(); mach=fenetre(r.map(function(id){ return rangeeNom(id); }).join(''),0,'repos mini','bande-'+role.cle); }
     var note=el.exclus.length?'<div class="t3-ex">\u{1F6AB} '+el.exclus.map(function(id){ return esc(joueur(D,id).nom); }).join(', ')
-      +' a déjà '+({commence:'commencé',distribue:'distribué',note:'noté'}[role.cle]||esc(role.titre.replace('Qui ','')))+' à la partie 1</div>':'';
+      +' a déjà '+({commence:'commencé',distribue:'distribué'}[role.cle]||esc(role.titre.replace('Qui ','')))+' à la partie 1</div>':'';
     return '<div class="t3"><div class="t3-h"><span class="t3-e">'+role.emoji+'</span>'
       +'<div><div class="t3-t">'+esc(role.titre)+'</div><div class="t3-s">'+esc(role.sous)+'</div></div></div>'
       +mach+note+'</div>';
@@ -746,7 +746,7 @@ function ecranPartie(live){
     +boutonVoix('ch')
     +(fini?ecranVictoire(p)+blocXpPartie(p):'')
     +blocCommentaire(commentaire(p,lim,function(id){ return joueur(D,id); }))
-    +(p.roles?'<div class="roles-b">'+ROLES.map(function(r){
+    +(p.roles?'<div class="roles-b">'+(fini?ROLES_FICHE:ROLES).map(function(r){
         if(!p.roles[r.cle]) return '';
         var j=joueur(D,p.roles[r.cle]);
         return '<div class="rb" style="--c:'+j.couleur+'"><span class="rbe">'+r.emoji+'</span>'
@@ -3451,8 +3451,8 @@ function statsGlobales(){
 
 
 /* ---------- stats avancées : les blocs ---------- */
-var ROLE_NOM={commence:'Celui qui commence',distribue:'Celui qui distribue',note:'Celui qui note'};
-var ROLE_EMO={commence:'▶️',distribue:'\u{1F0CF}',note:'\u{1F4F1}'};
+var ROLE_NOM={commence:'Celui qui commence',distribue:'Celui qui distribue'};
+var ROLE_EMO={commence:'▶️',distribue:'\u{1F0CF}'};
 function blocPoidsRoles(){
   var pr=poidsRoles(D);
   var lignes=ROLES_CLES.filter(function(r){ return pr[r].parties>0; }).map(function(r){
@@ -3512,7 +3512,7 @@ function blocRivaux(id){
   };
   var roles=ROLES_CLES.filter(function(k){ return rj[k].parties; }).map(function(k){
     return '<div class="rj-l"><span>'+ROLE_EMO[k]+' '+({commence:'En commençant',
-      distribue:'En distribuant',note:'En notant'})[k]+'</span><b>'+rj[k].victoires+' / '+rj[k].parties
+      distribue:'En distribuant'})[k]+'</span><b>'+rj[k].victoires+' / '+rj[k].parties
       +'</b></div>';
   }).join('');
   return bloc('<h2 style="margin-bottom:12px">Rivalités et habitudes</h2>'
@@ -4831,8 +4831,8 @@ function guideJouer(){
   return '<div class="gd-ets">'
     +gEtape(1,'Choisis qui joue','Menu → <b>Championnat</b>, puis touche les joueurs '
       +'autour de la table. La journée et le numéro de partie se calculent seuls.')
-    +gEtape(2,'Lance les tirages','Les noms défilent et l’app désigne qui commence, '
-      +'qui distribue et qui note.')
+    +gEtape(2,'Lance les tirages','Les noms défilent et l’app désigne qui commence '
+      +'et qui distribue.')
     +gEtape(3,'Note chaque manche','Saisis ce que chacun a pris <b>sur cette manche</b>. '
       +'Pas besoin de calculer : l’app additionne.')
     +gEtape(4,'Coche le coq','Touche le \u{1F413} à côté de celui qui a coqué. '
@@ -4866,19 +4866,19 @@ function guideDes(){
   return '<div class="gd-roles">'+roles+'</div>'
     +'<div class="gd-cols">'
       +'<div class="gd-col"><div class="gd-colt">Partie 1</div>'
-        +'<div class="gd-colb">\u{1F3B0}\u{1F3B0}\u{1F3B0}</div>'
-        +'<p>Les trois rôles sont tirés.</p></div>'
-      +'<div class="gd-col"><div class="gd-colt">Partie 2</div>'
         +'<div class="gd-colb">\u{1F3B0}\u{1F3B0}</div>'
-        +'<p>Le vainqueur de la partie 1 commence. Les deux autres rôles sont tirés.</p></div>'
+        +'<p>Les deux rôles sont tirés.</p></div>'
+      +'<div class="gd-col"><div class="gd-colt">Partie 2</div>'
+        +'<div class="gd-colb">\u{1F3B0}</div>'
+        +'<p>Le vainqueur de la partie 1 commence. L’app tire seulement qui distribue.</p></div>'
     +'</div>'
     +'<div class="gd-regles">'
       +'<div>\u{1F3B0} <span><b>Les noms défilent</b> puis ralentissent : celui qui '
         +'s’arrête dans le viseur est tiré. Le hasard est complet.</span></div>'
       +'<div>\u{1F465} <span><b>Tout le monde est dans chaque tirage</b>, et un même joueur peut '
         +'tomber sur plusieurs rôles.</span></div>'
-      +'<div>\u{1F6AB} <span><b>Une seule exception, en championnat :</b> celui qui a distribué (ou noté) '
-        +'à la partie 1 ne peut pas être tiré pour le même rôle à la partie 2.</span></div>'
+      +'<div>\u{1F6AB} <span><b>Une seule exception, en championnat :</b> celui qui a distribué '
+        +'à la partie 1 ne peut pas être tiré pour distribuer à la partie 2.</span></div>'
       +'<div>\u{1F3A1} <span><b>En folklore,</b> chaque partie est unique : aucune exclusion.</span></div>'
       +'<div>☝️ <span><b>Un seul candidat ?</b> Il est désigné d’office, sans tirage.</span></div>'
     +'</div>';
@@ -5439,7 +5439,7 @@ var REGLES=[
    effet:'Un coup de main à celui qui coule.'},
   {cle:'chance', emo:'\u{1F340}', nom:'Le porte-bonheur', c:'#39B89F', ton:'cadeau',
    court:'Ta carte chance : une carte vue',
-   regle:'Chacun a sa carte porte-bonheur, tirée au sort pour toute la partie, de l’as au roi. Chaque fois que tu la poses sur la défausse, tu regardes une de tes cartes.',
+   regle:'Chacun a sa carte porte-bonheur, tirée au sort pour toute la partie, de l’as au roi. Elle change à chaque partie. Chaque fois que tu la poses sur la défausse, tu regardes une de tes cartes.',
    effet:'On finit par l’attendre, cette carte.'},
   {cle:'dette', emo:'\u{1F4B3}', nom:'La dette', c:'#F5B841', ton:'regle',
    court:'Payer 3 points au lieu de piocher',
@@ -6221,40 +6221,37 @@ function poidsJoueurTir(p,k,id){
   return 1/Math.pow(1+c,2);
 }
 function tirerJoueur(p,k,liste){
-  if(TIRS[k].liste||TIRS[k].carte===true) return auHasard(liste);
+  if(TIRS[k].liste) return auHasard(liste);
+  if(TIRS[k].carte===true){ var ca=tirerDuSac('cartes',liste); sortirDuSac('cartes',ca); return ca; }   /* la carte maudite, la harissa, la carte en or : pas la même deux fois de suite */
   return auHasardPondere(liste,function(id){ return poidsJoueurTir(p,k,id); });
 }
-/* ---------- LE SAC ----------
-   Comme un sac de jetons : un pouvoir sorti n'y revient que quand tous les autres sont
-   sortis aussi. F.sac garde combien de fois chacun est sorti, et on tire au hasard parmi
-   les moins sortis. Un sac pour la roue, un pour la machine, un pour les fruits. */
+/* ---------- LE TIRAGE QUI SE SOUVIENT ----------
+   Wass, 28 décembre : « souvent les mêmes choses reviennent en folklore ». L'ancien sac comptait les sorties :
+   les pouvoirs ajoutés entraient avec trop de retard, et une partie entière ne tirait que ceux-là.
+   F.attente garde maintenant, pour chaque pouvoir, combien de tirages il a passés sans sortir alors qu'il le
+   pouvait. On tire au hasard dans le tiers qui attend depuis le plus longtemps : ce qui vient de sortir ne
+   revient pas de sitôt, même d'une partie à l'autre, et ce qui ne sort qu'à certains moments (la valse, le derby)
+   ne prend pas d'avance. Une mémoire pour la roue, une pour la machine, une pour les fruits, une pour les cartes.
+   Les trois fonctions coqSac… sont dans coqmoteur.js : la partie en ligne tire de la même façon. */
 /* ceux qui parlent du classement : ils ne sortent jamais quand tout le monde est à zéro */
 var PAS_AU_DEPART=['derby','boulet','maintendue'];
-var JUMEAUX={};   /* deux pouvoirs au même effet : un seul des deux par tour de sac (vide depuis que le coq de feu est parti) */
-function clesSac(g){ return (g==='roue'?ROUE:g==='manche'?MANCHE:FRUITS).map(function(x){ return x.cle; }); }
+function clesSac(g){ return g==='cartes'?CARTES_MAUDITES:(g==='roue'?ROUE:g==='manche'?MANCHE:FRUITS).map(function(x){ return x.cle; }); }
 function pvTires(t){ return !t?[]:(t.pouvoirs&&t.pouvoirs.length?t.pouvoirs:(t.pouvoir?[t.pouvoir]:[])); }
-function sacDe(g){
-  var F=folkloreEtat(), L=clesSac(g), s, bas=Infinity; if(!F.sac) F.sac={};
-  if(!F.sac[g]){ /* premier sac : ce qui vient de sortir dans les 2 dernières parties attend son tour */
-    s=F.sac[g]={}; L.forEach(function(c){ s[c]=0; });
-    (F.historique||[]).slice(-2).forEach(function(h){ var l=g==='fruits'?(h.fruits||[]).map(function(f){ return f.cle; }):(h.regles||[]).slice();
-      if(g!=='fruits') (h.tirs||[]).forEach(function(t){ l=l.concat(pvTires(t)); if(t&&Array.isArray(t.roue)) l=l.concat(t.roue); });
-      l.forEach(function(c){ if(s[c]!==undefined) s[c]=1; }); }); }
-  s=F.sac[g]; L.forEach(function(c){ if(typeof s[c]==='number') bas=Math.min(bas,s[c]); }); if(bas===Infinity) bas=0;
-  L.forEach(function(c){ if(typeof s[c]!=='number') s[c]=bas; });   /* un pouvoir maison tout neuf entre au niveau des autres */
-  /* le derby ne sort pas au départ : son compteur suit les autres, sinon il tomberait à coup sûr dès la manche 2 */
-  if(g==='roue'){ bas=Infinity; L.forEach(function(c){ if(PAS_AU_DEPART.indexOf(c)<0) bas=Math.min(bas,s[c]); }); if(bas<Infinity) PAS_AU_DEPART.forEach(function(c){ if(s[c]!==undefined) s[c]=Math.max(s[c],bas); }); }
-  return s;
+var SAC_L={};   /* ceux qui pouvaient sortir au dernier tirage : eux seuls ont attendu un tour de plus */
+function attenteDe(g){
+  var F=folkloreEtat(), L=clesSac(g), a, l; if(!F.attente) F.attente={};
+  if(!F.attente[g]){ /* première fois : on relit les dernières parties, dans l'ordre */
+    a=F.attente[g]={}; l=[];
+    (F.historique||[]).slice(-9).concat(F.partie&&!F.partie.fait?[F.partie]:[]).forEach(function(h){
+      if(g==='fruits'){ (h.fruits||[]).forEach(function(f){ l.push(f.cle); }); return; }
+      if(g==='cartes'){ (h.tirs||[]).forEach(function(t){ if(t) ['russe','harissa','carteor'].forEach(function(k){ if(t[k]) l.push(t[k]); }); }); return; }
+      l=l.concat(h.regles||[]); (h.tirs||[]).forEach(function(t){ l=l.concat(t&&Array.isArray(t.roue)?t.roue:[],pvTires(t)); }); });
+    l=l.filter(function(c){ return L.indexOf(c)>=0; });
+    coqMelanger(L.slice()).forEach(function(c,i){ var k=l.lastIndexOf(c); a[c]=k<0?l.length+i:l.length-1-k; }); delete F.sac; }
+  return coqSacCaler(F.attente[g],L);
 }
-function tirerDuSac(g,liste){
-  if(!liste.length) return null; var s=sacDe(g), m=Math.min.apply(null,liste.map(function(c){ return s[c]||0; }));
-  /* à la fin d'un tour de sac, on évite aussi ceux qui viennent juste de sortir */
-  var l=liste.filter(function(c){ return (s[c]||0)===m; }), d=(folkloreEtat().sac.dern||{})[g]||[], l2=l.filter(function(c){ return d.indexOf(c)<0; }); return auHasard(l2.length?l2:l);
-}
-function sortirDuSac(g,c){
-  var s=sacDe(g), j=JUMEAUX[c], S=folkloreEtat().sac; if(s[c]===undefined) return; s[c]++; if(j&&s[j]!==undefined) s[j]++;
-  S.dern=S.dern||{}; var d=(S.dern[g]||[]).concat(j?[c,j]:[c]), n=Math.floor(clesSac(g).length*.4); S.dern[g]=d.slice(-n);
-}
+function tirerDuSac(g,liste){ if(!liste.length) return null; SAC_L[g]=liste.slice(); return coqSacTirer(attenteDe(g),liste); }
+function sortirDuSac(g,c){ var a=attenteDe(g), l=SAC_L[g]; if(a[c]===undefined) return; coqSacSortir(a,l&&l.indexOf(c)>=0?l:[],c); SAC_L[g]=null; }
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
   if(PAS_AU_DEPART.indexOf(c)>=0&&!(p&&p.manches.length)) return false; /* jamais au départ : tout le monde est à zéro (Wass, 28 décembre) */
@@ -6323,9 +6320,8 @@ function tirerRoueChaos(p){
   for(var k=0;k<n;k++){
     var l=clesSac('roue').filter(function(c){ return c!=='chaos'&&compatible(c,pris)&&utileEnJeu(c,p); });
     var neufs=l.filter(function(c){ return avant.indexOf(c)<0; });
-    var g=tirerDuSac('roue',neufs.length?neufs:l); if(g) pris.push(g);
+    var g=tirerDuSac('roue',neufs.length?neufs:l); if(g){ pris.push(g); sortirDuSac('roue',g); }
   }
-  pris.forEach(function(c){ sortirDuSac('roue',c); });
   return pris;
 }
 function pouvoirsManche(p){
@@ -6647,9 +6643,16 @@ function derbyDort(p){
 function boutClassement(p,haut){
   if(p.fait||!p.manches.length) return []; var act=encoreEnJeu(p,D.limite), t=cumuls(p), s=act.map(function(id){ return t[id]; }), v=(haut?Math.min:Math.max).apply(null,s), l=act.filter(function(id){ return t[id]===v; }); return l.length<act.length?l:[];
 }
-/* la carte porte-bonheur de chacun : tirée du nom de la partie, donc la même sur tous les appareils */
+/* la carte porte-bonheur de chacun, tirée au lancement de la partie et gardée avec elle : la même sur tous les appareils */
 var CARTES_CHANCE=['As','2','3','4','5','6','7','8','9','10','Valet','Dame','Roi'];
+/* une carte différente pour chacun, et jamais une de ses trois dernières : elle change à chaque partie, pour tout le monde (Wass, 28 décembre) */
+function tirerChances(ids){
+  var F=folkloreEtat(), av=F.chancesAvant, o=null, mieux=-1, k; if(!av){ av=F.chancesAvant={}; var vu=chancesDe({joueurs:ids}); ids.forEach(function(id){ av[id]=[vu[id]]; }); }
+  for(k=0;k<600&&mieux<ids.length;k++){ var l=coqMelanger(CARTES_CHANCE.slice()), q={}, n=0; ids.forEach(function(id,i){ q[id]=l[i%l.length]; if((av[id]||[]).indexOf(q[id])<0) n++; }); if(n>mieux){ mieux=n; o=q; } }
+  ids.forEach(function(id){ av[id]=(av[id]||[]).concat(o[id]).slice(-3); }); return o;
+}
 function chancesDe(p){
+  if(p.chances&&p.joueurs.every(function(j){ return p.chances[j]; })) return p.chances;
   var h=7, k, i, l=CARTES_CHANCE.slice(), o={}, id=String(p.id||p.debut||p.joueurs.join('')); for(k=0;k<id.length;k++) h=(h*33+id.charCodeAt(k))%1000003;
   for(i=l.length-1;i>0;i--){ h=(h*1103+12345)%1000003; k=h%(i+1); var x=l[i]; l[i]=l[k]; l[k]=x; } p.joueurs.forEach(function(j,n){ o[j]=l[n%l.length]; }); return o;
 }
@@ -7628,7 +7631,7 @@ function ecranFolkHist(F){
     details.push(h.manches+' manche'+(h.manches>1?'s':''));
     if(h.coqs) details.push(h.coqs+' coq'+(h.coqs>1?'s':''));
     if(h.duree) details.push(h.duree+' min');
-    var roles=h.roles?'<div class="fhx-sub">Rôles</div><div class="fhx-tl">'+ROLES.map(function(r){
+    var roles=h.roles?'<div class="fhx-sub">Rôles</div><div class="fhx-tl">'+ROLES_FICHE.map(function(r){
         return h.roles[r.cle]?'<span>'+r.emoji+' '+esc(h.roles[r.cle])+'</span>':''; }).join('')+'</div>':'';
     var tirs=(h.tirs&&h.tirs.some(function(t){ return Object.keys(t).length; }))
       ?'<div class="fhx-sub">Tirages et comptes</div><div class="tr-recap">'+h.tirs.map(function(t,k){
@@ -7910,7 +7913,7 @@ function brancherFolklore(){
     var avecTirage=!bs.getAttribute('data-sans-tirage');
     var lancer=function(roles){
       var demarrer=function(secret){
-        F.partie={joueurs:ordre,manches:[],elimines:[],scores:{},
+        F.partie={id:uid(),chances:tirerChances(ordre),joueurs:ordre,manches:[],elimines:[],scores:{},
           bonus:null,tirs:[],
           premier:null,second:null,fait:false,limite:D.limite,
           regles:regles,secret:secret||null,roles:roles||null,sansMachine:nbManche()===0,

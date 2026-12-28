@@ -88,6 +88,7 @@ function roPouvoir(id){
   var et=EL.etat, p=et.pouvoir; if(!p||p.par!==id) return; var R=RO.l[id], moi=roMain(et,id), adv=coqActifs(et).filter(function(x){ return x!==id&&!coqIntouchable(et,x)&&(et.mains[x]||[]).some(Boolean); }), mire=coqMire(et,id), hasard=function(l){ return l[coqHasard(l.length)]; }, passe=function(){ if(!roJouer(id,{type:'pouvoir',passer:true})) roSecours(id); };
   if(mire&&!et.mains[mire].some(function(c){ return c&&!coqFigee(et,c); })) mire=null;   /* la cible : il doit la viser */
   if(et.vus&&et.vus[id]){ et.vus[id].forEach(function(v){ R.vu[v.c.u]=1; }); roPlus(function(){ roJouer(id,{type:'vu'}); },900); return; }
+  if(p.type==='don'){ var dn=moi.slice().sort(function(a,c){ return (c.k?c.p:6.5)-(a.k?a.p:6.5); })[0]; if(!dn||!roJouer(id,{type:'pouvoir',donne:dn.i})) roSecours(id); return; }   /* il donne sa plus grosse carte */
   if(p.type==='joker'){ var inc=moi.filter(function(x){ return !x.k; }).length; roJouer(id,{type:'pouvoir',figure:inc?{r:'D',c:'r'}:adv.length?{r:'R',c:'n'}:{r:'R',c:'r'}}); return; }
   if(p.type==='damerouge'||p.type==='damenoire'){ if(p.type==='damenoire'&&mire) return roVise(id,mire); var neuve=function(c){ return c&&!coqAuCoffre(et,c)&&!coqConnait(et,id,c); }, x=moi.filter(function(q){ return !q.k&&!coqAuCoffre(et,q.c); })[0], ouv=adv.filter(function(a){ return (et.mains[a]||[]).some(neuve); }); if(!x) return p.type==='damenoire'&&ouv.length?roVise(id,hasard(ouv)):passe(); if(roJouer(id,{type:'pouvoir',slot:{j:id,i:x.i}})){ R.vu[x.c.u]=1; roPlus(function(){ roJouer(id,{type:'vu'}); },1000); } return; }
   if(p.type==='roinoir'||p.type==='etoile'){ adv=coqCibles(et,p); if(!adv.length) return passe(); var b=adv.slice().sort(function(a,c){ return et.mains[a].filter(Boolean).length-et.mains[c].filter(Boolean).length||coqJ(et,a).score-coqJ(et,c).score; })[0]; if(!roJouer(id,{type:'pouvoir',cible:Math.random()<.7?b:hasard(adv)})) passe(); return; }
@@ -97,7 +98,7 @@ function roPouvoir(id){
 /* il n'a pas trouvé comment jouer son pouvoir : il essaie au hasard, pour ne bloquer personne */
 function roSecours(id){
   var et=EL.etat, p=et.pouvoir, a=coqActifs(et), k, z, s=function(){ var j=a[coqHasard(a.length)], l=(et.mains[j]||[]).map(function(c,i){ return c?i:-1; }).filter(function(i){ return i>=0; }); return {j:j,i:l.length?l[coqHasard(l.length)]:0}; };
-  if(!p||p.par!==id) return; for(k=0;k<60;k++){ z=s(); if(roJouer(id,{type:'pouvoir',slot:z,cible:z.j,slot1:k%2?{j:id,i:coqHasard((et.mains[id]||[]).length||1)}:s(),slot2:s(),figure:{r:'D',c:'r'}})) return; }
+  if(!p||p.par!==id) return; for(k=0;k<60;k++){ z=s(); if(roJouer(id,{type:'pouvoir',slot:z,cible:z.j,donne:coqHasard((et.mains[id]||[]).length||1),slot1:k%2?{j:id,i:coqHasard((et.mains[id]||[]).length||1)}:s(),slot2:s(),figure:{r:'D',c:'r'}})) return; }
 }
 /* ce que le folklore lui donne : son fruit, ou ce qu'il a le droit de faire cette manche. Il s'en sert de temps en temps. */
 function roFolk(id,quand){

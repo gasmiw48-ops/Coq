@@ -53,7 +53,7 @@ var EF_TEXTES={
   noire:'Ta pioche reste de dos : tu la poses contre une de tes cartes, ou tu la jettes, sans savoir. Si tu la gardes, tu la vois une fois posée.',
   rappel:'Au début du 3e tour de table, un bouton te laisse regarder une de tes cartes.',
   dedomm:'À chaque manche, un joueur est tiré au sort. Chaque fois qu’un valet, une dame, un roi noir ou une étoile le vise, un bouton le laisse regarder une de ses cartes.',
-  chance:'Chacun a une carte porte-bonheur, la même toute la partie. Quand tu la poses sur la défausse, tu peux regarder une de tes cartes.',
+  chance:'Chacun a une carte porte-bonheur, la même toute la partie. Elle change à la partie suivante. Quand tu la poses sur la défausse, tu peux regarder une de tes cartes.',
   dette:'Un bouton te fait choisir : piocher tes cartes de pénalité, ou payer 3 points pour chacune.',
   bombe:'Un joueur a la bombe. Quand il colle, un bouton lui permet de la passer. Celui qui l’a à la fin prend 10 points.',
   coffre:'Un joueur met une de ses cartes au coffre : plus personne ne peut la regarder, l’échanger ni la coller, lui non plus. Elle compte à la fin.',
@@ -176,7 +176,7 @@ function efMenteurHTML(et){
 /* ---------- les fenêtres qui s'ouvrent toutes seules ---------- */
 function efForceHTML(et){
   if(!efJeu(et)||et.vus&&et.vus[EL.moi]) return ''; var o=et.offre, me=et.mensonge;
-  if(o&&o.par===EL.moi&&!et.pouvoir) return fenetreEL('<h2>Laquelle tu gardes ?</h2><p>'+(o.l.length>2?'Les deux autres passent':'L’autre passe')+' sous la pioche.</p><div class="ef-peche ef-offre">'+o.l.map(function(c){ return '<button data-ef-garde="'+c.u+'" aria-label="'+esc(coqNomCarte(c))+'">'+elCarte(c,'xl')+'<small>'+esc(coqNomCarte(c))+'</small></button>'; }).join('')+'</div>','folk');
+  if(o&&o.par===EL.moi&&!(et.pouvoir&&et.pouvoir.par===EL.moi)) return fenetreEL('<h2>Laquelle tu gardes ?</h2><p>'+(o.l.length>2?'Les deux autres passent':'L’autre passe')+' sous la pioche.</p><div class="ef-peche ef-offre">'+o.l.map(function(c){ return '<button data-ef-garde="'+c.u+'" aria-label="'+esc(coqNomCarte(c))+'">'+elCarte(c,'xl')+'<small>'+esc(coqNomCarte(c))+'</small></button>'; }).join('')+'</div>','folk');
   if(me&&me.juge===EL.moi&&!et.pouvoir) return fenetreEL('<div class="el-gros">\u{1F925}</div><h2>'+esc(coqNom(et,me.par))+' annonce '+esc(coqAnnonce(me.dit))+'</h2><p>S’il ment et que tu l’accuses, il pioche une carte. Si tu te trompes, c’est toi.</p><button class="el-btn prim" data-ef-juger="1">Je te crois</button><button class="el-btn rouge" data-ef-juger="0">Tu mens !</button>','folk');
   return '';
 }
@@ -236,6 +236,18 @@ function efPouvoirsHTML(et){ var f=et.folk, p=f&&f.roue?['chaos'].concat(f.roue)
 
 /* ---------- un fruit vient de servir : sa photo passe en grand ---------- */
 function efAnnonce(k,qui){ var box=document.getElementById('enligne'), f=fruitDe(k), ph=n3FruitPhoto(k), d; if(!box||!f) return; Array.prototype.forEach.call(box.querySelectorAll('.ef-annonce'),function(x){ x.remove(); }); d=document.createElement('div'); d.className='ef-annonce'; d.innerHTML=(ph?'<img src="'+ph+'" alt="" width="200" height="200">':'<i>'+f.emo+'</i>')+'<b>'+esc(f.nom)+'</b><span>'+esc(qui)+'</span>'; box.appendChild(d); setTimeout(function(){ if(d.parentNode) d.remove(); },2300); }
+/* ---------- le tirage qui se souvient ----------
+   Ce téléphone note les pouvoirs sortis dans ses parties en ligne et la carte porte-bonheur de chacun. L'hôte donne
+   cette mémoire à la table : les mêmes pouvoirs ne reviennent pas d'une soirée à l'autre (Wass, 28 décembre). */
+function efAttente(){
+  var m; try{ m=JSON.parse(localStorage.getItem('coq:el:attente')); }catch(e){} if(!m||typeof m!=='object') m={};
+  ['partie','manche'].forEach(function(g){ if(!m[g]||typeof m[g]!=='object') m[g]={}; coqSacCaler(m[g],g==='partie'?COQ_FOLK_PARTIE:COQ_FOLK_MANCHE); }); return m;
+}
+function efNoter(et){
+  if(!et||!et.manche||!/^(choix|depart|jeu)$/.test(et.phase)) return; var k=(et.pid||et.code)+'|'+et.manche, f=et.folk, m; if(EL.noteK===k) return; EL.noteK=k; m=efAttente(); if(m.cle===k) return; m.cle=k; if(et.chances) m.chances=et.chances;
+  if(et.regles.mode==='folklore'&&f){ var nj=coqActifs(et).length, un=et.manche===1; [['partie',f.roue||(un?et.regles.partie:[]),COQ_FOLK_PARTIE],['manche',f.roue||un?f.manche:[],COQ_FOLK_MANCHE]].forEach(function(x){ var l=x[2].filter(function(c){ return coqUtile(c,nj,et.regles.voix,et.manche); }); x[1].forEach(function(c){ if(m[x[0]][c]!==undefined) coqSacSortir(m[x[0]],l,c); }); }); }
+  try{ localStorage.setItem('coq:el:attente',JSON.stringify(m)); }catch(e){}
+}
 /* je suis guéri, un fruit part, une loi tombe : ce qui a changé depuis l'état d'avant */
 function efChange(a,b){
   if(!efFolk(b)) return; var r0=a&&a.folk&&a.folk.roles&&a.folk.roles[EL.moi], r1=b.folk.roles&&b.folk.roles[EL.moi]; if(r0&&r1&&!r0.ok&&r1.ok&&a.manche===b.manche) toast('Guéri ! Ton rôle secret ne pèse plus.','ok');

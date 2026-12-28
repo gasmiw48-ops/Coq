@@ -334,7 +334,7 @@ function brancherLibre(){
 function selLibre(){ return (libreBrouillon||[]).filter(function(id){ return joueur(D,id); }); }
 /* la roue « qui commence / qui distribue » : si le gagnant enchaîne, il commence d'office */
 function demarrerTiragesLibre(ids,commenceAuto){
-  var liste=ROLES.filter(function(r){ return r.cle!=='note'&&!(commenceAuto&&r.cle==='commence'); });
+  var liste=ROLES.filter(function(r){ return !(commenceAuto&&r.cle==='commence'); });
   tirage={i:0,roles:commenceAuto?{commence:commenceAuto}:{},liste:liste,auto:commenceAuto?['commence']:[],
     joueurs:ids.slice(),exclus:[],tires:[],exclusRole:{},choisi:null,anim:false,fini:false,
     folk:true,libre:true,titreRecap:'Partie libre',

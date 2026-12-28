@@ -12,7 +12,7 @@ var GUIDE_CATS=[
 var GUIDE_SECTIONS=[
   {cat:'regles', cle:'regles',  emo:'\u{1F0CF}', c:'#FF3BD1', titre:'Règles du jeu', bref:'Les cartes, leurs valeurs, leurs pouvoirs, le collage et les interdits.', mots:'cartes valeur pouvoir manche but comment jouer debut'},
   {cat:'regles', cle:'coq',     emo:'\u{1F413}', c:'#FF3BD1', titre:'Le coq', bref:'Quand coquer, ce qu’on gagne, ce qu’on risque.', mots:'coquer toquer toc dernier tour rate reussi'},
-  {cat:'regles', cle:'des',     emo:'\u{1F3B0}', c:'#FF8A3B', titre:'Tirage au sort', bref:'Qui commence, qui distribue, qui note.', mots:'hasard roles commence distribue machine sous'},
+  {cat:'regles', cle:'des',     emo:'\u{1F3B0}', c:'#FF8A3B', titre:'Tirage au sort', bref:'Qui commence, qui distribue.', mots:'hasard roles commence distribue machine sous'},
   {cat:'regles', cle:'jouer',   emo:'\u{1F3AE}', c:'#3BF3FF', titre:'Noter une partie', bref:'Tu notes les points de chaque manche. L’app fait tout le reste.', mots:'score points dicter annuler corriger erreur'},
   {cat:'regles', cle:'litiges', emo:'\u2696\uFE0F', c:'#FFD23F', titre:'Litiges', bref:'Les disputes les plus courantes, déjà tranchées.', mots:'dispute desaccord arbitre erreur triche'},
 
@@ -184,7 +184,10 @@ function guideEnLigne(){
     +'<div class="gd-sst">À la table</div>'
     +gPuces([['\u{1F440}','La table vue d’en haut','Tes cartes sont en bas, celles des autres autour. Le bouton en haut à droite remet la vue assise.','camera aerienne dessus'],
       ['\u2728','Ce qui s’éclaire','Doré : tu as le droit d’y toucher. Blanc : la carte que tu as choisie. Bleu qui clignote : une carte vient d’être échangée.','couleur contour surbrillance echange lumiere'],
-      ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Avec la carte d’un autre aussi, même s’il a coqué : tu lui donnes une des tiennes. Tu peux coller pendant qu’un autre utilise son pouvoir.','collage coller toucher'],
+      ['\u270B','Coller','Glisse la carte sur la défausse, ou touche-la puis « Coller cette carte ». Quelqu’un pose une figure ? Colle tout de suite, même si son pouvoir n’a pas encore servi. Avec la carte d’un autre aussi, même s’il a coqué : elle part d’abord, puis tu choisis laquelle des tiennes tu lui donnes.','collage coller toucher figure pouvoir'],
+      ['\u23E9','Piocher sans attendre','Celui d’avant pose une figure ? Tu peux piocher tout de suite. Tu joues quand tous les pouvoirs ont servi. Dès que tu as pioché, cette figure ne se colle plus. Avec une étoile, tu attends de savoir qui ne joue pas ; avec un joker, ce qu’il devient.','pioche avance attendre pouvoir figure tour suivant'],
+      ['\u{1F440}','La carte que tu regardes','Une dame ou un valet noir te montre une carte qui va sur la défausse ? Elle est à toi : toi seul peux la coller. Si son joueur l’a collée avant, tu ne la vois pas et tu en choisis une autre.','dame valet regarder voir coller carte adversaire'],
+      ['\u{1F465}','À deux joueurs','Le roi noir et l’étoile partent tout seuls. Les valets et les dames te laissent le choix.','deux duel roi noir etoile automatique'],
       ['\u274C','Collage raté','Pas la bonne carte : tu pioches une carte de pénalité. Trop tard : aucune sanction. Dans les deux cas, tout le monde voit laquelle de tes cartes a bougé.','penalite sanction erreur trop tard'],
       ['\u270A','Coquer','À ton tour, avant de piocher, tape deux fois sur la table.','toc toquer'],
       ['\u23F1\uFE0F','Chrono','20 secondes par tour, à régler avant la partie. À zéro, ta carte piochée est jetée. Si elle a un pouvoir, tu as 10 secondes pour choisir à qui ; ensuite il part tout seul. Après deux tours ratés, on ne t’attend plus que 4 secondes.','temps minuteur secondes'],

@@ -655,9 +655,9 @@ function globales(d){
    STATS AVANCÉES
    ============================================================ */
 
-/* Le poids des rôles : celui qui commence, distribue ou note
-   gagne-t-il plus souvent que le hasard ne le voudrait ? */
-var ROLES_CLES=['commence','distribue','note'];
+/* Le poids des rôles : celui qui commence ou distribue
+   gagne-t-il plus souvent que le hasard ne le voudrait ? (« celui qui note » n'est plus tiré depuis le 28 décembre) */
+var ROLES_CLES=['commence','distribue'];
 function poidsRoles(d){
   var out={};
   ROLES_CLES.forEach(function(r){ out[r]={parties:0,victoires:0,attendu:0}; });

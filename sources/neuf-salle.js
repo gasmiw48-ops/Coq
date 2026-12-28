@@ -191,7 +191,7 @@ function saSync(et,moi){
     var face=o.face?saFaceDe(c):SA.DOS; if(face!==SA.DOS) e.fc=face; e.cache=face===SA.DOS;
     var cl=o.cle||[P.p.x,P.p.y,P.p.z,P.s,P.q.x,P.q.y,P.q.z].map(function(v){ return v.toFixed(3); }).join(); if(e.cle!==cl){ var di=e.p.distanceTo(P.p); e.cle=cl; e.hold=null; e.a={t:-(o.retard||0),d:o.duree||Math.min(.62,.26+di*.075),p:e.p.clone(),q:e.q.clone(),s:e.s,arc:o.arcMax?Math.min(o.arcMax,Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)*.42):o.arc===undefined?Math.min(.55,di*.13):o.arc}; e.but=P; if(o.son&&di>.3) saSon(o.son,(o.retard||0)*1000,P.p.x/3.4); } else if(o.lieu==='defausse') e.but=P;
   }
-  sc.jouableM=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir;
+  sc.jouableM=elPeutPiocher(et);
   J.forEach(function(j){
     var m=fin&&b.mains&&b.mains[j.id]||et.mains[j.id]||[], pen=fin&&sc.revele.penal===j.id&&b.penal, pen2=pen&&b.penal2, ch=j.id===moi?sc.moi:sc.adv[j.id]&&sc.adv[j.id].ch, k=im<0?0:autres.indexOf(j)+1; if(!ch) return; if(pen) m=m.concat(pen2?[pen,pen2]:[pen]); ch.n=m.filter(Boolean).length;
     var ord=-1; m.forEach(function(c,i){ if(!c) return; ord++; var ref=j.id+':'+i, o={slot:ref,lieu:'main',son:'carte'}, P;
@@ -218,7 +218,7 @@ function saSync(et,moi){
   var np=et.pioche?et.pioche.length:0, remele=et.phase==='jeu'&&sc.pioM===et.manche&&np>(sc.pioN||0)+2, kr=0; sc.pioN=np; sc.pioM=et.manche;
   Object.keys(sc.c).forEach(function(u){ var e=sc.c[u]; if(vus[u]||e.part) return; if(!remele||e.lieu!=='defausse'){ delete sc.c[u]; return; }
     e.part=true; e.slot=null; e.lieu='part'; e.cible=e.ech=e.flotte=false; e.sel=0; e.cam=null; e.cache=true; e.but=saPoseTas(sc,-1,10+kr,.0068,0,0,0,false); e.a={t:-.07*kr++,d:.55,p:e.p.clone(),q:e.q.clone(),s:e.s,arc:.55}; });
-  SA.tas=Math.min(40,et.pioche?et.pioche.length:0); sc.jouable=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir; sc.decide=et.phase==='jeu'&&et.tour===moi&&et.etape==='decider'&&!et.pouvoir;
+  SA.tas=Math.min(40,et.pioche?et.pioche.length:0); sc.jouable=elPeutPiocher(et); sc.decide=et.phase==='jeu'&&et.tour===moi&&et.etape==='decider'&&!et.pouvoir;
   /* colonnes, couronne, étoiles, lumières */
   sc.moi.feu=et.phase==='jeu'&&et.tour===moi?1:0; var mj=coqJ(et,moi); if(mj) sc.moi.neon.material.userData.c.set(mj.coul);
   autres.forEach(function(j){ var A=sc.adv[j.id]; if(!A) return; if(j.cousin){ A.ch.feu=0; A.cour.visible=A.etoile.visible=false; if(sc.aer) saEcrireHaut(A,j,{pts:0,cousin:true}); else saEcrire(A,'on peut le coller',0); return; } A.ch.feu=et.phase==='jeu'&&et.tour===j.id?1:0; A.cour.visible=!!(et.coq&&et.coq.par===j.id); A.etoile.visible=!!et.bloques[j.id]&&et.bloques[j.id]!=='tortue'; A.mort=!!j.elimine; A.pret=dep&&!!et.prets[j.id]; var pts=fin&&b&&b.scores&&sc.revele&&!sc.revele.fait[j.id]?j.score-(b.scores[j.id]||0):j.score; if(sc.aer) saEcrireHaut(A,j,{pts:pts,vif:A.ch.feu,mort:j.elimine&&pts===j.score,coq:A.cour.visible,bloque:A.etoile.visible,pret:A.pret,parti:!!j.parti,absent:et.phase==='jeu'&&coqAbsent(et,j.id)}); else saEcrire(A,j.elimine&&pts===j.score?'éliminé':dep&&et.prets[j.id]?'prêt':pts+(Math.abs(pts)>1?' points':' point'),A.ch.feu); });
@@ -232,6 +232,7 @@ function saEvenements(sc,et,moi){
   var l=et.journal||[], der=l.length?l[l.length-1].h:0, pre=sc.jh===undefined; if(pre){ sc.jh=der; sc.jn=l.length; return; }
   l.filter(function(x){ return x.h>sc.jh; }).slice(-4).forEach(function(x,k){ setTimeout(function(){ if(sc.fini) return;
     var qui=null; et.joueurs.forEach(function(j){ if(x.t.indexOf(j.nom)>=0&&(!qui||x.t.indexOf(j.nom)<x.t.indexOf(qui.nom))) qui=j; }); var A=qui&&sc.adv[qui.id];
+    var seul=/^\u{1F451} Roi noir : .*pioche/u.test(x.t)?'roinoir':/^★ Étoile : .* ne jouera pas/.test(x.t)?'etoile':null; if(seul){ if(sc.pvDit===seul) sc.pvDit=null; else saNommer(sc,seul); }
     if(fxJournal(sc,et,x)){ sc.eclat=1; return; }
     if(x.ty==='coq') saToc(sc,et.coq?et.coq.par:qui&&qui.id);
     else if(x.ty==='colle'){ saTexte(sc,'COLLÉ !','#7FE3C6',saLieu(sc,'defausse'),1.1); n3Gerbe(sc,saLieu(sc,'defausse'),34,.62,['#7FE3C6','#FFF0C0','#FFD25A']); if(A) A.e.joie=1; saSon('colle'); }
@@ -355,7 +356,7 @@ function saGestes(boite){
 function saDebutGlisse(sc,D){
   var et=EL.etat, p=et.pouvoir, moi=EL.moi;
   if(D.quoi==='pioche'){ if(!sc.jouable){ if(!D.dit&&et.phase==='jeu'){ D.dit=1; toucherPioche(); } return; } var P=saTasMemo(sc,Math.max(0,SA.tas-1),.5); SA.attente={p:P.p.clone(),q:P.q.clone(),s:P.s,t:0}; D.actif=true; saSon('carte'); jouer({type:'piocher'}).then(function(ok){ if(!ok) SA.attente=null; }); return; }
-  if(D.quoi==='tenue'&&sc.decide){ D.actif=true; return; }
+  if(D.quoi==='tenue'){ if(sc.decide) D.actif=true; else if(!D.dit&&et.phase==='jeu'&&et.tour===moi&&p){ D.dit=1; elAttends(et); } return; }
   if(D.quoi==='slot'){ if(et.phase!=='jeu'&&et.phase!=='depart') return; var mien=D.ref.indexOf(moi+':')===0; if(et.phase==='depart'&&(!mien||(EL.depart&&EL.depart.manche===et.manche&&EL.depart.fin&&!EL.depart.fait))) return; /* on ne déplace rien pendant qu'on regarde */ if(et.vus&&et.vus[moi]) return; D.actif=true; saSon('carte'); }
 }
 function saRetour(sc,D){ if(SA.attente&&D.quoi==='pioche') return; var e=sc.c[D.u]; if(e&&e.hold) return; if(e) e.cle=null; saSync(EL.etat,EL.moi); }
@@ -364,14 +365,14 @@ function saLacher(sc,D){
   saTenir(sc,D);
   var et=EL.etat, moi=EL.moi, c=saDepot(sc,D), p=et.pouvoir, mienne=c&&c!=='defausse'&&c.indexOf(moi+':')===0;
   if(D.quoi==='pioche'||D.quoi==='tenue'){
-    var suite=function(){ var t=EL.etat; if(!t||t.tour!==moi||t.etape!=='decider'||t.pouvoir) return false; if(c==='defausse') jouer({type:'jeter'}).then(function(ok){ if(!ok) saSync(EL.etat,moi); }); else if(mienne) jouer({type:'echanger',i:Number(c.split(':')[1])}); else saRetour(sc,D); return true; };
+    var suite=function(){ var t=EL.etat; if(!t||t.tour!==moi||t.etape!=='decider') return false; if(t.pouvoir){ saRetour(sc,D); if(c) elAttends(t); return true; } if(c==='defausse') jouer({type:'jeter'}).then(function(ok){ if(!ok) saSync(EL.etat,moi); }); else if(mienne) jouer({type:'echanger',i:Number(c.split(':')[1])}); else saRetour(sc,D); return true; };
     saAideVue(); if(D.quoi==='tenue'||!suite()){ if(D.quoi==='pioche'){ var n=0, h=setInterval(function(){ if(suite()||++n>40) clearInterval(h); },60); } else suite(); } return;
   }
   var ref=D.ref, a=ref.split(':'), slot={j:a[0],i:Number(a[1])}, cc=et.mains[slot.j]&&et.mains[slot.j][slot.i], aMoi=slot.j===moi; saRetour(sc,D); if(!cc) return;
   var b=c&&c!=='defausse'?{j:c.split(':')[0],i:Number(c.split(':')[1])}:null;
-  if(p&&p.par===moi&&(p.type==='valetnoir'||p.type==='valetrouge')&&b&&b.j!==slot.j){ EL.sel=null; jouer({type:'pouvoir',slot1:slot,slot2:b}); return; }
-  if(EL.sel&&EL.sel.mode==='donner'&&aMoi&&b&&b.j===EL.sel.slot.j){ toucherSlot(ref); return; }
-  if(c==='defausse'&&et.phase==='jeu'){ if(aMoi) jouer({type:'coller',slot:slot,uid:cc.u,sur:elSur()}); else { EL.sel={mode:'donner',slot:slot,uid:cc.u}; renderEL(); } return; }
+  if(p&&p.par===moi&&(p.type==='valetnoir'||p.type==='valetrouge')&&b&&b.j!==slot.j){ EL.sel=null; jouer({type:'pouvoir',slot1:Object.assign({u:cc.u},slot),slot2:elVise(b)}); return; }
+  if(p&&p.par===moi&&p.type==='don'&&aMoi&&b&&b.j===p.a){ toucherSlot(ref); return; }   /* je lui pose ma carte dans la main */
+  if(c==='defausse'&&et.phase==='jeu'){ elColler(slot,cc.u); return; }
   if(aMoi&&b&&b.j===moi&&b.i!==slot.i&&(et.phase==='jeu'||et.phase==='depart')){ jouer({type:'ranger',de:slot.i,vers:b.i}); }
 }
 /* choisir une carte précise chez un adversaire : dames, valets, coller la carte d'un autre */

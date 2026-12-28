@@ -314,7 +314,7 @@ function syncTable3D(et,moi){
   /* la pioche, en diagonale */
   var hp=Math.max(0.02,et.pioche.length*0.006);
   sc.pile.scale.set(1,hp,1); sc.pile.position.set(-1.45,hp/2,0.1); sc.pile.rotation.y=0.55; sc.pile.visible=et.pioche.length>0;
-  var jouable=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir;
+  var jouable=elPeutPiocher(et);
   sc.pile.material[2].emissive=new THREE.Color(jouable?'#665020':'#000000');
   /* la défausse éparpillée au centre */
   var dd=et.defausse, debut=Math.max(0,dd.length-8);
