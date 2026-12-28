@@ -126,8 +126,10 @@ function coqRegleTemps(et,maintenant){
   var d=k[1]*1000; if(h&&h.tour&&h.tour.k===k[0]) d=Math.max(8000,h.tour.reste);
   et.chrono={k:k[0],fin:maintenant+d,duree:d,tour:k[0][0]==='t'?null:h&&h.k[0]==='t'?{k:h.k,reste:Math.max(0,h.fin-maintenant)}:h&&h.tour||null};
 }
+/* le nom secret du canal de la voix : seuls les joueurs de la table le reçoivent */
+function coqSecret(){ var s='', i; for(i=0;i<5;i++) s+=coqHasard(1e9).toString(36); return s; }
 function coqNouvelEtat(code,hote,nom){
-  return {v:2,code:code,hote:hote,phase:'salon',cree:Date.now(),
+  return {v:2,code:code,vx:coqSecret(),hote:hote,phase:'salon',cree:Date.now(),
     joueurs:[{id:hote,nom:nom,coul:COQ_COULEURS[0],score:0,elimine:false}],
     regles:{mode:'libre',limite:100,partie:[],manche:[],temps:COQ_TEMPS},
     manche:0,donneur:-1,mains:{},pioche:[],defausse:[],tour:null,etape:null,tenue:null,
@@ -569,6 +571,7 @@ function agirCoq(et0,moi,a,maintenant){
   switch(a.type){
 
   case 'rejoindre':
+    if(!et.vx) et.vx=coqSecret();
     a.nom=String(a.nom||'').trim().slice(0,16);
     if(j){ if(j.parti) return non('Tu as quitté cette partie. Attends la prochaine.'); if(a.nom&&a.nom!==j.nom) j.nom=a.nom; return oui(); }
     if(et.phase!=='salon') return non('La partie a déjà commencé.');
@@ -1439,7 +1442,7 @@ function coqApresJet(et,moi,c,oui){
    que son numéro (u), tiré au hasard à chaque manche. moi=null : quelqu'un qui n'est pas à la table. */
 function coqUn(k,v){ var o={}; o[k]=v; return o; }
 function coqVue(et0,moi){
-  var et=coqClone(et0), f=et.folk, rg=et.phase==='depart'&&moi&&!et.prets[moi]&&et.regarde&&et.regarde[moi]||[];
+  if(et0&&!et0.vx) et0.vx=''; var et=coqClone(et0), f=et.folk, rg=et.phase==='depart'&&moi&&!et.prets[moi]&&et.regarde&&et.regarde[moi]||[];
   function dos(c){ return c?{u:c.u}:c; }
   /* le pêcheur fouille toute la défausse, à son tour seulement */
   if(moi&&coqQui(et,'vieuxport')===moi&&!f.fait.vieuxport&&coqAMoi(et,moi)) et.peche=et.defausse.slice();
@@ -1450,7 +1453,7 @@ function coqVue(et0,moi){
   Object.keys(et.mains).forEach(function(id){ et.mains[id]=et.mains[id].map(function(c,i){ return (id===moi&&rg.indexOf(i)>=0)||(c&&et.montree&&et.montree.u===c.u)||(c&&et.visibles&&et.visibles.indexOf(c.u)>=0)?c:dos(c); }); });   /* la main dans le sac : cette carte-là, tout le monde la voit */
   if(et.tenue&&(et.tour!==moi||!moi||et.noir)) et.tenue=dos(et.tenue);   /* pioche aveugle : même celui qui la tient ne la voit pas */
   if(et.offre&&et.offre.par!==moi) et.offre={par:et.offre.par,l:et.offre.l.map(dos)};
-  delete et.montres; delete et.coffre;
+  delete et.montres; delete et.coffre; if(!moi||!coqJ(et,moi)) delete et.vx;
   var vus=moi&&et.vus&&et.vus[moi]; et.vus={}; if(vus) et.vus[moi]=vus; et.regarde={}; if(rg.length) et.regarde[moi]=rg;
   et.choix=et.choix.map(function(c){ return c.type==='traitre'&&c.par!==moi?{type:'secret',par:null,fait:c.fait}:c; });
   if(et.donne) et.donne=moi&&et.donne[moi]!=null?coqUn(moi,et.donne[moi]):null;   /* la valse : chacun sait seulement ce qu'il donne */

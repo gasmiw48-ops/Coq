@@ -4279,6 +4279,7 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 #enligne.salle .appel-sonne{animation:elSonne 1.6s ease-in-out infinite}
 @keyframes elSonne{0%,100%{box-shadow:0 0 0 0 rgba(91,227,122,.6)}50%{box-shadow:0 0 0 9px rgba(91,227,122,0)}}
 @media (prefers-reduced-motion:reduce){#enligne.salle .appel-sonne{animation:none}}
+.sa-moi-p.parle img{border-color:#5BE37A;box-shadow:0 0 0 3px rgba(91,227,122,.55),0 3px 8px rgba(0,0,0,.4)}
 
 
 /* ============================================================
@@ -15251,8 +15252,10 @@ function coqRegleTemps(et,maintenant){
   var d=k[1]*1000; if(h&&h.tour&&h.tour.k===k[0]) d=Math.max(8000,h.tour.reste);
   et.chrono={k:k[0],fin:maintenant+d,duree:d,tour:k[0][0]==='t'?null:h&&h.k[0]==='t'?{k:h.k,reste:Math.max(0,h.fin-maintenant)}:h&&h.tour||null};
 }
+/* le nom secret du canal de la voix : seuls les joueurs de la table le reçoivent */
+function coqSecret(){ var s='', i; for(i=0;i<5;i++) s+=coqHasard(1e9).toString(36); return s; }
 function coqNouvelEtat(code,hote,nom){
-  return {v:2,code:code,hote:hote,phase:'salon',cree:Date.now(),
+  return {v:2,code:code,vx:coqSecret(),hote:hote,phase:'salon',cree:Date.now(),
     joueurs:[{id:hote,nom:nom,coul:COQ_COULEURS[0],score:0,elimine:false}],
     regles:{mode:'libre',limite:100,partie:[],manche:[],temps:COQ_TEMPS},
     manche:0,donneur:-1,mains:{},pioche:[],defausse:[],tour:null,etape:null,tenue:null,
@@ -15694,6 +15697,7 @@ function agirCoq(et0,moi,a,maintenant){
   switch(a.type){
 
   case 'rejoindre':
+    if(!et.vx) et.vx=coqSecret();
     a.nom=String(a.nom||'').trim().slice(0,16);
     if(j){ if(j.parti) return non('Tu as quitté cette partie. Attends la prochaine.'); if(a.nom&&a.nom!==j.nom) j.nom=a.nom; return oui(); }
     if(et.phase!=='salon') return non('La partie a déjà commencé.');
@@ -16564,7 +16568,7 @@ function coqApresJet(et,moi,c,oui){
    que son numéro (u), tiré au hasard à chaque manche. moi=null : quelqu'un qui n'est pas à la table. */
 function coqUn(k,v){ var o={}; o[k]=v; return o; }
 function coqVue(et0,moi){
-  var et=coqClone(et0), f=et.folk, rg=et.phase==='depart'&&moi&&!et.prets[moi]&&et.regarde&&et.regarde[moi]||[];
+  if(et0&&!et0.vx) et0.vx=''; var et=coqClone(et0), f=et.folk, rg=et.phase==='depart'&&moi&&!et.prets[moi]&&et.regarde&&et.regarde[moi]||[];
   function dos(c){ return c?{u:c.u}:c; }
   /* le pêcheur fouille toute la défausse, à son tour seulement */
   if(moi&&coqQui(et,'vieuxport')===moi&&!f.fait.vieuxport&&coqAMoi(et,moi)) et.peche=et.defausse.slice();
@@ -16575,7 +16579,7 @@ function coqVue(et0,moi){
   Object.keys(et.mains).forEach(function(id){ et.mains[id]=et.mains[id].map(function(c,i){ return (id===moi&&rg.indexOf(i)>=0)||(c&&et.montree&&et.montree.u===c.u)||(c&&et.visibles&&et.visibles.indexOf(c.u)>=0)?c:dos(c); }); });   /* la main dans le sac : cette carte-là, tout le monde la voit */
   if(et.tenue&&(et.tour!==moi||!moi||et.noir)) et.tenue=dos(et.tenue);   /* pioche aveugle : même celui qui la tient ne la voit pas */
   if(et.offre&&et.offre.par!==moi) et.offre={par:et.offre.par,l:et.offre.l.map(dos)};
-  delete et.montres; delete et.coffre;
+  delete et.montres; delete et.coffre; if(!moi||!coqJ(et,moi)) delete et.vx;
   var vus=moi&&et.vus&&et.vus[moi]; et.vus={}; if(vus) et.vus[moi]=vus; et.regarde={}; if(rg.length) et.regarde[moi]=rg;
   et.choix=et.choix.map(function(c){ return c.type==='traitre'&&c.par!==moi?{type:'secret',par:null,fait:c.fait}:c; });
   if(et.donne) et.donne=moi&&et.donne[moi]!=null?coqUn(moi,et.donne[moi]):null;   /* la valse : chacun sait seulement ce qu'il donne */
@@ -16644,6 +16648,11 @@ var TR_SB={
     });
     return {envoyer:function(x){ if(ch&&ch.pret) ch.send({type:'broadcast',event:'sig',payload:x}); else attente.push(x); },
       fermer:function(){ fini=true; try{ if(ch&&EL.cli) EL.cli.removeChannel(ch); }catch(e){} }};
+  },
+  /* le relais de la voix */
+  voix:function(nom,recu){
+    var ch=null, fini=false; chargerSupabase().then(function(lib){ if(fini||!lib) return; var cli=EL.cli||(EL.cli=lib.createClient(SB_URL,SB_CLE)); ch=cli.channel(nom,{config:{broadcast:{self:false,ack:false}}}).on('broadcast',{event:'v'},function(m){ if(m&&m.payload) recu(m.payload); }).subscribe(function(st){ ch.pret=st==='SUBSCRIBED'; }); });
+    return {envoyer:function(x){ if(ch&&ch.pret) ch.send({type:'broadcast',event:'v',payload:x}); }, fermer:function(){ fini=true; try{ if(ch&&EL.cli) EL.cli.removeChannel(ch); }catch(e){} }};
   },
   /* le serveur prévient sur mon canal privé ; sans réponse, on relit de temps en temps */
   ecouter:function(code,cb){
@@ -17438,9 +17447,8 @@ function panneauChatEL(){
 
 /* ---------- l'appel vocal : chacun relié à chacun (WebRTC) ---------- */
 var APPEL={actif:false,micro:null,pairs:{},muet:false,ping:null};
-var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
-   username:'openrelayproject',credential:'openrelayproject'}];
+/* de quoi se trouver directement ; quand ça ne passe pas (4G, 5G), la voix prend notre relais : enligne-voix.js */
+var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 function demarrerSignal(code){
   if(EL.sig) EL.sig.fermer();
   EL.presents={};
@@ -17474,7 +17482,7 @@ function pair(id){
   pc.onicecandidate=function(e){ if(e.candidate) envoyerSig({t:'ice',a:id,c:e.candidate}); };
   pc.ontrack=function(e){ audio.srcObject=e.streams[0]; var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){}); };
   pc.onconnectionstatechange=function(){ if(APPEL.pairs[id]){ APPEL.pairs[id].etat=pc.connectionState; renderEL(); }
-    if(pc.connectionState==='failed') toast('L’appel avec '+coqNom(EL.etat,id)+' ne passe pas sur ce réseau.'); };
+ };
   return pc;
 }
 function offrir(id){
@@ -17491,7 +17499,7 @@ function rejoindreAppel(){
   if(APPEL.actif) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){ toast('L’appel n’est pas possible sur ce navigateur.'); return; }
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
-    APPEL.micro=st; APPEL.actif=true; APPEL.muet=false;
+    APPEL.micro=st; APPEL.actif=true; APPEL.muet=false; APPEL.t0=Date.now(); vxCanal(); vxCapter();
     envoyerSig({t:'hello'});
     APPEL.ping=setInterval(function(){ envoyerSig({t:'present'});
       var t=Date.now(); Object.keys(EL.presents).forEach(function(id){ if(t-EL.presents[id]>14000){ delete EL.presents[id]; fermerPair(id); } }); },5000);
@@ -17504,7 +17512,7 @@ function quitterAppel(silence){
   envoyerSig({t:'bye'});
   Object.keys(APPEL.pairs).forEach(fermerPair);
   if(APPEL.micro) APPEL.micro.getTracks().forEach(function(t){ t.stop(); });
-  clearInterval(APPEL.ping); APPEL.actif=false; APPEL.micro=null;
+  clearInterval(APPEL.ping); APPEL.actif=false; APPEL.micro=null; vxArreter();
   if(!silence) renderEL();
 }
 function basculerMuet(){
@@ -17949,6 +17957,63 @@ document.addEventListener('click',function(e){
   if(b=q('[data-ef-role]')){ var r=b.getAttribute('data-ef-role'), n=EF_BOUTONS[r][1]; if(!efPeut(et,r)){ toast(r==='vieuxport'?'À ton tour, au lieu de piocher.':'À ton tour, avant de piocher.'); return; }
     if(r==='avocat') jouer({type:'role',k:r}); else if(r==='vieuxport'){ EL.ef='peche'; renderEL(); } else efLancer({type:'role',k:r},{pickpocket:['v','md'],chantage:['c'],cousin:['k','md'],detective:['q'],empoisonne:['g','mg']}[r],n); return; }
 });
+
+/* ============================================================
+   LA VOIX PAR NOTRE PROPRE RELAIS
+   L'appel relie d'abord les téléphones directement (WebRTC). En 4G ou en 5G
+   ça ne passe pas toujours : la voix prend alors le même chemin que la partie,
+   en petits paquets, et seulement quand on parle. Le canal porte un nom secret
+   que le serveur ne donne qu'aux joueurs assis à la table.
+   ============================================================ */
+var VX={fe:12000,bloc:1920,n:0,recus:{},qui:{}};
+var VX_PAS=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767], VX_SUITE=[-1,-1,-1,-1,2,4,6,8];
+/* quatre bits par point : le son d'un téléphone, huit fois plus léger qu'un fichier */
+function vxPas(e,q){ var p=VX_PAS[e.i], d=p>>3; if(q&4) d+=p; if(q&2) d+=p>>1; if(q&1) d+=p>>2; e.v+=q&8?-d:d; e.v=e.v>32767?32767:e.v<-32768?-32768:e.v; e.i+=VX_SUITE[q&7]; e.i=e.i<0?0:e.i>88?88:e.i; return e.v; }
+function vxCoder(x,e){
+  var n=x.length>>1, o=new Uint8Array(4+n), i, k, s, d, p, q; o[0]=e.v&255; o[1]=(e.v>>8)&255; o[2]=e.i;
+  for(i=0;i<n;i++) for(k=0;k<2;k++){ s=Math.max(-32768,Math.min(32767,Math.round(x[i*2+k]*32767))); d=s-e.v; q=0; if(d<0){ q=8; d=-d; } p=VX_PAS[e.i]; if(d>=p){ q|=4; d-=p; } p>>=1; if(d>=p){ q|=2; d-=p; } p>>=1; if(d>=p) q|=1; vxPas(e,q); o[4+i]|=k?q<<4:q; }
+  for(i=0,s='';i<o.length;i++) s+=String.fromCharCode(o[i]); return btoa(s);
+}
+function vxDecoder(t){ var b=atob(t), n=b.length-4, v=b.charCodeAt(0)|b.charCodeAt(1)<<8, e={v:v>32767?v-65536:v,i:Math.min(88,b.charCodeAt(2))}, o=new Float32Array(n*2), i, c; for(i=0;i<n;i++){ c=b.charCodeAt(4+i); o[i*2]=vxPas(e,c&15)/32768; o[i*2+1]=vxPas(e,c>>4)/32768; } return o; }
+
+function vxDirect(id){ var p=APPEL.pairs[id]; return !!p&&p.etat==='connected'; }
+/* quelqu'un dans l'appel n'est pas relié en direct : il lui faut le relais */
+function vxBesoin(){ return APPEL.actif&&Date.now()-APPEL.t0>(APPEL.vite||3500)&&Object.keys(EL.presents).some(function(id){ return id!==EL.moi&&!vxDirect(id); }); }
+function vxCanal(){ var et=EL.etat, c=TR(); if(VX.ch||!APPEL.actif||!et||!et.vx||!c.voix) return; VX.code=EL.code; VX.ch=c.voix('voix-'+EL.code+'-'+et.vx,vxRecu); }
+
+/* ---------- parler ---------- */
+function vxCapter(){
+  if(VX.cap||!APPEL.micro) return; reveillerAudio(); if(!audio) return; if(audio.state!=='running') audio.resume(); var src=audio.createMediaStreamSource(APPEL.micro), muet=audio.createGain(), C=VX.cap={src:src,m:muet,f:[0,0],p:0,a:0,k:0,b:new Float32Array(VX.bloc),n:0,av:null,bas:.004,tient:0}; muet.gain.value=0; muet.connect(audio.destination);
+  function ancien(){ if(VX.cap!==C) return; var p=C.n1=audio.createScriptProcessor(4096,1,1); p.onaudioprocess=function(e){ vxEntree(C,e.inputBuffer.getChannelData(0)); }; src.connect(p); p.connect(muet); }
+  if(!audio.audioWorklet||!window.AudioWorkletNode){ ancien(); return; }
+  if(VX.modCtx!==audio){ VX.modCtx=audio; VX.mod=audio.audioWorklet.addModule(URL.createObjectURL(new Blob(['registerProcessor("coq-voix",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const x=i[0]&&i[0][0];if(x)for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})'],{type:'text/javascript'}))); }
+  VX.mod.then(function(){ if(VX.cap!==C) return; var n=C.n1=new AudioWorkletNode(audio,'coq-voix'); n.port.onmessage=function(e){ vxEntree(C,e.data); }; src.connect(n); n.connect(muet); },ancien);
+}
+/* du micro à 12 000 points par seconde ; on garde le souffle d'avant pour ne pas manger le premier mot */
+function vxEntree(C,x){
+  if(VX.cap!==C) return; if(!vxBesoin()||APPEL.muet||elMuet()){ C.n=0; C.av=null; C.tient=0; return; } vxCanal(); if(!VX.ch) return; var r=audio.sampleRate/VX.fe, a=1-Math.exp(-6.283*4300/audio.sampleRate), i;
+  for(i=0;i<x.length;i++){ C.f[0]+=(x[i]-C.f[0])*a; C.f[1]+=(C.f[0]-C.f[1])*a; C.a+=C.f[1]; C.k++; C.p+=1; if(C.p>=r){ C.p-=r; C.b[C.n++]=C.a/C.k; C.a=C.k=0; if(C.n===VX.bloc){ C.n=0; vxBloc(C,C.b.slice()); } } }
+}
+function vxBloc(C,b){
+  var s=0, i; for(i=0;i<b.length;i++) s+=b[i]*b[i]; s=Math.sqrt(s/b.length); C.bas=s<C.bas?C.bas*.6+s*.4:Math.min(.03,C.bas*1.012+.00002); var parle=s>Math.max(.006,C.bas*2.4);
+  if(parle){ if(!C.tient&&C.av) vxEnvoyer(C.av); C.tient=4; } if(C.tient>0){ C.tient--; if(parle) VX.qui[EL.moi]=Date.now(); vxEnvoyer(b); C.av=null; } else C.av=b;
+}
+function vxEnvoyer(b){ if(VX.ch) VX.ch.envoyer({de:EL.moi,n:VX.n++,d:vxCoder(b,VX.et||(VX.et={v:0,i:0}))}); }
+/* ---------- entendre ---------- */
+function vxRecu(m){
+  if(!APPEL.actif||!m||typeof m.d!=='string'||m.d.length>4000||m.de===EL.moi||!coqJ(EL.etat,m.de)||vxDirect(m.de)||!audio) return; if(!EL.presents[m.de]) EL.presents[m.de]=Date.now(); if(audio.state!=='running') audio.resume();
+  var R=VX.recus[m.de], x, b, s, t=audio.currentTime; if(!R||R.ctx!==audio){ R=VX.recus[m.de]={ctx:audio,suite:0,g:audio.createGain()}; R.g.gain.value=1.5; R.g.connect(audio.destination); } try{ x=vxDecoder(m.d); b=audio.createBuffer(1,x.length,VX.fe); }catch(e){ return; } b.getChannelData(0).set(x);
+  if(R.suite<t+.03) R.suite=t+.20; else if(R.suite>t+1.1) return;   /* un petit matelas contre les à-coups ; en retard, on saute */
+  s=audio.createBufferSource(); s.buffer=b; s.connect(R.g); s.start(R.suite); R.suite+=x.length/VX.fe; VX.qui[m.de]=Date.now(); VX.entendu=(VX.entendu||0)+1;
+}
+function vxArreter(){ var C=VX.cap; VX.cap=null; if(C){ try{ C.src.disconnect(); if(C.n1) C.n1.disconnect(); C.m.disconnect(); }catch(e){} } if(VX.ch){ VX.ch.fermer(); VX.ch=null; } VX.recus={}; VX.qui={}; }
+/* ---------- qui parle : un anneau vert autour de lui ---------- */
+function vxParle(id){ return !!VX.qui[id]&&Date.now()-VX.qui[id]<480; }
+setInterval(function(){
+  if(!APPEL.actif||document.hidden) return; vxCanal(); vxCapter();
+  Object.keys(APPEL.pairs).forEach(function(id){ if(!vxDirect(id)) return; try{ APPEL.pairs[id].pc.getReceivers().forEach(function(r){ var s=r.getSynchronizationSources&&r.getSynchronizationSources()[0]; if(s&&s.audioLevel>.012) VX.qui[id]=Date.now(); }); }catch(e){} });
+  var sc=N3.sSalle, un=Object.keys(VX.qui).some(vxParle), p=document.querySelector('#enligne .sa-moi-p'); if(sc&&!sc.fini&&un) sc.actif=Math.max(sc.actif,sc.temps+.8); if(p) p.classList.toggle('parle',vxParle(EL.moi));
+},220);
 
 /* ============================================================
    SYNCHRO ENTRE APPAREILS — on note sur le téléphone, ça s'affiche
@@ -23683,8 +23748,8 @@ function saHausser(sc,e,p,dt){
 }
 /* un anneau qui se vide : le chrono de celui qui joue, autour de son coq */
 function saAnneauTemps(){
-  var m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{p:{value:1},u:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'precision highp float;uniform float p,u;varying vec2 v;void main(){float r=length(v),a=atan(v.x,v.y)/6.28318;a=a<0.?a+1.:a;float b=smoothstep(.440,.452,r)*smoothstep(.560,.548,r);vec3 k=mix(vec3(.95,.44,.05),vec3(1.5,.09,.04),u);float on=step(a,p);gl_FragColor=vec4(mix(vec3(.03,.04,.10),k,on),b*mix(.62,1.,on));}'}));
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{p:{value:1},u:{value:0},g:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'precision highp float;uniform float p,u,g;varying vec2 v;void main(){float r=length(v),a=atan(v.x,v.y)/6.28318;a=a<0.?a+1.:a;float b=smoothstep(.440,.452,r)*smoothstep(.560,.548,r);vec3 k=mix(mix(vec3(.95,.44,.05),vec3(1.5,.09,.04),u),vec3(.07,.95,.28),g);float on=step(a,p);gl_FragColor=vec4(mix(vec3(.03,.04,.10),k,on),b*mix(.62,1.,on));}'}));
   m.rotation.x=-Math.PI/2; m.renderOrder=8; m.visible=false; return m;
 }
 /* le contour lumineux des cartes. Doré qui scintille : elle vient d'être piochée. À la couleur d'un joueur : il vient de l'échanger. Ivoire : on peut la toucher.
@@ -23844,7 +23909,7 @@ function saPasHaut(sc,dt,T){
   var et=EL.etat, H=sc.H, qui=sc.tirQ||elAQui(et), h=et.chrono, r=h?elReste():0; if(!H) return;
   H.barques.forEach(function(b,i){ var u=b.userData, k=T*.7+i*2.3; b.position.set(u.x+Math.sin(k*.6)*.05,-SA.Y+.10+Math.sin(k)*.035,u.z+Math.sin(k*.5+1)*.08); b.rotation.set(Math.sin(k*.9)*.03,u.a+Math.sin(k*.4)*.02,Math.sin(k*1.1+1)*.045); });
   function lueur(ch,t,on){ if(!t) return; ch.lt=(ch.lt||0)+((on?1:0)-(ch.lt||0))*Math.min(1,dt*7); t.visible=ch.lt>.02; if(t.visible){ saTapisPlacer(sc,ch,t); t.material.uniforms.o.value=ch.lt*(.62+.26*Math.sin(T*4.2)); } }
-  lueur(sc.moi,sc.moi.tapis,qui===EL.moi); Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id], on=qui===id; lueur(A.ch,A.tapis,on); A.anneau.visible=!!(on&&h); if(on&&h){ var u=A.anneau.material.uniforms; u.p.value=Math.min(1,r/h.duree); u.u.value+=((r<5000?1:0)-u.u.value)*Math.min(1,dt*6); } });
+  lueur(sc.moi,sc.moi.tapis,qui===EL.moi); Object.keys(sc.adv).forEach(function(id){ var A=sc.adv[id], on=qui===id; lueur(A.ch,A.tapis,on); var dit=vxParle(id); A.anneau.visible=!!(on&&h)||dit; A.anneau.material.uniforms.g.value=dit?.75+.25*Math.sin(T*16):0; if(dit&&!(on&&h)) A.anneau.material.uniforms.p.value=1; if(on&&h){ var u=A.anneau.material.uniforms; u.p.value=Math.min(1,r/h.duree); u.u.value+=((r<5000?1:0)-u.u.value)*Math.min(1,dt*6); } });
 }
 /* une carte spéciale vient d'être posée : son nom s'envole de la défausse, une onde part */
 var SA_POUVOIRS={joker:'JOKER',etoile:'ÉTOILE',roinoir:'ROI NOIR',damenoire:'DAME NOIRE',damerouge:'DAME ROUGE',valetnoir:'VALET NOIR',valetrouge:'VALET ROUGE'};
@@ -24275,6 +24340,7 @@ if(window.__salle) window.__salle.enregistrer=function(l,duree,fond){
     if(fond){ soFondLancer(); var F=SO.fond, t=.4, n=0; clearInterval(F.h); F.voix=fond; while(t<duree) t+=soVague(F,t); if(fond==='guitare') for(t=1.2;t<duree;t+=.54*6) soMesure(n++,t); }
     return C.startRendering(); }).then(function(b){ audio=av; SO.ctx=null; SO.fond=null; SO.cordes=null; var o=new Int16Array(b.length*2), g=b.getChannelData(0), d=b.getChannelData(1), i, s='', u; for(i=0;i<b.length;i++){ o[i*2]=Math.max(-1,Math.min(1,g[i]))*32767; o[i*2+1]=Math.max(-1,Math.min(1,d[i]))*32767; } u=new Uint8Array(o.buffer); for(i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(s); });
 };
+if(window.__salle) window.__salle.voix=function(){ return {actif:APPEL.actif,besoin:vxBesoin(),direct:Object.keys(APPEL.pairs).map(function(id){ return id+':'+vxDirect(id); }),entendu:VX.entendu||0,envoye:VX.n,parle:Object.keys(VX.qui).filter(vxParle),canal:VX.ch?VX.ch.nom||true:false,secret:!!(EL.etat&&EL.etat.vx)}; };
 
 /* ============================================================
    LES COQS ROBOTS : jouer seul, sans réseau

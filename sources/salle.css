@@ -397,3 +397,4 @@ body:has(#enligne.salle) #toasts{bottom:auto;top:26vh}
 #enligne.salle .appel-sonne{animation:elSonne 1.6s ease-in-out infinite}
 @keyframes elSonne{0%,100%{box-shadow:0 0 0 0 rgba(91,227,122,.6)}50%{box-shadow:0 0 0 9px rgba(91,227,122,0)}}
 @media (prefers-reduced-motion:reduce){#enligne.salle .appel-sonne{animation:none}}
+.sa-moi-p.parle img{border-color:#5BE37A;box-shadow:0 0 0 3px rgba(91,227,122,.55),0 3px 8px rgba(0,0,0,.4)}

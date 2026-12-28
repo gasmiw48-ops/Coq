@@ -59,6 +59,11 @@ var TR_SB={
     return {envoyer:function(x){ if(ch&&ch.pret) ch.send({type:'broadcast',event:'sig',payload:x}); else attente.push(x); },
       fermer:function(){ fini=true; try{ if(ch&&EL.cli) EL.cli.removeChannel(ch); }catch(e){} }};
   },
+  /* le relais de la voix */
+  voix:function(nom,recu){
+    var ch=null, fini=false; chargerSupabase().then(function(lib){ if(fini||!lib) return; var cli=EL.cli||(EL.cli=lib.createClient(SB_URL,SB_CLE)); ch=cli.channel(nom,{config:{broadcast:{self:false,ack:false}}}).on('broadcast',{event:'v'},function(m){ if(m&&m.payload) recu(m.payload); }).subscribe(function(st){ ch.pret=st==='SUBSCRIBED'; }); });
+    return {envoyer:function(x){ if(ch&&ch.pret) ch.send({type:'broadcast',event:'v',payload:x}); }, fermer:function(){ fini=true; try{ if(ch&&EL.cli) EL.cli.removeChannel(ch); }catch(e){} }};
+  },
   /* le serveur prévient sur mon canal privé ; sans réponse, on relit de temps en temps */
   ecouter:function(code,cb){
     var arret=false, canaux=[], direct=false, minuteur=null;
@@ -852,9 +857,8 @@ function panneauChatEL(){
 
 /* ---------- l'appel vocal : chacun relié à chacun (WebRTC) ---------- */
 var APPEL={actif:false,micro:null,pairs:{},muet:false,ping:null};
-var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],
-   username:'openrelayproject',credential:'openrelayproject'}];
+/* de quoi se trouver directement ; quand ça ne passe pas (4G, 5G), la voix prend notre relais : enligne-voix.js */
+var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 function demarrerSignal(code){
   if(EL.sig) EL.sig.fermer();
   EL.presents={};
@@ -888,7 +892,7 @@ function pair(id){
   pc.onicecandidate=function(e){ if(e.candidate) envoyerSig({t:'ice',a:id,c:e.candidate}); };
   pc.ontrack=function(e){ audio.srcObject=e.streams[0]; var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){}); };
   pc.onconnectionstatechange=function(){ if(APPEL.pairs[id]){ APPEL.pairs[id].etat=pc.connectionState; renderEL(); }
-    if(pc.connectionState==='failed') toast('L’appel avec '+coqNom(EL.etat,id)+' ne passe pas sur ce réseau.'); };
+ };
   return pc;
 }
 function offrir(id){
@@ -905,7 +909,7 @@ function rejoindreAppel(){
   if(APPEL.actif) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){ toast('L’appel n’est pas possible sur ce navigateur.'); return; }
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
-    APPEL.micro=st; APPEL.actif=true; APPEL.muet=false;
+    APPEL.micro=st; APPEL.actif=true; APPEL.muet=false; APPEL.t0=Date.now(); vxCanal(); vxCapter();
     envoyerSig({t:'hello'});
     APPEL.ping=setInterval(function(){ envoyerSig({t:'present'});
       var t=Date.now(); Object.keys(EL.presents).forEach(function(id){ if(t-EL.presents[id]>14000){ delete EL.presents[id]; fermerPair(id); } }); },5000);
@@ -918,7 +922,7 @@ function quitterAppel(silence){
   envoyerSig({t:'bye'});
   Object.keys(APPEL.pairs).forEach(fermerPair);
   if(APPEL.micro) APPEL.micro.getTracks().forEach(function(t){ t.stop(); });
-  clearInterval(APPEL.ping); APPEL.actif=false; APPEL.micro=null;
+  clearInterval(APPEL.ping); APPEL.actif=false; APPEL.micro=null; vxArreter();
   if(!silence) renderEL();
 }
 function basculerMuet(){
