@@ -17,3 +17,17 @@ canvas.n3-photo{pointer-events:none}
   .fen-in:has(.fruit-vue) .fruit-fiche{grid-row:2;margin-top:18px;padding-right:30px}
   .fen-in:has(.fruit-vue) .fs,.fen-in:has(.fruit-vue) .fs-vide{grid-row:3}
 }
+/* le tirage en lumière du mode table : « Momo distribue », « Samy commence » */
+.lum-dit{position:absolute;left:0;top:0;z-index:6;display:grid;justify-items:center;gap:1px;padding:0 6px;pointer-events:none;text-align:center;font-family:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;font-weight:800;line-height:1;white-space:nowrap}
+.lum-dit b{font-size:clamp(30px,8.6vw,58px);letter-spacing:-.01em;color:#FFF6E3;text-shadow:0 0 22px var(--c),0 2px 0 rgba(10,12,34,.9),0 4px 16px rgba(0,0,0,.8);animation:lum-dit .55s cubic-bezier(.2,1.5,.4,1) both}
+.lum-dit span{font-size:clamp(19px,5.2vw,34px);color:#FFD36B;text-shadow:0 2px 0 rgba(10,12,34,.9),0 3px 14px rgba(0,0,0,.8);animation:lum-dit .55s .16s cubic-bezier(.2,1.5,.4,1) both}
+.lum-dit i{font-style:normal;font-weight:700;font-size:clamp(14px,3.7vw,20px);margin-top:4px;color:#F6EEDF;text-shadow:0 2px 10px rgba(0,0,0,.9);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+/* le suspense : la bande du haut ne dit rien avant la lumière */
+.tbi-r[data-lum]{transition:opacity .4s}
+/* l'arbitre non plus : ni le nom, ni sa couleur */
+body.tirage-lum [data-arb-nom],body.tirage-lum [data-arb-liste] [data-arb-j]{opacity:0}
+body.tirage-lum [data-arb-rond]{--c:#F5B841!important}
+body.tirage-lum .tbi-r[data-lum=commence],body.tirage-lum .tbi-r[data-lum=distribue]{opacity:0;transition:none}
+.lum-dit.part{opacity:0;transition:opacity .28s}
+@keyframes lum-dit{from{opacity:0;transform:translateY(14px) scale(.7)}}
+@media (prefers-reduced-motion:reduce){ .lum-dit b,.lum-dit span{animation:none} }

@@ -1341,7 +1341,7 @@ function tableTirsVisibles(p){
 }
 function tableBadges(p,id){
   var b=[];
-  if(p.roles) ROLES.forEach(function(r){ if(p.roles[r.cle]===id) b.push(r.emoji); });
+  var RL=rolesLumiere(p); if(RL) ROLES.forEach(function(r){ if(RL[r.cle]===id) b.push(r.emoji); });
   tableTirsVisibles(p).forEach(function(x){ if(x.id===id) b.push(x.emo); });
   (p.fruits||[]).forEach(function(f){ if(f.revele&&f.qui===id){ var fr=fruitDe(f.cle); if(fr) b.push(fr.emo); } });
   return b.length?'<div class="tb-bd">'+b.join(' ')+'</div>':'';
@@ -1355,8 +1355,8 @@ function puceFruit(F,f,j){
 function tableInfos(p,c){
   if(p.fait) return '';
   var h='';
-  if(p.roles){
-    var rs=ROLES.filter(function(r){ return p.roles[r.cle]; }).map(function(r){ var j=c.jf(p.roles[r.cle])||{nom:'?',couleur:'#999'};
+  var RL=rolesLumiere(p); if(RL){
+    var rs=ROLES.filter(function(r){ return RL[r.cle]; }).map(function(r){ var j=c.jf(RL[r.cle])||{nom:'?',couleur:'#999'};
       return '<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
     if(rs.length) h+='<div class="tbi-roles">'+rs.join('')+'</div>';
   }
@@ -1385,8 +1385,8 @@ function tableInfos3D(p,c){
   if(p.fait) return '';
   var qui='', cartes=[], tv=tableTirsVisibles(p), t=p.regles?(tirsDe(p)||{}):{}, vus={};
   var nom=function(j,v){ return '<i style="color:'+(j?j.couleur:'#FFD23F')+'">'+esc(j?j.nom:v)+'</i>'; };
-  if(p.roles) ROLES.forEach(function(r){ var id=p.roles[r.cle]; if(!id) return; var j=c.jf(id)||{nom:'?',couleur:'#999'};
-    qui+='<span class="tbi-r" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
+  var RL=rolesLumiere(p); if(RL) ROLES.forEach(function(r){ var id=RL[r.cle]; if(!id) return; var j=c.jf(id)||{nom:'?',couleur:'#999'};
+    qui+='<span class="tbi-r" data-lum="'+r.cle+'" style="--c:'+j.couleur+'">'+r.emoji+' <b>'+esc(j.nom)+'</b> '+esc(r.titre.replace('Qui ','').replace(' ?',''))+'</span>'; });
   if(p.regles&&p.regles.length){
     var R=reglesManche(p).slice(); pouvoirsManche(p).forEach(function(cle){ if(R.indexOf(cle)<0) R.push(cle); });
     R.forEach(function(cle){ var r=regleDe(cle); if(!r) return;

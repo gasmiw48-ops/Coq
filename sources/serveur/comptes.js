@@ -51,7 +51,7 @@ async function servirComptes(q,S){
     if(a!=='entrer'&&mdp.length<CPT_MIN) return {err:'Au moins '+CPT_MIN+' caractères.',champ:'mdp'}; if(!mdp||mdp.length>100) return {err:mdp?'100 caractères au maximum.':'Écris ton mot de passe.',champ:'mdp'};
     if(a==='creer'){
       if(await S.rpc('coq_c_lire',{p_cle:cle})) return {err:'Ce pseudo est déjà pris.',champ:'nom'};
-      if((w=await S.rpc('coq_c_frein',{p_cle:'n:'+S.ip,p_max:12,p_secondes:3600}))) return cptAttente(w);
+      if((w=await S.rpc('coq_c_frein',{p_cle:'n:'+S.ip,p_max:12,p_secondes:3600}))||(w=await S.rpc('coq_c_frein',{p_cle:'n:tous',p_max:80,p_secondes:3600}))) return cptAttente(w);   /* on est une bande de potes : pas des centaines de comptes à l'heure */
       jeton=cptHasard(32); c=await S.rpc('coq_c_creer',{p_cle:cle,p_nom:nom,p_mdp:await cptHacher(mdp),p_coul:/^#[0-9A-Fa-f]{6}$/.test(String(q.coul||''))?q.coul:null,p_canal:'cpt-'+cptHasard(20),p_h:await cptSha(jeton)});
       return c?{jeton:jeton,moi:cptRendre(c)}:{err:'Ce pseudo est déjà pris.',champ:'nom'};
     }

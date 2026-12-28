@@ -449,3 +449,4 @@ def fr_kawa():  # mangoustan troqueur : la coque s'ouvre, les flèches échangen
     for i in range(4): a=PI/4+i*PI/2; f.a(axe(feuille(.36,.17,.25,.10,14,.026,bout=.62),tp+[.03*math.cos(a),.03*math.sin(a),0],(math.cos(a),math.sin(a),-.12)),mx('#3FAE45','#B8D85A',feuille(.36,.17,.25,.10,14,.026,bout=.62).t*.7),.34,0,.7,5)
     for sx in (1,-1): t=np.linspace(-.95,.95,40); fleche3(f,np.stack([sx*(.42+1.02*np.cos(t)),0*t-.10,.52+sx*-.92*np.sin(t)],-1),.062,'#FFC34D' if sx>0 else '#4FD8C6')   # une descend, l'autre monte
     return f
+import fruits2  # les dix-sept du 28 décembre

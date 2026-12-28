@@ -14,7 +14,7 @@ Object.assign(N3_VUE,{foudre:[.20,.78,1.07],canon:[.10,.30,1.05],pieuvre:[.26,.9
 var N3_PIT={arbitre:.035,tourbillon:.17,pieuvre:.02,tacle:.05,civiere:.03};
 /* les histoires de chaque décor ; « bas » : seulement pour une colonne posée au sol, pas pour celles de la rangée du haut */
 var N3_FINS={mer:['pieuvre','foudre','canon','tourbillon','enrage'],stade:['tacle','civiere','var','projo','enrage']}, N3_BAS={tacle:1,civiere:1,tourbillon:1};
-var N3_FINS_BIN={mer:['fins-commun.bin','fins-mer.bin'],stade:['fins-commun.bin','fins-stade.bin']};
+var N3_FINS_BIN={mer:['fins-commun.bin','fins-mer.bin','fins-lumiere.bin'],stade:['fins-commun.bin','fins-stade.bin']};
 function n3DecorDe(sc){ return sc.decorK||(sc.stade?'stade':'mer'); }
 var N3_FINS_PRET=true;   /* vrai quand elles auront été vues sur téléphone, de 2 à 8 joueurs, seules et à plusieurs */
 function n3FinsVenir(sc){

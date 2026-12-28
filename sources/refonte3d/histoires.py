@@ -100,6 +100,30 @@ def faire_chateau(P):
             for z in (1.7, 2.7): n = np.array([math.cos(a), math.sin(a), 0]); trou(np.array([x, y, z]) + n * r, .055, .16, n)
     trou((-.1, -2.41, .72), .24, .34, (0, -1, 0))
     mettre(P, 'chateau', l, 1.6, 64, .30)
+# ============================================================ LE PHARE : il sort de l'eau pour le tirage, sa lanterne est à z = 7,08
+PHARE_Z = 7.08
+def faire_phare(P):
+    blanc, rouge, or_, pierre = hexa('#F6EEDF'), hexa('#D8342A'), hexa('#D79A35'), hexa('#8C7A62'); l = []
+    def roc(p): d = ell(p, (0, 0, -.30), (2.15, 1.95, 1.05)); d = un(d, ell(p, (1.55, -.55, -.35), (1.15, .95, .72)), .35); d = un(d, ell(p, (-1.45, .35, -.38), (1.25, 1.05, .70)), .35); d = un(d, ell(p, (-.45, -1.35, -.42), (1.0, .8, .66)), .3); d = d - .13 * bruit(p, 1.9) - .07 * bruit(p, 4.2, 2.) - .025 * bruit(p, 9., 1.); return inter(d, -.75 - p[..., 2], .08)
+    V, F, N = sculpte(roc, (-3.1, -2.6, -.9), (3.1, 2.6, 1.1), .075, 4200, 1e-2); z = V[:, 2]; c = mel(pierre * .8, hexa('#E8D7B4'), np.clip(lisse(.1, .9, N[:, 2]) * .85 + .22 * bruit(V, 3.), 0, 1)); c = mel(c, hexa('#3C4438'), lisse(.22, -.10, z)); l.append(piece(V, F, N, c, .86, 0, lisse(.25, -.05, z) * .5, 0))
+    # la tour : des bandes rouges et blanches, un pied évasé
+    zz = np.linspace(.30, 6.20, 96); r = .665 + .36 * (1 - (zz - .30) / 5.9) ** 1.55 + .16 * np.exp(-((zz - .30) / .30) ** 2); V, F, N = rev(np.stack([r, zz], -1), 56); k = (V[:, 2] - .30) / 1.18; b = np.floor(k).astype(int) % 2 == 1; e = np.abs(k - np.round(k)) * 1.18
+    c = np.where(b[:, None], rouge, blanc) * (1 - .05 * (.5 + .5 * bruit(V, 2.2)))[:, None]; c = mel(c, hexa('#9C6A4A'), .30 * lisse(1.2, .3, V[:, 2])); l.append(piece(V, F, N, c, .42, 0, .55, 0))
+    # les fenêtres et la porte, du côté qu'on voit
+    def ouverture(a, z0, w, h, co):
+        rr = np.interp(z0, zz, r) + .012; u = np.linspace(-1, 1, 7); t = [(x * w, -h) for x in u] + [(math.cos(q) * w, h + math.sin(q) * w) for q in np.linspace(0, PI, 9)]; A = np.array([[(x / rr) + a, z0 + y] for x, y in t]); m = np.array([[a, z0]]); A = np.vstack([A, m]); f = lambda A, d: np.stack([(np.interp(A[:, 1], zz, r) + d) * np.cos(A[:, 0]), (np.interp(A[:, 1], zz, r) + d) * np.sin(A[:, 0]), A[:, 1]], -1)
+        V = f(A, .020); n = len(t); F = np.array([[i, (i + 1) % n, n] for i in range(n)]); N = np.stack([np.cos(A[:, 0]), np.sin(A[:, 0]), 0 * A[:, 0]], -1); l.append(piece(V, F, N, co, .25, 0, .8, 0)); B = np.vstack([A[:n], A[:1]]); Q = f(B, .03); V, F, N = tuyau(Q, .034, 7); l.append(piece(V, F, N, hexa('#F2E3C4'), .5, 0, .4, 0))
+    ouverture(-PI / 2 + .25, .98, .20, .28, hexa('#5A3320'))
+    for a, z0 in ((-PI / 2 - .30, 2.30), (-PI / 2 + .34, 3.55), (-PI / 2 - .22, 4.80)): ouverture(a, z0, .105, .13, hexa('#1B2A4A'))
+    # la galerie et sa rambarde
+    v, f, n = rev(K_arr([(.62, 6.10), (.70, 6.14), (.98, 6.34), (1.02, 6.40), (1.02, 6.50), (.40, 6.50)], .02), 56); l.append(piece(v, f, n, blanc, .45, 0, .5, 0))
+    for z0, q in ((6.98, .026), (6.74, .017)): a = np.linspace(0, 2 * PI, 57); V, F, N = tuyau(np.stack([.96 * np.cos(a), .96 * np.sin(a), 0 * a + z0], -1), q, 8); l.append(piece(V, F, N, or_, .28, 1., 0))
+    for i in range(18): a = i / 18 * 2 * PI; V, F, N = tuyau([(.96 * math.cos(a), .96 * math.sin(a), 6.49), (.96 * math.cos(a), .96 * math.sin(a), 6.98)], .015, 6); l.append(piece(V, F, N, or_, .3, 1., 0))
+    # la lanterne : un socle rouge, la lumière, les montants, le dôme
+    v, f, n = rev(K_arr([(.40, 6.48), (.56, 6.48), (.56, 6.70), (.52, 6.76), (.40, 6.76)], .015), 40); l.append(piece(v, f, n, rouge, .35, 0, .7, 0)); v, f, n = rev([(.455, 6.74), (.455, 7.44)], 40); l.append(piece(v, f, n, hexa('#FFF3CF'), .12, 0, 1., 0))
+    for i in range(8): a = i / 8 * 2 * PI + .2; V, F, N = tuyau([(.47 * math.cos(a), .47 * math.sin(a), 6.74), (.47 * math.cos(a), .47 * math.sin(a), 7.46)], .020, 6); l.append(piece(V, F, N, or_, .3, 1., 0))
+    v, f, n = rev(K_arr([(.40, 7.40), (.60, 7.42), (.62, 7.48), (.50, 7.66), (.30, 7.84), (.10, 7.94), (.07, 8.02), (1e-3, 8.04)], .02), 48); l.append(piece(v, f, n, rouge, .30, 0, .85, 0)); v, f, n = bille((0, 0, 8.09), .085, 18); l.append(piece(v, f, n, or_, .2, 1., 0)); V, F, N = tuyau([(0, 0, 8.1), (0, 0, 8.62)], .014, 6); l.append(piece(V, F, N, or_, .3, 1., 0))
+    mettre(P, 'phare', l, 1.4, 56, .34)
 def faire_boulet(P):
     V, F, N = bille((0, 0, 0), .40, 40); c = mel(hexa('#0E1014'), hexa('#3A3F4A'), .5 + .5 * bruit(V, 9.)); mettre(P, 'boulet', [piece(V, F, N * (1 - .0) , c, .34 + .16 * (.5 + .5 * bruit(V, 21.)), .85, 0)], .05, 8, .9)
 
@@ -220,6 +244,7 @@ def K_arr(pts, r, n=4):  # adoucit les angles d'un profil
 LOTS = {
     'commun': dict(nuage=faire_nuage, rage=faire_rage),
     'mer': dict(tentacule=faire_tentacule, poulpe=faire_poulpe, chateau=faire_chateau, boulet=faire_boulet, coffre=faire_coffre, piece=faire_piece, dauphin=faire_dauphin),
+    'lumiere': dict(phare=faire_phare),
     'stade': dict(foot=lambda P: faire_tenue(P, 'foot_tenue', '#F7F9FC', '#F2F5FA', '#2E9BE0', bandes_ciel), soin=lambda P: faire_tenue(P, 'soin_tenue', '#FF6A1E', '#14161D', '#F6F6F1', croix_verte), civiere=faire_civiere, ecran=faire_ecran, projo=faire_projo, coupe=faire_coupe),
 }
 def main(lot, quoi=None, sortie=None):

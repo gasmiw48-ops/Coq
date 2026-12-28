@@ -445,7 +445,7 @@ function arbReste(){ return ARB.marche?Math.max(0,ARB.fin-Date.now()):arbSeconde
 function ordreTour(p,lim,jf){
   var l=(D.ordreTable||[]).filter(function(id){ return p.joueurs.indexOf(id)>=0; }); p.joueurs.forEach(function(id){ if(l.indexOf(id)<0) l.push(id); });
   if(p.regles&&reglesManche(p).indexOf('inverse')>=0) l=l.slice().reverse();
-  var k=l.indexOf((p.roles&&p.roles.commence)||p.commence); if(k>0) l=l.slice(k).concat(l.slice(0,k));
+  var k=l.indexOf((rolesLumiere(p)||{}).commence||p.commence);   /* le chrono part de celui qui commence cette manche */ if(k>0) l=l.slice(k).concat(l.slice(0,k));
   var actifs=encoreEnJeu(p,lim); return l.map(function(id){ var j=jf(id)||{nom:'?',couleur:'#F5B841'}; return {id:id,n:j.nom,c:j.couleur,h:actifs.indexOf(id)<0?1:0}; });
 }
 /* la table à l'écran (même copiée en « Direct »), sinon la partie de la page ouverte */
