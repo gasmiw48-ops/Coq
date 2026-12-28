@@ -1,6 +1,6 @@
 /* ============================================================
    LES FRUITS DÉFENDUS, NOUVELLE 3D
-   28 fruits sculptés un par un (sources/refonte3d/fruits.py). La liste montre
+   51 fruits sculptés un par un (sources/refonte3d/fruits.py et fruits2.py). La liste montre
    leurs photos (3d/fv-<cle>.webp) ; la fiche montre le vrai objet, posé
    au-dessus d'une colonne, qu'on tourne au doigt (3d/fr-<cle>.bin, chargé à la
    demande). Si un fichier manque, l'ancien fruit prend sa place.

@@ -173,10 +173,15 @@ def fr_cara():  # carambole étoilée : une tranche d'étoile, et sa traîne de 
     f=Fr(); L5=lambda a:.56+.46*(.5+.5*np.cos(5*a))**1.25; t0=.20
     def co(d,A,E):
         a=np.arctan2(d[:,0],d[:,2]); q=np.hypot(d[:,0],d[:,2]); r=L5(a); y=d[:,1]*.50; av=ss(-.16,-.40,d[:,1]); y=np.maximum(y,-.245-.012*np.cos(q*0)); co.a,co.q,co.f=a,q,np.where(d[:,1]*.50<-.243,1.,0.); return np.stack([d[:,0]*r,y,d[:,2]*r],-1)
-    el=globe(180,120,co); a,q,av=co.a,co.q,co.f; c=mx(mx('#E8A400','#FFD92A',.5+.5*np.cos(5*a)),'#B7C62A',.30*(.5-.5*np.cos(5*a))); ch=deg(q,(0,'#FFFBE0'),(.35,'#FFF0A0'),(.72,'#FFDC46'),(.84,'#F2B81A'),(.90,'#E09A08')); li_=np.exp(-(np.sin(2.5*a)/.13)**2)*ss(.02,.22,q)*ss(.80,.66,q); ch=mx(ch,'#FFFDF0',li_*.9); c=c*(1-av[:,None])+ch*av[:,None]; f.a(rot(el,y=t0),c,.13,0,1.,4)
+    el=globe(180,120,co); a,q,av=co.a,co.q,co.f; c=mx(mx('#F2C400','#FFE81E',.5+.5*np.cos(5*a)),'#A8C61E',.45*(.5-.5*np.cos(5*a))); ch=deg(q,(0,'#FFFDE0'),(.35,'#FFF7A8'),(.70,'#FFEE4A'),(1,'#FFE01E')); c=c*(1-av[:,None])+ch*av[:,None]; f.a(rot(el,y=t0),c,.10,0,1.)
+    A=np.linspace(0,TAU,120,endpoint=False); K_=(.02,.22,.45,.66,.82); Fa=Su(np.concatenate([np.stack([np.sin(A)*L5(A)*k,np.full(120,-.2615),np.cos(A)*L5(A)*k],-1) for k in K_]),grille(5,120)[:,::-1]); f.l(rot(Fa,y=t0),deg(np.repeat(K_,120),(0,'#FFFBE2'),(.45,'#FFF39A'),(.70,'#FFE64A'),(.82,'#F6CE1E')),.60)   # la chair éclaire un peu
+    C5=lambda k:np.stack([np.sin(A)*L5(A)*k,np.full(120,-.262),np.cos(A)*L5(A)*k],-1); f.a(rot(boucle(C5(.835),.016,6),y=t0),'#D9B400',.2,0,.9)   # le bord de la tranche et ses cinq nervures
     for i in range(5):
-        a=TAU*(i+.5)/5+0; p=np.array([math.sin(a)*.27,-.262,math.cos(a)*.27]); S=pose(boule((.040,.022,.088),(0,0,0),12,9),(0,0,0)); S=rot(S,y=a); f.a(rot(dep(S,*p),y=t0),'#6A3A12',.12,0,1.)
-    f.l(rot(boule((.055,.02,.055),(0,-.262,0),12,8),y=t0),'#FFF6C0',.9)
+        a=TAU*i/5; r=np.linspace(.09,.74,10); f.a(rot(tube(np.stack([math.sin(a)*r,np.full(10,-.268),math.cos(a)*r],-1),np.interp(r,[.09,.4,.74],[.016,.026,.006]),7),y=t0),'#FFFFF2',.15,0,1.)
+        for w in (-1,1): b_=a+w*.30; r=np.linspace(.16,.44,7); f.a(rot(tube(np.stack([np.sin(a+w*.30*(r-.10)/.34)*r,np.full(7,-.265),np.cos(a+w*.30*(r-.10)/.34)*r],-1),.007,5),y=t0),'#FFFBD0',.2,0,.8)
+    for i in range(5):
+        a=TAU*(i+.5)/5+0; p=np.array([math.sin(a)*.27,-.272,math.cos(a)*.27]); S=pose(boule((.040,.022,.088),(0,0,0),12,9),(0,0,0)); S=rot(S,y=a); f.a(rot(dep(S,*p),y=t0),'#6A3A12',.12,0,1.)
+    f.l(rot(boule((.055,.02,.055),(0,-.272,0),12,8),y=t0),'#FFFDF0',.9)
     for (x0,z0,x1,z1,r,cl) in ((.10,.26,1.62,1.30,.22,('#FFF6C0','#FFD23A','#FF8A1E','#FF4E7A')),(.30,.02,1.78,.80,.17,('#FFF0A0','#FFB51F','#FF6A3A','#C23BD0')),(-.10,.40,1.08,1.60,.17,('#FFF6C0','#FFE14A','#FFA01E','#FF5A5A')),(.30,-.24,1.72,.28,.12,('#FFF0A0','#FFC22E','#FF6A6A','#8A4BE0'))):
         t=np.linspace(0,1,34); P=np.stack([x0+(x1-x0)*t,np.full(34,.34),z0+(z1-z0)*t+.10*np.sin(PI*t)],-1); T=tube(P,np.maximum(r*(1-t)**1.15,.002),12,.45,haut=(0,1,0)); f.l(T,deg(T.t,(0,cl[0]),(.3,cl[1]),(.65,cl[2]),(1,cl[3])),1.05)
     for x,z,r,k in ((-.98,.92,.115,.3),(1.26,-.52,.10,.0),(-1.12,-.44,.075,.5),(.30,1.52,.07,.2),(-.62,-1.10,.065,.1)): f.l(pose(plaque(etoile(r,r*.45),.035,.010),(x,-.30,z),(0,-1,0),k),'#FFE45C',1.15)
@@ -187,10 +192,10 @@ def fr_phys():  # physalis lanterne : la robe de papier s'ouvre, le fruit éclai
     def forme(d): q=1-.055*np.abs(np.cos(2.5*(np.arctan2(d[...,1],d[...,0])+PI/2)))**.6; z=d[...,2]; return np.stack([d[...,0]*.92*q,d[...,1]*.90*q,z*.92-.36*np.maximum(0,-z)**5+.05*np.maximum(0,z)**4],-1)
     nu,nv=130,70; az=np.linspace(-PI/2+W,-PI/2+TAU-W,nu); el=np.linspace(.03,PI-.02,nv); E,A=np.meshgrid(el,az,indexing='ij'); fer=ss(.10,.62,E)*ss(PI-.12,PI-.75,E); A2=-PI/2+PI+(A-(-PI/2+PI))*(PI-W*fer)/(PI-W); d=np.stack([np.sin(E)*np.cos(A2),np.sin(E)*np.sin(A2),np.cos(E)],-1); V=forme(d); b=ss(.0,.10,np.minimum(A-az[0],az[-1]-A)/PI); V=V*(1+.10*(1-b)*fer)[...,None]
     s5=np.abs(np.mod((A2+PI/2)*5/TAU+.5,1)-.5)*2; v1=np.exp(-((s5)/.07)**2); v2=np.exp(-((np.mod(E*4.4-s5*.75,1)-.5)/.07)**2)*ss(.04,.16,s5); v3=np.exp(-((np.mod(E*8.8+s5*1.9,1)-.5)/.10)**2)*.5*ss(.10,.3,s5); n=br(d,3.,6); C=mx(mx('#E8621A','#FFA83A',.25+.75*n),'#FFE0A0',np.clip(v1+v2*.75+v3*.55,0,1)*.85); C=mx(C,'#C23A10',ss(2.45,3.1,E)*.6)
-    q=grille(nv,nu,False); f.a(Su(V.reshape(-1,3),q[:,::-1]),C.reshape(-1,3),.45,0,.5); f.a(Su((V*.975).reshape(-1,3),q),mx('#FF9A2E','#FFD27A',(.4+.6*n)).reshape(-1,3),.5,0,.3)
+    q=grille(nv,nu,False); f.a(Su(V.reshape(-1,3),q[:,::-1]),C.reshape(-1,3),.45,0,.5); f.a(Su((V*.975).reshape(-1,3),q),mx('#FF6E14','#FFA03A',(.3+.7*n)).reshape(-1,3),.6,0,.15)
     for k in (0,-1): f.a(tube(V[2:-2,k],.026,7),'#FFB84A',.35,0,.6)
     for i in range(1,5): a=-PI/2+TAU*i/5; e_=np.linspace(.08,PI-.08,40); d_=np.stack([np.sin(e_)*math.cos(a),np.sin(e_)*math.sin(a),np.cos(e_)],-1); f.a(tube(forme(d_)*1.004,.020,6),'#D8501A',.4,0,.5)
-    b=globe(60,40,r=(.50,.50,.50)); vu=np.clip(b.d@nrm(np.array([-.12,-1.,.18])),0,1); f.l(dep(b,0,-.02,-.02),deg(vu,(0,'#FF6A0E'),(.55,'#FF9A1E'),(.85,'#FFCB4A'),(1,'#FFF3B8')),1.0); f.l(boule((.085,.03,.055),(-.17,-.475,.20),12,8),'#FFFFFF',1.4)
+    b=globe(60,40,r=(.50,.50,.50)); vu=np.clip(b.d@nrm(np.array([-.12,-1.,.18])),0,1); f.l(dep(b,0,-.02,-.02),deg(vu,(0,'#D84200'),(.50,'#FF7A0E'),(.82,'#FFAE2E'),(1,'#FFE9A0')),.80); f.l(boule((.085,.03,.055),(-.17,-.475,.20),12,8),'#FFFFFF',1.4)
     f.os(rev([(.20,.90),(.215,.95),(.15,1.02),(.07,1.05),(1e-3,1.05)],30)); f.os(anneau(.10,.026,30,8,(0,0,1.155),(0,1,0))); f.a(tube(cb([(0,0,1.26),(.02,0,1.44),(.20,0,1.60),(.46,0,1.58),(.60,0,1.44)],24),np.linspace(.050,.030,24),9),'#6A4320',.55,0,.25,1); f.fe((.34,-.02,1.60),(.75,-.30,.45),.3,1.,L=.46,l=.15)
     f.os(boule((.075,.075,.070),(0,0,-1.31),14,9)); f.os(rev([(.05,-1.44),(.075,-1.40),(.05,-1.36)],16))
     for i in range(14): a=TAU*i/14; f.a(tube([(.045*math.cos(a),.045*math.sin(a),-1.42),(.062*math.cos(a),.062*math.sin(a),-1.58),(.080*math.cos(a),.080*math.sin(a),-1.74)],[.015,.013,.010],6),'#D01E34' if i%2 else '#F04A4A',.5,0,.2)
