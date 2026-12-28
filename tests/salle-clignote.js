@@ -1,0 +1,22 @@
+// la carte du dessus de la défausse et celle de la pioche ne doivent jamais clignoter : on mesure leur lumière, image par image
+// N=3 DPR=2 node tests/salle.js 393 852 tel clignote   (NUIT=1 pour la nuit)
+module.exports=async({page,pas,photo})=>{ let ko=0; const NUIT=!!process.env.NUIT;
+const base=(o)=>page.evaluate(o=>{ __salle.dormir(); const E=__salle.el(); E.sel=null; __salle.mettre(e=>{ const C=(r,s,u)=>({u,r,s,c:s==='♥'||s==='♦'?'r':s?'n':''}); e.phase='jeu'; e.manche=2; e.vus={}; e.sait={}; e.fenetre=null; e.chrono=o.chrono?{fin:Date.now()+15000,duree:15000,q:'x'}:null; e.file=[]; e.coq=null; e.fx={}; e.echange=null; e.pouvoir=null; e.tour=o.tour; e.etape=o.etape; e.tenue=o.tenue?C('9','♦',990):null; e.defausse=[]; for(let i=0;i<o.nd;i++) e.defausse.push(C(['8','5','9','4','7','6','3','10','2'][i%9],['♣','♥','♠','♦'][i%4],700+i)); e.joueurs.forEach((j,k)=>{ e.mains[j.id]=[C('5','♠',901+k*10),C('9','♥',902+k*10),C('4','♠',903+k*10),C('3','♣',904+k*10)]; }); }); },o);
+const mesure=async(nom,s)=>{ const r=await page.evaluate(async(s)=>{ const sc=__salle.scene(), SA=__salle.sa, C=sc.canvas, W=C.width, H=C.height, M=sc.cartes3;
+    const zone=(p,q,e)=>{ const pts=[]; for(const a of [-1,1]) for(const b of [-1,1]){ const v=new THREE.Vector3(a*.30,b*.44,0); v.multiplyScalar(e); v.applyQuaternion(q); pts.push(v.add(p).project(sc.cam)); } const xs=pts.map(v=>(v.x+1)/2*W), ys=pts.map(v=>(1-v.y)/2*H); return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)].map(Math.round); };
+    const e=sc.c[sc.dessus], Zd=zone(e.p,e.q,e.s), m=new THREE.Matrix4(), p=new THREE.Vector3(), q=new THREE.Quaternion(), S=new THREE.Vector3(); M.getMatrixAt(SA.tas-1,m); m.decompose(p,q,S); const Zp=zone(p,q,S.x);
+    const t=document.createElement('canvas'); t.width=W; t.height=H; const x=t.getContext('2d',{willReadFrequently:true}), out={d:[],p:[]}; const lit=z=>x.getImageData(z[0],z[1],Math.max(2,z[2]-z[0]),Math.max(2,z[3]-z[1])).data, lum=q=>{ let a=0; for(let i=0;i<q.length;i+=4) a+=.3*q[i]+.59*q[i+1]+.11*q[i+2]; return a/(q.length/4); };
+    /* autour aussi : le contour déborde un peu */
+    const large=z=>{ const k=Math.round((z[2]-z[0])*.16); return [z[0]-k,z[1]-k,z[2]+k,z[3]+k]; }, Ld=large(Zd), Lp=large(Zp); let av=null, mx=0, tot=null; const N=Math.round(s*30); out.bd=[]; out.bp=[];
+    for(let i=0;i<N;i++){ __salle.pas(1/30,30); __salle.rendre(); x.drawImage(C,0,0); const dd=lit(Zd); out.d.push(lum(dd)); out.p.push(lum(lit(Zp))); out.bd.push(lum(lit(Ld))); out.bp.push(lum(lit(Lp))); if(av){ let g=0; for(let k=0;k<dd.length;k+=4) if(Math.abs(dd[k]-av[k])>14) g++; mx=Math.max(mx,g/(dd.length/4)); } av=dd; if(!tot) tot=new Float32Array(dd.length); }
+    out.saut=mx*100; out.lant=sc.lant.visible; out.jour=sc.uCiel.a.value; out.q=sc.qual; out.Zd=Zd; out.Zp=Zp; return out; },s);
+  const am=l=>Math.max(...l)-Math.min(...l), st=l=>{ let m=0; for(let i=1;i<l.length;i++) m=Math.max(m,Math.abs(l[i]-l[i-1])); return m; };
+  console.log(nom.padEnd(30),'défausse écart',am(r.d).toFixed(1),'saut',st(r.d).toFixed(1),'bord',am(r.bd).toFixed(1),'| pioche écart',am(r.p).toFixed(1),'saut',st(r.p).toFixed(1),'bord',am(r.bp).toFixed(1),'| points qui sautent',r.saut.toFixed(1)+'% | lanterne',r.lant,'jour',r.jour.toFixed(2),'q',r.q,JSON.stringify(r.Zd)); const pire=Math.max(am(r.d),am(r.p),am(r.bd),am(r.bp)); if(pire>(NUIT?3:1.5)) ko++; console.log(pire>(NUIT?3:1.5)?'✗ ça bouge':'✓ la lumière ne bouge pas'); return r; };
+if(NUIT) await page.evaluate(()=>{ __salle.scene().aubeV=0; __salle.pas(14); });
+const J=await page.evaluate(()=>__salle.el().etat.joueurs.map(j=>j.id)), r0=J.filter(x=>x!=='moi')[0];
+for(const nd of (process.env.ND||'1,9').split(',').map(Number)){
+  if(!process.env.MOI){ await base({tour:r0,etape:'debut',nd}); await page.waitForTimeout(200); await pas(3); await mesure(nd+' cartes · au tour d’un autre',+(process.env.S||4)); await photo('cl-autre'+nd);
+  await base({tour:r0,etape:'decider',tenue:1,nd}); await page.waitForTimeout(200); await pas(3); await mesure(nd+' cartes · un autre tient',+(process.env.S||4)); }
+  await base({tour:'moi',etape:'debut',nd}); await page.waitForTimeout(200); await pas(3); await mesure(nd+' cartes · à moi de piocher',+(process.env.S||4)); await photo('cl-moi'+nd);
+  await base({tour:'moi',etape:'decider',tenue:1,nd}); await page.waitForTimeout(200); await pas(3); await mesure(nd+' cartes · je tiens une carte',+(process.env.S||4)); await photo('cl-tiens'+nd); }
+console.log(ko?ko+' RATÉ(S)':'TOUT EST BON'); };

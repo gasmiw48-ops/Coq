@@ -209,9 +209,11 @@ function saTourCarte(sc,tour,e,p,T,pul,D){
   if(e.montreT!==undefined){ var dm=T-e.montreT; if(dm>4.2) e.montreT=undefined; else if(dm>0){ tour(p,e.q,e.s,SA_ROUGE,(.35+.75*(sc.lent?.6:Math.pow(.5-.5*Math.cos(dm*2*Math.PI*1.4),.8)))*Math.min(1,(4.2-dm)*2)); return; } }
   if(e.sel){ tour(p,e.q,e.s,SA_BLANC,1.15); return; } if(sc.aer&&e.cible&&!e.cam){ tour(p,e.q,e.s,SA_IVOIRE,.42+.26*pul); return; } if(e.ech&&!e.cam&&EL.etat.phase==='jeu'&&!EL.etat.echange.valse) tour(p,e.q,e.s,saTeinte(EL.etat.echange.par||EL.etat.tour),.55);
 }
-function saTourDefausse(sc,tour,et,D,pul){
-  var sur=D&&D.actif&&D.cible==='defausse', col=et.phase==='jeu'&&((D&&D.actif&&D.quoi==='slot')||(EL.sel&&EL.sel.mode==='pret')); if(!sur&&!(sc.aer&&(sc.decide||col))) return;
-  var n=Math.min(7,(et.defausse||[]).length), q=saPoseTas(sc,1,Math.max(0,n-1),.0105,0,0,0,true); q.p.y+=.012; tour(q.p,q.q,q.s*1.04,sur?SA_BLANC:SA_OR,sur?1.6:.62+.42*pul);
+function saTourDefausse(sc,tour,et,D,dt){
+  /* on peut y poser une carte : un contour doré, ivoire quand la carte est juste au-dessus. Il vient et s'en va en douceur, il ne clignote pas */
+  var sur=D&&D.actif&&D.cible==='defausse', col=et.phase==='jeu'&&((D&&D.actif&&D.quoi==='slot')||(EL.sel&&EL.sel.mode==='pret')), k=sur?1.5:sc.aer&&(sc.decide||col)?.85:0, o=sc.tdE||(sc.tdE={k:0,c:SA_OR.slice()}), v=sur?SA_BLANC:SA_OR, r=Math.min(1,dt*9), i, e, q, n;
+  o.k+=(k-o.k)*r; for(i=0;i<3;i++) o.c[i]+=(v[i]-o.c[i])*(k?r:0); if(o.k<.02){ o.k=0; return; }
+  e=sc.dessus&&sc.c[sc.dessus]; if(e&&e.lieu==='defausse'&&!e.a){ q={p:(sc.tdP||(sc.tdP=new THREE.Vector3())).copy(e.p),q:e.q,s:e.s}; } else { n=Math.min(7,(et.defausse||[]).length); q=saPoseTas(sc,1,Math.max(0,n-1),.0105,0,0,0,true); } q.p.y+=.012; tour(q.p,q.q,q.s*1.03,o.c,o.k);
 }
 
 /* ---------- les doigts ---------- */

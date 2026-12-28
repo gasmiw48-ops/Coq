@@ -16,7 +16,7 @@ var N3_PIT={arbitre:.035,tourbillon:.17,pieuvre:.02,tacle:.05,civiere:.03};
 var N3_FINS={mer:['pieuvre','foudre','canon','tourbillon','enrage'],stade:['tacle','civiere','var','projo','enrage']}, N3_BAS={tacle:1,civiere:1,tourbillon:1};
 var N3_FINS_BIN={mer:['fins-commun.bin','fins-mer.bin'],stade:['fins-commun.bin','fins-stade.bin']};
 function n3DecorDe(sc){ return sc.decorK||(sc.stade?'stade':'mer'); }
-var N3_FINS_PRET=false;   /* vrai quand elles auront été vues sur téléphone, de 2 à 8 joueurs, seules et à plusieurs */
+var N3_FINS_PRET=true;   /* vrai quand elles auront été vues sur téléphone, de 2 à 8 joueurs, seules et à plusieurs */
 function n3FinsVenir(sc){
   if(!N3_FINS_PRET&&!window.__n3Verif) return; if(sc.finsOk||sc.finsP||sc.lent||sc.fini||!sc.perduOk) return; var l=N3_FINS_BIN[n3DecorDe(sc)]; if(!l) return; sc.finsP=true; N3.finsP=N3.finsP||{};
   Promise.all(l.map(function(n){ return N3.finsP[n]||(N3.finsP[n]=n3Paquet(n).then(function(){ return true; },function(){ N3.finsP[n]=null; return false; })); })).then(function(r){ if(sc.fini||r.indexOf(false)>=0) return;
@@ -272,12 +272,12 @@ Object.assign(n3PerduActes,{
 
   /* tacle les deux pieds décollés : la colonne tombe la tête la première, puis se relève sonnée */
   tacle:function(sc,o){
-    var c=o.c, H=c.G, g=H.position, q=n3Acteur(sc,'tacleur'), G=q.G, s=g.x>-.4?1:-1, z=g.z+1.62, x0=g.x-s*Math.max(8.5,(sc.demi||9)*.95), tc=1.42, V=new THREE.Vector3(); n3Retenir0(o); n3CoqFuit(sc,c); G.visible=true; G.scale.setScalar(2.15); o.fin=function(){ G.visible=false; n3Remettre(o); q.rotation.set(0,0,0); q.position.set(0,0,0); };
+    var c=o.c, H=c.G, g=H.position, q=n3Acteur(sc,'tacleur'), G=q.G, s=g.x>-.4?1:-1, z=g.z+2.25, x0=g.x-s*Math.max(8.5,(sc.demi||9)*.95), tc=1.42, V=new THREE.Vector3(); n3Retenir0(o); n3CoqFuit(sc,c); G.visible=true; G.scale.setScalar(2.15); o.fin=function(){ G.visible=false; n3Remettre(o); q.rotation.set(0,0,0); q.position.set(0,0,0); };
     var tg=.78, xg=g.x-s*3.6, x1=g.x-s*1.15;
     o.pas=function(t,dt,a){
       var T=sc.temps, x, gl=n3Entre(t,tg,tg+.16), cours=t<tg?1:0, lev=n3Entre(t,2.35,2.75), i;
       if(t<tg) x=x0+(xg-x0)*(t/tg); else if(t<tc) x=xg+(x1-xg)*((t-tg)/(tc-tg)); else { var u=t-tc; x=x1+s*4.1*(1-Math.exp(-u*2.1)); }
-      G.position.set(x,0,z); G.rotation.y=(s>0?0:Math.PI)-s*.30*(t<tg?1:.55)+(t>2.7?s*-1.2*n3Entre(t,2.7,3.0):0); n3ArbitrePose(sc,q,T,dt,cours,0,0);
+      G.position.set(x,0,z); G.rotation.y=(s>0?0:Math.PI)-s*(t<tg?.12:-.16)+(t>2.7?s*-1.2*n3Entre(t,2.7,3.0):0); n3ArbitrePose(sc,q,T,dt,cours,0,0);
       /* sur les fesses, les pattes devant, les ailes en l'air */
       if(gl>0){ var k=gl*(1-lev); q.rotation.z=1.02*k; q.position.y=-.16*k+.02; q.position.x=.10*k; q.pattes[0].rotation.z=(.62+.10*Math.sin(T*20))*k; q.pattes[1].rotation.z=(.28-.10*Math.sin(T*20))*k; q.cou.rotation.z=-.50*k; q.tete.rotation.z=-.25*k; q.ailes[0].rotation.x=-1.5*k; q.ailes[1].rotation.x=1.5*k; if(lev>=1){ var f=Math.abs(Math.sin((t-2.75)*6)); q.ailes[0].rotation.x=-1.1-f*.5; q.ailes[1].rotation.x=1.1+f*.5; q.position.y=f*.12*(t<4.1?1:0); } n3FinCoq({},q,T); }
       if(n3Quand(a,t,tg)) n3FinSon('glisse'); if(t>tg&&t<2.3&&(o.he=(o.he||0)-dt)<=0){ o.he=.03; n3Mottes(sc,x+s*1.0,z,.9); } if(t<tg&&(o.pa=(o.pa||0)-dt)<=0){ o.pa=.16; n3Mottes(sc,x,z,.7); }
@@ -346,16 +346,16 @@ Object.assign(n3PerduActes,{
 var N3_FETES={mer:['coffre','dauphins'],stade:['coupe','tifo']}, N3_FETE_S={coffre:7.2,dauphins:7.6,coupe:6.6,tifo:7.4};
 function n3Fete(sc,j){
   n3FeteStop(sc); if(!sc.finsOk||sc.lent) return; var l=N3_FETES[n3DecorDe(sc)]; if(!l) return; var h=0, id=String(sc.data.id||''), i; for(i=0;i<id.length;i++) h=(h*33+id.charCodeAt(i))%9973; var k=sc.feteVeut||l[h%l.length], c=sc.cols[j.id]; if(!c||!n3FeteActes[k]) return;
-  var o=sc.feteN={k:k,c:c,t:0,fin:function(){}}; sc.fete=N3_FETE_S[k]; sc.feteHaut={coupe:1.35,dauphins:1.2,tifo:1.1}[k]||0; try{ n3FeteActes[k](sc,o); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); sc.fete=0; }
+  var o=sc.feteN={k:k,c:c,t:0,fin:function(){}}; sc.fete=N3_FETE_S[k]; var debout=sc.w/sc.h<1.15||sc.rangs>1; sc.feteHaut={coupe:1.35,dauphins:1.2,tifo:debout?3.1:1.1}[k]||0; sc.feteLarge=debout&&(k==='coffre'||k==='dauphins'); try{ n3FeteActes[k](sc,o); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); sc.fete=0; }
 }
-function n3FeteStop(sc){ var o=sc.feteN; if(!o) return; sc.feteN=null; sc.feteHaut=0; try{ o.fin(); }catch(e){} }
+function n3FeteStop(sc){ var o=sc.feteN; if(!o) return; sc.feteN=null; sc.feteHaut=0; sc.feteLarge=false; try{ o.fin(); }catch(e){} }
 function n3PasFete(sc,dt,T){ var o=sc.feteN, a; if(sc.atelier&&sc.atelier.artifice) sc.atelier.artifice.pas(dt); if(!o) return; a=o.t; o.t+=dt; try{ o.pas(o.t,dt,a); }catch(e){ if(window.console) console.warn('fête 3D',e); n3FeteStop(sc); } }
 var N3_FEUX=['#FF4A5E','#FFC93A','#4FE0B0','#5AA8FF','#FF8AE0','#FFFFFF','#FF8A2E'];
 var n3FeteActes={
   /* un coffre remonte du fond, s'ouvre, et l'or jaillit */
   coffre:function(sc,o){
     var A=sc.atelier, g=o.c.G.position, K=A.coffre, s=g.x>.6?-1:1, V=new THREE.Vector3(); if(!K){ K=A.coffre=new THREE.Group(); var M=n3Matiere({}), b=new THREE.Mesh(n3Geo('coffre_bas'),M), h=K.haut=new THREE.Group(), m=new THREE.Mesh(n3Geo('coffre_haut'),M); [b,m].forEach(function(x){ x.castShadow=x.receiveShadow=true; x.frustumCulled=false; }); h.position.set(0,.92,-.78); h.add(m); K.add(b); K.add(h); K.lu=n3Faisceau(sc,'#FFB01E',.95,2.3,5.2); K.lu.position.y=3.4; K.add(K.lu); sc.monde.add(K); }
-    var large=sc.w/sc.h>1.15&&sc.rangs<2, X=large?g.x-2.95:g.x+s*1.45, Z=g.z+(large?1.35:g.y>2?5.2:3.0); K.visible=true; K.scale.setScalar(large?1.18:.88); K.rotation.set(0,large?.42:-s*.34,0); K.haut.rotation.x=0; K.lu.visible=true; K.lu.material.uniforms.k.value=0; o.fin=function(){ K.visible=false; A.pieces.l=[]; A.pieces.count=0; n3Lampe(sc,null,'',0); }; n3FinSon('coffre');
+    var large=sc.w/sc.h>1.15&&sc.rangs<2, dv=Object.keys(sc.cols).reduce(function(m,n){ return Math.max(m,sc.cols[n].G.position.z); },-99), bx=sc.base?sc.base.x:0, X=large?g.x-2.95:bx+(Math.abs(g.x-bx)<.3?.7:g.x<bx?.5:-.5), Z=large?g.z+1.35:dv+3.3; K.visible=true; K.scale.setScalar(large?1.18:.86); K.rotation.set(0,large?.42:-s*.34,0); K.haut.rotation.x=0; K.lu.visible=true; K.lu.material.uniforms.k.value=0; o.fin=function(){ K.visible=false; A.pieces.l=[]; A.pieces.count=0; n3Lampe(sc,null,'',0); }; n3FinSon('coffre');
     o.pas=function(t,dt,a){
       var T=sc.temps, m=n3Entre(t,.15,1.05), ou=n3Entre(t,1.30,1.85), y=-2.6+m*2.72+(t>1.05?Math.exp(-(t-1.05)*3)*.22*Math.sin((t-1.05)*9):0)+Math.sin(T*1.6)*.06; K.position.set(X,y,Z); K.rotation.z=Math.sin(T*1.25)*.035+(t<1.3?.05*Math.sin(t*14)*(1-ou):0); K.rotation.x=.05+Math.sin(T*.95)*.025; K.haut.rotation.x=-1.92*ou-.10*Math.exp(-Math.max(0,t-1.85)*5)*Math.sin((t-1.85)*16)*(t>1.85?1:0);
       if(n3Quand(a,t,.42)){ n3GerbeEau(sc,X,Z,1.9); tb3Son('plouf'); sc.secousse=.3; } if(t>.5&&t<2.4&&(o.ru=(o.ru||0)-dt)<=0){ o.ru=.03; n3Goutte(sc,X+tb3Alea(-1.4,1.4),y+tb3Alea(.1,.9),Z+tb3Alea(.3,.95),0,-.2,.2,tb3Alea(.014,.030),new THREE.Color(.80,.90,1.),8); }
@@ -367,7 +367,7 @@ var n3FeteActes={
   dauphins:function(sc,o){
     var A=sc.atelier, g=o.c.G.position, D=A.dauphins, d=N3.f.dauphin, l=(sc.demi||9)*.92, dev=0, i; Object.keys(sc.cols).forEach(function(n){ dev=Math.max(dev,sc.cols[n].G.position.z); });
     if(!D){ D=A.dauphins=[0,1,2].map(function(){ var G=new THREE.Group(), B=d.piv.map(function(p){ var b=new THREE.Bone(); b.position.set(p[0],p[1],p[2]); G.add(b); return b; }), m=new THREE.SkinnedMesh(n3Geo('dauphin'),A.matD||(A.matD=n3Matiere({}))); G.add(m); G.updateMatrixWorld(true); m.bind(new THREE.Skeleton(B)); m.frustumCulled=false; m.castShadow=true; G.os=B; G.x=d.piv.map(function(p){ return d.piv[0][0]-p[0]; }); G.visible=false; sc.monde.add(G); return G; }); }
-    var S=D.map(function(q,i){ return {q:q,t0:1.1+i*.62,n:0}; }), jour=sc.aubeV; sc.aubeV=.10; function saut(s,i){ var sens=(s.n+i)%2?-1:1, z=i===1?dev+2.5:dev+3.6-i*.4, L=tb3Alea(4.2,5.4), x=(g.x*.5)+tb3Alea(-.22,.22)*l-sens*L*.5, h=tb3Alea(1.9,2.7), p=[], k; for(k=0;k<=40;k++){ var u=k/40*1.5-.25; p.push(new THREE.Vector3(x+sens*L*u,4*h*u*(1-u)-.15,z+Math.sin(u*3)*.25)); } s.ch=n3Chemin(p); s.sens=sens; s.eau=0; s.k=1.02+.10*i; }
+    var S=D.map(function(q,i){ return {q:q,t0:1.1+i*.62,n:0}; }), jour=sc.aubeV; sc.aubeV=.10; function saut(s,i){ var sens=(s.n+i)%2?-1:1, z=i===1?dev+2.5:dev+3.6-i*.4, L=tb3Alea(4.2,5.4), x=(g.x*.5)+tb3Alea(-.22,.22)*l-sens*L*.5, h=tb3Alea(1.9,2.7)*(sc.feteLarge?1.4:1), p=[], k; for(k=0;k<=40;k++){ var u=k/40*1.5-.25; p.push(new THREE.Vector3(x+sens*L*u,4*h*u*(1-u)-.15,z+Math.sin(u*3)*.25)); } s.ch=n3Chemin(p); s.sens=sens; s.eau=0; s.k=1.02+.10*i; }
     var fus=.45, V={p:new THREE.Vector3(),f:new THREE.Vector3(),b:new THREE.Vector3(),u:new THREE.Vector3(),m:new THREE.Matrix4()}; o.fin=function(){ D.forEach(function(q){ q.visible=false; }); n3Lampe(sc,null,'',0); if(sc.aubeV===.10) sc.aubeV=jour; };
     o.pas=function(t,dt,a){
       fus-=dt; if(fus<=0&&t<30){ fus=t<1.2?.7:t<8?tb3Alea(.20,.48):tb3Alea(1.1,2.2); var x=(sc.base?sc.base.x:0)+tb3Alea(-1,1)*l*1.5; A.artifice.fusee(x,tb3Alea(-15,-9),tb3Alea(6.4,11.5),N3_FEUX[Math.floor(Math.random()*7)],tb3Alea(.85,1.45),['','','anneau','saule'][Math.floor(Math.random()*4)]); }
@@ -381,7 +381,7 @@ var n3FeteActes={
     var A=sc.atelier, c=o.c, K=A.coupe, V=new THREE.Vector3(); if(!K){ K=A.coupe=new THREE.Group(); var m=new THREE.Mesh(n3Geo('coupe'),n3Matiere({})); m.castShadow=true; m.frustumCulled=false; K.add(m); K.lu=n3Faisceau(sc,'#FFE2A0',.5,2.1,11); K.lu.rotation.x=0; sc.monde.add(K); sc.monde.add(K.lu); }
     K.visible=true; K.lu.visible=true; o.fin=function(){ K.visible=false; K.lu.visible=false; n3Lampe(sc,null,'',0); sc.coqE.coupe=0; }; n3FinSon('foule');
     o.pas=function(t,dt,a){
-      var T=sc.temps, q=sc.coq, k=q.scale.x||1, des=n3Entre(t,.35,1.85), pris=t>1.85, bras=n3Entre(t,1.55,1.85), lev=pris?(.5-.5*Math.cos(Math.min(t-1.85,20)*3.3)):0, ha=1.30*k; V.set(q.position.x,q.position.y+ha+.10+lev*.62,q.position.z+.04); K.position.set(V.x,V.y+(1-des)*7.5,V.z); K.scale.setScalar(1.02); K.rotation.set(0,pris?Math.sin(T*1.6)*.35:T*2.2,pris?Math.sin(T*3.3)*.06:0);
+      var T=sc.temps, q=sc.coq, k=q.scale.x||1, des=n3Entre(t,.35,1.85), pris=t>1.85, bras=n3Entre(t,1.55,1.85), lev=pris?(.5-.5*Math.cos(Math.min(t-1.85,20)*3.3)):0, ha=1.02*k; V.set(q.position.x,q.position.y+ha+.06+lev*.46,q.position.z+.04); K.position.set(V.x,V.y+(1-des)*7.5,V.z); K.scale.setScalar(1.02); K.rotation.set(0,pris?Math.sin(T*1.6)*.35:T*2.2,pris?Math.sin(T*3.3)*.06:0);
       K.lu.position.set(V.x,V.y+4.6,V.z-.3); K.lu.rotation.z=Math.PI; K.lu.material.uniforms.k.value=(.55+.12*Math.sin(T*3))*n3Entre(t,.1,.8); K.lu.material.uniforms.t.value=T; if(bras>0){ q.ailes[0].rotation.x=q.ailes[0].rotation.x*(1-bras)-2.35*bras-lev*.25*bras; q.ailes[1].rotation.x=q.ailes[1].rotation.x*(1-bras)+2.35*bras+lev*.25*bras; q.position.y+=lev*.16; }
       if(n3Quand(a,t,1.85)){ tb3Son('claque'); try{ jouerSon('victoire'); }catch(e){} n3Etincelles(sc,V.set(K.position.x,K.position.y+.8,K.position.z),44,6.5,[4.4,3.2,1.2],1.1); } if(n3Quand(a,t,3.7)) try{ jouerSon('cocorico'); }catch(e){} if(n3Quand(a,t,2.4)||n3Quand(a,t,5)) n3FinSon('foule');
       n3Lampe(sc,V.set(K.position.x,K.position.y+.6,K.position.z+1.6),'#FFCF6A',5*n3Entre(t,.4,1.6)); if(pris&&(o.et=(o.et||0)-dt)<=0){ o.et=.09; n3Etincelles(sc,V.set(K.position.x+tb3Alea(-.6,.6),K.position.y+tb3Alea(.4,1.3),K.position.z+.3),2,1.3,[4,3,1.2],.7); }
@@ -396,9 +396,11 @@ var n3FeteActes={
     /* la toile : des bandes ciel et blanches, le coq au milieu d'une étoile, le nom en grand */
     var x=B.toile.getContext('2d'), w=1600, h=640, i, a, co=j.c; x.fillStyle='#EEF4FB'; x.fillRect(0,0,w,h); for(i=0;i<8;i++){ x.fillStyle='#2E9BE0'; x.fillRect(i*200,0,100,h); } x.fillStyle='rgba(10,20,60,.20)'; x.fillRect(0,0,w,h); x.fillStyle=co; x.beginPath(); for(i=0;i<24;i++){ a=i/24*6.283; var r=i%2?300:248; x.lineTo(330+Math.cos(a)*r*.82,h/2+Math.sin(a)*r*.82); } x.fill(); x.fillStyle='#0C1540'; x.beginPath(); x.arc(330,h/2,186,0,7); x.fill(); x.textAlign='center'; x.textBaseline='middle'; x.font='250px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.fillText('\u{1F413}',330,h/2+16);
     x.lineJoin='round'; [[String(j.n).toUpperCase(),222,340,'#FFD23A'],['CHAMPION',470,150,'#FFFFFF']].forEach(function(l){ x.save(); x.shadowColor='#0C1540'; x.shadowBlur=2; x.fillStyle='#0C1540'; for(var q=0;q<12;q++) tb3Texte(x,l[0],1090+Math.cos(q/12*6.283)*13,l[1]+Math.sin(q/12*6.283)*13,l[2],'800 condensed',930); x.fillStyle=l[3]; tb3Texte(x,l[0],1090,l[1],l[2],'800 condensed',930); x.restore(); }); x.fillStyle='#FFD23A'; for(i=0;i<5;i++){ x.font='78px sans-serif'; x.fillText('\u2605',890+i*100,588); } B.tex.needsUpdate=true;
-    B.visible=true; B.scale.set(W,H,W); B.position.set(C?C.x:0,H*.5+(sc.rangs>1?6.5:4.1),Z); B.material.uniforms.d.value=0; o.fin=function(){ B.visible=false; }; n3FinSon('foule');
+    B.visible=true; B.scale.set(W,H,W); B.position.set(C?C.x:0,H*.5+(sc.rangs>1?6.5:4.1),Z); var debout=sc.w/sc.h<1.15||sc.rangs>1, P=new THREE.Vector3(), Q=new THREE.Vector3(), R=new THREE.Vector3(); B.material.uniforms.d.value=0; o.fin=function(){ B.visible=false; }; n3FinSon('foule');
     o.pas=function(t,dt,a){
-      var T=sc.temps, u=n3Entre(t,.75,2.5); B.material.uniforms.t.value=T; B.material.uniforms.d.value=u; B.material.uniforms.j.value=(.62+.5*sc.uCiel.a.value)*(1+.10*Math.sin(T*2));
+      var T=sc.temps, u=n3Entre(t,.75,2.5); if(debout&&t<3.4){ /* sous le haut de l'écran libre, au-dessus de sa tête */
+        var L=sc.libre, cam=sc.cam, o3=cam.position, vers=function(X,Y,v){ v.set(X/sc.w*2-1,1-Y/sc.h*2,.5).unproject(cam).sub(o3); return v.multiplyScalar((Z-o3.z)/v.z).add(o3); }; vers(L.x+10,L.y,P); vers(L.x+L.w-10,L.y,Q); W=Math.min(34,Q.x-P.x); H=W*.40; vers(L.x+L.w/2,L.y+Math.min(L.h*.17,(L.w-20)*.20+8),R); var e3=t<.8?1:Math.min(1,dt*3); B.position.x+=(R.x-B.position.x)*e3; B.position.y+=(R.y-B.position.y)*e3; B.scale.x+=(W-B.scale.x)*e3; B.scale.y+=(H-B.scale.y)*e3; B.scale.z=B.scale.x; }
+      B.material.uniforms.t.value=T; B.material.uniforms.d.value=u; B.material.uniforms.j.value=(.62+.5*sc.uCiel.a.value)*(1+.10*Math.sin(T*2));
       /* les fumigènes, dans les gradins */
       if(t<14&&(o.fu=(o.fu||0)-dt)<=0){ o.fu=[.16,.11,.075,.055][sc.qual]; var k=Math.floor(Math.random()*3), s=Math.random()<.5?-1:1, xx=(C?C.x:0)+s*(W*.5+tb3Alea(-.6,2.8)), cl=[[.20,.62,1.15],[1.05,1.08,1.15],[1.25,.42,.10]][k]; tb3Fume(sc,{x:xx,y:tb3Alea(.8,2.2),z:Z+tb3Alea(.4,2.4),vx:-s*tb3Alea(.1,.9),vy:tb3Alea(1.6,3.2),vz:.2,s0:1.0,s1:tb3Alea(5,8.5),vie:tb3Alea(2.4,3.8),a:.50,c0:cl,c1:[cl[0]*.6,cl[1]*.6,cl[2]*.7],add:0}); }
       if(t>.4&&(o.et=(o.et||0)-dt)<=0){ o.et=.05; var sx=Math.random()<.5?-1:1; n3Etincelles(sc,new THREE.Vector3((C?C.x:0)+sx*(W*.5+1.2),1.6,Z+1.6),2,3.4,[6,1.8,.7],.5); }

@@ -74,9 +74,9 @@ function saGeoCarte(){
 }
 function saMatCarte(){
   var m=new THREE.MeshPhysicalMaterial({color:'#EFEAE2',roughness:.52,metalness:0,clearcoat:.22,clearcoatRoughness:.24,envMapIntensity:.34,specularIntensity:.45}), u={tCa:{value:N3.tex.cartes}};
-  m.onBeforeCompile=function(s){ s.uniforms.tCa=u.tCa; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCote,aFace;attribute vec4 aLum;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUc=uv;vCo=aCote;vFa=aFace;vLu=aLum;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCa;varying vec2 vUc;varying float vCo,vFa;varying vec4 vLu;').replace('#include <map_fragment>','if(vCo<1.5){float id=vCo<.5?floor(vFa+.01):54.;vec2 ce=vec2(mod(id,7.),floor(id/7.+.01));diffuseColor.rgb*=textureGrad(tCa,(ce+vec2(clamp(vUc.x,.004,.996),1.-clamp(vUc.y,.004,.996)))/vec2(7.,8.),dFdx(vec2(vUc.x,-vUc.y))/vec2(7.,8.),dFdy(vec2(vUc.x,-vUc.y))/vec2(7.,8.)).rgb;}else diffuseColor.rgb*=vec3(.93,.86,.70);')
-      .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/receiveShadow/g,'(receiveShadow&&fract(vFa+.01)<.4)')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(abs(fract(vFa+.01)-.26)<.1){reflectedLight.directDiffuse*=.62;}reflectedLight.directSpecular*=.22;clearcoatSpecularDirect*=.22;').replace('#include <emissivemap_fragment>','if(vLu.a>0.){vec2 bo=min(vUc,1.-vUc)*vec2(.45,.65);float b=vCo<1.5?1.-smoothstep(.0,.045,min(bo.x,bo.y)):1.;totalEmissiveRadiance+=vLu.rgb*vLu.a*(.02+1.9*b)+diffuseColor.rgb*vLu.a*.20;}'); s.fragmentShader=n3Alleger(s.fragmentShader); };
+  m.onBeforeCompile=function(s){ s.uniforms.tCa=u.tCa; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aCote,aFace;attribute vec4 aLum;attribute vec2 aMo;varying vec2 vUc,vMo;varying float vCo,vFa;varying vec4 vLu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUc=uv;vCo=aCote;vFa=aFace;vLu=aLum;vMo=aMo;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCa;varying vec2 vUc,vMo;varying float vCo,vFa;varying vec4 vLu;').replace('#include <map_fragment>','if(vCo<1.5){float id=vCo<.5?floor(vFa+.01):54.;vec2 ce=vec2(mod(id,7.),floor(id/7.+.01));diffuseColor.rgb*=textureGrad(tCa,(ce+vec2(clamp(vUc.x,.004,.996),1.-clamp(vUc.y,.004,.996)))/vec2(7.,8.),dFdx(vec2(vUc.x,-vUc.y))/vec2(7.,8.),dFdy(vec2(vUc.x,-vUc.y))/vec2(7.,8.)).rgb;}else diffuseColor.rgb*=vec3(.93,.86,.70);')
+      .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/receiveShadow/g,'(receiveShadow&&vMo.y>.01)')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=1.-.38*vMo.x;reflectedLight.directSpecular*=.22;clearcoatSpecularDirect*=.22;').replace('#include <emissivemap_fragment>','if(vLu.a>0.){vec2 bo=min(vUc,1.-vUc)*vec2(.45,.65);float b=vCo<1.5?1.-smoothstep(.0,.045,min(bo.x,bo.y)):1.;totalEmissiveRadiance+=vLu.rgb*vLu.a*(.02+1.9*b)+diffuseColor.rgb*vLu.a*.20;}'); s.fragmentShader=n3Alleger(s.fragmentShader).replace(/directLight\.color\*=(getShadow\(.+?\));/,'directLight.color*=mix(1.,$1,vMo.y);'); };
   m.customProgramCacheKey=function(){ return 'sacarte'; }; return m;
 }
 
@@ -116,7 +116,7 @@ function saScene(boite){
   sc.tables={tel:pose('sa_table_tel'),pc:pose('sa_table_pc')}; sc.sabot=pose('sa_sabot'); sc.lant=new THREE.Group(); g.add(sc.lant); var l=pose('sa_lanterne'); sc.lant.add(l); sc.flamme=new THREE.Mesh(n3Geo('sa_lanterne_e'),n3FruitLueur()); sc.lant.add(sc.flamme); sc.verreL=new THREE.Mesh(n3Geo('sa_lanterne_v'),n3FruitVerre(sc)); sc.verreL.renderOrder=3; sc.lant.add(sc.verreL);
   sc.moi=saChevalet(sc); /* mon chevalet */
   /* toutes les cartes en un seul dessin */
-  var N=130, geo=saGeoCarte(), M=sc.cartes3=new THREE.InstancedMesh(geo,saMatCarte(),N); geo.setAttribute('aFace',new THREE.InstancedBufferAttribute(new Float32Array(N).fill(54),1)); geo.setAttribute('aLum',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.castShadow=M.receiveShadow=true; M.count=0; M.renderOrder=-4; sc.monde.add(M); /* les cartes d'abord, la table ensuite : on ne peint pas ce qu'elles cachent */ sc.tables.tel.renderOrder=sc.tables.pc.renderOrder=2;
+  var N=130, geo=saGeoCarte(), M=sc.cartes3=new THREE.InstancedMesh(geo,saMatCarte(),N); geo.setAttribute('aFace',new THREE.InstancedBufferAttribute(new Float32Array(N).fill(54),1)); geo.setAttribute('aLum',new THREE.InstancedBufferAttribute(new Float32Array(N*4),4)); geo.setAttribute('aMo',new THREE.InstancedBufferAttribute(new Float32Array(N*2),2)); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage); M.frustumCulled=false; M.castShadow=M.receiveShadow=true; M.count=0; M.renderOrder=-4; sc.monde.add(M); /* les cartes d'abord, la table ensuite : on ne peint pas ce qu'elles cachent */ sc.tables.tel.renderOrder=sc.tables.pc.renderOrder=2;
   /* l'onde du toc toc, le halo de la défausse */
   sc.onde=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:saAnneau(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.onde.rotation.x=-Math.PI/2; sc.onde.position.y=.02; g.add(sc.onde);
   sc.hal=new THREE.Sprite(new THREE.SpriteMaterial({map:tb3Halo('#FFC45A'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); sc.hal.scale.set(1.5,1.5,1); g.add(sc.hal);
@@ -189,7 +189,7 @@ function saSync(et,moi){
     var e=sc.c[c.u]; if(!e){ var q=saPoseTas(sc,-1,SA.tas||1,.0068,0,0,0,false); e=sc.c[c.u]={u:c.u,p:q.p,q:q.q,s:q.s,fc:SA.DOS,l:[0,0,0,0]}; if(SA.attente&&o.tenue){ e.p=SA.attente.p.clone(); e.q=SA.attente.q.clone(); e.s=SA.attente.s; } }
     vus[c.u]=1; saEchangee(sc,e,o); e.slot=o.slot||null; e.lieu=o.lieu; e.sel=o.sel||0; e.flotte=!!o.flotte; e.cam=o.cam||null; e.z=o.z||0;
     var face=o.face?saFaceDe(c):SA.DOS; if(face!==SA.DOS) e.fc=face; e.cache=face===SA.DOS;
-    var cl=o.cle||[P.p.x,P.p.y,P.p.z,P.s,P.q.x,P.q.y,P.q.z].map(function(v){ return v.toFixed(3); }).join(); if(e.cle!==cl){ var di=e.p.distanceTo(P.p); e.cle=cl; e.hold=null; e.a={t:-(o.retard||0),d:o.duree||Math.min(.62,.26+di*.075),p:e.p.clone(),q:e.q.clone(),s:e.s,arc:o.arc===undefined?Math.min(.55,di*.13):o.arc}; e.but=P; if(o.son&&di>.3) saSon(o.son,(o.retard||0)*1000,P.p.x/3.4); } else if(o.lieu==='defausse') e.but=P;
+    var cl=o.cle||[P.p.x,P.p.y,P.p.z,P.s,P.q.x,P.q.y,P.q.z].map(function(v){ return v.toFixed(3); }).join(); if(e.cle!==cl){ var di=e.p.distanceTo(P.p); e.cle=cl; e.hold=null; e.a={t:-(o.retard||0),d:o.duree||Math.min(.62,.26+di*.075),p:e.p.clone(),q:e.q.clone(),s:e.s,arc:o.arcMax?Math.min(o.arcMax,Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)*.42):o.arc===undefined?Math.min(.55,di*.13):o.arc}; e.but=P; if(o.son&&di>.3) saSon(o.son,(o.retard||0)*1000,P.p.x/3.4); } else if(o.lieu==='defausse') e.but=P;
   }
   sc.jouableM=et.phase==='jeu'&&et.tour===moi&&et.etape==='debut'&&!et.pouvoir;
   J.forEach(function(j){
@@ -212,7 +212,7 @@ function saSync(et,moi){
   /* le marché : trois cartes retournées devant le plateau, on en prend une au lieu de piocher */
   if(et.phase==='jeu'&&et.marche) et.marche.forEach(function(c,i){ if(!c) return; poser(c,saPoseMarche(sc,i),{slot:'marche:'+i,lieu:'marche',face:true,cle:'mar'+i+sc.tel+sc.aer+sc.sabotZ,son:'carte'}); sc.c[c.u].cible=sc.jouableM; });
   /* la défausse : les dernières cartes, un peu de travers */
-  var dd=et.defausse||[], K=7, i0=Math.max(0,dd.length-K); dd.slice(i0).forEach(function(c,i){ var h=t3hasard(c.u), h2=t3hasard(c.u+7), la=!!sc.c[c.u]; poser(c,saPoseTas(sc,1,i,.0105,(h-.5)*.05,(h2-.5)*.05,(h-.5)*.34,true),{lieu:'defausse',face:true,cle:'d'+c.u+sc.tel+sc.aer+sc.sabotZ,arc:.38,son:'pose',z:i}); if(c.r==='J') fxMue(sc,sc.c[c.u],saFaceDe(c),la); });
+  var dd=et.defausse||[], K=7, i0=Math.max(0,dd.length-K); dd.slice(i0).forEach(function(c,i){ var h=t3hasard(c.u), h2=t3hasard(c.u+7), la=!!sc.c[c.u]; poser(c,saPoseTas(sc,1,i,.0105,(h-.5)*.05,(h2-.5)*.05,(h-.5)*.34,true),{lieu:'defausse',face:true,cle:'d'+c.u,arcMax:.38,son:'pose',z:i}); if(c.r==='J') fxMue(sc,sc.c[c.u],saFaceDe(c),la); });
   sc.dessus=dd.length?dd[dd.length-1].u:0;
   /* la pioche était finie : les cartes de la défausse y retournent, face cachée */
   var np=et.pioche?et.pioche.length:0, remele=et.phase==='jeu'&&sc.pioM===et.manche&&np>(sc.pioN||0)+2, kr=0; sc.pioN=np; sc.pioM=et.manche;
@@ -260,28 +260,31 @@ var SA_SONS={};   /* les sons de la table : neuf-sons.js */
    ============================================================ */
 function saDoux(t){ return t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2; }
 function saPas(sc,dt,T){
-  var et=EL.etat, D=SA.doigt, n=0, M=sc.cartes3, G=M.geometry, fa=G.attributes.aFace.array, lu=G.attributes.aLum.array, m4=sc.m4b||(sc.m4b=new THREE.Matrix4()), sv=sc.svb||(sc.svb=new THREE.Vector3()), vp=sc.vpb||(sc.vpb=new THREE.Vector3()), k, i; if(!et) return;
-  function pousser(p,q,s,fc,l0,l1,l2,l3){ if(n>=M.instanceMatrix.count) return; m4.compose(p,q,sv.set(s,s,s)); M.setMatrixAt(n,m4); fa[n]=fc; lu[n*4]=l0; lu[n*4+1]=l1; lu[n*4+2]=l2; lu[n*4+3]=l3; n++; }
+  var et=EL.etat, D=SA.doigt, n=0, M=sc.cartes3, G=M.geometry, fa=G.attributes.aFace.array, lu=G.attributes.aLum.array, mo=G.attributes.aMo.array, m4=sc.m4b||(sc.m4b=new THREE.Matrix4()), sv=sc.svb||(sc.svb=new THREE.Vector3()), vp=sc.vpb||(sc.vpb=new THREE.Vector3()), k, i; if(!et) return;
+  function pousser(p,q,s,fc,l0,l1,l2,l3,m0,m1){ if(n>=M.instanceMatrix.count) return; m4.compose(p,q,sv.set(s,s,s)); M.setMatrixAt(n,m4); fa[n]=fc; lu[n*4]=l0; lu[n*4+1]=l1; lu[n*4+2]=l2; lu[n*4+3]=l3; mo[n*2]=m0; mo[n*2+1]=m1; n++; }
   var tour=saTour(sc); saSortPas(sc,et,dt);
   var vol=!!((D&&D.actif)||SA.attente); /* une carte vole : les ombres suivent de près */
-  /* la pioche : un vrai paquet, la carte du dessus respire quand c'est à moi */
-  var pul=.5+.5*Math.sin(T*4.2); for(i=0;i<(SA.tas||0);i++){ var h=t3hasard(i*3+1), P=saTasMemo(sc,i,h), der=i===SA.tas-1&&sc.jouable&&!(D&&D.quoi==='pioche'&&D.actif); if(der){ vp.copy(P.p); vp.y+=.030+.045*pul; vp.z+=sc.aer?0:.02; pousser(vp,P.q,P.s,SA.DOS+.25,1,.72,.22,(sc.aer?.25:1)*(.35+.5*pul)); if(sc.aer) tour(vp,P.q,P.s,SA_OR,.7+.5*pul); } else pousser(P.p,P.q,P.s,SA.DOS+.25,0,0,0,0); }
-  for(k in sc.c){ var e=sc.c[k], a=e.a, u;
+  /* la pioche : un vrai paquet ; quand c'est à moi, la carte du dessus se soulève un peu et s'entoure d'or, sans clignoter */
+  sc.pk=(sc.pk||0)+((sc.jouable&&!(D&&D.quoi==='pioche'&&D.actif)?1:0)-(sc.pk||0))*Math.min(1,dt*7); if(sc.pk<.01) sc.pk=0;
+  var pul=.5+.5*Math.sin(T*4.2); for(i=0;i<(SA.tas||0);i++){ var h=t3hasard(i*3+1), P=saTasMemo(sc,i,h), der=i===SA.tas-1&&sc.pk>0; if(der){ vp.copy(P.p); vp.y+=.034*sc.pk; vp.z+=sc.aer?0:.02*sc.pk; pousser(vp,P.q,P.s,SA.DOS,1,.72,.22,(sc.aer?.15:.6)*sc.pk,1,1); if(sc.aer) tour(vp,P.q,P.s,SA_OR,.95*sc.pk); } else pousser(P.p,P.q,P.s,SA.DOS,0,0,0,0,1,1); }
+  for(k in sc.c){ var e=sc.c[k], a=e.a, u, tenu=!!(D&&D.actif&&D.u===e.u), bouge=!!a||tenu||!!(e.hold&&T<e.hold.t);
     if(e.cam&&e.but){ var w=saDevant(sc,e.cam[0],e.cam[1],e.cam[2],e.cam[3],e.cam[4]); if(e.cache) w.q.multiply(SA.demi); e.but.p.copy(w.p); e.but.q.copy(w.q); }
     if(D&&D.actif&&D.u===e.u){ /* sous le doigt : elle suit, et se penche avec la vitesse */
       var c=saPoseDoigt(sc,D); e.p.lerp(c.p,Math.min(1,dt*22)); var qz=saQ().setFromAxisAngle(SA_ZZ,Math.max(-.26,Math.min(.26,-D.vx*.035))); c.q.multiply(qz); if(e.cache) c.q.multiply(SA.demi); e.q.slerp(c.q,Math.min(1,dt*14)); e.s+=(D.ech-e.s)*Math.min(1,dt*12); e.a=null; }
     else if(a){ a.t+=dt; if(a.t>=0){ vol=true; u=Math.min(1,a.t/a.d); var z=saDoux(u); e.p.lerpVectors(a.p,e.but.p,z); e.p.y+=Math.sin(Math.PI*z)*a.arc; e.q.slerpQuaternions(a.q,e.but.q,z); e.s=a.s+(e.but.s-a.s)*z; if(u>=1){ if(e.part){ delete sc.c[k]; continue; } e.a=null; if(e.cache) e.fc=SA.DOS; } } }
     else if(e.hold&&T<e.hold.t){ var P9=e.hold.P; e.p.lerp(P9.p,Math.min(1,dt*13)); e.q.slerp(P9.q,Math.min(1,dt*13)); e.s+=(P9.s-e.s)*Math.min(1,dt*13); }
-    else if(e.but){ if(e.cam){ e.p.copy(e.but.p); e.q.copy(e.but.q); } else { e.p.lerp(e.but.p,Math.min(1,dt*12)); e.q.slerp(e.but.q,Math.min(1,dt*12)); } e.s=e.but.s; if(e.cache) e.fc=SA.DOS; }
+    else if(e.but){ if(e.cam){ e.p.copy(e.but.p); e.q.copy(e.but.q); } else { if(e.p.distanceToSquared(e.but.p)>4e-6) bouge=vol=true; e.p.lerp(e.but.p,Math.min(1,dt*12)); e.q.slerp(e.but.q,Math.min(1,dt*12)); } e.s=e.but.s; if(e.cache) e.fc=SA.DOS; }
     vp.copy(e.p); if(e.geste) saGestePas(sc,e,dt,vp); if(e.flotte&&!a) vp.y+=Math.sin(T*2.1)*.018*(sc.lent?0:1); var l=e.l, but=0, r=1,g=.72,bl=.2;
     if(e.sel) but=1; else if(e.cible){ but=.42+.34*pul; if(!e.a&&!sc.lent) vp.y+=.012+.012*Math.sin(T*4.2+(e.u%5)); } else if(e.ech){ but=.35+.2*pul; r=.8; g=.85; bl=1; } if(D&&D.actif&&D.cible&&D.cible===e.slot) { but=1.3; r=.5; g=1; bl=.75; }
-    if(sc.aer) but*=e.sel?.35:.14; if(sc.aer&&saHausser(sc,e,vp,dt)) vol=true; if(!(e.fx&&e.fx.k==='valet'&&e.a)) saTourCarte(sc,tour,e,vp,T,pul,D);
-    l[0]+=(r-l[0])*.2; l[1]+=(g-l[1])*.2; l[2]+=(bl-l[2])*.2; l[3]+=(but-l[3])*Math.min(1,dt*10); var X=e.fx&&fxCarte(sc,e,dt,vp); pousser(vp,X?X.q:e.q,X?X.s:e.s,(X?X.f:e.fc)+(e.cam||(D&&D.actif&&D.u===e.u)?.5:e.lieu==='defausse'&&!e.a&&!X?.25:0),l[0],l[1],l[2],l[3]>.01?l[3]:0);
+    if(sc.aer) but*=e.sel?.35:.14; if(sc.aer&&saHausser(sc,e,vp,dt)) bouge=vol=true; if(!(e.fx&&e.fx.k==='valet'&&e.a)) saTourCarte(sc,tour,e,vp,T,pul,D);
+    l[0]+=(r-l[0])*.2; l[1]+=(g-l[1])*.2; l[2]+=(bl-l[2])*.2; l[3]+=(but-l[3])*Math.min(1,dt*10); var X=e.fx&&fxCarte(sc,e,dt,vp); /* une carte en mouvement ne reçoit pas d'ombre : celle qu'elle a laissée derrière elle lui retomberait dessus, et elle clignoterait en se posant */
+    if(e.mo===undefined){ e.mo=1; e.mp=1; } if(bouge||e.cam||e.flotte||X) e.mo=Math.max(0,e.mo-dt/.09); else e.mo=Math.min(1,e.mo+dt/.32); e.mp+=((e.lieu==='defausse'?1:0)-e.mp)*Math.min(1,dt*7);
+    pousser(vp,X?X.q:e.q,X?X.s:e.s,X?X.f:e.fc,l[0],l[1],l[2],l[3]>.01?l[3]:0,e.mp,e.mo);
   }
   /* la carte qu'on tire de la pioche, avant que la table réponde */
-  if(SA.attente){ var A2=SA.attente; if(D&&D.actif&&D.quoi==='pioche'){ var c2=saPoseDoigt(sc,D); c2.q.multiply(SA.demi); A2.p.lerp(c2.p,Math.min(1,dt*22)); A2.q.slerp(c2.q,Math.min(1,dt*10)); A2.s+=(D.ech-A2.s)*Math.min(1,dt*10); } pousser(A2.p,A2.q,A2.s,SA.DOS+.5,0,0,0,0); if((A2.t+=dt)>4) SA.attente=null; }
-  saTourDefausse(sc,tour,et,D,pul); tour.fin(T);
-  M.count=n; M.instanceMatrix.needsUpdate=true; G.attributes.aFace.needsUpdate=true; G.attributes.aLum.needsUpdate=true;
+  if(SA.attente){ var A2=SA.attente; if(D&&D.actif&&D.quoi==='pioche'){ var c2=saPoseDoigt(sc,D); c2.q.multiply(SA.demi); A2.p.lerp(c2.p,Math.min(1,dt*22)); A2.q.slerp(c2.q,Math.min(1,dt*10)); A2.s+=(D.ech-A2.s)*Math.min(1,dt*10); } pousser(A2.p,A2.q,A2.s,SA.DOS,0,0,0,0,0,0); if((A2.t+=dt)>4) SA.attente=null; }
+  saTourDefausse(sc,tour,et,D,dt); tour.fin(T);
+  M.count=n; M.instanceMatrix.needsUpdate=true; G.attributes.aFace.needsUpdate=true; G.attributes.aLum.needsUpdate=G.attributes.aMo.needsUpdate=true;
   /* lumières : le chevalet de celui qui joue, la lanterne */
   [sc.moi].concat(Object.keys(sc.adv).map(function(id){ return sc.adv[id].ch; })).forEach(function(c){ c.lu=(c.lu||0)+(c.feu-(c.lu||0))*Math.min(1,dt*6); c.neon.material.color.copy(c.neon.material.userData.c).multiplyScalar(.18+c.lu*(3.2+1.6*Math.sin(T*4.2))); });
   var fl=1+.10*Math.sin(T*11)+.06*Math.sin(T*17+1), nu=1-sc.uCiel.a.value; sc.flamme.material.uniforms.f.value=2.0*fl; sc.flamme.scale.set(1,1+.05*Math.sin(T*9),1); if(sc.lant.visible) sc.lampe.value.set(sc.lant.position.x,SA.Y+.30,sc.lant.position.z,(.55+1.5*nu)*fl*(sc.aer?.7:1)); else sc.lampe.value.set(0,SA.Y+2.2,sc.sabotZ,2.4*nu);

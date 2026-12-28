@@ -289,7 +289,7 @@ function n3Rendre(sc){
   }
   sc.uMer.tR.value=P.ref.texture; sc.uMer.re.value=sc.sansReflet?0:1; sc.uMer.on.value=sc.imp.some(function(v){ var ag=sc.uMer.t.value-v.z; return ag>=0&&ag<=5; })?1:0;
   /* couper les ombres obligerait à tout recompiler : on les rafraîchit juste moins souvent, et trois fois moins sur la table de jeu quand aucune carte ne vole */
-  var om=[10,5,3,2][sc.qual]; if(sc.salle&&!sc.vol) om*=3; if(sc.im<3||sc.im%om===0||(sc.salle&&sc.volA!==sc.vol)) r.shadowMap.needsUpdate=true; sc.volA=sc.vol;
+  var om=[10,5,3,2][sc.qual]; if(sc.salle) om=sc.vol?[6,3,2,1][sc.qual]:om*3; if(sc.im<3||sc.im%om===0||(sc.salle&&sc.volA!==sc.vol)) r.shadowMap.needsUpdate=true; sc.volA=sc.vol;
   tb3SansProfondeur(r,P.im); r.setRenderTarget(P.im); r.clear(); r.render(S,C);
   if(sc.qual>=1){ P.quad.material=P.flou; var f=P.flou.uniforms, w=P.a.width, h=P.a.height;
     f.t.value=P.im.texture; f.s.value=2.2; f.d.value.set(1/w,0); r.setRenderTarget(P.a); r.render(P.sc,P.cam); f.s.value=0; f.t.value=P.a.texture; f.d.value.set(0,1/h); r.setRenderTarget(P.b); r.render(P.sc,P.cam);
