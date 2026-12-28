@@ -18891,10 +18891,18 @@ function xpTitresHTML(){ return '<div class="xp-titres">'+NIVEAUX.map(function(t
 var FIN={vus:{},ouvert:false,pid:null,l:[],i:0,t0:0,raf:0,T:null,fini:true,auto:false,min:null,prev:null,sons:{}};
 function finPrevoir(pid){
   if(typeof emFinPlusTard==='function'&&emFinPlusTard(pid)) return;   /* en ligne : après la révélation des cartes */
-  clearTimeout(FIN.prev); FIN.attend=pid;
-  FIN.prev=setTimeout(function(){ if(FIN.attend!==pid) return; FIN.attend=null;
-    if(document.querySelector('.fen-tir.sur-table')) { finPrevoir(pid); return; }
-    finOuvrir(pid,{direct:true}); },rapide()?500:(typeof modeTable!=='undefined'&&modeTable)?3600:1700);
+  clearTimeout(FIN.prev); FIN.attend=pid; FIN.depuis=Date.now();
+  FIN.prev=setTimeout(function voir(){ if(FIN.attend!==pid) return;
+    if(document.querySelector('.fen-tir.sur-table')){ FIN.attend=null; finPrevoir(pid); return; }
+    if(finSceneTourne()){ FIN.prev=setTimeout(voir,250); return; }
+    FIN.attend=null; finOuvrir(pid,{direct:true}); },rapide()?500:(typeof modeTable!=='undefined'&&modeTable)?3600:1700);
+}
+/* au mode table, la dernière défaite et la fête du gagnant vont au bout avant la fiche des XP (Wass, 28 décembre). Jamais plus de 40 secondes. */
+function finSceneTourne(){
+  if(typeof modeTable==='undefined'||!modeTable||typeof T3_TB==='undefined'||Date.now()-FIN.depuis>40000) return false;
+  var sc=T3_TB; if(!sc||sc.fini||sc.echec||sc.lent||!sc.data||!sc.data.fait||!document.body.contains(sc.neuf?sc.boite:sc.canvas)) return false;
+  if((sc.perdus&&sc.perdus.length)||(sc.perduF&&sc.perduF.length)) return true;
+  return !sc.gagnant||sc.temps-(sc.gagneT||0)<(sc.fete||4.2);
 }
 function finEncre(c){
   var m=/^#?([0-9a-f]{6})$/i.exec(c||''); if(!m) return '#0E1326';
@@ -23720,7 +23728,7 @@ function tb3Dos(){ if(T3.tex.tbdos) return T3.tex.tbdos; return T3.tex.tbdos=tb3
 function tb3Ranger(sc,tout){ sc.cartes=sc.cartes.filter(function(g){ if(!tout&&!g.userData.fin) return true; sc.cam.remove(g); g.children[0].material.map.dispose(); g.children.forEach(function(m){ m.material.dispose(); }); return false; }); }
 function tb3Victoire(sc){
   var g=sc.data&&sc.data.js.filter(function(j){ return j.g; })[0]; if(!g||sc.gagnant===g.id) return;
-  sc.gagnant=g.id; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
+  sc.gagnant=g.id; sc.gagneT=sc.temps; sc.coqE.chant=0.01; sc.actif=sc.temps+1e6; if(!sc.lent) tb3Confettis(sc,true);
   /* l'XP gagnée s'envole de chaque colonne */
   sc.data.js.forEach(function(j,i){ if(j.x) tb3A(sc,2.2+i*1.3,function(){ var c=sc.cols[j.id]; if(c&&sc.gagnant===g.id) tb3Envol(sc,c,'+'+j.x+' XP',j.g?'#FFD36B':'#7FE3C6',1.15); }); });
 }
