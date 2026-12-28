@@ -49,7 +49,7 @@ function saComptesPas(sc,et,x,R,vite){
   else if(x.k==='verdict'){
     (b.ordre||[]).forEach(function(id){ R.fait[id]=R.fait[id]||!(b.coq===id&&!b.coqOk&&b.penal); });
     var ok=b.coq===x.id&&b.coqOk, k=R.duel&&R.duel[1]===x.id?1:0; saEclaire(R,k,Object.assign(L,{r:[L.r[0]*1.12,L.r[1]*1.18]}),1.08,SA_LUM.vert); if(R.duel&&R.duel[1-k]) R.sp[1-k].wv=.30;
-    R.tot[x.id]=0; R.zero=x.id; saTotal(R,x.id,'net vert'); if(!vite){ saAnnonce(sc,ok?'Coq réussi !':x.id===EL.moi?'Tu gagnes !':(j?j.nom:'')+' gagne !','vert'); n3Gerbe(sc,L.t,70,1.05,['#FFD25A','#FFF0C0','#7FE3C6']); if(A){ A.e.joie=1; if(ok) A.e.chant=.01; } if(ok) jouerSon('cocorico'); else saSon('gagne'); } saSync(et,EL.moi);
+    R.tot[x.id]=0; R.zero=x.id; saTotal(R,x.id,'net vert'); if(!vite){ saAnnonce(sc,ok?'Coq réussi !':x.id===EL.moi?'Tu gagnes !':(j?j.nom:'')+' gagne !','vert'); n3Gerbe(sc,L.t,70,1.05,['#FFD25A','#FFF0C0','#7FE3C6']); if(A){ A.e.joie=1; if(ok) A.e.chant=.01; } if(ok) jouerSon('cocorico'); else saSon('gagne'); if(et.phase==='finpartie'&&sc.fx&&sc.fx.ok) fxVictoire(sc,et.gagnant||x.id); } saSync(et,EL.moi);
   }
   else if(x.k==='fin'){ R.fini=true; saEclaire(R,0,null); saEclaire(R,1,null); if(et.phase==='finpartie'&&!vite) jouerSon('victoire'); saSync(et,EL.moi); setTimeout(renderEL,0); }
 }
