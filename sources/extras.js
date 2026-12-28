@@ -363,6 +363,8 @@ function majPouvoirsPerso(){
     [REGLES,ROUE,MANCHE].forEach(function(arr){ for(var i=arr.length-1;i>=0;i--) if(arr[i].perso) arr.splice(i,1); });
     Object.keys(TIRS).forEach(function(k){ if(TIRS[k]&&TIRS[k].perso) delete TIRS[k]; });
     ((D&&D.perso)||[]).forEach(function(p){
+      /* « Le Zig », créé par Wass, est maintenant dans la machine pour tout le monde : sa version maison est coupée, pas effacée */
+      if(p.actif&&!p.officiel&&/^(le\s+)?(gros\s+)?zig$/i.test(String(p.nom||'').trim())){ p.actif=false; p.officiel=1; }
       if(!p.actif) return;
       var r={cle:p.cle,emo:p.emo||'\u2728',nom:p.nom,c:p.c||'#F5B841',ton:'regle',court:p.court||p.nom,regle:p.regle||'',effet:'Pouvoir maison.',perso:true};
       if(p.cat==='manche') r.cat='manche';

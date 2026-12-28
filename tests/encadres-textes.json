@@ -1069,5 +1069,635 @@
   "manche",
   "avec",
   "Momo paie ses pénalités en double (cartes, coq raté). Mais s’il gagne la manche, il enlève 10 points."
+ ],
+ [
+  "marche",
+  "Le marché",
+  "partie",
+  "sans",
+  "Trois cartes sont retournées près de la pioche. À son tour, on peut en prendre une au lieu de piocher. Elle est remplacée tout de suite."
+ ],
+ [
+  "marche",
+  "Le marché",
+  "partie",
+  "avec",
+  "Trois cartes sont retournées près de la pioche. À son tour, on peut en prendre une au lieu de piocher. Elle est remplacée tout de suite."
+ ],
+ [
+  "choix2",
+  "Pioche au choix",
+  "partie",
+  "sans",
+  "On pioche 2 cartes, on en garde une et on remet l’autre sous la pioche."
+ ],
+ [
+  "choix2",
+  "Pioche au choix",
+  "partie",
+  "avec",
+  "On pioche 2 cartes, on en garde une et on remet l’autre sous la pioche."
+ ],
+ [
+  "noire",
+  "Pioche aveugle",
+  "partie",
+  "sans",
+  "On garde ou on jette sa pioche sans la regarder. Si on la garde, on la regarde une fois posée."
+ ],
+ [
+  "noire",
+  "Pioche aveugle",
+  "partie",
+  "avec",
+  "On garde ou on jette sa pioche sans la regarder. Si on la garde, on la regarde une fois posée."
+ ],
+ [
+  "valetsko",
+  "Valets en vacances",
+  "partie",
+  "sans",
+  "Les valets n’ont plus aucun pouvoir, ni noirs ni rouges."
+ ],
+ [
+  "valetsko",
+  "Valets en vacances",
+  "partie",
+  "avec",
+  "Les valets n’ont plus aucun pouvoir, ni noirs ni rouges."
+ ],
+ [
+  "huit",
+  "Le 8 rejoue",
+  "partie",
+  "sans",
+  "Un 8 jeté ou échangé pendant ton tour te fait rejouer tout de suite. Collé, il ne fait rien."
+ ],
+ [
+  "huit",
+  "Le 8 rejoue",
+  "partie",
+  "avec",
+  "Un 8 jeté ou échangé pendant ton tour te fait rejouer tout de suite. Collé, il ne fait rien."
+ ],
+ [
+  "mariage",
+  "Mariage royal",
+  "partie",
+  "sans",
+  "Un roi et une dame de la même couleur dans ta main valent 0 tous les deux."
+ ],
+ [
+  "mariage",
+  "Mariage royal",
+  "partie",
+  "avec",
+  "Un roi et une dame de la même couleur dans ta main valent 0 tous les deux."
+ ],
+ [
+  "jokersor",
+  "Jokers en or",
+  "partie",
+  "sans",
+  "Les jokers valent 0 point au lieu de 14."
+ ],
+ [
+  "jokersor",
+  "Jokers en or",
+  "partie",
+  "avec",
+  "Les jokers valent 0 point au lieu de 14."
+ ],
+ [
+  "demirouge",
+  "Rouge à moitié prix",
+  "partie",
+  "sans",
+  "Les cartes rouges comptent pour la moitié, arrondie au-dessus. Un 7 rouge vaut 4."
+ ],
+ [
+  "demirouge",
+  "Rouge à moitié prix",
+  "partie",
+  "avec",
+  "Les cartes rouges comptent pour la moitié, arrondie au-dessus. Un 7 rouge vaut 4."
+ ],
+ [
+  "hamo",
+  "Coq de Hamo",
+  "partie",
+  "sans",
+  "On peut coquer même après avoir pioché, tant qu’on n’a pas posé sa carte."
+ ],
+ [
+  "hamo",
+  "Coq de Hamo",
+  "partie",
+  "avec",
+  "On peut coquer même après avoir pioché, tant qu’on n’a pas posé sa carte."
+ ],
+ [
+  "prolong",
+  "Prolongations",
+  "partie",
+  "sans",
+  "Après un coq, les autres jouent chacun 2 tours. Celui qui a coqué ne rejoue pas."
+ ],
+ [
+  "prolong",
+  "Prolongations",
+  "partie",
+  "avec",
+  "Après un coq, les autres jouent chacun 2 tours. Celui qui a coqué ne rejoue pas."
+ ],
+ [
+  "decouvert",
+  "Jeu à découvert",
+  "partie",
+  "sans",
+  "Chacun garde une de ses cartes retournée, visible de tous."
+ ],
+ [
+  "decouvert",
+  "Jeu à découvert",
+  "partie",
+  "avec",
+  "Chacun garde une de ses cartes retournée, visible de tous."
+ ],
+ [
+  "rappel",
+  "Piqûre de rappel",
+  "partie",
+  "sans",
+  "Au début du 3e tour de table, chacun regarde une de ses cartes."
+ ],
+ [
+  "rappel",
+  "Piqûre de rappel",
+  "partie",
+  "avec",
+  "Au début du 3e tour de table, chacun regarde une de ses cartes."
+ ],
+ [
+  "dedomm",
+  "Dédommagement",
+  "partie",
+  "sans",
+  "Chaque fois qu’un valet, une dame, un roi noir ou une étoile te vise, tu regardes une de tes cartes."
+ ],
+ [
+  "dedomm",
+  "Dédommagement",
+  "partie",
+  "avec",
+  "Chaque fois qu’un valet, une dame, un roi noir ou une étoile te vise, tu regardes une de tes cartes."
+ ],
+ [
+  "cinq",
+  "Le 5 tourne",
+  "partie",
+  "sans",
+  "Un 5 jeté ou échangé pendant un tour change le sens du jeu."
+ ],
+ [
+  "cinq",
+  "Le 5 tourne",
+  "partie",
+  "avec",
+  "Un 5 jeté ou échangé pendant un tour change le sens du jeu."
+ ],
+ [
+  "boulet",
+  "Le boulet",
+  "partie",
+  "sans",
+  "Le premier du classement commence avec une carte de plus. Rien pour l’instant : tout le monde est à égalité."
+ ],
+ [
+  "boulet",
+  "Le boulet",
+  "partie",
+  "avec",
+  "Jazil commence la manche avec une carte de plus : c’est le premier."
+ ],
+ [
+  "maintendue",
+  "La main tendue",
+  "partie",
+  "sans",
+  "Le dernier du classement regarde 3 cartes au départ. Rien pour l’instant : tout le monde est à égalité."
+ ],
+ [
+  "maintendue",
+  "La main tendue",
+  "partie",
+  "avec",
+  "Wassim regarde 3 cartes au départ : c’est le dernier."
+ ],
+ [
+  "chance",
+  "Le porte-bonheur",
+  "partie",
+  "sans",
+  "Jazil : 7, Momo : Dame, Samy : 8, Wassim : 2. Pose ta carte porte-bonheur sur la défausse : tu regardes une de tes cartes."
+ ],
+ [
+  "chance",
+  "Le porte-bonheur",
+  "partie",
+  "avec",
+  "Jazil : 7, Momo : Dame, Samy : 8, Wassim : 2. Pose ta carte porte-bonheur sur la défausse : tu regardes une de tes cartes."
+ ],
+ [
+  "dette",
+  "La dette",
+  "partie",
+  "sans",
+  "Au lieu de piocher une carte de pénalité, tu peux payer 3 points."
+ ],
+ [
+  "dette",
+  "La dette",
+  "partie",
+  "avec",
+  "Au lieu de piocher une carte de pénalité, tu peux payer 3 points."
+ ],
+ [
+  "finale",
+  "La finale",
+  "partie",
+  "sans",
+  "Quand il ne restera que deux joueurs, tous les points compteront double."
+ ],
+ [
+  "finale",
+  "La finale",
+  "partie",
+  "avec",
+  "Quand il ne restera que deux joueurs, tous les points compteront double."
+ ],
+ [
+  "bombe",
+  "La bombe",
+  "manche",
+  "sans",
+  "Le joueur désigné a la bombe. Quand il colle, il la passe à qui il veut. Celui qui l’a à la fin prend 10 points."
+ ],
+ [
+  "bombe",
+  "La bombe",
+  "manche",
+  "avec",
+  "Momo a la bombe. Quand il colle, il la passe à qui il veut. Celui qui l’a à la fin prend 10 points."
+ ],
+ [
+  "folie",
+  "Le coup de folie",
+  "manche",
+  "sans",
+  "Celui qui finit à 40 points ou plus ne marque rien, et tous les autres prennent 10 points."
+ ],
+ [
+  "folie",
+  "Le coup de folie",
+  "manche",
+  "avec",
+  "Celui qui finit à 40 points ou plus ne marque rien, et tous les autres prennent 10 points."
+ ],
+ [
+  "jumeaux",
+  "Les jumeaux",
+  "manche",
+  "sans",
+  "Deux joueurs sont jumeaux : à la fin, ils prennent la moyenne de leurs deux scores."
+ ],
+ [
+  "jumeaux",
+  "Les jumeaux",
+  "manche",
+  "avec",
+  "Momo et Samy sont jumeaux : à la fin, ils prennent la moyenne de leurs deux scores."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "sans",
+  "Une carte tirée au sort vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "As",
+  "L’as vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "2",
+  "Le 2 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "3",
+  "Le 3 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "4",
+  "Le 4 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "5",
+  "Le 5 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "6",
+  "Le 6 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "7",
+  "Le 7 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "8",
+  "Le 8 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "9",
+  "Le 9 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "10",
+  "Le 10 vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "Valet",
+  "Le valet vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "Dame",
+  "La dame vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "Roi",
+  "Le roi vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "Joker",
+  "Le joker vaut 0 dans toutes les mains."
+ ],
+ [
+  "carteor",
+  "La carte en or",
+  "manche",
+  "Étoile",
+  "L’étoile vaut 0 dans toutes les mains."
+ ],
+ [
+  "garde",
+  "Le garde du corps",
+  "manche",
+  "sans",
+  "Un joueur en protège un autre. Si le protégé finit avec le plus de points, le garde en prend 5."
+ ],
+ [
+  "garde",
+  "Le garde du corps",
+  "manche",
+  "avec",
+  "Momo protège Samy. Si Samy finit avec le plus de points, c’est Momo qui en prend 5."
+ ],
+ [
+  "rire",
+  "Interdit de rire",
+  "manche",
+  "sans",
+  "Interdit de rire ou de sourire. Chaque fois : une carte de pénalité, 3 au maximum."
+ ],
+ [
+  "rire",
+  "Interdit de rire",
+  "manche",
+  "avec",
+  "Interdit de rire ou de sourire. Chaque fois : une carte de pénalité, 3 au maximum."
+ ],
+ [
+  "chaises",
+  "Les chaises musicales",
+  "manche",
+  "sans",
+  "Au début du 3e tour de table, chacun passe toute sa main à son voisin de gauche. Pas si quelqu’un a déjà coqué."
+ ],
+ [
+  "chaises",
+  "Les chaises musicales",
+  "manche",
+  "avec",
+  "Au début du 3e tour de table, chacun passe toute sa main à son voisin de gauche. Pas si quelqu’un a déjà coqué."
+ ],
+ [
+  "coffre",
+  "Le coffre-fort",
+  "manche",
+  "sans",
+  "Le joueur désigné met une de ses cartes au coffre : personne ne peut la regarder, l’échanger ni la coller. Elle compte à la fin."
+ ],
+ [
+  "coffre",
+  "Le coffre-fort",
+  "manche",
+  "avec",
+  "Momo met une de ses cartes au coffre : personne ne peut la regarder, l’échanger ni la coller. Elle compte à la fin."
+ ],
+ [
+  "detective",
+  "Le détective",
+  "manche",
+  "sans",
+  "Une fois dans la manche, le détective demande à un joueur s’il a telle carte. L’autre dit la vérité."
+ ],
+ [
+  "detective",
+  "Le détective",
+  "manche",
+  "avec",
+  "Une fois dans la manche, Momo demande à un joueur s’il a telle carte. L’autre dit la vérité."
+ ],
+ [
+  "empoisonne",
+  "Le cadeau empoisonné",
+  "manche",
+  "sans",
+  "Une fois dans la manche, le joueur désigné donne une de ses cartes à qui il veut et en repioche une."
+ ],
+ [
+  "empoisonne",
+  "Le cadeau empoisonné",
+  "manche",
+  "avec",
+  "Une fois dans la manche, Momo donne une de ses cartes à qui il veut et en repioche une."
+ ],
+ [
+  "cameleon",
+  "Le caméléon",
+  "manche",
+  "sans",
+  "Le caméléon prend le score de son voisin de gauche à la place du sien."
+ ],
+ [
+  "cameleon",
+  "Le caméléon",
+  "manche",
+  "avec",
+  "À la fin, Momo prend le score de Wassim à la place du sien."
+ ],
+ [
+  "arrondi",
+  "L’arrondi",
+  "manche",
+  "sans",
+  "Les scores de la manche sont arrondis à la dizaine : 14 devient 10, 15 devient 20."
+ ],
+ [
+  "arrondi",
+  "L’arrondi",
+  "manche",
+  "avec",
+  "Les scores de la manche sont arrondis à la dizaine : 14 devient 10, 15 devient 20."
+ ],
+ [
+  "mire",
+  "La cible",
+  "manche",
+  "sans",
+  "Le joueur désigné est la cible : tous les pouvoirs des autres doivent tomber sur lui."
+ ],
+ [
+  "mire",
+  "La cible",
+  "manche",
+  "avec",
+  "Momo est la cible : tous les pouvoirs des autres doivent tomber sur lui."
+ ],
+ [
+  "tortue",
+  "La tortue",
+  "manche",
+  "sans",
+  "La tortue passe son premier tour."
+ ],
+ [
+  "tortue",
+  "La tortue",
+  "manche",
+  "avec",
+  "Momo passe son premier tour."
+ ],
+ [
+  "mulet",
+  "Le mulet",
+  "manche",
+  "sans",
+  "Le mulet commence avec une carte de plus que les autres."
+ ],
+ [
+  "mulet",
+  "Le mulet",
+  "manche",
+  "avec",
+  "Momo commence avec une carte de plus que les autres."
+ ],
+ [
+  "menteur",
+  "Le menteur",
+  "manche",
+  "sans",
+  "À son tour, le menteur choisit qui lui demande « Tu jettes quoi ? » et répond vrai ou faux. Pris à mentir : une carte pour lui. Accusé à tort : une carte pour l’autre."
+ ],
+ [
+  "menteur",
+  "Le menteur",
+  "manche",
+  "avec",
+  "À son tour, Momo choisit qui lui demande « Tu jettes quoi ? » et répond vrai ou faux. Pris à mentir : une carte pour lui. Accusé à tort : une carte pour l’autre."
+ ],
+ [
+  "juge",
+  "Le juge",
+  "manche",
+  "sans",
+  "Le juge tranche tous les litiges de la manche. Pas de discussion."
+ ],
+ [
+  "juge",
+  "Le juge",
+  "manche",
+  "avec",
+  "Momo tranche tous les litiges de la manche. Pas de discussion."
+ ],
+ [
+  "gaucher",
+  "Le gaucher",
+  "manche",
+  "sans",
+  "Le joueur désigné joue toute la manche avec sa mauvaise main. S’il se trompe de main, il pioche une carte."
+ ],
+ [
+  "gaucher",
+  "Le gaucher",
+  "manche",
+  "avec",
+  "Momo joue toute la manche avec sa mauvaise main. S’il se trompe de main, il pioche une carte."
+ ],
+ [
+  "zig",
+  "Le gros zig",
+  "manche",
+  "sans",
+  "Le gros zig ne colle pas et ne fait d’accord avec personne. S’il se trompe, il pioche 2 cartes."
+ ],
+ [
+  "zig",
+  "Le gros zig",
+  "manche",
+  "avec",
+  "Momo ne colle pas et ne fait d’accord avec personne. S’il se trompe, il pioche 2 cartes."
  ]
 ]

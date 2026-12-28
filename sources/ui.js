@@ -1394,6 +1394,7 @@ function tableInfos3D(p,c){
       var des=tv.filter(function(x){ return cleTir(x.k)===cle; }).map(function(x){ vus[x.k]=1;
         var vc=TIRS[x.k].victime, v=vc&&t[vc]?c.jf(t[vc]):null; return nom(x.id?c.jf(x.id):null,x.v)+(v?' \u2192 '+nom(v):''); }).join(' et ');
       if(cle==='derby') des=duoDerby(p).map(function(id){ return nom(c.jf(id)); }).join(' et ');
+      quiClassement(p).forEach(function(x){ if(x.k===cle) des=x.q.map(function(id){ var j=c.jf(id); return nom(j)+(x.v?' '+esc(x.v[id]):''); }).join(x.v?', ':' et '); });
       cartes.push('<button class="tbi-p'+(r.cat==='manche'?' m':'')+encOuv(cle)+'"'+encAttr(cle,r.emo,r.nom)+' style="--c:'+r.c+'"><span class="tbi-pt"><span class="tbi-e">'+r.emo+'</span><b>'+esc(r.nom)+'</b>'
         +(des?'<span class="tbi-qn">'+des+'</span>':'')+'</span><span class="tbi-c">'+esc(courtPour(r,p))+'</span><span class="tbi-rg">'+ditDe(cle,p,c.jf)+'</span></button>'); });
   }
@@ -5370,7 +5371,161 @@ var REGLES=[
   {cle:'pigeon', cat:'manche', emo:'\u{1F426}', nom:'Le pigeon', c:'#7C9BF2', ton:'chaos',
    court:'Pénalités doublées, −10 s’il gagne',
    regle:'Avant chaque manche, la machine désigne le pigeon : toutes ses pénalités de la manche comptent double (cartes de pénalité, coq raté). S’il gagne quand même la manche, il enlève 10 points. L’app compte le −10 toute seule.',
-   effet:'Tout le monde veut le plumer.'}
+   effet:'Tout le monde veut le plumer.'},
+  /* --- 28 décembre : pouvoirs de roue choisis par Wass --- */
+  {cle:'marche', emo:'\u{1F9FA}', nom:'Le marché', c:'#5BE37A', ton:'cadeau',
+   court:'3 cartes au choix près de la pioche',
+   regle:'Trois cartes sont retournées à côté de la pioche. À ton tour, tu peux en prendre une au lieu de piocher. Elle est remplacée tout de suite par une carte de la pioche.',
+   effet:'On fait ses courses devant tout le monde.'},
+  {cle:'choix2', emo:'\u{1F932}', nom:'Pioche au choix', c:'#2DF5C3', ton:'cadeau',
+   court:'Pioche 2, garde 1', fache:['noire','gourmand'],
+   regle:'À chaque tour, on pioche deux cartes. On garde celle qu’on veut pour jouer et on remet l’autre sous la pioche.',
+   effet:'Deux chances à chaque tour.'},
+  {cle:'noire', emo:'\u{1F648}', nom:'Pioche aveugle', c:'#9B5CFF', ton:'interdit',
+   court:'Garder ou jeter sans regarder', fache:['choix2','gourmand'],
+   regle:'On choisit avant de regarder sa pioche : la garder contre une des siennes, ou la jeter. Si on la garde, on la regarde une fois posée.',
+   effet:'Chaque pioche est un pari.'},
+  {cle:'valetsko', emo:'\u{1F3D6}\uFE0F', nom:'Valets en vacances', c:'#8AF0FF', ton:'interdit',
+   court:'Valets sans pouvoir', fache:['fievre','valetsfous','figx2'],
+   regle:'Les valets n’ont plus aucun pouvoir, ni les noirs ni les rouges. Un joker qui devient un valet non plus.',
+   effet:'Plus personne ne touche à tes cartes.'},
+  {cle:'huit', emo:'\u{1F3B1}', nom:'Le 8 rejoue', c:'#4D7CFF', ton:'cadeau',
+   court:'Un 8 posé : on rejoue',
+   regle:'Quand un 8 arrive sur la défausse pendant ton tour, jeté ou échangé, tu rejoues tout de suite. Collé, il ne fait rien. Après un coq, il ne compte plus.',
+   effet:'Le 8 devient la carte la plus drôle du paquet.'},
+  {cle:'mariage', emo:'\u{1F470}', nom:'Mariage royal', c:'#FF5BB0', ton:'cadeau',
+   court:'Roi + dame = 0', fache:['paires'],
+   regle:'Au décompte, un roi et une dame de la même couleur, rouge ou noire, valent 0 tous les deux dans ta main.',
+   effet:'Le roi noir a enfin une raison de rester.'},
+  {cle:'jokersor', emo:'\u{1F0CF}', nom:'Jokers en or', c:'#FFD23F', ton:'cadeau',
+   court:'Le joker vaut 0',
+   regle:'Au décompte, les jokers valent 0 point au lieu de 14. Leur pouvoir ne change pas.',
+   effet:'Le jeter ou le garder ? Pour une fois, la question se pose.'},
+  {cle:'demirouge', emo:'\u{1F3F7}\uFE0F', nom:'Rouge à moitié prix', c:'#FF3B3B', ton:'cadeau',
+   court:'Cartes rouges : moitié des points', fache:['roirouge'],
+   regle:'Au décompte, les cartes rouges comptent pour la moitié, arrondie au-dessus : un 7 rouge vaut 4, une dame rouge vaut 6.',
+   effet:'Le rouge est en solde.'},
+  {cle:'hamo', emo:'\u{1F413}', nom:'Coq de Hamo', c:'#FF8A3B', ton:'regle',
+   court:'Coquer même après avoir pioché',
+   regle:'On peut coquer même après avoir pioché sa carte, tant qu’on ne l’a pas encore posée.',
+   effet:'On regarde d’abord, on coque ensuite.'},
+  {cle:'prolong', emo:'\u23F1\uFE0F', nom:'Prolongations', c:'#7C9BF2', ton:'regle',
+   court:'Après un coq : 2 tours chacun',
+   regle:'Après un coq, les autres jouent chacun deux tours au lieu d’un. Celui qui a coqué ne rejoue pas.',
+   effet:'Coquer tôt devient dangereux.'},
+  {cle:'decouvert', emo:'\u{1F441}\uFE0F', nom:'Jeu à découvert', c:'#3BF3FF', ton:'regle',
+   court:'Une carte visible chacun', fache:['aveugle','mainsac'],
+   regle:'Au début de la manche, chacun retourne une de ses cartes. Elle reste visible de tous. Elle se joue et se colle comme les autres.',
+   effet:'Tout le monde voit un bout de ton jeu.'},
+  {cle:'rappel', emo:'\u{1F489}', nom:'Piqûre de rappel', c:'#39B89F', ton:'cadeau',
+   court:'3e tour : revoir une carte',
+   regle:'Au début du troisième tour de table, chacun regarde une de ses cartes, celle qu’il veut.',
+   effet:'Un petit coup de pouce à la mémoire.'},
+  {cle:'dedomm', emo:'\u{1FA79}', nom:'Dédommagement', c:'#E86AA0', ton:'cadeau',
+   court:'Visé par un pouvoir : une carte vue',
+   regle:'Chaque fois qu’un valet, une dame, un roi noir ou une étoile te vise, tu regardes une de tes cartes.',
+   effet:'On te tape dessus, mais tu apprends.'},
+  {cle:'cinq', emo:'\u{1F503}', nom:'Le 5 tourne', c:'#5BE37A', ton:'chaos',
+   court:'Un 5 posé change le sens',
+   regle:'Quand un 5 arrive sur la défausse pendant un tour, jeté ou échangé, le sens du jeu change. Collé, il ne fait rien.',
+   effet:'C’était presque ton tour. Presque.'},
+  {cle:'boulet', emo:'\u26D3\uFE0F', nom:'Le boulet', c:'#8A9BB0', ton:'interdit',
+   court:'Le premier a une carte de plus',
+   regle:'Le premier du classement (celui qui a le moins de points) commence chaque manche avec une carte de plus. Il ne tombe jamais au début de la partie, quand tout le monde est à zéro.',
+   effet:'Être devant, ça se paie.'},
+  {cle:'maintendue', emo:'\u{1F91D}', nom:'La main tendue', c:'#2DF5C3', ton:'cadeau',
+   court:'Le dernier regarde 3 cartes', fache:['aveugle','troisvues','petitemain'],
+   regle:'Le dernier du classement regarde trois de ses cartes au début de la manche, au lieu de deux. Elle ne tombe jamais au début de la partie, quand tout le monde est à zéro.',
+   effet:'Un coup de main à celui qui coule.'},
+  {cle:'chance', emo:'\u{1F340}', nom:'Le porte-bonheur', c:'#39B89F', ton:'cadeau',
+   court:'Ta carte chance : une carte vue',
+   regle:'Chacun a sa carte porte-bonheur, tirée au sort pour toute la partie, de l’as au roi. Chaque fois que tu la poses sur la défausse, tu regardes une de tes cartes.',
+   effet:'On finit par l’attendre, cette carte.'},
+  {cle:'dette', emo:'\u{1F4B3}', nom:'La dette', c:'#F5B841', ton:'regle',
+   court:'Payer 3 points au lieu de piocher',
+   regle:'Quand tu dois piocher une carte de pénalité, tu peux payer 3 points à la place. Touche ton nom dans « Pénalités payées » en notant la manche : l’app ajoute les points.',
+   effet:'Payer maintenant ou payer plus tard.'},
+  {cle:'finale', emo:'\u{1F3C1}', nom:'La finale', c:'#E8483A', ton:'chaos',
+   court:'À deux, tout compte double',
+   regle:'Quand il ne reste plus que deux joueurs, tous les points de la manche comptent double. L’app compte toute seule.',
+   effet:'La fin de partie ne traîne plus.'},
+  /* --- 28 décembre : pouvoirs de manche choisis par Wass --- */
+  {cle:'bombe', cat:'manche', emo:'\u{1F4A3}', nom:'La bombe', c:'#FF3B3B', ton:'chaos',
+   court:'Celui qui l’a à la fin : +10',
+   regle:'Avant chaque manche, la machine désigne celui qui a la bombe. Quand il colle une carte, il la passe à qui il veut. Celui qui l’a à la fin de la manche prend 10 points.',
+   effet:'Tic, tac. Personne n’en veut.'},
+  {cle:'folie', cat:'manche', emo:'\u{1F92A}', nom:'Le coup de folie', c:'#9B5CFF', ton:'chaos',
+   court:'40 points ou plus : les autres +10',
+   regle:'Celui qui finit la manche avec 40 points ou plus ne marque rien, et tous les autres prennent 10 points. L’app compte toute seule.',
+   effet:'Tout perdre, ça peut rapporter gros.'},
+  {cle:'jumeaux', cat:'manche', emo:'\u264A', nom:'Les jumeaux', c:'#8AF0FF', ton:'chaos',
+   court:'Deux joueurs, la même moyenne',
+   regle:'Avant chaque manche, la machine tire deux jumeaux. À la fin, tous les deux prennent la moyenne de leurs deux scores. L’app compte toute seule.',
+   effet:'Ton jumeau joue mal ? Toi aussi.'},
+  {cle:'carteor', cat:'manche', emo:'\u{1F947}', nom:'La carte en or', c:'#FFD23F', ton:'cadeau',
+   court:'Une carte vaut 0',
+   regle:'Avant chaque manche, la machine tire une valeur, de l’as à l’étoile : pendant la manche, cette carte vaut 0 dans toutes les mains.',
+   effet:'Si c’est l’étoile, la table devient folle.'},
+  {cle:'garde', cat:'manche', emo:'\u{1F482}', nom:'Le garde du corps', c:'#E8483A', ton:'regle',
+   court:'Son protégé finit dernier : +5 pour lui',
+   regle:'Avant chaque manche, la machine tire un garde du corps et son protégé. Si le protégé finit la manche avec le plus de points, c’est le garde qui prend 5 points. L’app compte toute seule.',
+   effet:'Un bon garde ne laisse tomber personne.'},
+  {cle:'rire', cat:'manche', emo:'\u{1F610}', nom:'Interdit de rire', c:'#7C9BF2', ton:'interdit',
+   court:'Rire = une carte de pénalité, 3 max',
+   regle:'Interdit de rire ou de sourire pendant toute la manche. Chaque fois : une carte de pénalité, trois au maximum par joueur.',
+   effet:'Plus c’est interdit, plus c’est drôle.'},
+  {cle:'chaises', cat:'manche', emo:'\u{1FA91}', nom:'Les chaises musicales', c:'#FF8A3B', ton:'chaos',
+   court:'3e tour : toute la main à gauche', fache:['coffre'],
+   regle:'Au début du troisième tour de table, chacun passe toute sa main, face cachée, à son voisin de gauche. Si quelqu’un a déjà coqué, personne ne bouge.',
+   effet:'Ce que tu savais ne sert plus à rien.'},
+  {cle:'coffre', cat:'manche', emo:'\u{1F510}', nom:'Le coffre-fort', c:'#8A9BB0', ton:'regle',
+   court:'Une carte à l’abri', fache:['chaises'],
+   regle:'Avant chaque manche, la machine désigne celui qui a le coffre. Après avoir regardé ses cartes, il en met une au coffre : plus personne ne peut la regarder, l’échanger ni la coller, lui non plus. Elle compte à la fin.',
+   effet:'À l’abri des autres, et de toi.'},
+  {cle:'detective', cat:'manche', emo:'\u{1F50E}', nom:'Le détective', c:'#3BF3FF', ton:'cadeau',
+   court:'Une question, une vérité',
+   regle:'Avant chaque manche, la machine désigne le détective : une fois dans la manche, il demande à un joueur s’il a telle carte. L’autre est obligé de dire la vérité. S’il ne sait pas, il le dit.',
+   effet:'Où étais-tu, valet noir, au deuxième tour ?'},
+  {cle:'empoisonne', cat:'manche', emo:'\u{1F381}', nom:'Le cadeau empoisonné', c:'#5BE37A', ton:'chaos',
+   court:'Il donne une carte, en repioche une',
+   regle:'Avant chaque manche, la machine désigne celui qui a le cadeau : une fois dans la manche, à son tour avant de piocher, il donne une de ses cartes à qui il veut, face cachée, et en repioche une.',
+   effet:'C’est l’intention qui compte.'},
+  {cle:'cameleon', cat:'manche', emo:'\u{1F98E}', nom:'Le caméléon', c:'#5BE37A', ton:'chaos',
+   court:'Il prend le score de son voisin de gauche',
+   regle:'Avant chaque manche, la machine désigne le caméléon : à la fin, il prend le score de son voisin de gauche à la place du sien. L’app compte toute seule.',
+   effet:'Il a tout intérêt à aider son voisin.'},
+  {cle:'arrondi', cat:'manche', emo:'\u2B55', nom:'L’arrondi', c:'#FF5BB0', ton:'regle',
+   court:'Scores arrondis à la dizaine',
+   regle:'Les scores de la manche sont arrondis à la dizaine la plus proche : 14 devient 10, 15 devient 20. L’app compte toute seule.',
+   effet:'Finir à 4 ou à 0, c’est pareil.'},
+  {cle:'mire', cat:'manche', emo:'\u{1F3F9}', nom:'La cible', c:'#E8483A', ton:'chaos',
+   court:'Tous les pouvoirs tombent sur lui',
+   regle:'Avant chaque manche, la machine désigne la cible : tant qu’on peut la viser, tous les valets, dames noires, rois noirs et étoiles des autres doivent tomber sur elle.',
+   effet:'Une manche entière sous les flèches.'},
+  {cle:'tortue', cat:'manche', emo:'\u{1F422}', nom:'La tortue', c:'#39B89F', ton:'interdit',
+   court:'Elle saute son premier tour',
+   regle:'Avant chaque manche, la machine désigne la tortue : elle passe son premier tour.',
+   effet:'Rien ne sert de courir.'},
+  {cle:'mulet', cat:'manche', emo:'\u{1F434}', nom:'Le mulet', c:'#FF8A3B', ton:'interdit',
+   court:'Une carte de plus au départ',
+   regle:'Avant chaque manche, la machine désigne le mulet : il commence avec une carte de plus que les autres.',
+   effet:'Il porte plus lourd que tout le monde.'},
+  {cle:'menteur', cat:'manche', emo:'\u{1F925}', nom:'Le menteur', c:'#E86AA0', ton:'chaos',
+   court:'Il annonce ce qu’il jette, vrai ou faux', fache:['silence'],
+   regle:'Avant chaque manche, la machine désigne le menteur. À chacun de ses tours, il choisit qui lui demande « Tu jettes quoi ? », puis il annonce sa carte, vraie ou fausse, avant de la montrer. L’autre dit « Je te crois » ou « Tu mens ». Mensonge découvert : le menteur pioche une carte. Accusé à tort : c’est l’autre qui pioche.',
+   effet:'Regarde-le bien dans les yeux.'},
+  {cle:'juge', cat:'manche', emo:'\u{1F528}', nom:'Le juge', c:'#F5B841', ton:'regle',
+   court:'Il tranche tous les litiges',
+   regle:'Avant chaque manche, la machine désigne le juge : au moindre désaccord, c’est lui qui décide. Pas de discussion, pas d’appel.',
+   effet:'Autant rester en bons termes avec lui.'},
+  {cle:'gaucher', cat:'manche', emo:'\u{1F91A}', nom:'Le gaucher', c:'#3BF3FF', ton:'interdit',
+   court:'Il joue de sa mauvaise main',
+   regle:'Avant chaque manche, la machine désigne celui qui joue toute la manche avec sa mauvaise main : la gauche s’il est droitier, la droite s’il est gaucher. S’il se trompe de main, il pioche une carte.',
+   effet:'Coller du mauvais côté, ça s’apprend.'},
+  {cle:'zig', cat:'manche', emo:'\u{1F61D}', nom:'Le gros zig', c:'#FF8A3B', ton:'interdit',
+   court:'Ni collage, ni accord, erreur = 2 cartes',
+   regle:'Avant chaque manche, la machine désigne le gros zig : il ne colle pas, il ne fait d’accord avec personne, et s’il se trompe il pioche 2 cartes.',
+   effet:'Il est stupide.'}
 ];
 /* Les règles retirées de la roue restent lisibles dans l'historique
    des parties déjà jouées avec elles. */
@@ -5652,12 +5807,23 @@ function choisirTroc(p,f){
       return '<button class="pr-cible" data-troc="'+id+'" style="--c:'+a.couleur+'">'+av(a,34)+'<span class="prc-n">'+esc(a.nom)+'</span></button>'; }).join('')+'</div>');
   $$('[data-troc]').forEach(function(b){ b.onclick=function(){ f.cible=b.getAttribute('data-troc'); utiliserFruit(p,f); }; });
 }
+/* un ou deux adversaires, pour les fruits que l'app compte elle-même */
+function choisirPour(p,f,titre,texte,n){
+  var pris=[];
+  modaleFruit('<h2>'+titre+'</h2><p class="aide" style="margin-bottom:12px">'+texte+'</p>'
+    +'<div class="pr-cibles">'+encoreEnJeu(p,D.limite).filter(function(id){ return id!==f.qui; }).map(function(id){ var a=joueur(D,id);
+      return '<button class="pr-cible" data-pour="'+id+'" style="--c:'+a.couleur+'">'+av(a,34)+'<span class="prc-n">'+esc(a.nom)+'</span></button>'; }).join('')+'</div>');
+  $$('[data-pour]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-pour'), i=pris.indexOf(id); retour('clic');
+    if(i>=0){ pris.splice(i,1); b.classList.remove('on'); return; } pris.push(id); b.classList.add('on'); if(pris.length<n) return; f.cible=pris[0]; if(n>1) f.cible2=pris[1]; utiliserFruit(p,f); }; });
+}
 function utiliserFruit(p,f){
   var fr=fruitDe(f.cle);
   if(f.cle==='kawa'&&!f.cible){ choisirTroc(p,f); return; }
+  if(f.cle==='papa'&&!f.cible){ choisirPour(p,f,'À qui tu donnes 5 points ?','À la fin de la manche, l’app t’en enlève 5 et les lui ajoute.',1); return; }
+  if(f.cle==='frai'&&!f.cible2){ if(encoreEnJeu(p,D.limite).length<3){ toast('Il faut deux adversaires à lier'); return; } choisirPour(p,f,'Quels adversaires tu lies ?','À la fin de la manche, ils prennent tous les deux le plus gros de leurs deux scores.',2); return; }
   if(f.cle==='yomi'){ fermerModale(); toast(fr.emo+' La Pomme phénix marche toute seule : si tu tombes, tu reviens à '+Math.min(80,D.limite-20)); return; }
   f.util=(f.util||0)+1; f.revele=true; f.en=p.manches.length;
-  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':f.cle==='kawa'?' Échange avec '+joueur(D,f.cible).nom+' à la fin de la manche.':'');
+  var msg=fr.emo+' '+joueur(D,f.qui).nom+' utilise '+fr.nom+' ! ('+f.util+'/'+fr.util+')'+(f.cle==='ryu'?' L’app enlève les 10 points à la fin de la manche.':f.cle==='kawa'?' Échange avec '+joueur(D,f.cible).nom+' à la fin de la manche.':f.cle==='papa'?' 5 points pour '+joueur(D,f.cible).nom+' à la fin de la manche.':f.cle==='frai'?' '+joueur(D,f.cible).nom+' et '+joueur(D,f.cible2).nom+' sont liés jusqu’à la fin de la manche.':'');
   /* Clémentine mistral : la machine retire le pouvoir de manche */
   if(f.cle==='kaze'){
     var t=tirsDe(p);
@@ -5932,6 +6098,25 @@ var TIRS={
   sequestre:{emo:'\u{1F512}',titre:'Le séquestré',qui:'le séquestré',phrase:'est séquestré : ni coller ni être collé'},
   mainsac:{emo:'\u{1F45C}',titre:'Main dans le sac',qui:'celui qui a la main dans le sac',phrase:'joue avec une carte retournée'},
   pigeon:{emo:'\u{1F426}',titre:'Le pigeon',qui:'le pigeon',phrase:'est le pigeon : pénalités doublées, −10 s’il gagne'},
+  /* 28 décembre */
+  bombe:{emo:'\u{1F4A3}',titre:'La bombe',qui:'celui qui a la bombe',phrase:'a la bombe : il la passe quand il colle, +10 pour celui qui l’a à la fin'},
+  jumeaux:{emo:'\u264A',titre:'Le premier jumeau',qui:'le premier jumeau',phrase:'a un jumeau',paire:'jumeaux2'},
+  jumeaux2:{emo:'\u264A',titre:'Le second jumeau',qui:'le second jumeau',phrase:'est l’autre jumeau : ils prennent la moyenne de leurs scores',suite:'jumeaux'},
+  carteor:{emo:'\u{1F947}',titre:'La carte en or',qui:'la carte en or',phrase:'est la carte en or : elle vaut 0',carte:true},
+  garde:{emo:'\u{1F482}',titre:'Le garde du corps',qui:'le garde du corps',phrase:'est le garde du corps : +5 pour lui si son protégé finit dernier',paire:'garde2'},
+  garde2:{emo:'\u{1F482}',titre:'Son protégé',qui:'son protégé',phrase:'est le protégé',suite:'garde'},
+  coffre:{emo:'\u{1F510}',titre:'Le coffre-fort',qui:'celui qui a le coffre',phrase:'met une de ses cartes au coffre : personne n’y touche'},
+  detective:{emo:'\u{1F50E}',titre:'Le détective',qui:'le détective',phrase:'est le détective : une question, une vérité'},
+  empoisonne:{emo:'\u{1F381}',titre:'Le cadeau empoisonné',qui:'celui qui fait le cadeau',phrase:'peut donner une carte une fois, et en repioche une'},
+  cameleon:{emo:'\u{1F98E}',titre:'Le caméléon',qui:'le caméléon',phrase:'est le caméléon',victime:'cvoisin',demande:'qui est à ta gauche ?',lien:' : il prend le score de ',attente:' · on attend son voisin de gauche',
+    consigne:'Touche ton voisin de gauche. À la fin de la manche, tu prendras son score à la place du tien.'},
+  mire:{emo:'\u{1F3F9}',titre:'La cible',qui:'la cible',phrase:'est la cible : tous les pouvoirs tombent dessus'},
+  tortue:{emo:'\u{1F422}',titre:'La tortue',qui:'la tortue',phrase:'est la tortue : son premier tour saute'},
+  mulet:{emo:'\u{1F434}',titre:'Le mulet',qui:'le mulet',phrase:'est le mulet : une carte de plus au départ'},
+  menteur:{emo:'\u{1F925}',titre:'Le menteur',qui:'le menteur',phrase:'est le menteur : il annonce ce qu’il jette, vrai ou faux'},
+  juge:{emo:'\u{1F528}',titre:'Le juge',qui:'le juge',phrase:'est le juge : il tranche tous les litiges'},
+  gaucher:{emo:'\u{1F91A}',titre:'Le gaucher',qui:'celui qui joue de sa mauvaise main',phrase:'joue de sa mauvaise main'},
+  zig:{emo:'\u{1F61D}',titre:'Le gros zig',qui:'le gros zig',phrase:'est le gros zig : ni collage, ni accord, erreur = 2 cartes'},
   /* pouvoirs de roue qui désignent quand même quelqu'un avant chaque manche */
   vieuxport:{emo:'\u2693',titre:'Le pêcheur',qui:'le pêcheur du Vieux-Port',phrase:'est le pêcheur : il peut fouiller la défausse une fois',chaque:true},
   baraka:{emo:'\u{1FAAC}',titre:'La baraka',qui:'le joueur béni',phrase:'a la baraka : il peut annuler un pouvoir',cache:true,
@@ -6011,7 +6196,8 @@ function tirsPouvoirsPrets(p){
   var t=tirsDe(p);
   return tirsActifs(p).every(function(k){ return t[k]&&(!TIRS[k].secret||t.cible)&&(!TIRS[k].victime||t[TIRS[k].victime]); });
 }
-var PAS_MEME=[['aveugle1','chouchou','puni','melange','mainsac'],['muet','ambianceur'],['muet','chanson'],['muet','temoin'],['muet','sultan'],['sequestre','chanson'],['sequestre','avocat']];
+var PAS_MEME=[['aveugle1','chouchou','puni','melange','mainsac'],['muet','ambianceur'],['muet','chanson'],['muet','temoin'],['muet','sultan'],['sequestre','chanson'],['sequestre','avocat'],
+  ['bombe','sequestre','zig'],['zig','chanson'],['zig','pacte','pacte2'],['mire','fantome'],['muet','menteur'],['muet','detective'],['jumeaux','jumeaux2','cameleon']];
 function candidatsTir(p,k){
   if(TIRS[k].liste) return TIRS[k].liste;
   if(TIRS[k].carte===true) return CARTES_MAUDITES;
@@ -6041,6 +6227,8 @@ function tirerJoueur(p,k,liste){
    Comme un sac de jetons : un pouvoir sorti n'y revient que quand tous les autres sont
    sortis aussi. F.sac garde combien de fois chacun est sorti, et on tire au hasard parmi
    les moins sortis. Un sac pour la roue, un pour la machine, un pour les fruits. */
+/* ceux qui parlent du classement : ils ne sortent jamais quand tout le monde est à zéro */
+var PAS_AU_DEPART=['derby','boulet','maintendue'];
 var JUMEAUX={};   /* deux pouvoirs au même effet : un seul des deux par tour de sac (vide depuis que le coq de feu est parti) */
 function clesSac(g){ return (g==='roue'?ROUE:g==='manche'?MANCHE:FRUITS).map(function(x){ return x.cle; }); }
 function pvTires(t){ return !t?[]:(t.pouvoirs&&t.pouvoirs.length?t.pouvoirs:(t.pouvoir?[t.pouvoir]:[])); }
@@ -6054,7 +6242,7 @@ function sacDe(g){
   s=F.sac[g]; L.forEach(function(c){ if(typeof s[c]==='number') bas=Math.min(bas,s[c]); }); if(bas===Infinity) bas=0;
   L.forEach(function(c){ if(typeof s[c]!=='number') s[c]=bas; });   /* un pouvoir maison tout neuf entre au niveau des autres */
   /* le derby ne sort pas au départ : son compteur suit les autres, sinon il tomberait à coup sûr dès la manche 2 */
-  if(g==='roue'&&s.derby!==undefined){ bas=Infinity; L.forEach(function(c){ if(c!=='derby') bas=Math.min(bas,s[c]); }); if(bas<Infinity) s.derby=Math.max(s.derby,bas); }
+  if(g==='roue'){ bas=Infinity; L.forEach(function(c){ if(PAS_AU_DEPART.indexOf(c)<0) bas=Math.min(bas,s[c]); }); if(bas<Infinity) PAS_AU_DEPART.forEach(function(c){ if(s[c]!==undefined) s[c]=Math.max(s[c],bas); }); }
   return s;
 }
 function tirerDuSac(g,liste){
@@ -6068,10 +6256,10 @@ function sortirDuSac(g,c){
 }
 /* un pouvoir qui ne sert plus à rien à ce moment de la partie ne sort pas */
 function utileEnJeu(c,p){
-  if(c==='derby'&&!(p&&p.manches.length)) return false; /* jamais au départ : tout le monde est à zéro (Wass, 28 décembre) */
+  if(PAS_AU_DEPART.indexOf(c)>=0&&!(p&&p.manches.length)) return false; /* jamais au départ : tout le monde est à zéro (Wass, 28 décembre) */
   if(!p) return true; if(c==='valse') return !p.manches.length; /* elle ne marche qu'à la manche 1 */
   if(c==='echange'&&(p.fruits||[]).some(function(f){ return f.cle==='sube'&&(f.util||0)<2; })) return false; /* la Banane glissante oblige à jeter, la Pioche imposée l'interdit */
-  if(c==='pacte'||c==='derby') return encoreEnJeu(p,D.limite).length>2; return true;
+  if(['pacte','derby','jumeaux','garde','maintendue'].indexOf(c)>=0) return encoreEnJeu(p,D.limite).length>2; return true;
 }
 /* la roue : un pouvoir de partie compatible avec ceux déjà là (exclu : celui qu'on vient de refuser) */
 function tirerRoueUne(deja,exclu,p){
@@ -6172,19 +6360,20 @@ function blocTirs(p){
       +'<div class="tqui">Tirage parmi <b>'+lp.length+' pouvoirs</b></div>'
       +'<button class="btn p xl" data-tir-pouvoir="1"'+(tirAnim?' disabled':'')+'>\u{1F3B0} Tirer le pouvoir de la manche</button>','tirage');
   }
-  var ks=tirsActifs(p), duo=duoDerby(p); if(!ks.length&&!chaosEnJeu(p)&&!duo.length) return '';
+  var ks=tirsActifs(p), duo=duoDerby(p), clas=quiClassement(p); if(!ks.length&&!chaosEnJeu(p)&&!duo.length&&!clas.length) return '';
   var faits=ks.filter(function(k){ return t[k]; }).map(function(k){
     var d=TIRS[k], v=t[k], c=(d.carte===true||d.liste)?'#FFD23F':(d.cache?'#9B5CFF':joueur(D,v).couleur);
     if(d.cache) return '<div class="tr-chip" style="--c:'+c+'"><span class="tr-e">'+d.emo+'</span>'
       +'<span class="tr-t"><b>'+esc(d.titre)+'</b> distribué en secret \u{1F910}</span>'
       +'<button class="tr-re" data-tir-relance="'+k+'" aria-label="Redistribuer">\u21BB</button></div>';
     var plus=(d.secret&&t.cible)?' · a choisi sa cible \u{1F910}':(d.secret?' · doit choisir sa cible':'');
-    if(d.victime) plus=t[d.victime]?' · vise '+esc(joueur(D,t[d.victime]).nom):' · doit choisir sa cible';
+    if(d.victime) plus=t[d.victime]?(d.lien||' · vise ')+esc(joueur(D,t[d.victime]).nom):d.attente||' · doit choisir sa cible';
     return '<div class="tr-chip" style="--c:'+c+'"><span class="tr-e">'+d.emo+'</span>'
       +'<span class="tr-t"><b>'+esc(nomTir(k,v))+'</b> '+esc(d.phrase)+plus+'</span>'
       +'<button class="tr-re" data-tir-relance="'+k+'" aria-label="Retirer au sort">↻</button></div>';
   }).join('');
   if(duo.length) faits+='<div class="tr-chip" style="--c:#4D7CFF"><span class="tr-e">\u{1F3DF}\uFE0F</span><span class="tr-t">En derby : <b>'+duo.map(function(id){ return esc(joueur(D,id).nom); }).join('</b>, <b>')+'</b></span></div>';
+  clas.forEach(function(x){ var q=regleDe(x.k); faits+='<div class="tr-chip" style="--c:'+q.c+'"><span class="tr-e">'+q.emo+'</span><span class="tr-t"><b>'+esc(q.nom)+'</b> · '+esc(x.t)+'</span></div>'; });
   var prochain=ks.filter(function(k){ return !t[k]; })[0], corps='';
   if(t.traitre&&!t.cible) prochain=null;
   var kv=ks.filter(function(k){ return TIRS[k].victime&&t[k]&&!t[TIRS[k].victime]; })[0];
@@ -6214,7 +6403,7 @@ function blocTirs(p){
         +av(a,38)+'<span class="prc-n">'+esc(a.nom)+'</span></button>';
     }).join('');
     corps='<div class="tr-secret"><div class="pr-qui" style="--c:'+po.couleur+'">'+av(po,34)
-      +'<span>'+esc(po.nom)+', choisis ta '+(kv==='oeil'?'victime':'cible')+'</span></div>'
+      +'<span>'+esc(po.nom)+', '+(TIRS[kv].demande||'choisis ta '+(kv==='oeil'?'victime':'cible'))+'</span></div>'
       +'<p class="pr-texte">'+esc(TIRS[kv].consigne)+'</p>'
       +'<div class="pr-cibles">'+vics+'</div></div>';
   } else if(t.traitre&&!t.cible){
@@ -6439,6 +6628,8 @@ function brancherTirs(){
     tirsDe(p).cible=trPhase.choix; trPhase=null; sauver(); retour('badge'); render();
   };
 }
+/* « de Samy », « d'Ana » */
+function deNom(n){ return (/^[aeiouyàâäéèêëîïôöùûü]/i.test(n)?'d’':'de ')+n; }
 /* Les pouvoirs que l'app compte elle-même, appliqués aux scores bruts
    de la manche avant de l'enregistrer. Renvoie le texte à afficher. */
 /* le derby : les deux premiers au classement (et leurs ex æquo) ; personne tant que tout le monde est à égalité */
@@ -6451,25 +6642,52 @@ function derbyDort(p){
   if(!p||p.fait||!p.regles) return ''; if(!p.manches.length) return 'm1';
   return encoreEnJeu(p,D.limite).length<3?'duo':duoDerby(p).length?'':'egal';
 }
+/* le premier ou le dernier du classement (et leurs ex æquo) ; personne si tout le monde est à égalité */
+function boutClassement(p,haut){
+  if(p.fait||!p.manches.length) return []; var act=encoreEnJeu(p,D.limite), t=cumuls(p), s=act.map(function(id){ return t[id]; }), v=(haut?Math.min:Math.max).apply(null,s), l=act.filter(function(id){ return t[id]===v; }); return l.length<act.length?l:[];
+}
+/* la carte porte-bonheur de chacun : tirée du nom de la partie, donc la même sur tous les appareils */
+var CARTES_CHANCE=['As','2','3','4','5','6','7','8','9','10','Valet','Dame','Roi'];
+function chancesDe(p){
+  var h=7, k, i, l=CARTES_CHANCE.slice(), o={}, id=String(p.id||p.debut||p.joueurs.join('')); for(k=0;k<id.length;k++) h=(h*33+id.charCodeAt(k))%1000003;
+  for(i=l.length-1;i>0;i--){ h=(h*1103+12345)%1000003; k=h%(i+1); var x=l[i]; l[i]=l[k]; l[k]=x; } p.joueurs.forEach(function(j,n){ o[j]=l[n%l.length]; }); return o;
+}
+/* les pouvoirs qui touchent quelqu'un sans tirage : le boulet, la main tendue, le porte-bonheur */
+function quiClassement(p){
+  if(!p||p.fait||!p.regles) return []; var R=reglesManche(p), l=[], N=function(id){ var j=joueur(D,id); return j?j.nom:'?'; }, b;
+  if(R.indexOf('boulet')>=0&&(b=boutClassement(p,true)).length) l.push({k:'boulet',q:b,t:b.map(N).join(', ')+(b.length>1?' commencent':' commence')+' avec une carte de plus'});
+  if(R.indexOf('maintendue')>=0&&(b=boutClassement(p,false)).length) l.push({k:'maintendue',q:b,t:b.map(N).join(', ')+(b.length>1?' regardent':' regarde')+' 3 cartes'});
+  if(R.indexOf('chance')>=0){ var c=chancesDe(p); b=encoreEnJeu(p,D.limite); l.push({k:'chance',q:b,v:c,t:b.map(function(id){ return N(id)+' : '+c[id]; }).join(' · ')}); }
+  return l;
+}
 /* la phrase courte d'un pouvoir, vraie pour cette manche ; « seul » : le nom du pouvoir n'est pas écrit à côté */
 function courtPour(r,p,seul){
   var t=r.cle==='derby'?{m1:'ne compte pas à la manche 1',duo:'à deux, il ne compte plus',egal:'égalité, il ne compte pas'}[derbyDort(p)]:'';
-  return !t?r.court:seul?'Derby : '+t:t.charAt(0).toUpperCase()+t.slice(1);
+  if((r.cle==='boulet'||r.cle==='maintendue')&&p&&p.regles&&!p.fait&&!boutClassement(p,r.cle==='boulet').length) t=p.manches.length?'égalité, ça ne compte pas':'pas à la manche 1';
+  if(r.cle==='finale'&&p&&p.regles&&!p.fait&&encoreEnJeu(p,D.limite).length===2) t='vous êtes deux : tout compte double';
+  return !t?r.court:seul?(r.cle==='derby'?'Derby':r.nom)+' : '+t:t.charAt(0).toUpperCase()+t.slice(1);
 }
 function effetsManche(p,act){
   if(!p.tirs) p.tirs=[];
   var t=p.tirs[p.manches.length]=p.tirs[p.manches.length]||{};
-  var brut={}; act.forEach(function(id){ brut[id]=Number(manche.scores[id]); });
+  var brut={}, base={}; act.forEach(function(id){ base[id]=brut[id]=Number(manche.scores[id]); });
   var vals=act.map(function(id){ return brut[id]; });
   var mini=Math.min.apply(null,vals), maxi=Math.max.apply(null,vals);
   var nom=function(id){ return joueur(D,id).nom; };
   var ajoute=function(id,v){ manche.scores[id]=Number(manche.scores[id])+v; };
   var ef=[];
   var en=function(id){ return id&&act.indexOf(id)>=0; };
+  /* d'abord ceux qui changent de score : les jumeaux, le caméléon, le coup de folie. Le gagnant reste celui des vraies cartes. */
+  var R=reglesManche(p);
+  if(en(t.jumeaux)&&en(t.jumeaux2)){ var my=Math.round((brut[t.jumeaux]+brut[t.jumeaux2])/2); if(brut[t.jumeaux]!==brut[t.jumeaux2]) ef.push('\u264A jumeaux : '+nom(t.jumeaux)+' et '+nom(t.jumeaux2)+' prennent '+my+' chacun'); base[t.jumeaux]=base[t.jumeaux2]=my; }
+  if(en(t.cameleon)&&en(t.cvoisin)){ if(brut[t.cameleon]!==brut[t.cvoisin]) ef.push('\u{1F98E} '+nom(t.cameleon)+' prend le score '+deNom(nom(t.cvoisin))+' : '+brut[t.cvoisin]); base[t.cameleon]=brut[t.cvoisin]; }
+  if(pouvoirsManche(p).indexOf('folie')>=0){ var fous=act.filter(function(id){ return base[id]>=40; }); if(fous.length){ act.forEach(function(id){ base[id]=fous.indexOf(id)>=0?0:base[id]+10; }); ef.push('\u{1F92A} coup de folie '+fous.map(function(id){ return deNom(nom(id)); }).join(' et ')+' : 0 point, +10 pour les autres'); } }
+  act.forEach(function(id){ manche.scores[id]=base[id]; });
   if(t.toutourien==='Double'){
-    act.forEach(function(id){ ajoute(id,brut[id]); });
+    act.forEach(function(id){ ajoute(id,base[id]); });
     ef.push('\u{1F4B0} Tout ou rien : manche doublée');
   }
+  if(R.indexOf('finale')>=0&&act.length===2){ act.forEach(function(id){ ajoute(id,base[id]); }); ef.push('\u{1F3C1} la finale : tout compte double'); }
   if(t.traitre&&t.cible&&en(t.traitre)&&en(t.cible)){
     t.touche=brut[t.cible]===mini;
     if(t.touche){ ajoute(t.traitre,10); ef.push('\u{1F575}️ '+nom(t.traitre)+' visait '+nom(t.cible)+' : +10'); }
@@ -6525,10 +6743,17 @@ function effetsManche(p,act){
   if(en(t.loup)&&brut[t.loup]===mini&&act.filter(function(id){ return brut[id]===mini; }).length===1){
     ajoute(t.loup,-10); ef.push('\u{1F43A} '+nom(t.loup)+' gagne seul : −10');
   }
+  if(en(t.garde)&&en(t.garde2)&&brut[t.garde2]===maxi&&maxi>mini){ ajoute(t.garde,5); ef.push('\u{1F482} '+nom(t.garde2)+' finit dernier : +5 pour son garde '+nom(t.garde)); }
+  if(en(t.bombe)){ var bo=en(manche.bombe)?manche.bombe:t.bombe; t.bombeFin=bo; ajoute(bo,10); ef.push('\u{1F4A3} boum ! '+nom(bo)+' a la bombe : +10'); }
+  if(R.indexOf('dette')>=0&&manche.dettes){ act.forEach(function(id){ var n=manche.dettes[id]||0; if(n){ ajoute(id,3*n); ef.push('\u{1F4B3} '+nom(id)+' paie '+n+' pénalité'+(n>1?'s':'')+' : +'+3*n); } }); }
+  if(pouvoirsManche(p).indexOf('arrondi')>=0){ act.forEach(function(id){ manche.scores[id]=(Math.round(Number(manche.scores[id])/10)*10)||0; }); ef.push('\u2B55 scores arrondis à la dizaine'); }
+  /* fruits : la Fraise Cupidon, puis la Papaye voleuse */
+  (p.fruits||[]).forEach(function(f){ if(f.cle!=='frai'||f.en!==p.manches.length||!f.util||!en(f.cible)||!en(f.cible2)) return; var g=Math.max(Number(manche.scores[f.cible]),Number(manche.scores[f.cible2])); manche.scores[f.cible]=manche.scores[f.cible2]=g; ef.push('\u{1F353} Fraise Cupidon : '+nom(f.cible)+' et '+nom(f.cible2)+' prennent '+g+' chacun'); });
   /* fruits : le Mangoustan troqueur échange deux scores de la manche ; si l'autre a coqué, rien ne bouge et le fruit est rendu */
   (p.fruits||[]).forEach(function(f){ if(f.cle!=='kawa'||f.en!==p.manches.length||!f.util||!en(f.qui)||!en(f.cible)) return;
     if(manche.coq===f.cible){ ef.push('\u{1F503} Mangoustan : '+nom(f.cible)+' a coqué, pas d’échange, '+nom(f.qui)+' garde son fruit'); f.util=0; delete f.en; delete f.cible; return; }
     var a=Number(manche.scores[f.qui]), b=Number(manche.scores[f.cible]); manche.scores[f.qui]=b; manche.scores[f.cible]=a; ef.push('\u{1F503} Mangoustan : '+nom(f.qui)+' et '+nom(f.cible)+' échangent leurs scores'); });
+  (p.fruits||[]).forEach(function(f){ if(f.cle!=='papa'||f.en!==p.manches.length||!en(f.qui)||!en(f.cible)) return; ajoute(f.qui,-5); ajoute(f.cible,5); ef.push('\u{1F9E1} Papaye : '+nom(f.qui)+' donne 5 points à '+nom(f.cible)); });
   /* fruits : le Pitaya dragon enlève 10 points à la fin de la manche où il est utilisé */
   (p.fruits||[]).forEach(function(f){ if(f.cle==='ryu'&&f.en===p.manches.length&&en(f.qui)){ ajoute(f.qui,-10); ef.push('\u{1F409} Pitaya dragon : '+nom(f.qui)+' −10'); } });
   /* la Pomme phénix : celui qui l'a et qui devait tomber revient tout seul à 80 points, une fois */
@@ -6675,16 +6900,24 @@ function dessinerFolkManche(){
     var r=regleDe(cle);
     return '<div class="fr" style="--c:'+r.c+'">'+r.emo+' '+esc(courtPour(r,p,true))+'</div>';
   }).join('');
+  var tM=tirsDe(p), puceQ=function(id,on,attr,n){ var j=joueur(D,id); return '<button class="fq-p'+(on?' on':'')+'" '+attr+'="'+id+'" style="--c:'+j.couleur+'">'+esc(j.nom)+(n?' <b>+'+3*n+'</b>':'')+'</button>'; };
+  var bombe=tM.bombe&&actifs.indexOf(tM.bombe)>=0?(actifs.indexOf(manche.bombe)>=0?manche.bombe:tM.bombe):null;
+  var plus=(bombe?'<div class="fq"><b>\u{1F4A3} Qui a la bombe à la fin ?</b><div>'+actifs.map(function(id){ return puceQ(id,id===bombe,'data-fq-bombe'); }).join('')+'</div></div>':'')
+    +(reglesManche(p).indexOf('dette')>=0?'<div class="fq"><b>\u{1F4B3} Pénalités payées</b><small>3 points à chaque appui, un appui long remet à zéro</small><div>'+actifs.map(function(id){ var n=(manche.dettes||{})[id]||0; return puceQ(id,n>0,'data-fq-dette',n); }).join('')+'</div></div>':'');
   $('#modale').innerHTML='<div class="ov" id="ov"><div class="feuille">'
     +'<div class="poignee"></div>'
     +'<h2>Manche '+(p.manches.length+1)+'</h2>'
     +'<div class="frs">'+rappels+'</div>'
     +(reglesManche(p).indexOf('coqtard')>=0?'<p class="aide" style="margin-bottom:14px">\u{1F512} Coq bridé : pas de coq avant le 4e tour de table. À surveiller à la table, le bouton \u{1F413} reste là si besoin.</p>':'')
     +rappelTirs(p)
-    +lignes
+    +lignes+plus
     +'<div class="err">'+esc(manche.err||'')+'</div>'
     +'<div class="pied"><button class="btn" data-fermer="1">Annuler</button>'
     +'<button class="btn p" data-ok-folk="1">Valider</button></div></div></div>';
+  $$('[data-fq-bombe]').forEach(function(b){ b.onclick=function(){ manche.bombe=b.getAttribute('data-fq-bombe'); retour('clic'); dessinerFolkManche(); }; });
+  $$('[data-fq-dette]').forEach(function(b){ var id=b.getAttribute('data-fq-dette'), long=null, fait=false; manche.dettes=manche.dettes||{};
+    b.onpointerdown=function(){ fait=false; long=setTimeout(function(){ fait=true; manche.dettes[id]=0; retour('clic'); dessinerFolkManche(); },550); }; b.onpointerup=b.onpointercancel=b.onpointerleave=function(){ clearTimeout(long); }; b.oncontextmenu=function(e){ e.preventDefault(); };
+    b.onclick=function(){ if(fait) return; manche.dettes[id]=Math.min(9,(manche.dettes[id]||0)+1); retour('clic'); dessinerFolkManche(); }; });
   var ov=$('#ov');
   ov.addEventListener('click',function(e){ if(e.target.id==='ov') fermerModale(); });
   $$('[data-pts]').forEach(function(i){

@@ -208,3 +208,11 @@ body.rapide .roue-svg.recule{transition-duration:.1s}
 @keyframes appel{0%,100%{transform:scale(1)}50%{transform:scale(1.05);box-shadow:0 0 30px rgba(255,210,63,.8)}}
 .appel{animation:appel .65s ease-in-out 3}
 @media (min-width:1024px){ .fetapes{max-width:760px;margin-inline:auto} .fet{width:110px} .fet-t{font-size:12.5px} }
+
+/* 28 décembre : la bombe et les pénalités payées, sur la feuille de points */
+.fq{margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.fq>b{display:block;font-size:14px}
+.fq>small{display:block;opacity:.72;font-size:12px;margin-top:2px}
+.fq>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fq-p{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:transparent;color:inherit;font:inherit;font-size:15px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.fq-p.on{background:var(--c);border-color:var(--c);color:#0E1326;font-weight:700}

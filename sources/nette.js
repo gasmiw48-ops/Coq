@@ -21,8 +21,9 @@ function rnDisque(){
   if(x.createConicGradient){ g=x.createConicGradient(-Math.PI/2,0,0); for(i=0;i<n;i++) [[0,'rgba(0,0,0,.34)'],[.16,'rgba(0,0,0,.04)'],[.36,'rgba(255,255,255,.17)'],[.60,'rgba(255,255,255,0)'],[.999,'rgba(0,0,0,.34)']].forEach(function(s){ g.addColorStop((i+s[0])/n,s[1]); }); x.fillStyle=g; x.beginPath(); x.arc(0,0,2.03*U,0,7); x.fill(); }
   for(i=0;i<n;i++){ x.save(); x.rotate(i*pas); [[7.5,'rgba(30,10,0,.55)'],[4.6,'#D9962E'],[1.5,'#FFEBB4']].forEach(function(l){ x.strokeStyle=l[1]; x.lineWidth=l[0]; x.beginPath(); x.moveTo(0,-.66*U); x.lineTo(0,-2.02*U); x.stroke(); });
     var y=-1.945*U, r=9.5; g=x.createRadialGradient(-3,y-3,1,0,y,r); g.addColorStop(0,'#FFF6D8'); g.addColorStop(.45,'#F0B347'); g.addColorStop(1,'#7A3E0C'); x.fillStyle=g; x.beginPath(); x.arc(0,y,r,0,7); x.fill(); x.restore(); }
-  var re=1.66, T=Math.min(98,re*U*pas*.80); x.textAlign='center'; x.textBaseline='middle'; x.font=Math.round(T)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=9; x.shadowOffsetY=3;
-  ROUE.forEach(function(q,k){ x.save(); x.rotate((k+.5)*pas); x.fillStyle='#fff'; x.fillText(q.emo,0,-re*U+T*.05); x.restore(); });
+  /* beaucoup de quartiers : une image sur deux descend d'un cran, elles restent grandes et lisibles */
+  var deux=n>36, re=deux?1.70:1.66, r2=1.34, T=Math.min(98,(deux?r2*2:re)*U*pas*.80); x.textAlign='center'; x.textBaseline='middle'; x.font=Math.round(T)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=9; x.shadowOffsetY=3;
+  ROUE.forEach(function(q,k){ x.save(); x.rotate((k+.5)*pas); x.fillStyle='#fff'; x.fillText(q.emo,0,-(deux&&k%2?r2:re)*U+T*.05); x.restore(); });
   RN.cle=cle; return RN.disque=c;
 }
 /* pose le disque dans la page, et éclaire le quartier gagnant */

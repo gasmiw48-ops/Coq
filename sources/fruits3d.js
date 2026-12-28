@@ -1,5 +1,5 @@
 /* ============================================================
-   FRUITS DÉFENDUS — 34 fruits, chacun avec son design 3D original
+   FRUITS DÉFENDUS : 51 fruits, chacun avec son design 3D original
    (forme, motif gravé, tige, lueur). Rendu three.js : une vignette
    par fruit (calculée une fois), et une vue 3D qui tourne quand on
    en ouvre un. Sans WebGL : l'emoji du fruit.
@@ -73,7 +73,42 @@ var FRUITS=[
   {cle:'yoru', emo:'\u{1F319}', nom:'Cassis couvre-feu', util:1, pouvoir:'Couvre-feu : personne ne peut coquer pendant un tour de table complet.',
    d:{forme:'rond', motif:'nebuleuse', c1:'#1E1650', c2:'#8A7AE0', tige:'aucune', lueur:'#7A6AF0'}},
   {cle:'kawa', emo:'\u{1F503}', nom:'Mangoustan troqueur', util:1, pouvoir:'Troc : à la fin de la manche, tu échanges ton score de la manche avec un joueur, sauf celui qui a coqué. L’app fait l’échange toute seule.',
-   d:{forme:'rond', motif:'bulles', c1:'#6A1A58', c2:'#F2B0B8', tige:'branche', brillant:true}}
+   d:{forme:'rond', motif:'bulles', c1:'#6A1A58', c2:'#F2B0B8', tige:'branche', brillant:true}},
+  /* les dix-sept fruits choisis par Wass le 28 décembre 2026 */
+  {cle:'mira', emo:'\u{1F9F3}', nom:'Mirabelle voyageuse', util:1, pouvoir:'Voyage : tu échanges toute ta main avec un adversaire, même s’il a coqué. Ensuite, tu regardes deux cartes de ta nouvelle main.',
+   d:{forme:'rond', motif:'pois', c1:'#F5B52E', c2:'#FFE28A', tige:'branche', brillant:true}},
+  {cle:'duri', emo:'\u{1F922}', nom:'Durian puant', util:1, pouvoir:'Puanteur : un adversaire jette toute sa main et repioche autant de cartes, sans les regarder.',
+   d:{forme:'piques', motif:'ecailles', c1:'#8A9A2E', c2:'#E8D870', tige:'branche'}},
+  {cle:'kumq', emo:'\u{1F90F}', nom:'Kumquat minuscule', util:1, pouvoir:'Minuscule : à la fin de la manche, ta plus grosse carte vaut 0.',
+   d:{forme:'oeuf', motif:'bulles', c1:'#FF8A1E', c2:'#FFC46A', tige:'feuille', brillant:true}},
+  {cle:'nois', emo:'\u{1F43F}\uFE0F', nom:'Noisette cachette', util:1, pouvoir:'Cachette : tu glisses une de tes cartes sous la pioche, sans la montrer.',
+   d:{forme:'oeuf', motif:'bandes', c1:'#A8642A', c2:'#D9A05A', tige:'aucune', mat:true}},
+  {cle:'anan', emo:'\u{1F34D}', nom:'Ananas couronné', util:1, pouvoir:'Couronne : jusqu’à la fin de la manche, tous tes rois valent 0.',
+   d:{forme:'oeuf', motif:'losanges', c1:'#E8A41E', c2:'#8A5A10', tige:'couronne', lueur:'#FFD25A'}},
+  {cle:'frai', emo:'\u{1F498}', nom:'Fraise Cupidon', util:1, pouvoir:'Coup de foudre : tu lies deux adversaires. À la fin de la manche, ils prennent tous les deux le plus gros de leurs deux scores. L’app compte toute seule.',
+   d:{forme:'coeur', motif:'pois', c1:'#E8243A', c2:'#FFE28A', tige:'feuilles', brillant:true}},
+  {cle:'papa', emo:'\u{1F9E1}', nom:'Papaye voleuse', util:1, pouvoir:'Cadeau : à la fin de la manche, tu donnes 5 de tes points à un adversaire. L’app compte toute seule.',
+   d:{forme:'poire', motif:'bulles', c1:'#FF9A3A', c2:'#5BB05A', tige:'branche', brillant:true}},
+  {cle:'lime', emo:'\u{1F9EB}', nom:'Citron vert acide', util:1, pouvoir:'Acide : plus aucune figure n’a de pouvoir jusqu’à ton prochain tour.',
+   d:{forme:'oeuf', motif:'rayons', c1:'#6CC21E', c2:'#E4FF8A', tige:'feuille', lueur:'#B4FF3A'}},
+  {cle:'cara', emo:'\u{1F31F}', nom:'Carambole étoilée', util:1, pouvoir:'Étoile filante : plus personne ne peut coller jusqu’à ton prochain tour.',
+   d:{forme:'etoile', motif:'rayons', c1:'#F2D21E', c2:'#FFF6B0', tige:'aucune', lueur:'#FFE45C'}},
+  {cle:'phys', emo:'\u{1F3EE}', nom:'Physalis lanterne', util:1, pouvoir:'Lanterne : tu regardes deux cartes d’un adversaire.',
+   d:{forme:'ballon', motif:'veines', c1:'#FF7A2A', c2:'#FFD28A', tige:'branche', lueur:'#FF9A3A'}},
+  {cle:'yuzu', emo:'\u{1F9E7}', nom:'Yuzu chanceux', util:2, pouvoir:'Chance : à ton tour, tu pioches trois cartes au lieu d’une et tu gardes celle que tu veux. Les deux autres passent sous la pioche.',
+   d:{forme:'rond', motif:'bulles', c1:'#F5C81E', c2:'#FFF0A0', tige:'feuilles', brillant:true}},
+  {cle:'poir', emo:'\u{1F350}', nom:'Poire aveugle', util:2, pouvoir:'Bandeau : à son prochain tour, un adversaire garde ou jette sa pioche sans la regarder.',
+   d:{forme:'poire', motif:'pois', c1:'#9CC43A', c2:'#E8F0A0', tige:'branche'}},
+  {cle:'jacq', emo:'\u{1F418}', nom:'Jacquier géant', util:1, pouvoir:'Géant : un adversaire pioche deux cartes de plus.',
+   d:{forme:'piques', motif:'hexagones', c1:'#8AA83A', c2:'#D8D070', tige:'branche'}},
+  {cle:'quet', emo:'\u{2602}\uFE0F', nom:'Quetsche assurance', util:1, pouvoir:'Assurance : ton prochain coq raté ne te coûte aucune carte de pénalité.',
+   d:{forme:'oeuf', motif:'veines', c1:'#4A2A8A', c2:'#9A7AE0', tige:'feuille', brillant:true}},
+  {cle:'ramb', emo:'\u{1F9B1}', nom:'Ramboutan ébouriffé', util:1, pouvoir:'Tornade : tous tes adversaires mélangent leurs cartes face cachée, sans les regarder.',
+   d:{forme:'piques', motif:'plumes', c1:'#E0243A', c2:'#8AE05A', tige:'branche'}},
+  {cle:'coro', emo:'\u{1F4A4}', nom:'Corossol somnifère', util:1, pouvoir:'Sommeil : à la prochaine manche, un adversaire ne regarde aucune de ses cartes au départ.',
+   d:{forme:'coeur', motif:'ecailles', c1:'#3A8A4A', c2:'#C8E8A0', tige:'branche', mat:true}},
+  {cle:'acer', emo:'\u{1F4AA}', nom:'Acérola vitaminée', util:1, pouvoir:'Vitamines : tu commences la prochaine manche avec 3 cartes seulement.',
+   d:{forme:'rond', motif:'courants', c1:'#E8202E', c2:'#FF9A8A', tige:'feuilles', brillant:true}}
 ];
 function fruitDe(cle){ for(var i=0;i<FRUITS.length;i++) if(FRUITS[i].cle===cle) return FRUITS[i]; return null; }
 
