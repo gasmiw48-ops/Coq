@@ -3,7 +3,7 @@ const fs=require('fs'), vm=require('vm'), nc=require('crypto'); let ko=0; const 
 (async()=>{ const L=await require('./comptes-serveur.js')({}), s=q=>L.servir(q);
   /* créer */
   let t=Date.now(), a=await s({a:'creer',nom:'  Émile  ',mdp:'essai-1234'}); dit('créer un compte ('+(Date.now()-t)+' ms)',a.jeton&&a.jeton.length===64&&a.moi.nom==='Émile'&&/^c_[0-9a-f]{20}$/.test(a.moi.siege)&&!a.moi.chef,a);
-  const l=(await L.db.query('select mdp,cle from coq_comptes')).rows[0]; dit('le mot de passe n’est écrit nulle part',!JSON.stringify((await L.db.query('select * from coq_comptes')).rows).includes('essai-1234')&&/^pbkdf2\$310000\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(l.mdp)&&l.cle==='emile',l);
+  const l=(await L.db.query('select mdp,cle from coq_comptes')).rows[0]; dit('le mot de passe n’est écrit nulle part',!JSON.stringify((await L.db.query('select * from coq_comptes')).rows).includes('essai-1234')&&/^pbkdf2\$600000\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(l.mdp)&&l.cle==='emile',l);
   dit('le jeton non plus',!(await L.db.query('select h from coq_sessions')).rows.some(x=>x.h===a.jeton)); dit('la réponse ne contient pas l’empreinte',!JSON.stringify(a).includes('pbkdf2'));
   for(const [n,m,c] of [['emile','autre-123','nom'],['E-mile','autre-123','nom'],['A','autre-123','nom'],['Un nom bien trop long','autre-123','nom'],['<b>x</b>','autre-123','nom'],['Samy','12345','mdp'],['..','autre-123','nom']]){ const r=await s({a:'creer',nom:n,mdp:m}); dit('refusé : « '+n+' » / '+m.length+' caractères → '+r.err,r.err&&r.champ===c&&!r.jeton,r); }
   /* se connecter */

@@ -7,7 +7,7 @@
    S : ce qui dépend de l'endroit où ça tourne (rpc : les fonctions de sql/comptes.sql,
    poserPhoto, oterPhoto, prevenir, ip).
    ============================================================ */
-var CPT_MIN=6, CPT_TOURS=310000, CPT_PHOTO=150000;
+var CPT_MIN=6, CPT_TOURS=600000, CPT_PHOTO=150000;
 function cptNom(n){ return String(n==null?'':n).replace(/\s+/g,' ').trim(); }
 /* « Émile », « emile » et « E-mile » sont la même personne */
 function cptCle(n){ return cptNom(n).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,20); }
