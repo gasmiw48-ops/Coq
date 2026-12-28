@@ -15518,7 +15518,7 @@ function coqSacTirer(a,liste){ if(!liste.length) return null; var l=coqMelanger(
 function coqSacSortir(a,liste,c){ liste.forEach(function(x){ a[x]=(a[x]||0)+1; }); a[c]=0; return c; }
 /* la mémoire de la table en ligne : celle du téléphone de l'hôte au départ, puis la table compte elle-même */
 function coqAttente(et,v){
-  var o=et.attente=et.attente||{partie:{},manche:{}}; if(v&&typeof v==='object') ['partie','manche'].forEach(function(g){ var q=v[g], L=g==='partie'?COQ_FOLK_PARTIE:COQ_FOLK_MANCHE; if(!q||typeof q!=='object') return; L.forEach(function(c){ var n=Math.round(Number(q[c])); if(q[c]!=null&&n>=0) o[g][c]=Math.min(9999,n); }); });
+  var o=et.attente, neuve=!o; if(neuve) o=et.attente={partie:{},manche:{}}; if(neuve&&v&&typeof v==='object') ['partie','manche'].forEach(function(g){ var q=v[g], L=g==='partie'?COQ_FOLK_PARTIE:COQ_FOLK_MANCHE; if(!q||typeof q!=='object') return; L.forEach(function(c){ var n=Math.round(Number(q[c])); if(q[c]!=null&&n>=0) o[g][c]=Math.min(9999,n); }); });
   coqSacCaler(o.partie,COQ_FOLK_PARTIE); coqSacCaler(o.manche,COQ_FOLK_MANCHE); return o;
 }
 function coqTirerFolk(regles,joueurs,att){
