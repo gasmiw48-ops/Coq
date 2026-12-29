@@ -1,7 +1,7 @@
 # Petits outils Blender : objets, matières, rendu
 import bpy, numpy as np, math, time, os, sys
 from mathutils import Vector, Matrix, Euler
-ICI = '/home/claude/refonte3d/'
+ICI = '/home/claude/refonte3d/'; VUE = 'AgX'
 def hexa(h, a=True):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255. for i in (0, 2, 4)]; c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]; return tuple(c) + ((1.,) if a else ())
 def neuf():
@@ -99,7 +99,7 @@ def soleil(dir_, force, coul, angle=.6):
 def rendre(fichier, l, h, ech=64, expo=0., look='AgX - High Contrast', bruit=.02, rebonds=(8, 3, 4, 8), clamp=6.):
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = l, h, 100; c = s.cycles; c.samples = ech; c.use_adaptive_sampling = True; c.adaptive_threshold = bruit; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = rebonds; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = clamp; c.blur_glossy = .5; r.use_persistent_data = False; r.threads_mode = 'AUTO'
-    s.view_settings.view_transform = 'AgX'; s.view_settings.exposure = expo
+    s.view_settings.view_transform = VUE; s.view_settings.exposure = expo
     try: s.view_settings.look = look
     except Exception as e: print('LOOK', e, [x.identifier for x in s.view_settings.bl_rna.properties['look'].enum_items])
     r.image_settings.file_format = 'PNG'; r.filepath = fichier; t = time.time(); bpy.ops.render.render(write_still=True); print('RENDU', os.path.basename(fichier), round(time.time() - t, 1), 's', flush=True)
