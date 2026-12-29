@@ -42,20 +42,20 @@ def calanque(ech,spp):
 def chateau(ech,spp):
     neuf(); cam_haut(); ciel_hdr('qwantani_moonrise_puresky',-140.,.05); 
     def extra(m,c):
-        k=timg(m,I+'trace_chateau.png',True,vec=m.coord('UV')).outputs[0]; g=m.bruit(26.,4.,.7,vec=m.n('NewGeometry').outputs['Position']); k=m.math('MULTIPLY',k,m.entre(g,.28,.50,.35,1.)); return m.mel(k,c,'#FFC56A'),dict(Emission_Color='#FFA63A',Emission_Strength=m.math('MULTIPLY',k,2.1),Metallic=m.math('MULTIPLY',k,.8))
+        k=timg(m,I+'trace_chateau.png',True,vec=m.coord('UV')).outputs[0]; g=m.bruit(26.,4.,.7,vec=m.n('NewGeometry').outputs['Position']); k=m.math('MULTIPLY',k,m.entre(g,.28,.50,.35,1.)); return m.mel(k,c,'#E9A03A'),dict(Emission_Color='#FF9426',Emission_Strength=m.math('MULTIPLY',k,1.15),Metallic=m.math('MULTIPLY',k,.8))
     o=sol_scan('grey_cartago_03',(L/100.,HA/100.),(1.55,3.36),(0,0,0),.0,(1.25,1.22,1.25),.45,mouille=.55,extra=extra)
     for x0,y0,x1,y1 in ((-120,-60,0,HA+60),(L,-60,L+120,HA+60)): pass
     Q=prendre('brass_candleholders'); G=[o for o in Q if '_03' in o.name][0]; M_=[o for o in Q if '_02' in o.name][0]; P_=[o for o in Q if '_01' in o.name][0]
     for o,x,y,r,e in ((G,34,58,.4,1.7),(M_,362,52,1.1,2.1),(P_,374,232,0,1.9),(P_,20,612,0,1.6),(M_,372,778,2.2,1.9),(P_,16,776,.5,2.0)):
-        bougies(mettre(o,(X(x),Y(y),0),(0,0,r),e),{G:7.,M_:11.}.get(o,20.),1.35)
+        bougies(mettre(o,(X(x),Y(y),0),(0,0,r),e),{G:8.,M_:13.}.get(o,24.),1.35)
     C=prendre('Lantern_01'); 
     # la lune par une fenêtre à croisillons
-    l=bpy.data.lights.new('lune','SPOT'); l.energy=15000; l.color=hexa('#8DB2FF',False); l.spot_size=math.radians(34); l.shadow_soft_size=.16; q=bpy.data.objects.new('lune',l); q.location=(7.5,7.5,11.); q.rotation_euler=(Vector((.25,.1,0))-Vector(q.location)).to_track_quat('-Z','Y').to_euler(); lier(q)
+    l=bpy.data.lights.new('lune','SPOT'); l.energy=7600; l.color=hexa('#8DB2FF',False); l.spot_size=math.radians(34); l.shadow_soft_size=.16; q=bpy.data.objects.new('lune',l); q.location=(7.5,7.5,11.); q.rotation_euler=(Vector((.25,.1,0))-Vector(q.location)).to_track_quat('-Z','Y').to_euler(); lier(q)
     m=Mat('noir'); mt=m.fin(m.bsdf(Base_Color='#000000',Roughness=1.)); u=(Vector((.25,.1,0))-Vector(q.location)).normalized(); c0=Vector(q.location)+u*5.; B=u.to_track_quat('-Z','Y').to_matrix(); f=vide('fenetre',tuple(c0),B.to_euler())
     for i in range(3): a=-.62+i*.62; [setattr(objet('b',boite(.05,2.8,.05,.01,2),mt,f,(a,0,0)),'visible_camera',False)]; [setattr(objet('b',boite(2.6,.05,.05,.01,2),mt,f,(0,-.85+i*.85,0)),'visible_camera',False)]
     for dx,dy,l_,h_ in ((-2.6,0,2.7,8),(2.6,0,2.7,8),(0,-2.95,8,3.),(0,2.95,8,3.)): objet('c',boite(l_,h_,.05,.01,2),mt,f,(dx,dy,0)).visible_camera=False
-    aire((-1.5,-2.0,7.),(0,0,0),3.,34,'#CFD8FF'); etincelles(26,(-1.7,1.7),(-3.6,3.9),(.5,2.2),(.005,.014),'#FFC46A',10.)
-    jeu('chateau',.0,'#FFC868'); sortir('t_chateau',ech,spp,.60,'AgX - Medium High Contrast',clamp=5.)
+    aire((-1.5,-2.0,7.),(0,0,0),3.,44,'#D8DCFF'); etincelles(26,(-1.7,1.7),(-3.6,3.9),(.5,2.2),(.005,.014),'#FFC46A',10.)
+    jeu('chateau',.0,'#FFC868'); sortir('t_chateau',ech,spp,.42,'AgX - Medium High Contrast',clamp=5.)
 def ile(ech,spp):
     neuf(); cam_haut(); ciel_hdr('industrial_sunset_02_puresky',-75.,.8,teinte=(1.25,.88,.70)); soleil((-1.,.32,.62),4.4,'#FFC08A',2.6)
     sol_scan('coast_sand_02',(7.,11.),(1.6,2.5),(0,0,-.10),.16,(1.75,1.45,1.12),.95,sub=620)
